@@ -86,7 +86,7 @@
     columns.forEach(function (col, idx) {
       var top = col[0];
       if (!top || !top.hidden) return;
-      if (!top.link) { top.hidden = false; return; }
+      if (top.link == null) { top.hidden = false; return; }
       if (top.link === 'v') { top.hidden = false; return; }
       var mates = linkMates(top);
       if (!mates.length) { top.hidden = false; return; }
@@ -488,7 +488,57 @@
     return false;
   }
 
+  // 連動鏈的夥伴還壓在該欄深處（前面還有箱子擋住）時，整組都不能先派出，避免連動被拆開。
+  function mateBuried(state, colIndex) {
+    var front = state.columns[colIndex] && state.columns[colIndex][0];
+    if (!front || front.link == null || front.link === 'v') return false;
+    var mates = linkMates(front);
+    for (var m = 0; m < mates.length; m++) {
+      var mate = mates[m];
+      if (Math.abs(mate - colIndex) !== 1) continue;
+      var other = state.columns[mate] && state.columns[mate][0];
+      if (!other) continue;
+      var back = linkMates(other);
+      if (back.indexOf(colIndex) >= 0 || other.link === colIndex) continue;
+      if (mateStillExistsInCol(state, mate, colIndex)) return true;
+    }
+    return false;
+  }
+
+  // 找出擋住連動夥伴的箱子位置：[{ col, row }]，row 0 是前排。
+  function linkedBlockers(state, colIndex) {
+    var out = [];
+    var front = state.columns[colIndex] && state.columns[colIndex][0];
+    if (!front || front.link == null || front.link === 'v') return out;
+    var cols = linkedCols(state, colIndex);
+    var sources = cols.length ? cols : [colIndex];
+    if (sources.indexOf(colIndex) < 0) sources = sources.concat([colIndex]);
+    sources.forEach(function (c) {
+      var f = state.columns[c] && state.columns[c][0];
+      if (!f || f.link == null || f.link === 'v') return;
+      linkMates(f).forEach(function (mate) {
+        if (Math.abs(mate - c) !== 1) return;
+        var col = state.columns[mate];
+        if (!col || !col.length) return;
+        var other = col[0];
+        var back = linkMates(other);
+        if (back.indexOf(c) >= 0 || other.link === c) return;
+        for (var k = 1; k < col.length; k++) {
+          var b = col[k];
+          if (b && b.link != null && b.link !== 'v' && linkMates(b).indexOf(c) >= 0) {
+            for (var above = 0; above < k; above++) {
+              if (!out.some(function (o) { return o.col === mate && o.row === above; })) out.push({ col: mate, row: above });
+            }
+            break;
+          }
+        }
+      });
+    });
+    return out;
+  }
+
   function groupReady(state, colIndex) {
+    if (mateBuried(state, colIndex)) return false;
     var cols = linkedCols(state, colIndex);
     if (cols.length < 2) return true;
     for (var i = 0; i < cols.length; i++) {
@@ -771,6 +821,7 @@
     linkNeed: linkNeed,
     linkedCols: linkedCols,
     groupReady: groupReady,
+    linkedBlockers: linkedBlockers,
     linkMates: linkMates,
     columnLocked: columnLocked,
     columnLockColor: columnLockColor,
