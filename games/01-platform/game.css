@@ -1,0 +1,78 @@
+/* 月台疏通的棋盤。捲動交給頁面，只有棋盤吃掉觸控。 */
+.yard {
+  position: relative;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  padding: 8px;
+  border-radius: 18px;
+  background: #0e2458;
+  border: 4px solid #163a86;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.28), 0 6px 0 #0b1f4a;
+  box-sizing: border-box;
+}
+.yard-cells, .yard-cars {
+  position: absolute;
+  inset: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 4px;
+}
+.yard-cells { pointer-events: none; }
+.cell { background: #12306e; border-radius: 8px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28); }
+.car {
+  border: 0;
+  border-radius: 10px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  color: #fffaf3;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -5px 0 rgba(0, 0, 0, 0.22);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  font-weight: 800;
+  touch-action: manipulation;
+  padding: 0;
+}
+.car-no { font-size: 12px; opacity: 0.9; }
+.car-arrow { font-size: 22px; line-height: 1; }
+.car:active { transform: translateY(1px); }
+.car.is-hint, .car.is-demo { outline: 3px solid var(--gold); outline-offset: -3px; }
+.car.is-block { outline: 3px solid var(--danger); outline-offset: -3px; }
+.car.is-shake { animation: car-shake .35s linear; }
+.car.leave-U { animation: leave-u .28s ease-in forwards; }
+.car.leave-D { animation: leave-d .28s ease-in forwards; }
+.car.leave-L { animation: leave-l .28s ease-in forwards; }
+.car.leave-R { animation: leave-r .28s ease-in forwards; }
+.ghost { position: absolute; inset: 0; border-radius: 10px; opacity: 0.85; pointer-events: none; }
+.demo-tip {
+  margin: 0 0 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+@keyframes car-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@keyframes leave-u { to { transform: translateY(-130%); opacity: 0; } }
+@keyframes leave-d { to { transform: translateY(130%); opacity: 0; } }
+@keyframes leave-l { to { transform: translateX(-130%); opacity: 0; } }
+@keyframes leave-r { to { transform: translateX(130%); opacity: 0; } }
+
+/* 手機橫式：棋盤用左側剩餘高度，三台車不必再往下捲。 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .yard { width: min(100%, calc(100dvh - 78px)); }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="益智小遊戲合集">
+  <meta name="theme-color" content="#3d8bff">
+  <meta name="format-detection" content="telephone=no">
+  <title>益智小遊戲合集</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">益</div>
+      <div>
+        <h1>益智小遊戲合集</h1>
+        <p>亮彩積木裡的七款益智</p>
+      </div>
+    </div>
+    <button type="button" class="ibtn" id="btn-settings">設定</button>
+    <button type="button" class="econ-chip" id="econ-chip" aria-label="連勝說明">
+      <span class="flame">連勝 <b id="streak-num">0</b> <span id="streak-mult"></span> <b id="streak-badge" class="streak-badge"></b></span>
+      <span class="streak-next" id="streak-next"></span>
+      <span class="coin-line"><b id="coin-num">0</b> 星幣</span>
+    </button>
+  </header>
+  <div class="ad-slot" id="ad-home"></div>
+  <main class="wrap" id="main">
+    <p>正在讀取遊戲列表。若一直空白，請確認瀏覽器有開啟 JavaScript。</p>
+  </main>
+  <footer class="site-footer">
+    <a href="docs/acceptance.html">驗收表</a>
+    <a href="docs/privacy.html">隱私權政策</a>
+    <a href="docs/about.html">關於與聯絡</a>
+    <p>星幣、簽到與過關紀錄存在這台裝置，各款進度不會互相覆蓋。01–07 可玩，08–10 即將推出。</p>
+  </footer>
+  <div class="modal" id="modal" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+  <script src="shared/ads-config.js"></script>
+  <script src="shared/ads.js"></script>
+  <script src="shared/economy-config.js"></script>
+  <script src="shared/economy.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/feel.js"></script>
+  <script src="shared/i18n.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

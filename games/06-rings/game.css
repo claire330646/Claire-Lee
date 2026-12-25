@@ -1,0 +1,25 @@
+.dial {
+  width: min(100%, 340px, calc(100dvh - 210px));
+  margin: 0 auto;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  background: radial-gradient(circle at 50% 42%, #f4fbff 0%, #d7ecff 72%);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 0 #0b1f4a;
+}
+.dial circle.band { fill: none; stroke-width: 26; cursor: pointer; transition: transform .14s ease-out; stroke-linecap: butt; }
+.dial circle.band.hint { stroke: #ffd000; }
+.dial circle.band.is-driven { stroke: #fff070; stroke-width: 36; }
+@keyframes ring-flash {
+  40% { stroke-width: 42; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial circle.band.is-driven { animation: ring-flash .4s ease; }
+}
+.dial .mark { fill: var(--accent); }
+#btn-unlock.is-ready { background: var(--teal); color: #fff; border-color: transparent; }
+.link-note { margin: 8px 0 0; text-align: center; color: var(--muted); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .dial { width: min(100%, calc(100dvh - 120px)); }
+}

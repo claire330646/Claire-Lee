@@ -1,0 +1,68 @@
+.shelf, .buffer { width: 100%; }
+.shelf {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  touch-action: manipulation;
+  padding: 10px 8px 12px;
+  border-radius: 16px;
+  background: #0e2458;
+  border: 4px solid #163a86;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.28), 0 6px 0 #0b1f4a;
+}
+.col { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; flex: 1 1 0; min-width: 44px; max-width: 72px; }
+.good {
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid #9ec4ea;
+  background: linear-gradient(180deg, #ffffff, #e7f6ff);
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #7eadd4;
+}
+.good.front { border-color: #22d15e; background: #fff; }
+.good:active { transform: translateY(1px); }
+.good.is-hint { box-shadow: 0 0 0 3px var(--gold); }
+.good svg { width: 28px; height: 22px; }
+.good span, .slot span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.good.is-shake { animation: good-shake .3s linear; }
+.fly-good { box-shadow: 0 8px 16px rgba(28, 36, 48, .18); }
+.buffer { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.slot {
+  flex: 1 1 0;
+  max-width: 72px;
+  min-width: 44px;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px dashed #78d4ff;
+  background: #12306e;
+  color: #e7f6ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.slot svg { width: 28px; height: 20px; }
+.stage:has(.shelf) { padding-left: 8px; padding-right: 8px; }
+@keyframes good-shake {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .good { min-height: 44px; }
+  .good svg, .slot svg { height: 16px; }
+}

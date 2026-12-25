@@ -1,0 +1,69 @@
+.stage { padding-left: 4px; padding-right: 4px; }
+.score-line { margin: 0 0 8px; font-weight: 800; }
+.bboard {
+  position: relative;
+  width: min(100%, 432px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #0e2458;
+  border: 4px solid #163a86;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.28), 0 6px 0 #0b1f4a;
+  padding: 4px;
+}
+.bcell { background: #12306e; min-width: 0; min-height: 0; border-radius: 3px; }
+.bcell.on {
+  background: var(--fill, #22d15e);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+.bcell.suggest { outline: 2px dashed var(--gold); outline-offset: -3px; }
+.bcell.is-flash { background: #fff070; }
+.combo-pop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--ink);
+  pointer-events: none;
+  text-shadow: 0 2px 0 #fff;
+  animation: combo-pop .55s ease;
+}
+@keyframes combo-pop { from { transform: scale(.6); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+.bcell.preview-ok { background: rgba(31, 122, 107, 0.45); }
+.bcell.preview-bad { background: rgba(180, 35, 24, 0.35); }
+.tray { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.piece {
+  min-width: 72px;
+  min-height: 72px;
+  border: 2px solid #9ec4ea;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff, #e7f6ff);
+  padding: 6px;
+  touch-action: none;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 0 #7eadd4;
+}
+.piece.is-on { border-color: var(--teal); }
+.piece.is-stuck { box-shadow: 0 0 0 3px #b42318; animation: stuck-pulse 1s ease-in-out infinite; }
+@keyframes stuck-pulse { 50% { transform: translateY(-3px); } }
+.mini { display: grid; gap: 2px; margin: 0 auto; }
+.mini i { display: block; width: 14px; height: 14px; border-radius: 3px; background: transparent; }
+.mini i.on { background: var(--fill, #1f7a68); box-shadow: inset 0 1px 0 rgba(255, 250, 243, 0.3); }
+.ghost {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.9;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bboard { width: min(100%, calc(100dvh - 120px)); }
+  .piece { min-width: 56px; min-height: 56px; }
+}

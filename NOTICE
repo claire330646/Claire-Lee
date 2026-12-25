@@ -1,0 +1,13 @@
+倉鼠搬家食物像素圖
+
+食物圖由 Google Noto Emoji 的 SVG 烘焙而成。
+來源版本：googlefonts/noto-emoji 標籤 v2020-09-16-unicode13_1
+該版本的 LICENSE 是 Apache License 2.0。
+https://github.com/googlefonts/noto-emoji/tree/v2020-09-16-unicode13_1
+
+目前 main 分支的授權已改成 SIL Open Font License 1.1，所以烘焙腳本固定使用上述 Apache 2.0 標籤，不抓 main。
+
+烘焙後的像素圖是衍生圖，遊戲執行時不連網，也不附上原始 SVG。
+倉鼠造型、介面與按鈕仍是本專案原創。
+
+Microsoft Fluent Emoji（MIT）這次沒有用到。

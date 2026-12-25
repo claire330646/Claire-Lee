@@ -1,0 +1,23 @@
+.ink {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #f4fbff;
+  border-radius: 16px;
+  border: 4px solid #163a86;
+  display: block;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 0 #0b1f4a;
+}
+.ink line { stroke: #9ec4ea; stroke-width: 2.6; stroke-linecap: round; }
+.ink line.used { stroke: #9d4edd; stroke-width: 3.6; }
+.ink line.hint { stroke: #ffd000; stroke-width: 3.8; }
+.ink circle.node { fill: #f4fbff; stroke: #0b1f4a; stroke-width: 1.6; }
+.ink circle.node.on { fill: #9d4edd; stroke: #681eb0; }
+.ink circle.node.start { stroke: #ff3b5c; stroke-width: 2.2; }
+.ink circle.node.bad { fill: #ff3b5c; stroke: #bd1335; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ink { width: min(100%, calc(100dvh - 88px)); }
+}
