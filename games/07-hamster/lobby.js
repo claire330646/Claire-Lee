@@ -14,7 +14,7 @@
       logo: '倉鼠美食家', logoEn: 'Hamster Flow', loading: '正在準備甜點小屋',
       coins: '金幣', streak: '連勝', shield: '護盾',
       event: '金橡果蒐集', claim: '領取', claimed: '已領',
-      start: '第 {n} 關', startEn: 'Level {n}',
+      start: 'Level {n}', startEn: 'Level {n}',
       decorate: '佈置', stars: '起司點數',
       shop: '商店', ranks: '排行', home: '首頁', squad: '小隊', album: '圖鑑',
       settings: '設定', soundOn: '音效開', soundOff: '音效關', lang: '繁中',
@@ -33,7 +33,7 @@
       replayTutorial: '重看教學', eventTitle: '限時活動',
       slotName: '擴充槽', shuffleName: '洗牌', pickupName: '撿回', vacuumName: '同色消除',
       buySlot: '購買擴充槽', buyShuffle: '購買洗牌', buyPickup: '購買撿回', buyVacuum: '購買同色消除',
-      watchAd: '看廣告免費領', shopLine: '擴充槽 {slot} · 洗牌 {shuffle} · 撿回 {pickup} · 同色消除 {vacuum}',
+      watchAd: '看廣告免費領', shopLine: '擴充槽 {slot} 金幣 · 洗牌 {shuffle} 金幣 · 撿回 {pickup} 金幣 · 同色消除 {vacuum} 金幣',
       stage1: '主廚高帽', stage2: '草莓圍裙', stage3: '起司招牌', stage4: '門口花圃', stage5: '甜點櫥窗', stage6: '屋頂燈串',
       simBuy: '模擬購買', simNote: '測試／模擬購買，不會真的扣款。上架後可對應商店內購。', simDone: '模擬購買完成',
       packAds: '永久去強制廣告', packAdsDesc: '$2.99 · 關閉底部橫幅與強制插頁，自願獎勵廣告仍可看。',
@@ -46,7 +46,7 @@
       logo: '仓鼠美食家', logoEn: 'Hamster Flow', loading: '正在准备甜点小屋',
       coins: '金币', streak: '连胜', shield: '护盾',
       event: '金橡果收集', claim: '领取', claimed: '已领',
-      start: '第 {n} 关', startEn: 'Level {n}',
+      start: 'Level {n}', startEn: 'Level {n}',
       decorate: '布置', stars: '芝士点数',
       shop: '商店', ranks: '排行', home: '首页', squad: '小队', album: '图鉴',
       settings: '设置', soundOn: '音效开', soundOff: '音效关', lang: '简中',
@@ -65,7 +65,7 @@
       replayTutorial: '重看教学', eventTitle: '限时活动',
       slotName: '扩充槽', shuffleName: '洗牌', pickupName: '捡回', vacuumName: '同色消除',
       buySlot: '购买扩充槽', buyShuffle: '购买洗牌', buyPickup: '购买捡回', buyVacuum: '购买同色消除',
-      watchAd: '看广告免费领', shopLine: '扩充槽 {slot} · 洗牌 {shuffle} · 捡回 {pickup} · 同色消除 {vacuum}',
+      watchAd: '看广告免费领', shopLine: '扩充槽 {slot} 金币 · 洗牌 {shuffle} 金币 · 捡回 {pickup} 金币 · 同色消除 {vacuum} 金币',
       stage1: '主厨高帽', stage2: '草莓围裙', stage3: '芝士招牌', stage4: '门口花圃', stage5: '甜点橱窗', stage6: '屋顶灯串',
       simBuy: '模拟购买', simNote: '测试／模拟购买，不会真的扣款。上架后可对应商店内购。', simDone: '模拟购买完成',
       packAds: '永久去强制广告', packAdsDesc: '$2.99 · 关闭底部横幅与强制插页，自愿奖励广告仍可看。',
@@ -97,7 +97,7 @@
       replayTutorial: 'Replay tutorial', eventTitle: 'Limited event',
       slotName: 'Extra Slot', shuffleName: 'Shuffle', pickupName: 'Pick Up', vacuumName: 'Vacuum',
       buySlot: 'Buy Extra Slot', buyShuffle: 'Buy Shuffle', buyPickup: 'Buy Pick Up', buyVacuum: 'Buy Vacuum',
-      watchAd: 'Watch ad for free', shopLine: 'Extra Slot {slot} · Shuffle {shuffle} · Pick Up {pickup} · Vacuum {vacuum}',
+      watchAd: 'Watch ad for free', shopLine: 'Extra Slot {slot} Coins · Shuffle {shuffle} Coins · Pick Up {pickup} Coins · Vacuum {vacuum} Coins',
       stage1: 'Chef hat', stage2: 'Berry apron', stage3: 'Cheese sign', stage4: 'Flower bed', stage5: 'Pastry window', stage6: 'Roof lights',
       simBuy: 'Simulated buy', simNote: 'Test / simulated purchase. No real charge. Ready to map to store IAP later.', simDone: 'Simulated purchase complete',
       packAds: 'Remove Forced Ads', packAdsDesc: '$2.99 · Turns off the bottom banner and forced interstitials. Optional reward ads stay.',
@@ -110,7 +110,7 @@
       logo: 'ハムスターフロー', logoEn: 'Hamster Flow', loading: 'スイーツのおうちを準備中',
       coins: 'コイン', streak: '連勝', shield: 'シールド',
       event: '金のどんぐり集め', claim: '受け取る', claimed: '受取済み',
-      start: 'ステージ {n}', startEn: 'Level {n}',
+      start: 'Level {n}', startEn: 'Level {n}',
       decorate: '模様替え', stars: 'チーズポイント',
       shop: 'ショップ', ranks: 'ランキング', home: 'ホーム', squad: 'チーム', album: '図鑑',
       settings: '設定', soundOn: '効果音オン', soundOff: '効果音オフ', lang: '日本語',
@@ -129,7 +129,7 @@
       replayTutorial: 'チュートリアルを見る', eventTitle: '期間限定イベント',
       slotName: 'スロット追加', shuffleName: 'シャッフル', pickupName: 'ピックアップ', vacuumName: 'バキューム',
       buySlot: 'スロット追加を買う', buyShuffle: 'シャッフルを買う', buyPickup: 'ピックアップを買う', buyVacuum: 'バキュームを買う',
-      watchAd: '広告を見て無料でもらう', shopLine: 'スロット追加 {slot} · シャッフル {shuffle} · ピックアップ {pickup} · バキューム {vacuum}',
+      watchAd: '広告を見て無料でもらう', shopLine: 'スロット追加 {slot} コイン · シャッフル {shuffle} コイン · ピックアップ {pickup} コイン · バキューム {vacuum} コイン',
       stage1: 'シェフハット', stage2: 'いちごエプロン', stage3: 'チーズ看板', stage4: '花壇', stage5: 'スイーツ窓', stage6: '屋根のライト',
       simBuy: '模擬購入', simNote: 'テスト／模擬購入です。実際の請求はありません。公開時にストア課金へ対応できます。', simDone: '模擬購入が完了しました',
       packAds: '強制広告を永久オフ', packAdsDesc: '$2.99 · 下部バナーと強制広告を止めます。任意の報酬広告は残ります。',
@@ -142,7 +142,7 @@
       logo: '햄스터 플로우', logoEn: 'Hamster Flow', loading: '디저트 하우스를 준비하는 중',
       coins: '코인', streak: '연승', shield: '실드',
       event: '황금 도토리 모으기', claim: '받기', claimed: '받음',
-      start: '{n}판', startEn: 'Level {n}',
+      start: 'Level {n}', startEn: 'Level {n}',
       decorate: '꾸미기', stars: '치즈 포인트',
       shop: '상점', ranks: '랭킹', home: '홈', squad: '팀', album: '도감',
       settings: '설정', soundOn: '효과음 켜짐', soundOff: '효과음 꺼짐', lang: '한국어',
@@ -161,7 +161,7 @@
       replayTutorial: '튜토리얼 다시 보기', eventTitle: '한정 이벤트',
       slotName: '슬롯 추가', shuffleName: '셔플', pickupName: '되돌리기', vacuumName: '청소',
       buySlot: '슬롯 추가 구매', buyShuffle: '셔플 구매', buyPickup: '되돌리기 구매', buyVacuum: '청소 구매',
-      watchAd: '광고 보고 무료로 받기', shopLine: '슬롯 추가 {slot} · 셔플 {shuffle} · 되돌리기 {pickup} · 청소 {vacuum}',
+      watchAd: '광고 보고 무료로 받기', shopLine: '슬롯 추가 {slot} 코인 · 셔플 {shuffle} 코인 · 되돌리기 {pickup} 코인 · 청소 {vacuum} 코인',
       stage1: '셰프 모자', stage2: '딸기 앞치마', stage3: '치즈 간판', stage4: '화단', stage5: '디저트 창', stage6: '지붕 조명',
       simBuy: '모의 구매', simNote: '테스트/모의 구매이며 실제로 결제되지 않습니다. 출시 때 스토어 인앱 결제로 연결할 수 있어요.', simDone: '모의 구매 완료',
       packAds: '강제 광고 영구 제거', packAdsDesc: '$2.99 · 하단 배너와 강제 광고를 끕니다. 선택 보상 광고는 남습니다.',
@@ -399,7 +399,7 @@
     for (var day = 1; day <= 7; day++) {
       var claimed = day <= claimedThrough;
       var today = day === todayDay;
-      var prize = day === 7 ? '🎁 +' + rewards[day - 1] : '+' + rewards[day - 1];
+      var prize = (day === 7 ? '🎁 +' : '+') + rewards[day - 1] + ' ' + t('coins');
       days +=
         '<button type="button" class="ham-cheese-day' + (day === 7 ? ' is-jackpot' : '') + (claimed ? ' is-done' : '') + (today ? ' is-today' : '') + '" data-day="' + day + '">' +
           '<div class="ham-cheese-card">' +
@@ -415,7 +415,7 @@
       var value = Math.min(task.value, task.goal);
       var pct = task.goal ? Math.round(value / task.goal * 100) : 0;
       return '<div class="ham-task-card' + (task.claimed ? ' is-claimed' : '') + '">' +
-        '<div class="ham-task-top"><b>' + taskLabel(task) + '</b><em>+' + (task.reward || 0) + '</em></div>' +
+        '<div class="ham-task-top"><b>' + taskLabel(task) + '</b><em>+' + (task.reward || 0) + ' ' + t('coins') + '</em></div>' +
         '<div class="ham-task-track"><i style="width:' + pct + '%"></i><span>' + value + '/' + task.goal + '</span></div>' +
       '</div>';
     }).join('');
@@ -633,7 +633,7 @@
       packCard('big', t('packBig'), t('packBigDesc'), false) +
       '<p>' + t('shopLine', { slot: prices.hamsterSlot || 50, shuffle: prices.hamsterShuffle || 40, pickup: prices.hamsterReturn || 30, vacuum: prices.hamsterVacuum || 60 }) + '</p>';
     modal(t('shopTitle'), html, [
-      { label: t('free') + ' 20', onClick: function () {
+      { label: t('free') + ' +20 ' + t('coins'), onClick: function () {
         if (lobby.freeGiftDay === todayKey()) { modal(t('shopTitle'), '<p>' + t('giftDone') + '</p>'); return; }
         lobby.freeGiftDay = todayKey();
         write(lobby);
@@ -760,7 +760,7 @@
       return;
     }
     if (id === 'bundle') {
-      modal(t('bundleTitle'), '<p>NT$30 · ' + t('free') + '</p>', [
+      modal(t('bundleTitle'), '<p>NT$30 · ' + t('free') + '</p><p>+15 ' + t('coins') + '</p>', [
         { label: t('free'), primary: true, onClick: function () {
           if (lobby.bundleDay === todayKey()) { modal(t('bundleTitle'), '<p>' + t('giftDone') + '</p>'); return; }
           lobby.bundleDay = todayKey();
@@ -778,7 +778,7 @@
       return;
     }
     if (id === 'picnic') {
-      modal(t('picnicTitle'), '<p>' + Math.min(5, lobby.picnic) + '/5</p>', [
+      modal(t('picnicTitle'), '<p>' + Math.min(5, lobby.picnic) + '/5</p><p>+25 ' + t('coins') + '</p>', [
         { label: t('claim'), primary: true, onClick: function () {
           if (lobby.picnic >= 5 && !lobby.picnicClaimed) {
             lobby.picnicClaimed = true;
@@ -793,7 +793,7 @@
     }
     if (id === 'race') {
       var racers = [['You', lobby.race], ['Mochi', 2], ['Butter', 1], ['Nori', 3], ['Puff', 0]].sort(function (a, b) { return b[1] - a[1]; });
-      modal(t('raceTitle'), racers.map(function (row, i) { return '<p>' + (i + 1) + '. ' + row[0] + ' · ' + row[1] + '</p>'; }).join(''), [
+      modal(t('raceTitle'), racers.map(function (row, i) { return '<p>' + (i + 1) + '. ' + row[0] + ' · ' + row[1] + '</p>'; }).join('') + '<p>+40 ' + t('coins') + '</p>', [
         { label: t('claim'), primary: true, onClick: function () {
           if (!lobby.raceClaimed && lobby.race >= 3) {
             lobby.raceClaimed = true;
@@ -813,7 +813,7 @@
       return;
     }
     if (id === 'pass') {
-      modal(t('passTitle'), '<p>' + lobby.pass + '/10</p>', [
+      modal(t('passTitle'), '<p>' + lobby.pass + '/10</p><p>+12 ' + t('coins') + '</p>', [
         { label: t('claim'), primary: true, onClick: function () {
           if (lobby.pass >= 1 && !lobby.passClaimed.free) {
             lobby.passClaimed.free = true;

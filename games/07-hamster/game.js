@@ -7,7 +7,13 @@
   var Logic = window.HamsterLogic;
   var LEVELS = window.HamsterLevels;
   var I18n = window.I18n;
-  function t(key, vars) { return I18n ? I18n.t(key, vars) : key; }
+  function t(key, vars) {
+    // 關卡標示所有語言一律寫成 Level N（比照 Colony Flow!）。
+    if (key === 'levelPill') return 'Level ' + (vars && vars.n != null ? vars.n : '');
+    var text = I18n ? I18n.t(key, vars) : key;
+    // 倉鼠美食家的貨幣一律叫「金幣」。
+    return String(text).replace(/星幣/g, '金幣').replace(/星币/g, '金币');
+  }
   function foodName(name) { return I18n ? I18n.food(name) : name; }
   var COLORS = {
     1: { name: '甜橙', hex: '#FF7B1A' },
@@ -33,9 +39,19 @@
         boostStarterV2: !!save.boostStarterV2,
         unlockSeen: save.unlockSeen || {},
         mechSeen: save.mechSeen || {},
-        streakBoostAt: save.streakBoostAt || 0
+        streakBoostAt: save.streakBoostAt || 0,
+        boostTut: save.boostTut || {}
       }));
     } catch (e) {}
+  }
+  function normalizeBoostInv(inv) {
+    var src = inv && typeof inv === 'object' ? inv : {};
+    var out = {};
+    ['slot', 'shuffle', 'ret', 'vac'].forEach(function (id) {
+      var n = Number(src[id]);
+      out[id] = isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    });
+    return out;
   }
   function hydrateSave() {
     var meta = readMeta();
@@ -53,7 +69,8 @@
     } else {
       save.boostStarterV2 = true;
     }
-    save.boostInv = cur;
+    save.boostInv = normalizeBoostInv(cur);
+    save.boostTut = meta.boostTut && typeof meta.boostTut === 'object' ? meta.boostTut : {};
     save.unlockSeen = meta.unlockSeen || {};
     save.mechSeen = meta.mechSeen || {};
     save.streakBoostAt = meta.streakBoostAt || 0;
@@ -84,6 +101,7 @@
   var reserved = null;
   var flights = [];
   var slotFlying = [];
+  var MAX_STREAM = 5; // 每個暫存箱最多同時 5 隻倉鼠在路上
   var slotSpawnAt = [];
   var flightSeq = 0;
   var carryActive = false;
@@ -155,6 +173,7 @@
       '</div>';
     mountBanner();
     document.getElementById('ham-pause').addEventListener('click', openPause);
+    document.getElementById('ham-board').addEventListener('click', onBoardTap);
     document.getElementById('ham-speed').addEventListener('click', function () {
       speed = speed === 1 ? 2 : 1;
       try { localStorage.setItem(SPEED_KEY, String(speed)); } catch (e) {}
@@ -301,6 +320,7 @@
     host.hidden = true;
     host.classList.remove('is-win');
     hideCheerMascot();
+    if (playMounted && state) maybeTutorial();
   }
   function modal(title, html, actions) {
     var host = document.getElementById('ham-modal');
@@ -417,6 +437,61 @@
   function toneFill(hex) {
     return 'linear-gradient(180deg, ' + shade(hex, 58) + ' 0%, ' + shade(hex, 18) + ' 34%, ' + hex + ' 62%, ' + shade(hex, -46) + ' 100%)';
   }
+  // ===== 可愛裝飾：只改外觀，不改格子顏色，所以難度曲線完全不變 =====
+  var decoCache = {};
+  function decoPlan(lv) {
+    if (decoCache[lv.id]) return decoCache[lv.id];
+    var g = lv.grid;
+    var h = g.length;
+    var w = g[0].length;
+    var plan = {};
+    function bg(v) { return v === 7 || v === 9; }
+    // 食物範圍
+    var minR = h, maxR = 0, minC = w, maxC = 0, sr = 0, sc = 0, n = 0;
+    for (var r = 0; r < h; r++) for (var c = 0; c < w; c++) {
+      var v = g[r][c];
+      if (bg(v) || v === 8) continue;
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+      if (c < minC) minC = c;
+      if (c > maxC) maxC = c;
+      sr += r; sc += c; n += 1;
+    }
+    if (n) {
+      var fh = maxR - minR + 1;
+      var fw = maxC - minC + 1;
+      var eyeR = Math.round(minR + fh * 0.52);
+      var gap = Math.max(1, Math.round(fw * 0.17));
+      var midC = Math.round((minC + maxC) / 2);
+      var spots = [[eyeR, midC - gap, 'eye'], [eyeR, midC + gap, 'eye'], [eyeR + 1, midC - gap - 1, 'cheek'], [eyeR + 1, midC + gap + 1, 'cheek']];
+      spots.forEach(function (sp) {
+        var rr = sp[0], cc = sp[1];
+        if (rr < 0 || cc < 0 || rr >= h || cc >= w) return;
+        if (bg(g[rr][cc]) || g[rr][cc] === 8) return;
+        plan[rr + ',' + cc] = sp[2];
+      });
+      // 眼睛如果落在深色輪廓上就往內找
+    }
+    decoCache[lv.id] = plan;
+    return plan;
+  }
+  function decorateCell(el, plan, r, c, v) {
+    var kind = plan[r + ',' + c];
+    if (kind) {
+      el.classList.add('has-face', 'face-' + kind);
+      return;
+    }
+    if (v === 7) {
+      var m = (r * 7 + c * 3) % 11;
+      if (m === 0) el.classList.add('deco-star');
+      else if (m === 5 && (r + c) % 2 === 0) el.classList.add('deco-dot');
+      else if ((r + c) % 4 === 0) el.classList.add('deco-soft');
+    } else if (v !== 8 && v !== 9) {
+      var k = (r * 5 + c * 11) % 13;
+      if (k === 0) el.classList.add('deco-sprinkle');
+      else if (k === 6) el.classList.add('deco-shine');
+    }
+  }
   function paintTone(el, cell, palette) {
     if (!cell || !palette || !palette[cell]) return;
     var hex = softenHex(palette[cell]);
@@ -488,8 +563,8 @@
     prevGrid = null;
     busyAnim = false;
     rushing = false;
-    tutorialTaps = 0;
-    tutorialSkipped = false;
+    resetFtueForLoad();
+    pendingBoost = null;
     stopCarry();
     save.current = levelById(index + 1).id;
     Progress.save('hamster', save);
@@ -538,7 +613,8 @@
     document.title = t('hamsterTitle');
     if (!document.getElementById('ham-demo-ad') && !noAdsOn()) renderDemoBanner();
     var board = document.getElementById('ham-board');
-    board.className = 'ham-board' + (lv.grid[0].length >= 9 ? ' is-wide' : '') + (lv.grid[0].length >= 22 ? ' is-dense' : '');
+    board.className = 'ham-board' + (lv.grid[0].length >= 22 ? ' is-dense' : '') + (vacPicking ? ' is-vac-pick' : '');
+    var deco = decoPlan(lv);
     board.style.gridTemplateColumns = 'repeat(' + state.grid[0].length + ', 1fr)';
     board.innerHTML = '';
     state.grid.forEach(function (row, r) {
@@ -550,6 +626,7 @@
         if (cell) el.setAttribute('data-c', String(cell));
         else el.setAttribute('data-c', String(ghost));
         paintTone(el, cell || ghost, lv.palette);
+        if (cell) decorateCell(el, deco, r, c, lv.grid[r][c]);
         if (cell && reserved && reserved[r] && reserved[r][c]) el.classList.add('is-reserved');
         if (!cell && was && !carryActive) {
           el.classList.remove('is-gone');
@@ -593,10 +670,14 @@
     cols.innerHTML = '';
     state.columns.forEach(function (col, index) {
       var wrap = document.createElement('div');
-      wrap.className = 'ham-col';
+      wrap.className = 'ham-col' + (col.length ? '' : ' is-gone');
+      wrap.setAttribute('data-col', String(index));
       if (!col.length) {
-        wrap.innerHTML = '<div class="ham-box is-empty">' + t('emptyCol') + '</div>';
+        // 空掉的欄整欄收起來，剩下的欄自動置中（4 → 3 → 2 → 1），DOM 仍保留原本的欄索引。
+        wrap.innerHTML = '';
+        wrap.setAttribute('aria-hidden', 'true');
       } else {
+        wrap.removeAttribute('aria-hidden');
         var show = Math.min(col.length, 3);
         for (var n = 0; n < show; n++) {
           var box = col[n];
@@ -630,13 +711,41 @@
     paintBoost();
     maybeTutorial();
   }
+  // ===== 強制聚光燈教學（FTUE）=====
+  // ftue.kind: 'lv1' | 'shuffle' | 'ret' | 'vac'；ftue.step: 1..3（只有第 1 關有 3 步）
+  var ftue = null;
+  var ftuePause = false;
+  var ftueTimer = null;
+  var ftueTarget = null;
+  function modalOpen() {
+    var m = document.getElementById('ham-modal');
+    return !!(m && !m.hidden);
+  }
+  function lv1TutorialWanted() {
+    return playMounted && !!state && level().id === 1 && !(save.done && save.done[1]) && !tutorialSkipped;
+  }
+  function boostTutDone(id) {
+    save.boostTut = save.boostTut || {};
+    return !!save.boostTut[id];
+  }
+  function markBoostTut(id) {
+    save.boostTut = save.boostTut || {};
+    save.boostTut[id] = true;
+    Progress.save('hamster', save);
+    writeMeta();
+  }
   function tutorialOn() {
-    return playMounted && level().id === 1 && !(save.done && save.done[1]) && !tutorialSkipped && tutorialTaps < 3;
+    return !!ftue;
   }
   function finishTutorial() {
     tutorialSkipped = true;
     save.tutorialDone = true;
     save.tutorialStep = 4;
+    if (ftue && ftue.kind !== 'lv1') markBoostTut(ftue.boost);
+    if (!ftue || ftue.kind === 'lv1') markBoostTut('slot');
+    ftue = null;
+    ftuePause = false;
+    clearTimeout(ftueTimer);
     Progress.save('hamster', save);
     writeMeta();
     hideTutorial();
@@ -646,71 +755,222 @@
     if (host) {
       host.hidden = true;
       host.innerHTML = '';
+      host.classList.remove('is-watch');
     }
-    document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+    ftueTarget = null;
+    document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide, .ham-board.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
   }
   function handSvg() {
     return '<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M18 22V10.5c0-2.4 1.8-4.2 4-4.2s4 1.8 4 4.2V22" fill="#ffe7c8" stroke="#c9843a" stroke-width="2" stroke-linecap="round"/><path d="M14.5 24.5c0-2.2 1.7-4 3.8-4s3.8 1.8 3.8 4v7.2" fill="#ffe7c8" stroke="#c9843a" stroke-width="2"/><path d="M22.2 25.2c0-2.1 1.6-3.8 3.6-3.8s3.6 1.7 3.6 3.8v6.4" fill="#ffe7c8" stroke="#c9843a" stroke-width="2"/><path d="M29.4 27c0-1.9 1.5-3.4 3.3-3.4 1.9 0 3.3 1.5 3.3 3.4v8.2c0 6.2-4.6 10.3-11.2 10.3S13.6 41.4 13.6 35.2v-6.4c0-2 1.5-3.6 3.4-3.6" fill="#ffd7a8" stroke="#c9843a" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="8.2" r="2.1" fill="#fff6e4"/></svg>';
   }
+  function resetFtueForLoad() {
+    tutorialTaps = 0;
+    tutorialSkipped = false;
+    ftue = null;
+    ftuePause = false;
+    clearTimeout(ftueTimer);
+    exitVacPick(false);
+  }
+  function pickProgressiveFtue() {
+    var id = level().id;
+    if (id === 1 || won || lost) return null;
+    if (id === 2 && boostCount('shuffle') > 0 && !boostTutDone('shuffle')) return { kind: 'shuffle', boost: 'shuffle', step: 1 };
+    if (id === 3 && boostCount('ret') > 0 && !boostTutDone('ret') && state.slots.some(function (slot) { return !!slot; })) return { kind: 'ret', boost: 'ret', step: 1 };
+    if (id === 4 && boostCount('vac') > 0 && !boostTutDone('vac')) return { kind: 'vac', boost: 'vac', step: 1 };
+    return null;
+  }
+  function ftueBoxTarget() {
+    var host = document.getElementById('ham-cols');
+    if (!host) return null;
+    var fallback = null;
+    for (var i = 0; i < state.columns.length; i++) {
+      var col = state.columns[i];
+      if (!col.length) continue;
+      var wrap = host.querySelector('.ham-col[data-col="' + i + '"]');
+      var btn = wrap && wrap.children[0];
+      if (!btn || !btn.classList || !btn.classList.contains('ham-box')) continue;
+      if (!fallback) fallback = btn;
+      if (!btn.classList.contains('is-ready')) continue;
+      if (Logic.linkNeed(state, i) > 1) continue;
+      if (Logic.columnLocked(state, i) || col[0].count > 0) continue;
+      return btn;
+    }
+    return fallback;
+  }
   function maybeTutorial() {
     var host = document.getElementById('ham-coach');
-    if (!host) return;
-    if (!tutorialOn()) {
-      hideTutorial();
-      return;
+    if (!host || !playMounted || !state) return;
+    if (won || lost) { ftue = null; hideTutorial(); return; }
+    if (lv1TutorialWanted()) {
+      if (!ftue || ftue.kind !== 'lv1') ftue = { kind: 'lv1', boost: 'slot', step: 1 };
+      ftue.step = tutorialTaps >= 2 ? 3 : tutorialTaps >= 1 ? 2 : 1;
+      if (ftue.step === 3 && (boostCount('slot') <= 0 || state.slotCap >= 6)) {
+        // 沒有 +1 槽可用或已經是 6 格：不要卡住玩家，直接結束教學。
+        finishTutorial();
+        return;
+      }
+    } else {
+      if (ftue && ftue.kind === 'lv1') ftue = null;
+      if (ftue && ftue.kind !== 'lv1' && (level().id !== ftue.level || boostTutDone(ftue.boost))) ftue = null;
+      if (!ftue && !carryActive && !modalOpen()) {
+        var next = pickProgressiveFtue();
+        if (next) { next.level = level().id; ftue = next; }
+      }
+      if (ftue && ftue.kind === 'vac' && vacPicking) {
+        // 已進入選色模式：放開盤面讓玩家點顏色，只保留跳過鈕與提示。
+      }
     }
-    var step = tutorialTaps >= 2 ? 3 : tutorialTaps >= 1 ? 2 : 1;
-    save.tutorialStep = step;
+    if (!ftue) { hideTutorial(); return; }
+    if (modalOpen()) { hideTutorial(); return; }
+    if (ftue.kind !== 'lv1' && carryActive && !ftuePause) { hideTutorial(); return; }
+    save.tutorialStep = ftue.step;
     host.hidden = false;
-    var msg = step === 1 ? t('tutorialTap') : step === 2 ? t('tutorialSlots') : t('tutorialBoost');
-    host.innerHTML = '<div class="ham-coach-card"><p>' + msg + '</p><button type="button" class="ham-skip-tutor" id="ham-skip-tutor">' + t('skipTutorial') + '</button></div><i class="ham-hand" aria-hidden="true">' + handSvg() + '</i>';
+    var msg;
+    if (ftue.kind === 'lv1') msg = ftue.step === 1 ? t('tutorialTap') : ftue.step === 2 ? t('tutorialSlots') : t('tutorialBoost');
+    else if (ftue.kind === 'shuffle') msg = t('tutShuffle');
+    else if (ftue.kind === 'ret') msg = t('tutReturn');
+    else msg = vacPicking ? t('tutVacPick') : t('tutVacuum');
+    var watch = ftuePause;
+    host.classList.toggle('is-watch', watch);
+    var pickFree = ftue.kind === 'vac' && vacPicking;
+    host.innerHTML =
+      (watch || pickFree
+        ? '<div class="ham-ftue-block" data-block="all"></div>'
+        : '<div class="ham-ftue-scrim" data-block="top"></div><div class="ham-ftue-scrim" data-block="bottom"></div><div class="ham-ftue-scrim" data-block="left"></div><div class="ham-ftue-scrim" data-block="right"></div><div class="ham-ftue-ring" aria-hidden="true"></div>') +
+      '<div class="ham-coach-card"><p>' + msg + '</p></div>' +
+      '<button type="button" class="ham-skip-tutor" id="ham-skip-tutor">' + t('skipTutorial') + '</button>' +
+      (watch || pickFree ? '' : '<i class="ham-hand" aria-hidden="true">' + handSvg() + '</i>');
+    host.setAttribute('data-ftue', ftue.kind + '-' + ftue.step + (watch ? '-watch' : ''));
     var skip = document.getElementById('ham-skip-tutor');
     if (skip) skip.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
       finishTutorial();
     });
+    if (watch) {
+      document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+      ftueTarget = null;
+      return;
+    }
     requestAnimationFrame(placeTutorialHand);
   }
   function placeTutorialHand() {
     var host = document.getElementById('ham-coach');
-    if (!host || host.hidden || !tutorialOn()) return;
-    document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+    if (!host || host.hidden || !ftue || ftuePause) return;
+    document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide, .ham-board.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+    var target = null;
+    var boostId = null;
+    if (ftue.kind === 'lv1' && ftue.step < 3) target = ftueBoxTarget();
+    else if (ftue.kind === 'vac' && vacPicking) target = document.getElementById('ham-board');
+    else {
+      boostId = ftue.kind === 'lv1' ? 'slot' : ftue.boost;
+      target = document.querySelector('.ham-boost-btn[data-boost="' + boostId + '"]');
+    }
+    ftueTarget = target;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var scrims = host.querySelectorAll('.ham-ftue-scrim');
+    var ring = host.querySelector('.ham-ftue-ring');
     var hand = host.querySelector('.ham-hand');
     var card = host.querySelector('.ham-coach-card');
-    if (tutorialTaps >= 2) {
-      var targetBoost = document.querySelector('.ham-boost-btn[data-boost="slot"]:not(:disabled)') || document.querySelector('.ham-boost-btn[data-boost="shuffle"]');
-      var dock = document.querySelector('.ham-dock');
-      if (card && dock) {
-        var dockBox = dock.getBoundingClientRect();
-        card.style.bottom = 'auto';
-        card.style.top = Math.max(8, dockBox.top - card.offsetHeight - 36) + 'px';
-      }
-      if (targetBoost && hand) {
-        var bb = targetBoost.getBoundingClientRect();
-        hand.hidden = false;
-        hand.style.left = (bb.left + bb.width / 2 - 12) + 'px';
-        hand.style.top = (bb.top - 22) + 'px';
-        targetBoost.classList.add('is-guide');
-      }
+    if (!target) {
+      // 找不到目標時不要把玩家鎖死。
+      scrims.forEach(function (s) { s.style.display = 'none'; });
+      if (ring) ring.hidden = true;
+      if (hand) hand.hidden = true;
       return;
     }
-    var ready = document.querySelectorAll('.ham-box.is-front.is-ready');
-    var live = ready[0] || document.querySelector('.ham-box.is-front');
-    var slots = document.getElementById('ham-slots');
-    if (card && slots) {
-      var slotBox = slots.getBoundingClientRect();
-      card.style.bottom = 'auto';
-      card.style.top = Math.max(8, slotBox.top - card.offsetHeight - 6) + 'px';
+    var r = target.getBoundingClientRect();
+    var pad = target.id === 'ham-board' ? 2 : 7;
+    var x0 = Math.max(0, r.left - pad);
+    var y0 = Math.max(0, r.top - pad);
+    var x1 = Math.min(vw, r.right + pad);
+    var y1 = Math.min(vh, r.bottom + pad);
+    scrims.forEach(function (s) {
+      var side = s.getAttribute('data-block');
+      s.style.display = 'block';
+      if (side === 'top') { s.style.left = '0px'; s.style.top = '0px'; s.style.width = vw + 'px'; s.style.height = y0 + 'px'; }
+      if (side === 'bottom') { s.style.left = '0px'; s.style.top = y1 + 'px'; s.style.width = vw + 'px'; s.style.height = Math.max(0, vh - y1) + 'px'; }
+      if (side === 'left') { s.style.left = '0px'; s.style.top = y0 + 'px'; s.style.width = x0 + 'px'; s.style.height = (y1 - y0) + 'px'; }
+      if (side === 'right') { s.style.left = x1 + 'px'; s.style.top = y0 + 'px'; s.style.width = Math.max(0, vw - x1) + 'px'; s.style.height = (y1 - y0) + 'px'; }
+    });
+    if (ring) {
+      ring.hidden = false;
+      ring.style.left = x0 + 'px';
+      ring.style.top = y0 + 'px';
+      ring.style.width = (x1 - x0) + 'px';
+      ring.style.height = (y1 - y0) + 'px';
     }
-    if (live && hand) {
-      var box = live.getBoundingClientRect();
-      hand.hidden = false;
-      hand.style.left = (box.left + box.width / 2 - 8) + 'px';
-      hand.style.top = (box.top + box.height - 6) + 'px';
-      live.classList.add('is-guide');
+    if (target.classList.contains('ham-box') || target.classList.contains('ham-boost-btn') || target.id === 'ham-board') target.classList.add('is-guide');
+    var pickFree = ftue.kind === 'vac' && vacPicking;
+    if (pickFree) {
+      scrims.forEach(function (s) { s.style.display = 'none'; });
+    }
+    if (hand) {
+      if (pickFree) hand.hidden = true;
+      else {
+        hand.hidden = false;
+        hand.classList.remove('is-above');
+        var hx = (x0 + x1) / 2 - 14;
+        var hy = y1 - 6;
+        var ad = document.getElementById('ad-game');
+        var floor = vh - 4;
+        if (ad && !ad.hidden && ad.getBoundingClientRect().height > 0) floor = Math.min(floor, ad.getBoundingClientRect().top - 2);
+        if (boostId || hy + 44 > floor) { hy = y0 - 42; hand.classList.add('is-above'); hx = (x0 + x1) / 2 - 2; }
+        hand.style.left = Math.max(4, Math.min(vw - 40, hx)) + 'px';
+        hand.style.top = hy + 'px';
+      }
+    }
+    if (card) {
+      card.style.left = '12px';
+      card.style.right = '12px';
+      card.style.bottom = 'auto';
+      var ch = card.offsetHeight || 48;
+      var top;
+      var slots = document.getElementById('ham-slots');
+      if (boostId) {
+        // 道具在底部：提示放在暫存槽上方，避免蓋住道具或手指。
+        var anchor = slots ? slots.getBoundingClientRect().top : y0;
+        top = anchor - ch - 10;
+      } else if (target.id === 'ham-board') {
+        top = y1 + 8;
+      } else {
+        var slotsTop = slots ? slots.getBoundingClientRect().top : y0;
+        top = slotsTop - ch - 10;
+        if (top + ch > y0 - 4) top = y0 - ch - 12;
+      }
+      top = Math.max(58, Math.min(vh - ch - 8, top));
+      card.style.top = top + 'px';
     }
   }
+  function beginFtueWatch(ms) {
+    ftuePause = true;
+    clearTimeout(ftueTimer);
+    maybeTutorial();
+    ftueTimer = setTimeout(function () {
+      ftuePause = false;
+      maybeTutorial();
+    }, ms);
+  }
+  function noteFtueBoost(id) {
+    if (!ftue) return;
+    if (ftue.kind === 'lv1' && ftue.step === 3 && id === 'slot') {
+      ftue = null;
+      tutorialSkipped = true;
+      save.tutorialDone = true;
+      save.tutorialStep = 4;
+      markBoostTut('slot');
+      hideTutorial();
+      setTimeout(function () { toast(t('tutSlotDone')); }, 250);
+      return;
+    }
+    if (ftue.kind !== 'lv1' && ftue.boost === id) {
+      markBoostTut(id);
+      ftue = null;
+      hideTutorial();
+    }
+  }
+  window.addEventListener('resize', function () { if (ftue) placeTutorialHand(); });
   var unlockAt = { slot: 1, shuffle: 1, ret: 1, vac: 1 };
   var boostFile = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' };
   function boostOpen() { return true; }
@@ -734,11 +994,8 @@
       boostInv()[id] -= 1;
       Progress.save('hamster', save);
       writeMeta();
-      if (tutorialOn() && tutorialTaps >= 2) {
-        tutorialTaps = 3;
-        hideTutorial();
-      }
       done();
+      noteFtueBoost(id);
       return;
     }
     openBoostBuy(id, cost, placement, done);
@@ -775,10 +1032,9 @@
     items.forEach(function (item) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'ham-boost-btn';
+      btn.className = 'ham-boost-btn' + (item.id === 'vac' && vacPicking ? ' is-picking' : '');
       btn.setAttribute('data-boost', item.id);
-      btn.disabled = item.id === 'slot' && state.slotCap >= 6;
-      btn.innerHTML = '<img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>' + (item.id === 'slot' && state.slotCap >= 6 ? '✓' : badge(item.id)) + '</b>';
+      btn.innerHTML = '<img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>' + badge(item.id) + '</b>';
       btn.setAttribute('aria-label', item.label + '。' + item.desc);
       btn.title = item.desc;
       btn.addEventListener('click', item.run);
@@ -786,15 +1042,39 @@
     });
   }
   function maybeUnlockTeach() {}
+  // 搬運中點道具：先記下，搬完立刻使用，並馬上給提示，不會沒反應。
+  var pendingBoost = null;
+  function deferBoost(id) {
+    if (!carryActive) return false;
+    // +1 槽與洗牌不影響正在路上的倉鼠，搬運中點了就立刻生效，不會像沒反應。
+    if (id === 'slot' || id === 'shuffle') return false;
+    pendingBoost = id;
+    toast(t('boostWait'));
+    return true;
+  }
+  function runPendingBoost() {
+    var id = pendingBoost;
+    pendingBoost = null;
+    if (!id || won || lost) return;
+    if (id === 'slot') useSlot();
+    else if (id === 'shuffle') useShuffle();
+    else if (id === 'ret') useReturn();
+    else if (id === 'vac') useVacuum();
+  }
   function useSlot() {
-    if (carryActive) return;
-    if (state.slotCap >= 6) return;
+    if (won) return;
+    if (deferBoost('slot')) return;
+    if (vacPicking) exitVacPick(true);
+    if (state.slotCap >= 6) { toast(t('slotAlready')); return; }
     spendBoost('slot', price().hamsterSlot, 'hamster-slot', function () {
       if (Logic.addSlot(state)) { usedBoost = true; lost = false; render(); toast(t('extraSlot')); }
     });
   }
   function useShuffle() {
-    if (carryActive) return;
+    if (won || lost) return;
+    if (deferBoost('shuffle')) return;
+    if (vacPicking) exitVacPick(true);
+    if (!state.columns.some(function (col) { return col.length > 1; })) { toast(t('nothingToShuffle')); return; }
     spendBoost('shuffle', price().hamsterShuffle, 'hamster-shuffle', function () {
       Logic.shuffleColumns(state, Math.random);
       Logic.revealTops(state.columns);
@@ -803,33 +1083,156 @@
       toast(t('shuffled'));
     });
   }
+  function returnTargetCol() {
+    for (var i = 0; i < state.columns.length; i++) if (!state.columns[i].length) return i;
+    return 0;
+  }
   function useReturn() {
-    if (carryActive) return;
+    if (won) return;
+    if (deferBoost('ret')) return;
+    if (vacPicking) exitVacPick(true);
     if (!state.slots.some(function (slot) { return !!slot; })) { toast(t('noSlotBox')); return; }
     spendBoost('ret', price().hamsterReturn, 'hamster-return', function () {
       var found = -1;
       state.slots.forEach(function (slot, i) { if (slot && found < 0) found = i; });
-      Logic.returnSlot(state, found, 0);
+      Logic.returnSlot(state, found, returnTargetCol());
       usedBoost = true;
       lost = false;
       render();
       toast(t('returned'));
     });
   }
-  function useVacuum() {
-    if (carryActive) return;
-    spendBoost('vac', price().hamsterVacuum, 'hamster-vacuum', function () {
-      var color = 0;
-      state.grid.forEach(function (row) { row.forEach(function (cell) { if (cell && !color) color = cell; }); });
-      if (!color) return;
-      Logic.vacuum(state, color);
-      usedBoost = true;
-      if (Logic.countCells(state.grid) === 0) { won = true; render(); showWin(); return; }
-      lost = Logic.clogged(state);
-      render();
-      if (lost) showLose();
-      else toast(t('vacuumed'));
+  // ===== 大口吸：先進入選色模式，玩家點盤面上的顏色才會消除 =====
+  var vacPicking = false;
+  var vacPaid = false;
+  function vacBanner() {
+    var el = document.getElementById('ham-vac-pick');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ham-vac-pick';
+      el.className = 'ham-vac-pick';
+      el.hidden = true;
+      var appEl = document.querySelector('.ham-app');
+      (appEl || document.body).appendChild(el);
+    }
+    return el;
+  }
+  function paintVacBanner() {
+    var el = vacBanner();
+    if (!vacPicking) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<span>' + t('vacPickHint') + '</span><button type="button" class="ham-vac-cancel" id="ham-vac-cancel">' + t('cancel') + '</button>';
+    var cancel = document.getElementById('ham-vac-cancel');
+    cancel.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      exitVacPick(true);
+      maybeTutorial();
+      toast(t('vacCancelled'));
     });
+    var board = document.getElementById('ham-board');
+    var app = document.querySelector('.ham-app');
+    if (board && app) {
+      var br = board.getBoundingClientRect();
+      var ar = app.getBoundingClientRect();
+      el.style.top = Math.max(4, br.top - ar.top + 6) + 'px';
+    }
+  }
+  function enterVacPick(paid) {
+    vacPicking = true;
+    vacPaid = !!paid;
+    var board = document.getElementById('ham-board');
+    if (board) board.classList.add('is-vac-pick');
+    paintVacBanner();
+    paintBoost();
+    maybeTutorial();
+  }
+  function exitVacPick(refund) {
+    if (!vacPicking) return;
+    vacPicking = false;
+    if (refund && vacPaid) {
+      vacPaid = false;
+      grantBoost('vac', 1);
+    }
+    vacPaid = false;
+    var board = document.getElementById('ham-board');
+    if (board) board.classList.remove('is-vac-pick');
+    paintVacBanner();
+    if (state) paintBoost();
+  }
+  function useVacuum() {
+    if (won || lost) return;
+    if (deferBoost('vac')) return;
+    if (vacPicking) {
+      exitVacPick(true);
+      maybeTutorial();
+      toast(t('vacCancelled'));
+      return;
+    }
+    if (Logic.countCells(state.grid) === 0) { toast(t('vacuumed')); return; }
+    if (boostCount('vac') > 0) { enterVacPick(false); return; }
+    openBoostBuy('vac', price().hamsterVacuum, 'hamster-vacuum', function () { enterVacPick(true); });
+  }
+  function applyVacuumColor(color) {
+    if (!vacPicking || !color) return;
+    var paid = vacPaid;
+    vacPaid = false;
+    vacPicking = false;
+    var board = document.getElementById('ham-board');
+    if (board) board.classList.remove('is-vac-pick');
+    paintVacBanner();
+    if (!paid) {
+      if (boostCount('vac') <= 0) { paintBoost(); return; }
+      boostInv().vac -= 1;
+      Progress.save('hamster', save);
+      writeMeta();
+    }
+    Logic.vacuum(state, color);
+    usedBoost = true;
+    noteFtueBoost('vac');
+    if (Logic.countCells(state.grid) === 0) { won = true; render(); showWin(); return; }
+    lost = Logic.clogged(state);
+    render();
+    if (lost) showLose();
+    else toast(t('vacuumed'));
+  }
+  function onBoardTap(e) {
+    if (!vacPicking || !state) return;
+    var board = document.getElementById('ham-board');
+    var rect = board.getBoundingClientRect();
+    var cols = state.grid[0].length;
+    var rows = state.grid.length;
+    var cs = getComputedStyle(board);
+    var padL = parseFloat(cs.paddingLeft) || 0;
+    var padT = parseFloat(cs.paddingTop) || 0;
+    var innerW = rect.width - padL - (parseFloat(cs.paddingRight) || 0);
+    var innerH = rect.height - padT - (parseFloat(cs.paddingBottom) || 0);
+    var x = e.clientX - rect.left - padL;
+    var y = e.clientY - rect.top - padT;
+    var c = Math.floor(x / (innerW / cols));
+    var r = Math.floor(y / (innerH / rows));
+    if (r < 0 || c < 0 || r >= rows || c >= cols) return;
+    var color = state.grid[r][c];
+    if (!color) {
+      var best = null;
+      var bestD = 3.2;
+      for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) {
+        if (!state.grid[rr][cc]) continue;
+        var d = Math.abs(rr - r) + Math.abs(cc - c);
+        if (d < bestD) { bestD = d; best = state.grid[rr][cc]; }
+      }
+      color = best;
+    }
+    if (!color) { toast(t('vacPickMiss')); return; }
+    if (Logic.crateCovering && state.crates && state.crates.length) {
+      var anyOpen = false;
+      for (var r2 = 0; r2 < rows && !anyOpen; r2++) for (var c2 = 0; c2 < cols; c2++) {
+        if (state.grid[r2][c2] === color && !Logic.crateCovering(state.crates, r2, c2)) { anyOpen = true; break; }
+      }
+      if (!anyOpen) { toast(t('vacPickMiss')); return; }
+    }
+    e.preventDefault();
+    applyVacuumColor(color);
   }
   function speedScale() {
     if (rushing) return 3;
@@ -843,7 +1246,8 @@
     return beat;
   }
   function spawnGap() {
-    return Math.round(108 / speedScale());
+    // 同一格暫存箱每隔約 0.24 秒派出一隻同色倉鼠，排成單列連續搬運（2x 時減半）。
+    return Math.round(240 / speedScale());
   }
   function stopCarry() {
     carryActive = false;
@@ -994,8 +1398,9 @@
   }
   function tripMs(pts) {
     var dist = pathLength(pts);
-    var baseMs = Math.max(680, Math.min(1080, Math.round((dist / 175) * 1000)));
-    return Math.max(240, Math.round(baseMs / speedScale()));
+    // 走路速度約 215 px/s（1x），2x 加倍。
+    var baseMs = Math.max(360, Math.round((dist / 215) * 1000));
+    return Math.max(160, Math.round(baseMs / speedScale()));
   }
   function pointOn(pts, t) {
     if (!pts.length) return { x: 0, y: 0 };
@@ -1172,7 +1577,7 @@
   function canSpawn(index) {
     var slot = state.slots[index];
     if (!slot) return null;
-    if ((slotFlying[index] || 0) >= 1) return null;
+    if ((slotFlying[index] || 0) >= MAX_STREAM) return null;
     if (slot.n - (slotFlying[index] || 0) <= 0) return null;
     return Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
   }
@@ -1252,10 +1657,12 @@
     flights = [];
     var nest = document.getElementById('ham-nest');
     if (nest) nest.classList.remove('is-run');
-    if (Logic.countCells(state.grid) === 0) { won = true; render(); showWin(); return; }
+    if (Logic.countCells(state.grid) === 0) { pendingBoost = null; won = true; render(); showWin(); return; }
     lost = Logic.clogged(state);
     render();
-    if (tutorialOn()) maybeTutorial();
+    if (pendingBoost && !lost) { runPendingBoost(); return; }
+    pendingBoost = null;
+    maybeTutorial();
     if (lost) showLose();
   }
   function runCarry() {
@@ -1343,7 +1750,10 @@
       return;
     }
     clicks += 1;
-    if (tutorialOn()) tutorialTaps += 1;
+    if (ftue && ftue.kind === 'lv1' && tutorialTaps < 2) {
+      tutorialTaps += 1;
+      beginFtueWatch(tutorialTaps === 1 ? 900 : 750);
+    }
     if (window.Feel) Feel.tap();
     rushing = false;
     maybeRush();
