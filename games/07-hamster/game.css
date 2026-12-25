@@ -2022,3 +2022,222 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   cursor: pointer;
 }
 .ham-wg-reroll:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c54a8; }
+
+/* ===== v12: Non-blocking Booster Tip, Airy GO Mechanic Popup, Victory Fireworks, 3-Card Gacha, Embedded Crates & Diagonal Pipes ===== */
+.ham-gold-coin-svg {
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(146, 64, 14, 0.35));
+}
+#ham-coach.is-info-tip {
+  pointer-events: none;
+  background: transparent !important;
+}
+#ham-coach.is-info-tip .ham-coach-card.is-info-banner {
+  pointer-events: auto;
+  position: fixed;
+  left: 50%;
+  top: max(68px, calc(env(safe-area-inset-top, 0px) + 64px));
+  transform: translateX(-50%);
+  width: min(92vw, 440px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 12px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf5, #fef3c7);
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 10px 24px rgba(120, 53, 15, 0.24);
+  z-index: 40;
+}
+#ham-coach.is-info-tip .ham-coach-card.is-info-banner p {
+  margin: 0;
+  flex: 1;
+  font-size: clamp(14.5px, 3.6vw, 17px);
+  font-weight: 800;
+  line-height: 1.45;
+  color: #78350f;
+  text-align: left;
+}
+.ham-tip-dismiss {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: #fde68a;
+  color: #92400e;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ham-modal.is-mech .ham-pop {
+  width: min(92vw, 520px);
+  padding: clamp(26px, 5vw, 40px) clamp(22px, 5vw, 38px) clamp(24px, 4.5vw, 34px);
+  border-radius: 30px;
+  background: linear-gradient(180deg, #fffef9, #fff7e6);
+  border: 4px solid #ffffff;
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34);
+}
+.ham-modal.is-mech .ham-pop-ribbon,
+.ham-modal.is-mech .ham-pop-x { display: none !important; }
+.ham-modal.is-mech .ham-guide.is-airy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3vw, 24px);
+  text-align: center;
+  padding: 6px 4px 10px;
+}
+.ham-modal.is-mech .ham-guide.is-airy img {
+  width: clamp(88px, 18vw, 124px);
+  height: clamp(88px, 18vw, 124px);
+  border-radius: 50%;
+  border: 4px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(180, 83, 9, 0.22);
+  object-fit: cover;
+}
+.ham-modal.is-mech .ham-guide.is-airy p {
+  margin: 0;
+  font-size: clamp(19px, 3.8vw, 25px);
+  line-height: 1.62;
+  font-weight: 800;
+  color: #451a03;
+  letter-spacing: 0.01em;
+}
+.ham-modal.is-mech .ham-card-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(18px, 3.5vw, 28px);
+}
+.ham-modal.is-mech .ham-card-btn.is-go {
+  min-width: clamp(160px, 42vw, 220px);
+  padding: clamp(13px, 2.6vw, 17px) 36px;
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #5ef06d, #16a34a);
+  color: #ffffff;
+  box-shadow: 0 5px 0 #15803d, 0 10px 22px rgba(22, 163, 74, 0.36);
+}
+.ham-win-tier {
+  display: inline-block;
+  margin: 2px auto 10px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border: 2px solid #f59e0b;
+}
+.ham-win-tier.is-hard { background: linear-gradient(180deg, #ffedd5, #fdba74); color: #9a3412; border-color: #ea580c; }
+.ham-win-tier.is-super { background: linear-gradient(180deg, #fee2e2, #fca5a5); color: #991b1b; border-color: #dc2626; }
+.ham-card-btn.is-offline-locked { filter: grayscale(0.9) brightness(0.92); opacity: 0.72; }
+.ham-win-fw {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 6px;
+  height: 6px;
+  transform: translate(var(--fx, 0), var(--fy, 0)) scale(var(--fs, 1));
+  pointer-events: none;
+}
+.ham-win-fw b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--fc, #ffe05a);
+  box-shadow: 0 0 8px var(--fc, #ffe05a);
+  transform-origin: center bottom;
+  transform: rotate(var(--a, 0deg)) translateY(-8px);
+  animation: hamWinFwBurst 1.5s ease-out infinite;
+  animation-delay: var(--fd, 0s);
+}
+@keyframes hamWinFwBurst {
+  0% { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(-2px) scaleY(0.3); }
+  25% { opacity: 1; transform: rotate(var(--a, 0deg)) translateY(-16px) scaleY(1.1); }
+  100% { opacity: 0; transform: rotate(var(--a, 0deg)) translateY(-30px) scaleY(0.4); }
+}
+.ham-gacha-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.ham-gacha-card-wrap {
+  width: min(94vw, 480px);
+  padding: 24px 18px 22px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #1e1b4b, #312e81 55%, #1e1b4b);
+  border: 3.5px solid #fbbf24;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 36px rgba(251, 191, 36, 0.35);
+  text-align: center;
+  color: #fffbeb;
+}
+.ham-gacha-title { font-size: clamp(21px, 4.8vw, 26px); font-weight: 900; color: #fde047; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.ham-gacha-sub { margin: 6px 0 18px; font-size: clamp(13.5px, 3.2vw, 16px); color: #e0e7ff; font-weight: 700; }
+.ham-gacha-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; perspective: 900px; }
+.ham-gacha-slot { aspect-ratio: 3 / 4.2; border: 0; padding: 0; background: transparent; cursor: pointer; transition: opacity .25s ease, transform .25s ease; }
+.ham-gacha-slot.is-dim { opacity: 0.45; transform: scale(0.93); pointer-events: none; }
+.ham-gacha-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+.ham-gacha-slot.is-shaking .ham-gacha-inner { animation: hamGachaShake .12s linear infinite; }
+.ham-gacha-slot.is-flipped .ham-gacha-inner { transform: rotateY(180deg); }
+.ham-gacha-front, .ham-gacha-back {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px;
+}
+.ham-gacha-front {
+  background: linear-gradient(155deg, #fef08a, #f59e0b 52%, #b45309);
+  border: 3px solid #fffbeb;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+.ham-gacha-q { font-size: clamp(34px, 8vw, 48px); font-weight: 900; color: #ffffff; text-shadow: 0 3px 0 #92400e; }
+.ham-gacha-front small { margin-top: 4px; font-size: 11px; font-weight: 900; letter-spacing: 0.14em; color: #78350f; background: rgba(255, 251, 235, 0.85); padding: 2px 8px; border-radius: 999px; }
+.ham-gacha-back { transform: rotateY(180deg); background: linear-gradient(180deg, #fffef5, #fef3c7); border: 3px solid #fbbf24; color: #78350f; overflow: hidden; }
+.ham-gacha-slot.is-epic .ham-gacha-back { background: linear-gradient(180deg, #fef9c3, #fde047 65%, #f59e0b); box-shadow: 0 0 36px rgba(253, 224, 71, 0.95); }
+.ham-gacha-ico { font-size: 32px; line-height: 1; margin-bottom: 6px; }
+.ham-gacha-ico img { width: 42px; height: 42px; object-fit: contain; }
+.ham-gacha-name { font-size: 13.5px; font-weight: 900; color: #78350f; }
+.ham-gacha-desc { font-size: 11px; font-weight: 700; color: #b45309; margin-top: 2px; }
+.ham-gacha-ok { margin-top: 18px; padding: 12px 28px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #4ade80, #16a34a); color: #ffffff; font-size: 17px; font-weight: 900; box-shadow: 0 4px 0 #15803d; cursor: pointer; }
+@keyframes hamGachaShake { 0%, 100% { transform: rotate(-4deg) scale(1.04); } 50% { transform: rotate(4deg) scale(1.08); } }
+.ham-board { position: relative; }
+.ham-crate-box {
+  position: absolute; z-index: 6; pointer-events: none; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  border: 2.5px solid #5c2d0c;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -3px 0 rgba(60,24,6,0.45), 0 3px 8px rgba(0,0,0,0.32);
+  background: repeating-linear-gradient(0deg, rgba(92,45,12,0.16) 0 2px, transparent 2px 8px), linear-gradient(180deg, #e5a95c, #b96e28 58%, #854414);
+}
+.ham-crate-box.crate-c1 { border-color: #b91c1c; background: repeating-linear-gradient(0deg, rgba(127,29,29,0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #f87171, #dc2626 60%, #991b1b); }
+.ham-crate-box.crate-c2 { border-color: #1d4ed8; background: repeating-linear-gradient(0deg, rgba(30,58,138,0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #60a5fa, #2563eb 60%, #1e40af); }
+.ham-crate-box.crate-c3 { border-color: #b45309; background: repeating-linear-gradient(0deg, rgba(120,53,15,0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #fbbf24, #d97706 60%, #92400e); }
+.ham-crate-box.crate-c4 { border-color: #047857; background: repeating-linear-gradient(0deg, rgba(6,78,59,0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #34d399, #059669 60%, #065f46); }
+.ham-crate-big { font-size: clamp(13px, 2.4vw, 22px); font-weight: 900; color: #ffffff; text-shadow: 0 2px 3px rgba(0,0,0,0.7), 0 0 6px rgba(0,0,0,0.4); line-height: 1; }
+.ham-link.is-diag { position: absolute; height: 14px; transform-origin: left center; pointer-events: none; z-index: 4; }
+.ham-link.is-diag svg { width: 100%; height: 100%; display: block; }
+
+/* v12 victory polish: ensure cheering New Year hamster + hearts + fireworks pop cleanly above modal backdrop! */
+.ham-win-mascot {
+  z-index: 65 !important;
+  pointer-events: none;
+}
+.ham-modal.is-win .ham-card-body {
+  text-align: center;
+}
+.ham-win-tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

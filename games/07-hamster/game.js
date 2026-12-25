@@ -514,6 +514,7 @@
   function modal(title, html, actions) {
     var host = document.getElementById('ham-modal');
     host.hidden = false;
+    host.classList.remove('is-mech', 'is-win');
     host.innerHTML = '<div class="ham-modal-back"></div><div class="ham-pop" role="dialog"><button type="button" class="ham-pop-x" aria-label="' + t('close') + '">×</button><div class="ham-pop-ribbon"><h2></h2></div><div class="ham-pop-scroll"><div class="ham-card-body"></div><div class="ham-card-actions"></div></div></div>';
     host.querySelector('.ham-pop').classList.add(gameTone(title));
     host.querySelector('h2').textContent = title;
@@ -549,7 +550,8 @@
     return '<span class="ham-den"><span class="ham-hole"></span></span>';
   }
   function coinIconSvg() {
-    return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="12" fill="#d99416"/><circle cx="16" cy="15" r="12" fill="#ffd24a"/><circle cx="16" cy="15" r="8" fill="#ffe78f"/><text x="16" y="19" text-anchor="middle" font-size="11" font-weight="900" fill="#b86a00">$</text></svg>';
+    if (window.HamsterGoldCoinSvg) return window.HamsterGoldCoinSvg(22);
+    return '<svg class="ham-gold-coin-svg" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gcGame" x1="15%" y1="10%" x2="85%" y2="90%"><stop offset="0" stop-color="#FFE65A"/><stop offset=".55" stop-color="#FFB81C"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><circle cx="16" cy="17.2" r="13.2" fill="#92400E"/><circle cx="16" cy="15.2" r="13.2" fill="url(#gcGame)" stroke="#92400E" stroke-width="1.8"/><circle cx="16" cy="15.2" r="9.4" fill="none" stroke="#FFF4B0" stroke-width="1.4" opacity=".9"/><ellipse cx="12.2" cy="10.4" rx="4.2" ry="2.2" transform="rotate(-24 12.2 10.4)" fill="#FFFFFF" opacity=".82"/><text x="16" y="19.6" text-anchor="middle" font-size="12.5" font-weight="900" font-family="system-ui,sans-serif" fill="#92400E">$</text></svg>';
   }
   function softenHex(hex) {
     if (!hex || hex.charAt(0) !== '#' || hex.length < 7) return hex;
@@ -715,21 +717,51 @@
         pipe.style.height = Math.max(14, b.top - a.bottom + 8) + 'px';
         cols.appendChild(pipe);
       }
-      var mates = Logic.linkMates ? Logic.linkMates(col[0]) : (typeof col[0].link === 'number' ? [col[0].link] : []);
-      mates.forEach(function (mate) {
-        if (mate !== index + 1 || !state.columns[index + 1] || !state.columns[index + 1][0]) return;
-        var left = wrap.children[0].getBoundingClientRect();
-        var rightWrap = cols.children[index + 1];
-        if (!rightWrap || !rightWrap.children[0]) return;
-        var right = rightWrap.children[0].getBoundingClientRect();
-        var bar = document.createElement('i');
-        bar.className = 'ham-link is-h';
-        bar.innerHTML = pipeSvg('h');
-        bar.style.left = (left.right - host.left - 6) + 'px';
-        bar.style.top = (left.top + left.height / 2 - host.top - 8) + 'px';
-        bar.style.width = Math.max(18, right.left - left.right + 12) + 'px';
-        cols.appendChild(bar);
-      });
+      var maxRow = Math.min(col.length, 3);
+      for (var rA = 0; rA < maxRow; rA++) {
+        var bA = col[rA];
+        if (!bA || !wrap.children[rA]) continue;
+        var mates = Logic.linkMates ? Logic.linkMates(bA) : (typeof bA.link === 'number' ? [bA.link] : []);
+        mates.forEach(function (mate) {
+          if (mate !== index + 1 || !state.columns[index + 1]) return;
+          var rightCol = state.columns[index + 1];
+          var rightWrap = cols.children[index + 1];
+          if (!rightWrap) return;
+          var rB = -1;
+          for (var k = 0; k < Math.min(rightCol.length, 3); k++) {
+            var bm = rightCol[k];
+            var back = Logic.linkMates ? Logic.linkMates(bm) : (typeof bm.link === 'number' ? [bm.link] : []);
+            if (back.indexOf(index) >= 0) { rB = k; break; }
+          }
+          if (rB < 0 || !rightWrap.children[rB]) return;
+          var left = wrap.children[rA].getBoundingClientRect();
+          var right = rightWrap.children[rB].getBoundingClientRect();
+          if (rA === rB && rA === 0) {
+            var bar = document.createElement('i');
+            bar.className = 'ham-link is-h';
+            bar.innerHTML = pipeSvg('h');
+            bar.style.left = (left.right - host.left - 6) + 'px';
+            bar.style.top = (left.top + left.height / 2 - host.top - 8) + 'px';
+            bar.style.width = Math.max(18, right.left - left.right + 12) + 'px';
+            cols.appendChild(bar);
+          } else if (rA !== rB) {
+            var x1 = left.left + left.width / 2 - host.left;
+            var y1 = left.top + left.height / 2 - host.top;
+            var x2 = right.left + right.width / 2 - host.left;
+            var y2 = right.top + right.height / 2 - host.top;
+            var len = Math.hypot(x2 - x1, y2 - y1);
+            var ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+            var diag = document.createElement('i');
+            diag.className = 'ham-link is-diag';
+            diag.innerHTML = pipeSvg('h');
+            diag.style.left = x1 + 'px';
+            diag.style.top = (y1 - 7) + 'px';
+            diag.style.width = len + 'px';
+            diag.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+            cols.appendChild(diag);
+          }
+        });
+      }
     });
   }
   function foodPreview(grid, palette) {
@@ -772,19 +804,32 @@
     maybeUnlockTeach();
     maybeMechTeach();
   }
+  function showMechIntro(kind) {
+    var key = kind === 'mystery' ? 'teachMystery' : kind === 'link' ? 'teachLink' : kind === 'key' ? 'teachKey' : 'teachCrate';
+    modal('', '<div class="ham-guide is-airy"><img src="assets/avatar-hamster.webp" alt=""><p>' + t(key) + '</p></div>', [
+      { label: 'GO', primary: true, onClick: closeModal }
+    ]);
+    var host = document.getElementById('ham-modal');
+    if (host) {
+      host.classList.add('is-mech');
+      var rib = host.querySelector('.ham-pop-ribbon');
+      if (rib) rib.hidden = true;
+      var xb = host.querySelector('.ham-pop-x');
+      if (xb) xb.hidden = true;
+      var goBtn = host.querySelector('.ham-card-btn');
+      if (goBtn) goBtn.classList.add('is-go');
+    }
+  }
   function maybeMechTeach() {
     var id = level().id;
-    var kind = id === 4 ? 'link' : id === 8 ? 'mystery' : id === 50 ? 'key' : id === 98 ? 'crate' : '';
+    var kind = id === 4 ? 'link' : id === 8 ? 'mystery' : id === 50 ? 'key' : (id === 60 || id === 95 || id === 98) ? 'crate' : '';
     if (!kind) return;
     save.mechSeen = save.mechSeen || {};
     if (save.mechSeen[kind]) return;
     save.mechSeen[kind] = true;
     Progress.save('hamster', save);
     writeMeta();
-    var key = kind === 'mystery' ? 'teachMystery' : kind === 'link' ? 'teachLink' : kind === 'key' ? 'teachKey' : 'teachCrate';
-    modal(t('howTo'), '<div class="ham-guide"><img src="assets/avatar-hamster.webp" alt=""><p>' + t(key) + '</p></div>', [
-      { label: t('gotIt'), primary: true, onClick: closeModal }
-    ]);
+    showMechIntro(kind);
   }
   function showPace(lv) {
     if (!lv) return;
@@ -796,6 +841,26 @@
     banner.textContent = lv.pace === 'super' ? t('superLevel') : t('hardLevel');
     clearTimeout(showPace.timer);
     showPace.timer = setTimeout(function () { banner.hidden = true; }, 2000);
+  }
+  function paintCrateOverlays() {
+    var board = document.getElementById('ham-board');
+    if (!board || !state) return;
+    board.querySelectorAll('.ham-crate-box').forEach(function (n) { n.remove(); });
+    if (!state.crates || !state.crates.length) return;
+    var rows = state.grid.length;
+    var cols = state.grid[0].length;
+    state.crates.forEach(function (crate, idx) {
+      if (!crate || crate.n <= 0 || !crate.global) return;
+      var box = document.createElement('div');
+      box.className = 'ham-crate-box crate-c' + (crate.color || ((idx % 4) + 1));
+      box.setAttribute('data-crate-idx', String(idx));
+      box.style.left = (crate.c / cols * 100) + '%';
+      box.style.top = (crate.r / rows * 100) + '%';
+      box.style.width = (crate.w / cols * 100) + '%';
+      box.style.height = (crate.h / rows * 100) + '%';
+      box.innerHTML = '<span class="ham-crate-plank"></span><b class="ham-crate-big">' + crate.n + '</b>';
+      board.appendChild(box);
+    });
   }
   function render() {
     var lv = level();
@@ -839,11 +904,13 @@
         if (crate && cell) {
           el.classList.add('is-crated');
           if (crate.kind === 'choco') el.classList.add('is-choco');
-          if (r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
+          if (crate.color) el.classList.add('crate-c' + crate.color);
+          if (!crate.global && r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
         }
         board.appendChild(el);
       });
     });
+    paintCrateOverlays();
     prevGrid = Logic.cloneGrid(state.grid);
     document.getElementById('ham-nest').className = 'ham-nest' + (lv.dualNest ? ' is-dual' : '');
     document.getElementById('ham-nest').innerHTML = lv.dualNest
@@ -980,8 +1047,8 @@
   function pickProgressiveFtue() {
     var id = level().id;
     if (id !== 2 || won || lost) return null;
-    if (boostCount('ret') > 0 && !boostTutDone('ret') && state.slots.some(function (slot) { return !!slot; })) return { kind: 'ret', boost: 'ret', step: 1 };
-    if ((boostTutDone('ret') || boostCount('ret') <= 0) && boostCount('vac') > 0 && !boostTutDone('vac')) return { kind: 'vac', boost: 'vac', step: 2 };
+    if (boostCount('ret') > 0 && !boostTutDone('ret')) return { kind: 'ret', boost: 'ret', step: 1 };
+    if (boostCount('vac') > 0 && !boostTutDone('vac')) return { kind: 'vac', boost: 'vac', step: 2 };
     return null;
   }
   function ftueBoxTarget() {
@@ -1035,8 +1102,30 @@
     else if (ftue.kind === 'shuffle') msg = t('tutShuffle');
     else if (ftue.kind === 'ret') msg = t('tutReturn');
     else msg = vacPicking ? t('tutVacPick') : t('tutVacuum');
-    var watch = ftuePause;
+    // v12: ALL booster tutorials (Lv.1 step >= 3 & Lv.2 ret/vac) are non-blocking info tips — never trap or force-click!
+    var isBoosterInfo = (ftue.kind !== 'lv1') || (ftue.step >= 3);
+    var watch = !isBoosterInfo && ftuePause;
     host.classList.toggle('is-watch', watch);
+    host.classList.toggle('is-info-tip', isBoosterInfo);
+    if (isBoosterInfo) {
+      host.innerHTML =
+        '<div class="ham-coach-card is-info-banner">' +
+          '<p>' + msg + '</p>' +
+          '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">✕</button>' +
+        '</div>';
+      host.setAttribute('data-ftue', ftue.kind + '-' + ftue.step + '-info');
+      var dis = document.getElementById('ham-tip-dismiss');
+      if (dis) dis.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (ftue && ftue.boost) markBoostTut(ftue.boost);
+        ftue = null;
+        hideTutorial();
+        maybeTutorial();
+      });
+      ftueTarget = null;
+      return;
+    }
     var pickFree = ftue.kind === 'vac' && vacPicking;
     host.innerHTML =
       (watch || pickFree
@@ -1288,6 +1377,7 @@
     if (vacPicking) exitVacPick(true);
     if (!state.columns.some(function (col) { return col.length > 1; })) { toast(t('nothingToShuffle')); return; }
     spendBoost('shuffle', price().hamsterShuffle, 'hamster-shuffle', function () {
+      flushFlights();
       Logic.shuffleColumns(state, Math.random);
       Logic.revealTops(state.columns);
       usedBoost = true;
@@ -1305,8 +1395,10 @@
     if (vacPicking) exitVacPick(true);
     if (!state.slots.some(function (slot) { return !!slot; })) { toast(t('noSlotBox')); return; }
     spendBoost('ret', price().hamsterReturn, 'hamster-return', function () {
+      flushFlights();
       var found = -1;
-      state.slots.forEach(function (slot, i) { if (slot && found < 0) found = i; });
+      state.slots.forEach(function (slot, i) { if (slot && slot.n > 0 && found < 0) found = i; });
+      if (found < 0) { render(); toast(t('noSlotBox')); return; }
       Logic.returnSlot(state, found, returnTargetCol());
       usedBoost = true;
       lost = false;
@@ -1399,8 +1491,10 @@
       Progress.save('hamster', save);
       writeMeta();
     }
+    flushFlights();
     if (state.giftCell && !state.giftCollected && state.grid[state.giftCell.r] && state.grid[state.giftCell.r][state.giftCell.c] === color) collectGiftTile(state.giftCell.r, state.giftCell.c);
     Logic.vacuum(state, color);
+    enforceSlotInvariants();
     usedBoost = true;
     noteFtueBoost('vac');
     if (Logic.countCells(state.grid) === 0) { for (var si2 = 0; si2 < state.slots.length; si2++) state.slots[si2] = null; won = true; render(); showWin(); return; }
@@ -1462,6 +1556,94 @@
   function spawnGap() {
     // 同一格暫存箱每隔約 0.24 秒派出一隻同色倉鼠，排成單列連續搬運（2x 時減半）。
     return Math.round(240 / speedScale());
+  }
+  var localBoxSeq = 100000;
+  function ensureSlotBoxIds() {
+    if (!state || !state.slots) return;
+    for (var i = 0; i < state.slots.length; i++) {
+      if (state.slots[i] && !state.slots[i].boxId) state.slots[i].boxId = ++localBoxSeq;
+    }
+  }
+  function findSlotByBoxId(boxId) {
+    if (!state || !state.slots || !boxId) return null;
+    for (var i = 0; i < state.slots.length; i++) {
+      if (state.slots[i] && state.slots[i].boxId === boxId) return { index: i, slot: state.slots[i] };
+    }
+    return null;
+  }
+  function flightsByBoxId(boxId) {
+    var n = 0;
+    for (var i = 0; i < flights.length; i++) {
+      if (flights[i] && flights[i].boxId === boxId) n += 1;
+    }
+    return n;
+  }
+  function forceCompleteFlight(flight) {
+    if (!flight) return;
+    try {
+      if (!flight.bitten && state && state.grid[flight.r] && state.grid[flight.r][flight.c]) {
+        flight.bitten = true;
+        var clearedCol = state.grid[flight.r][flight.c];
+        state.grid[flight.r][flight.c] = 0;
+        collectGiftTile(flight.r, flight.c);
+        Logic.noteClear(state, flight.r, flight.c);
+        Logic.tickCounts(state, flight.r, flight.c, clearedCol);
+        if (reserved && reserved[flight.r]) reserved[flight.r][flight.c] = 0;
+        paintCarryCell(flight.r, flight.c);
+      } else {
+        flight.bitten = true;
+        if (reserved && reserved[flight.r]) reserved[flight.r][flight.c] = 0;
+      }
+    } catch (eForce) {}
+    if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
+  }
+  function enforceSlotInvariants() {
+    if (!state || !state.slots) return;
+    var leftByColor = {};
+    for (var gr = 0; gr < state.grid.length; gr++) {
+      for (var gc = 0; gc < state.grid[gr].length; gc++) {
+        var cVal = state.grid[gr][gc];
+        if (cVal) leftByColor[cVal] = (leftByColor[cVal] || 0) + 1;
+      }
+    }
+    var outByColor = {};
+    for (var fi = 0; fi < flights.length; fi++) {
+      var fl = flights[fi];
+      if (fl && !fl.bitten && fl.phase === 'out') outByColor[fl.color] = (outByColor[fl.color] || 0) + 1;
+    }
+    for (var si = 0; si < state.slots.length; si++) {
+      var sl = state.slots[si];
+      if (!sl) continue;
+      var activeF = flightsByBoxId(sl.boxId);
+      if (sl.n > 0 && !leftByColor[sl.c] && !outByColor[sl.c]) {
+        sl.n = 0;
+        if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
+      }
+      if (sl.n <= 0 && activeF === 0) {
+        state.slots[si] = null;
+        slotPopSound();
+        paintCarrySlot(si);
+      }
+    }
+  }
+  function flushFlights() {
+    if (!flights.length && !carryActive) return;
+    for (var i = flights.length - 1; i >= 0; i--) {
+      forceCompleteFlight(flights[i]);
+    }
+    flights = [];
+    slotFlying = state ? state.slots.map(function () { return 0; }) : [];
+    reserved = null;
+    carryActive = false;
+    busyAnim = false;
+    if (carryRaf) cancelAnimationFrame(carryRaf);
+    carryRaf = 0;
+    var nest = document.getElementById('ham-nest');
+    if (nest) nest.classList.remove('is-run');
+    var host = document.getElementById('ham-swarm');
+    if (host) host.innerHTML = '';
+    enforceSlotInvariants();
+    paintCrateOverlays();
   }
   function stopCarry() {
     carryActive = false;
@@ -1647,7 +1829,7 @@
       el.style.background = '';
       return;
     }
-    var waiting = (slot.n - (slotFlying[index] || 0) > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
+    var waiting = (slot.n > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
     el.className = 'ham-slot is-busy' + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
     el.innerHTML = chip(slot);
     paintTone(el, slot.c, level().palette);
@@ -1698,8 +1880,11 @@
     }
   }
   function spawnHamster(index, cell, now) {
+    ensureSlotBoxIds();
     var slot = state.slots[index];
-    if (!slot) return;
+    if (!slot || slot.n <= 0) return;
+    // Colony Flow decoupled state: decrement slot.n IMMEDIATELY on dispatch so a slot can NEVER be stranded!
+    slot.n -= 1;
     var hex = softenHex((level().palette && level().palette[slot.c]) || '#e8a15a');
     reserved[cell[0]][cell[1]] = 1;
     slotFlying[index] = (slotFlying[index] || 0) + 1;
@@ -1725,14 +1910,16 @@
     var pts = [from, straightUp].concat(curvePoints(walk, straightUp, to, 0).slice(1));
     flights.push({
       id: ++flightSeq,
+      boxId: slot.boxId,
       slot: index,
       color: slot.c,
       r: cell[0],
       c: cell[1],
       hex: hex,
       phase: 'out',
+      bitten: false,
       pts: pts,
-      t0: now,
+      t0: performance.now(),
       dur: tripMs(pts),
       el: el
     });
@@ -1749,16 +1936,13 @@
     return null;
   }
   function biteCell(flight) {
+    if (!flight || flight.bitten) return;
+    flight.bitten = true;
     var r = flight.r;
     var c = flight.c;
     if (state.grid[r][c]) {
       var clearedCol = state.grid[r][c];
       state.grid[r][c] = 0;
-      if (Logic.countCells(state.grid) === 0 && !won) {
-        setTimeout(function () {
-          if (!won && state && Logic.countCells(state.grid) === 0) finishCarry();
-        }, 700);
-      }
       collectGiftTile(r, c);
       Logic.noteClear(state, r, c);
       Logic.tickCounts(state, r, c, clearedCol);
@@ -1775,15 +1959,17 @@
           }
         }
       });
+      paintCrateOverlays();
     }
-    /* bite sound played above */
     buzz();
     flight.phase = 'back';
-    flight.el.classList.add('is-back');
-    var mini = document.createElement('i');
-    mini.className = 'ham-mini';
-    mini.style.background = flight.hex;
-    flight.el.appendChild(mini);
+    if (flight.el) {
+      flight.el.classList.add('is-back');
+      var mini = document.createElement('i');
+      mini.className = 'ham-mini';
+      mini.style.background = flight.hex;
+      flight.el.appendChild(mini);
+    }
     var from = cellPoint(r, c);
     var to = holePoint(from);
     var walk = findWalkPath(r, c, state.grid.length, c);
@@ -1794,30 +1980,28 @@
     document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
   }
   function landHamster(flight) {
-    var slot = state.slots[flight.slot];
-    if (slot) {
-      slot.n -= 1;
-      slotFlying[flight.slot] = Math.max(0, (slotFlying[flight.slot] || 1) - 1);
-      if (slot.n <= 0 && !(slotFlying[flight.slot] > 0)) {
-        state.slots[flight.slot] = null;
+    if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
+    var found = findSlotByBoxId(flight.boxId);
+    if (found) {
+      var idx = found.index;
+      var slot = found.slot;
+      slotFlying[idx] = Math.max(0, (slotFlying[idx] || 1) - 1);
+      // Note: current flight is about to be spliced right after landHamster, so remaining flights = flightsByBoxId - 1
+      var remainingF = Math.max(0, flightsByBoxId(slot.boxId) - 1);
+      if (slot.n <= 0 && remainingF === 0) {
+        state.slots[idx] = null;
         slotPopSound();
       }
-    } else {
-      slotFlying[flight.slot] = Math.max(0, (slotFlying[flight.slot] || 1) - 1);
-    }
-    if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
-    paintCarrySlot(flight.slot);
-    var slots = document.getElementById('ham-slots');
-    var el = slots && slots.children[flight.slot];
-    if (el) {
-      el.classList.add(state.slots[flight.slot] ? 'is-catch' : 'is-pop');
+      paintCarrySlot(idx);
+      var slotsEl = document.getElementById('ham-slots');
+      var el = slotsEl && slotsEl.children[idx];
+      if (el) el.classList.add(state.slots[idx] ? 'is-catch' : 'is-pop');
     }
   }
   function canSpawn(index) {
     var slot = state.slots[index];
-    if (!slot) return null;
-    if ((slotFlying[index] || 0) >= MAX_STREAM) return null;
-    if (slot.n - (slotFlying[index] || 0) <= 0) return null;
+    if (!slot || slot.n <= 0) return null;
+    if (flightsByBoxId(slot.boxId) >= MAX_STREAM) return null;
     return Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
   }
   function carryIdle() {
@@ -1827,30 +2011,35 @@
     }
     return true;
   }
-  function tickCarry(now) {
+  function tickCarry() {
     if (!carryActive || !state) return;
+    // Unified monotonic clock: performance.now() everywhere (never mix rAF timestamp on iOS Safari!)
+    var now = performance.now();
+    ensureSlotBoxIds();
     maybeRush();
     paintSpeed();
     ensureReserved();
     var gap = spawnGap();
-    for (var i = 0; i < state.slots.length; i++) {
+    var spawnOrder = state.slots.map(function (sl, idx) { return { sl: sl, idx: idx }; })
+      .filter(function (x) { return x.sl && x.sl.n > 0; })
+      .sort(function (a, b) { return a.sl.n - b.sl.n || (a.sl.boxId || 0) - (b.sl.boxId || 0); });
+    for (var oi = 0; oi < spawnOrder.length; oi++) {
+      var i = spawnOrder[oi].idx;
       if (now < (slotSpawnAt[i] || 0) + gap) continue;
       var cell = canSpawn(i);
       if (cell) spawnHamster(i, cell, now);
     }
-    try {
-      for (var f = flights.length - 1; f >= 0; f--) {
-        var flight = flights[f];
-        if (!flight) { flights.splice(f, 1); continue; }
+    for (var f = flights.length - 1; f >= 0; f--) {
+      var flight = flights[f];
+      if (!flight) { flights.splice(f, 1); continue; }
+      try {
         var overdue = now - flight.t0 > Math.max(2800, (flight.dur || 0) * 3);
         var t = (now - flight.t0) / Math.max(1, flight.dur);
-        try {
-          var pt = pointOn(flight.pts, Math.min(1, t));
-          if (flight.el) {
-            flight.el.style.left = pt.x + 'px';
-            flight.el.style.top = pt.y + 'px';
-          }
-        } catch (eMove) {}
+        var pt = pointOn(flight.pts, Math.min(1, Math.max(0, t)));
+        if (flight.el) {
+          flight.el.style.left = pt.x + 'px';
+          flight.el.style.top = pt.y + 'px';
+        }
         if (t >= 1 || overdue) {
           if (flight.phase === 'out') biteCell(flight);
           else {
@@ -1858,9 +2047,16 @@
             flights.splice(f, 1);
           }
         }
+      } catch (eFlight) {
+        forceCompleteFlight(flight);
+        flights.splice(f, 1);
       }
-    } catch (eFlight) {
-      flights = [];
+    }
+    enforceSlotInvariants();
+    if (Logic.countCells(state.grid) === 0 && !won) {
+      flushFlights();
+      finishCarry();
+      return;
     }
     if (carryIdle()) {
       finishCarry();
@@ -1930,7 +2126,7 @@
       try { render(); } catch (eRender) {}
       try { showWin(); } catch (eWin) {
         try {
-          modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-stars"><span class="ham-win-star">★</span><span class="ham-win-star is-mid">★</span><span class="ham-win-star">★</span></div>', [
+          modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-banner-clear">🎉 ' + t('nextLevel') + '</div>', [
             { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
           ]);
           var hw = document.getElementById('ham-modal'); if (hw) hw.classList.add('is-win');
@@ -2171,9 +2367,8 @@
       var gained = Economy.getState().coins - beforeCoins;
       if (gained > 0) Economy.spend(gained);
     } catch (eGrant) {}
-    var perfect = !usedBoost;
-    var bonus = perfect ? 2 : 0;
-    var totalCoins = 10 + bonus;
+    var paceTier = level().pace || 'normal';
+    var totalCoins = paceTier === 'super' ? 60 : paceTier === 'hard' ? 40 : 25;
     try { if (Economy.grantBonus) Economy.grantBonus(totalCoins); } catch (eBonus) {}
     var heartMins = 0;
     try {
@@ -2213,16 +2408,26 @@
       pendingGift = window.HamsterSeasonal.rollGift(null);
       giftHtml = '<div class="ham-win-gift" id="ham-win-gift"></div>';
     }
-    var starRow = '<div class="ham-win-stars" aria-label="' + star + '/3">';
-    for (var si = 1; si <= 3; si++) starRow += '<span class="ham-win-star is-socket' + (si <= star ? ' is-earned' : ' is-off') + (si === 2 ? ' is-mid' : '') + '" data-star="' + si + '">' + starSvg(si) + '<i class="ham-star-burst" aria-hidden="true"></i></span>';
-    starRow += '</div>';
-    var preview = '';
+    var tierLabel = paceTier === 'super'
+      ? L({ 'zh-TW': '超難關獎勵', 'zh-CN': '超难关奖励', en: 'Super-Hard Reward', ja: '超難関ボーナス', ko: '초고난도 보상' })
+      : paceTier === 'hard'
+      ? L({ 'zh-TW': '困難關獎勵', 'zh-CN': '困难关奖励', en: 'Hard Reward', ja: '難関ボーナス', ko: '어려움 보상' })
+      : L({ 'zh-TW': '過關獎勵', 'zh-CN': '通关奖励', en: 'Clear Reward', ja: 'クリア報酬', ko: '클리어 보상' });
+    var tierBadge = '<div class="ham-win-tier is-' + paceTier + '">' + tierLabel + '</div>';
+    var isOff = !!(window.HamsterOffline && window.HamsterOffline.isOffline());
     var adCapped = !!(heartsApi() && heartsApi().adRemaining() <= 0);
-    modal('Level ' + id + ' · ' + clearWord, starRow + preview + pills + giftHtml, [
+    var adBtnLabel = isOff
+      ? '<span class="ham-win-ad-label">📡 ' + window.HamsterOffline.lockText() + '</span>'
+      : '<span class="ham-win-ad-label">' + L({ 'zh-TW': '🎬 看廣告金幣 2×', 'zh-CN': '🎬 看广告金币 2×', en: '🎬 Watch Ad 2× Coins', ja: '🎬 広告でコイン 2×', ko: '🎬 광고 보고 코인 2×' }) + '</span><small>' + coinIconSvg() + ' +' + (totalCoins * 2) + ' ' + coinWord + '</small>';
+    modal('Level ' + id + ' · ' + clearWord, tierBadge + pills + giftHtml, [
       { label: t('nextLevel'), primary: true, onClick: function () {
         goNextLevel();
       } },
-      { label: adWord, html: '<span class="ham-win-ad-label">' + adWord + '</span><small>+' + (totalCoins * 2) + ' ' + coinWord + '</small>', disabled: adCapped, onClick: function () {
+      { label: adWord, html: adBtnLabel, disabled: adCapped && !isOff, onClick: function () {
+        if (window.HamsterOffline && window.HamsterOffline.isOffline()) {
+          toast(window.HamsterOffline.lockText());
+          return;
+        }
         playRewarded({
           placement: 'double',
           onReward: function () {
@@ -2238,10 +2443,27 @@
     ]);
     try {
       var host = document.getElementById('ham-modal');
-      if (host) { host.classList.add('is-win'); var xb = host.querySelector('.ham-pop-x'); if (xb) xb.hidden = true; var bs = host.querySelectorAll('.ham-card-btn'); if (bs[0]) bs[0].classList.add('ham-win-next'); if (bs[1]) { bs[1].classList.add('ham-win-ad'); if (adCapped) bs[1].hidden = true; } }
+      if (host) {
+        host.classList.add('is-win');
+        var xb = host.querySelector('.ham-pop-x'); if (xb) xb.hidden = true;
+        var bs = host.querySelectorAll('.ham-card-btn');
+        if (bs[0]) bs[0].classList.add('ham-win-next');
+        if (bs[1]) {
+          bs[1].classList.add('ham-win-ad');
+          if (isOff) bs[1].classList.add('is-offline-locked');
+          else if (adCapped) bs[1].hidden = true;
+        }
+      }
       showCheerMascot();
     } catch (eMascot) {}
-    try { runWinCelebration(star, piggyBefore, piggyNow); } catch (eCel) {}
+    try { runWinCelebration(0, piggyBefore, piggyNow); } catch (eCel) {}
+    // 7-Win-Streak interactive 3-Card Mystery Gacha Flip modal!
+    if (streakNow > 0 && streakNow % 7 === 0 && save.lastGachaStreak !== streakNow) {
+      save.lastGachaStreak = streakNow;
+      Progress.save('hamster', save);
+      writeMeta();
+      setTimeout(function () { openStreakGacha(streakNow); }, 650);
+    }
     function paintWinGiftCard() {
       var box = document.getElementById('ham-win-gift');
       if (!box || !pendingGift || !window.HamsterSeasonal) return;
@@ -2420,6 +2642,19 @@
     })(i);
     setTimeout(function () { if (counter) counter.textContent = to; }, (n - 1) * 110 + 620 + 500);
   }
+  function heart3dSvg(id, sparkle) {
+    var g = 'gh3d_' + id;
+    var p = 'M32 56.5 C29.6 54.4 7 37.8 7 21.8 C7 12.6 13.9 6.5 22.1 6.5 C26.9 6.5 30.4 8.9 32 12.4 C33.6 8.9 37.1 6.5 41.9 6.5 C50.1 6.5 57 12.6 57 21.8 C57 37.8 34.4 54.4 32 56.5 Z';
+    return '<svg class="ham-heart-3d-svg" viewBox="0 0 64 64" aria-hidden="true"><defs>' +
+      '<radialGradient id="' + g + 'f" cx="34%" cy="26%" r="68%"><stop offset="0" stop-color="#FF9A9A"/><stop offset=".32" stop-color="#FF5E5E"/><stop offset=".75" stop-color="#D3151C"/><stop offset="1" stop-color="#A71013"/></radialGradient>' +
+      '<linearGradient id="' + g + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8141A"/><stop offset="1" stop-color="#7B080B"/></linearGradient></defs>' +
+      '<path d="' + p + '" transform="translate(0 3.2)" fill="url(#' + g + 'b)" stroke="#7B080B" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="' + p + '" fill="url(#' + g + 'f)" stroke="#A71013" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M16.5 18.5 C16.5 13.2 21.5 10.6 26.2 12.2 C23.2 13.8 20.6 16.6 19.6 20.8 C18.8 22.2 16.5 21.2 16.5 18.5 Z" fill="#FFFFFF" opacity=".82"/>' +
+      '<circle cx="19.5" cy="25.5" r="2.1" fill="#FFFFFF" opacity=".72"/>' +
+      (sparkle ? '<path d="M48 11 L49.8 15.2 L54 17 L49.8 18.8 L48 23 L46.2 18.8 L42 17 L46.2 15.2 Z" fill="#FFF8C8"/>' : '') +
+      '</svg>';
+  }
   function winHearts() {
     var spots = [
       { x: '-6px', y: '86px', s: '22px', d: '0s', c: '#ff5d7a' },
@@ -2434,6 +2669,19 @@
         heart3dSvg('wh' + idx, false) + '</i>';
     }).join('');
   }
+  function winFireworks() {
+    var bursts = [
+      { x: '-58%', y: '10%', c: '#FFE05A', d: '0s', s: 1.05 },
+      { x: '56%', y: '6%', c: '#FF5E84', d: '.35s', s: 1.1 },
+      { x: '-44%', y: '52%', c: '#5AE4FF', d: '.7s', s: 0.9 },
+      { x: '48%', y: '48%', c: '#FFD23A', d: '1.05s', s: 0.95 }
+    ];
+    return bursts.map(function (b) {
+      var rays = '';
+      for (var i = 0; i < 8; i++) rays += '<b style="--a:' + (i * 45) + 'deg"></b>';
+      return '<i class="ham-win-fw" style="--fx:' + b.x + ';--fy:' + b.y + ';--fc:' + b.c + ';--fd:' + b.d + ';--fs:' + b.s + '" aria-hidden="true">' + rays + '</i>';
+    }).join('');
+  }
   function placeCheerMascot(mascot) {
     if (!mascot) return;
     var ad = document.getElementById('ad-game');
@@ -2445,19 +2693,21 @@
     }
     var floor = Math.max(8, Math.round(window.innerHeight - adTop + 6));
     mascot.style.bottom = floor + 'px';
-    var room = 188;
+    var isTablet = window.innerWidth >= 700;
+    var maxH = isTablet ? Math.min(310, Math.round(window.innerHeight * 0.28)) : 188;
+    var room = maxH;
     if (pop) {
       var popBottom = pop.getBoundingClientRect().bottom;
-      room = Math.round(adTop - popBottom - 8);
+      room = Math.round(adTop - popBottom - 6);
     }
-    var h = Math.max(52, Math.min(188, room));
+    var h = Math.max(isTablet ? 140 : 72, Math.min(maxH, room));
     var scale = h / 188;
-    mascot.style.width = Math.round(196 * scale) + 'px';
+    mascot.style.width = Math.round(212 * scale) + 'px';
     mascot.style.height = h + 'px';
     var img = mascot.querySelector('img');
     if (img) {
-      img.style.width = Math.round(168 * scale) + 'px';
-      img.style.marginTop = Math.round(18 * scale) + 'px';
+      img.style.width = Math.round(176 * scale) + 'px';
+      img.style.marginTop = Math.round(14 * scale) + 'px';
     }
   }
   function showCheerMascot() {
@@ -2468,7 +2718,7 @@
       mascot = document.createElement('div');
       mascot.className = 'ham-win-mascot';
       mascot.setAttribute('aria-hidden', 'true');
-      mascot.innerHTML = '<img src="assets/hamster-win-cheeks.png" alt="">' + winHearts();
+      mascot.innerHTML = '<img src="assets/hamster-win-cheeks.png" alt="">' + winHearts() + winFireworks();
       appEl.appendChild(mascot);
       placeCheerMascot(mascot);
       requestAnimationFrame(function () { placeCheerMascot(mascot); mascot.classList.add('is-in'); });
@@ -2476,6 +2726,108 @@
       placeCheerMascot(mascot);
       mascot.classList.add('is-in');
     }
+  }
+  function playGachaDrumroll() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var notes = [330, 370, 415, 440, 494, 554, 622, 659];
+      notes.forEach(function (freq, idx) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.value = freq;
+        var t0 = ctx.currentTime + idx * 0.085;
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.14, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0); o.stop(t0 + 0.085);
+      });
+      // Golden reveal chord
+      var tEnd = ctx.currentTime + notes.length * 0.085 + 0.04;
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.001, tEnd);
+        g.gain.linearRampToValueAtTime(0.12, tEnd + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.001, tEnd + 0.45);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(tEnd); o.stop(tEnd + 0.46);
+      });
+    } catch (eAud) {}
+  }
+  function rollStreakGachaPrize() {
+    var r = Math.random() * 100;
+    if (r < 30) return { id: 'coins50', weight: 30, epic: false, icon: coinIconSvg(), label: '50 金幣', desc: '立即存入錢包！' };
+    if (r < 58) return { id: 'hearts10', weight: 28, epic: false, icon: '💖', label: '10 分鐘無限愛心', desc: '立即延長無限愛心！' };
+    if (r < 74) return { id: 'ret', weight: 16, epic: false, icon: '<img src="assets/boosters/pickup.png" alt="">', label: '撤回道具 ×1', desc: '價值 150 金幣' };
+    if (r < 86) return { id: 'shuffle', weight: 12, epic: false, icon: '<img src="assets/boosters/shuffle.png" alt="">', label: '洗牌道具 ×1', desc: '價值 180 金幣' };
+    if (r < 95) return { id: 'slot', weight: 9, epic: false, icon: '<img src="assets/boosters/slot.png" alt="">', label: '+1 暫存槽 ×1', desc: '價值 220 金幣' };
+    return { id: 'vac', weight: 5, epic: true, icon: '<img src="assets/boosters/vacuum.png" alt="">', label: '大口吸 ×1', desc: '超稀有 5% 大獎！價值 260 金幣' };
+  }
+  function applyGachaPrize(prize) {
+    if (!prize) return;
+    if (prize.id === 'coins50') {
+      try { if (window.Economy && Economy.grantBonus) Economy.grantBonus(50); } catch (e) {}
+    } else if (prize.id === 'hearts10') {
+      try { if (heartsApi() && heartsApi().grantUnlimited) heartsApi().grantUnlimited(10); } catch (e) {}
+    } else if (prize.id === 'ret' || prize.id === 'shuffle' || prize.id === 'slot' || prize.id === 'vac') {
+      grantBoost(prize.id, 1);
+    }
+  }
+  function openStreakGacha(streakNo) {
+    var old = document.getElementById('ham-gacha-overlay');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'ham-gacha-overlay';
+    ov.className = 'ham-gacha-overlay';
+    ov.innerHTML =
+      '<div class="ham-gacha-card-wrap" role="dialog">' +
+        '<div class="ham-gacha-title">🔥 ' + (streakNo || 7) + ' 連勝神秘三選一！</div>' +
+        '<p class="ham-gacha-sub">點選一張發光黃金神祕卡，翻出你的連勝大獎</p>' +
+        '<div class="ham-gacha-row">' +
+          [0, 1, 2].map(function (i) {
+            return '<button type="button" class="ham-gacha-slot" data-gidx="' + i + '">' +
+              '<div class="ham-gacha-inner">' +
+                '<div class="ham-gacha-front"><span class="ham-gacha-q">?</span><small>TAP</small></div>' +
+                '<div class="ham-gacha-back"><i class="ham-gacha-burst"></i><div class="ham-gacha-ico"></div><b class="ham-gacha-name"></b><small class="ham-gacha-desc"></small></div>' +
+              '</div>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    var picked = false;
+    var okBtn = ov.querySelector('#ham-gacha-ok');
+    okBtn.onclick = function () { ov.remove(); };
+    ov.querySelectorAll('.ham-gacha-slot').forEach(function (btn) {
+      btn.onclick = function () {
+        if (picked) return;
+        picked = true;
+        var prize = rollStreakGachaPrize();
+        applyGachaPrize(prize);
+        playGachaDrumroll();
+        btn.classList.add('is-shaking');
+        ov.querySelectorAll('.ham-gacha-slot').forEach(function (other) {
+          if (other !== btn) other.classList.add('is-dim');
+        });
+        setTimeout(function () {
+          btn.classList.remove('is-shaking');
+          btn.classList.add('is-flipped');
+          if (prize.epic) btn.classList.add('is-epic');
+          btn.querySelector('.ham-gacha-ico').innerHTML = prize.icon;
+          btn.querySelector('.ham-gacha-name').textContent = prize.label;
+          btn.querySelector('.ham-gacha-desc').textContent = prize.desc;
+          okBtn.hidden = false;
+          toast('🎁 獲得 ' + prize.label + '！');
+        }, 720);
+      };
+    });
   }
   function hideCheerMascot() {
     document.querySelectorAll('.ham-win-mascot').forEach(function (node) { node.remove(); });
@@ -2589,7 +2941,7 @@
     function sw(on) { return '<i class="ham-switch' + (on ? ' is-on' : '') + '" aria-hidden="true"><b></b></i>'; }
     var cur = uiLang();
     var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
-    var body = '<div class="ham-pause-stats"><span class="ham-win-pill is-coin">🪙 ' + eco.coins + '</span><span class="ham-win-pill is-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + (eco.winStreak || 0) + '</span></div>' +
+    var body = '<div class="ham-pause-stats"><span class="ham-win-pill is-coin">' + coinIconSvg() + ' ' + eco.coins + '</span><span class="ham-win-pill is-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + (eco.winStreak || 0) + '</span></div>' +
       '<div class="ham-set-list">' +
       '<button type="button" class="ham-set-row" data-pause="sound"><span class="ham-set-ico">🔊</span><b>' + L({ 'zh-TW': '音效', 'zh-CN': '音效', en: 'Sound', ja: '効果音', ko: '효과음' }) + '</b>' + sw(sOn) + '</button>' +
       '<button type="button" class="ham-set-row" data-pause="vibrate"><span class="ham-set-ico">📳</span><b>' + L({ 'zh-TW': '震動', 'zh-CN': '震动', en: 'Vibration', ja: 'バイブ', ko: '진동' }) + '</b>' + sw(vOn) + '</button>' +
@@ -2693,7 +3045,10 @@
       mountPlay();
       guardHeartStart(function () { load(typeof index === 'number' ? index : levelIndex); });
     },
-    grantBoost: grantBoost
+    grantBoost: grantBoost,
+    openStreakGacha: openStreakGacha,
+    showMechIntro: showMechIntro,
+    triggerWinForTest: function () { won = true; showWin(); }
   };
   var screen = '';
   try { screen = new URLSearchParams(location.search).get('screen') || ''; } catch (e) { screen = ''; }

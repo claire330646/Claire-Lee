@@ -18,7 +18,9 @@
   function cloneBox(box) {
     if (!box) return null;
     if (box.pair) return { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
-    return { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
+    var out = { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
+    if (box.boxId) out.boxId = box.boxId;
+    return out;
   }
 
   function cloneKey(key) {
@@ -34,7 +36,7 @@
   function cloneCrates(crates) {
     if (!crates || !crates.length) return null;
     return crates.map(function (crate) {
-      return { r: crate.r, c: crate.c, h: crate.h || 2, w: crate.w || 2, n: crate.n || 0, kind: crate.kind || 'crate' };
+      return { r: crate.r, c: crate.c, h: crate.h || 2, w: crate.w || 2, n: crate.n || 0, kind: crate.kind || 'crate', global: !!crate.global, color: crate.color || 0 };
     });
   }
 
@@ -313,7 +315,9 @@
     }
     if (!state.crates || r == null) return;
     state.crates.forEach(function (crate) {
-      if (crate.n > 0 && besideCrate(crate, r, c)) crate.n -= 1;
+      if (crate.n <= 0) return;
+      if (crate.global) crate.n -= 1;
+      else if (besideCrate(crate, r, c)) crate.n -= 1;
     });
   }
 
@@ -551,7 +555,9 @@
     revealTops(state.columns);
     var boxes = [];
     taken.forEach(function (box) { boxes = boxes.concat(boxList(box)); });
+    if (!state._boxSeq) state._boxSeq = 1;
     for (var i = 0; i < boxes.length; i++) {
+      boxes[i].boxId = state._boxSeq++;
       for (var s = 0; s < state.slots.length; s++) {
         if (!state.slots[s]) { state.slots[s] = boxes[i]; break; }
       }

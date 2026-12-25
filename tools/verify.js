@@ -663,6 +663,134 @@ var rushState = Hamster.fresh(hamsterLevels[0], 5);
 Hamster.place(rushState, hamsterLevels[0].solution[0]);
 check('倉鼠暫存槽能判斷可否自動收尾', typeof Hamster.canFinishWithSlots(rushState) === 'boolean' && Hamster.carryStep(rushState, 3) >= 0);
 
+
+// ===== v12 P0 200-Level Decoupled Flight & Mid-Flight Interruption Stress Test =====
+var stressBad = [];
+var stressMismatch = 0;
+hamsterLevels.forEach(function (level) {
+  var st = Hamster.fresh(level, 5);
+  var flights = [];
+  var seq = 1;
+  var reserved = st.grid.map(function (row) { return row.map(function () { return 0; }); });
+
+  function flightsByBox(boxId) {
+    var c = 0;
+    for (var i = 0; i < flights.length; i++) if (flights[i].boxId === boxId) c += 1;
+    return c;
+  }
+  function forceBite(fl) {
+    if (fl.bitten) return;
+    fl.bitten = true;
+    if (st.grid[fl.r][fl.col]) {
+      var clearedCol = st.grid[fl.r][fl.col];
+      st.grid[fl.r][fl.col] = 0;
+      Hamster.noteClear(st, fl.r, fl.col);
+      Hamster.tickCounts(st, fl.r, fl.col, clearedCol);
+    }
+    reserved[fl.r][fl.col] = 0;
+  }
+  function enforceInv() {
+    var left = {};
+    for (var r = 0; r < st.grid.length; r++) for (var c = 0; c < st.grid[r].length; c++) {
+      var v = st.grid[r][c];
+      if (v) left[v] = (left[v] || 0) + 1;
+    }
+    var outC = {};
+    for (var i = 0; i < flights.length; i++) if (!flights[i].bitten) outC[flights[i].color] = (outC[flights[i].color] || 0) + 1;
+    for (var si = 0; si < st.slots.length; si++) {
+      var sl = st.slots[si];
+      if (!sl) continue;
+      if (sl.n > 0 && !left[sl.c] && !outC[sl.c]) { sl.n = 0; }
+      if (sl.n <= 0 && flightsByBox(sl.boxId) === 0) st.slots[si] = null;
+    }
+  }
+  function flushAll() {
+    for (var i = flights.length - 1; i >= 0; i--) forceBite(flights[i]);
+    flights = [];
+    enforceInv();
+    Hamster.resolve(st);
+    enforceInv();
+  }
+  function stepSim(ticks) {
+    for (var t = 0; t < ticks; t++) {
+      var order = st.slots.map(function (sl, idx) { return { sl: sl, idx: idx }; })
+        .filter(function (x) { return x.sl && x.sl.n > 0; })
+        .sort(function (a, b) { return a.sl.n - b.sl.n || (a.sl.boxId || 0) - (b.sl.boxId || 0); });
+      var spawnedColor = {};
+      for (var oi = 0; oi < order.length; oi++) {
+        var sl = order[oi].sl;
+        if (spawnedColor[sl.c]) continue;
+        var cell = Hamster.firstExposed(st.grid, sl.c, st.crates, reserved);
+        if (!cell) continue;
+        spawnedColor[sl.c] = true;
+        sl.n -= 1;
+        reserved[cell[0]][cell[1]] = 1;
+        flights.push({ id: seq++, boxId: sl.boxId, color: sl.c, r: cell[0], col: cell[1], bitten: false, ttl: 2 });
+      }
+      for (var fi = flights.length - 1; fi >= 0; fi--) {
+        var fl = flights[fi];
+        fl.ttl -= 1;
+        if (fl.ttl === 1) forceBite(fl);
+        else if (fl.ttl <= 0) flights.splice(fi, 1);
+      }
+      enforceInv();
+    }
+  }
+
+  var sol = level.solution || [];
+  for (var s = 0; s < sol.length; s++) {
+    var colIdx = sol[s];
+    var guard = 0;
+    var needNow = Hamster.linkNeed(st, colIdx);
+    while (Hamster.slotRoom(st) < needNow || Hamster.columnLocked(st, colIdx) || (st.columns[colIdx][0] && st.columns[colIdx][0].count > 0) || (Hamster.groupReady && !Hamster.groupReady(st, colIdx))) {
+      stepSim(2);
+      if (++guard > 120) { flushAll(); break; }
+    }
+    if (Hamster.slotRoom(st) <= needNow) {
+      // Tight slot window: finish active flights cleanly so we don't starve a linked pair
+      var g2 = 0;
+      while (flights.length > 0 && ++g2 < 60) stepSim(2);
+      if (Hamster.slotRoom(st) < needNow) flushAll();
+    }
+    var placed = Hamster.place(st, colIdx);
+    if (!placed.ok) {
+      flushAll();
+      placed = Hamster.place(st, colIdx);
+    }
+    if (!placed.ok) { stressBad.push(level.id); break; }
+    if (s % 5 === 3) {
+      stepSim(1);
+      flushAll();
+    } else {
+      stepSim(1);
+      var nextCol = sol[s + 1];
+      var nextNeed = nextCol != null ? Hamster.linkNeed(st, nextCol) : 1;
+      if (Hamster.slotRoom(st) < nextNeed + 2) {
+        var g3 = 0;
+        while ((flights.length > 0 || st.slots.some(function (sl) { return sl && sl.n > 0 && Hamster.firstExposed(st.grid, sl.c, st.crates, reserved); })) && ++g3 < 150) {
+          stepSim(1);
+        }
+      }
+    }
+  }
+  var endGuard = 0;
+  while ((flights.length > 0 || st.slots.some(function (sl) { return sl && sl.n > 0; })) && endGuard < 400) {
+    stepSim(2);
+    endGuard += 1;
+  }
+  flushAll();
+  var stranded = st.slots.some(function (sl) { return !!sl; });
+  var cellsLeft = Hamster.countCells(st.grid);
+  if (cellsLeft !== 0 || stranded) {
+    stressMismatch += 1;
+    if (stressBad.indexOf(level.id) < 0) stressBad.push(level.id);
+  }
+});
+check('倉鼠 200 關快速連點與飛行中斷壓力測試（零殘留槽位、零卡關、100% 過關）', stressBad.length === 0 && stressMismatch === 0);
+if (stressBad.length) console.error('  壓力測試異常關卡', stressBad.slice(0, 15).join(','));
+check('倉鼠 P0 防卡死架構已啟用 boxId、立即扣數、統一時鐘與不變量守衛', gameSrc.indexOf('findSlotByBoxId') >= 0 && gameSrc.indexOf('forceCompleteFlight') >= 0 && gameSrc.indexOf('enforceSlotInvariants') >= 0 && gameSrc.indexOf('flushFlights') >= 0);
+check('倉鼠 v12 非強制道具教學、無怎麼玩 GO 彈窗、無三星佛心金幣與 7 連勝三選一扭蛋', gameSrc.indexOf('is-info-banner') >= 0 && gameSrc.indexOf("label: 'GO'") >= 0 && gameSrc.indexOf('openStreakGacha') >= 0 && gameSrc.indexOf("paceTier === 'super' ? 60") >= 0);
+
 if (failed) {
   console.error('失敗 ' + failed + ' 項');
   process.exit(1);
