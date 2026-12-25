@@ -1,4 +1,13 @@
 /* 倉鼠美食家啟動畫面與烘焙小屋首頁。 */
+html, body {
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+.ham-home button, .ham-home a, .ham-splash button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 .ham-splash, .ham-home {
   min-height: 100dvh;
   box-sizing: border-box;
