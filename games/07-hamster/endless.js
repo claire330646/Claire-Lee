@@ -87,6 +87,10 @@
         columns[left][0].link = left + 1;
         columns[left + 1][0].link = left;
         columns[left + 1][0].hidden = id % 2 === 0;
+        if (id % 5 === 0 && left + 2 < 4 && columns[left + 2] && columns[left + 2][0] && !columns[left + 2][0].link && left + 2 !== vcol) {
+          columns[left + 1][0].link = [left, left + 2];
+          columns[left + 2][0].link = left + 1;
+        }
         break;
       }
     }

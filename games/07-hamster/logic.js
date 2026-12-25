@@ -17,8 +17,8 @@
 
   function cloneBox(box) {
     if (!box) return null;
-    if (box.pair) return { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, link: box.link || null };
-    return { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, link: box.link || null };
+    if (box.pair) return { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, link: box.link == null ? null : box.link };
+    return { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, link: box.link == null ? null : box.link };
   }
 
   function cloneKey(key) {
@@ -61,7 +61,8 @@
       key: cloneKey(state.key),
       locks: state.locks ? state.locks.slice() : null,
       crates: cloneCrates(state.crates),
-      dualNest: !!state.dualNest
+      dualNest: !!state.dualNest,
+      reserved: state.reserved ? state.reserved.map(function (row) { return row.slice(); }) : null
     };
   }
 
@@ -85,7 +86,8 @@
       key: key,
       locks: locks,
       crates: cloneCrates(level.crates),
-      dualNest: !!level.dualNest
+      dualNest: !!level.dualNest,
+      reserved: null
     };
     revealTops(state.columns);
     return state;
@@ -159,12 +161,40 @@
     return cells;
   }
 
-  function firstExposed(grid, color, crates) {
+  function firstExposed(grid, color, crates, reserved) {
     var cells = exposed(grid, crates);
     for (var i = 0; i < cells.length; i++) {
-      if (grid[cells[i][0]][cells[i][1]] === color) return cells[i];
+      var r = cells[i][0];
+      var c = cells[i][1];
+      if (grid[r][c] !== color) continue;
+      if (reserved && reserved[r] && reserved[r][c]) continue;
+      return cells[i];
     }
     return null;
+  }
+
+  function holeCenter(grid) {
+    return (grid[0].length - 1) / 2;
+  }
+
+  /** 實機搬運：由下往上、同列由洞口中央往兩側。reserved 仍佔盤面，不能重選。 */
+  function pickCarryCell(grid, color, crates, reserved) {
+    var cells = exposed(grid, crates);
+    var mid = holeCenter(grid);
+    var best = null;
+    for (var i = 0; i < cells.length; i++) {
+      var r = cells[i][0];
+      var c = cells[i][1];
+      if (grid[r][c] !== color) continue;
+      if (reserved && reserved[r] && reserved[r][c]) continue;
+      if (!best) { best = cells[i]; continue; }
+      if (r > best[0]) { best = cells[i]; continue; }
+      if (r < best[0]) continue;
+      var dist = Math.abs(c - mid);
+      var bestDist = Math.abs(best[1] - mid);
+      if (dist < bestDist || (dist === bestDist && c < best[1])) best = cells[i];
+    }
+    return best;
   }
 
   function boxList(box) {
@@ -226,7 +256,7 @@
       for (var i = 0; i < state.slots.length; i++) {
         var slot = state.slots[i];
         if (!slot || slot.n <= 0) continue;
-        var cell = firstExposed(state.grid, slot.c, state.crates);
+        var cell = firstExposed(state.grid, slot.c, state.crates, state.reserved);
         if (!cell) continue;
         state.grid[cell[0]][cell[1]] = 0;
         noteClear(state, cell[0], cell[1]);
@@ -257,7 +287,7 @@
       for (var i = 0; i < state.slots.length; i++) {
         var slot = state.slots[i];
         if (!slot || slot.n <= 0) continue;
-        var cell = firstExposed(state.grid, slot.c, state.crates);
+        var cell = firstExposed(state.grid, slot.c, state.crates, state.reserved);
         if (!cell) continue;
         state.grid[cell[0]][cell[1]] = 0;
         noteClear(state, cell[0], cell[1]);
@@ -273,23 +303,61 @@
     return moved;
   }
 
+  function linkMates(box) {
+    if (!box || box.link == null || box.link === 'v') return [];
+    if (Array.isArray(box.link)) return box.link.filter(function (n) { return typeof n === 'number'; });
+    if (typeof box.link === 'number') return [box.link];
+    return [];
+  }
+
   function linkedCols(state, colIndex) {
     var col = state.columns[colIndex];
     var top = col && col[0];
-    if (!top || !top.link) return [colIndex];
+    if (!top || top.link == null) return [colIndex];
     if (top.link === 'v' && col[1]) return [colIndex];
-    if (typeof top.link === 'number' && state.columns[top.link] && state.columns[top.link][0]) {
-      return colIndex < top.link ? [colIndex, top.link] : [top.link, colIndex];
+    var seen = {};
+    var stack = [colIndex];
+    while (stack.length) {
+      var i = stack.pop();
+      if (seen[i]) continue;
+      seen[i] = true;
+      var front = state.columns[i] && state.columns[i][0];
+      linkMates(front).forEach(function (mate) {
+        if (Math.abs(mate - i) !== 1) return;
+        var other = state.columns[mate] && state.columns[mate][0];
+        if (!other) return;
+        var back = linkMates(other);
+        if (back.indexOf(i) >= 0 || other.link === i) stack.push(mate);
+      });
     }
-    return [colIndex];
+    var cols = Object.keys(seen).map(Number).sort(function (a, b) { return a - b; });
+    return cols.length ? cols : [colIndex];
+  }
+
+  function groupReady(state, colIndex) {
+    var cols = linkedCols(state, colIndex);
+    if (cols.length < 2) return true;
+    for (var i = 0; i < cols.length; i++) {
+      var front = state.columns[cols[i]] && state.columns[cols[i]][0];
+      if (!front || front.link === 'v') return false;
+      var mates = linkMates(front);
+      if (!mates.length) return false;
+      for (var m = 0; m < mates.length; m++) {
+        if (cols.indexOf(mates[m]) < 0) return false;
+        var other = state.columns[mates[m]] && state.columns[mates[m]][0];
+        if (!other) return false;
+        var back = linkMates(other);
+        if (back.indexOf(cols[i]) < 0 && other.link !== cols[i]) return false;
+      }
+    }
+    return true;
   }
 
   function takeLinked(state, colIndex) {
     var cols = linkedCols(state, colIndex);
     var taken = [];
-    if (cols.length === 2) {
-      taken.push(state.columns[cols[0]].shift());
-      taken.push(state.columns[cols[1]].shift());
+    if (cols.length >= 2) {
+      cols.forEach(function (i) { taken.push(state.columns[i].shift()); });
     } else if (state.columns[colIndex][0] && state.columns[colIndex][0].link === 'v' && state.columns[colIndex][1]) {
       taken.push(state.columns[colIndex].shift());
       taken.push(state.columns[colIndex].shift());
@@ -305,13 +373,16 @@
   }
 
   function linkNeed(state, colIndex) {
-    var col = state.columns[colIndex];
-    var top = col && col[0];
-    if (!top) return 1;
-    if (top.pair) return 2;
-    if (top.link === 'v' && col[1]) return 2;
-    if (typeof top.link === 'number') return 2;
-    return 1;
+    var cols = linkedCols(state, colIndex);
+    var n = 0;
+    cols.forEach(function (i) {
+      var col = state.columns[i];
+      var top = col && col[0];
+      if (!top) return;
+      if (top.link === 'v' && col[1]) n += 2;
+      else n += boxList(top).length;
+    });
+    return Math.max(1, n);
   }
 
   function place(state, colIndex) {
@@ -326,8 +397,9 @@
     }
     if (columnLocked(state, colIndex)) return { ok: false, reason: 'locked' };
     if (top.count > 0) return { ok: false, reason: 'counted' };
+    if (!groupReady(state, colIndex)) return { ok: false, reason: 'linkedWait' };
     var need = linkNeed(state, colIndex);
-    if (slotRoom(state) < need) return { ok: false, reason: need === 2 ? 'pair' : 'full' };
+    if (slotRoom(state) < need) return { ok: false, reason: need > 1 ? 'pair' : 'full' };
     var taken = takeLinked(state, colIndex);
     revealTops(state.columns);
     var boxes = [];
@@ -345,7 +417,7 @@
     if (countCells(state.grid) === 0) return false;
     for (var i = 0; i < state.slots.length; i++) {
       var slot = state.slots[i];
-      if (slot && firstExposed(state.grid, slot.c, state.crates)) return false;
+      if (slot && firstExposed(state.grid, slot.c, state.crates, state.reserved)) return false;
     }
     return true;
   }
@@ -463,6 +535,7 @@
     colorCounts: colorCounts,
     exposed: exposed,
     firstExposed: firstExposed,
+    pickCarryCell: pickCarryCell,
     slotRoom: slotRoom,
     resolve: resolve,
     carryStep: carryStep,
@@ -483,6 +556,8 @@
     boxList: boxList,
     linkNeed: linkNeed,
     linkedCols: linkedCols,
+    groupReady: groupReady,
+    linkMates: linkMates,
     columnLocked: columnLocked,
     noteClear: noteClear,
     crateCovering: crateCovering

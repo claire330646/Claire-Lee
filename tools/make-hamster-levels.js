@@ -103,7 +103,7 @@ function clearLinks(columns) {
 }
 
 function addLinks(columns, id, variant) {
-  if (id < 14) return;
+  if (id < 4) return;
   variant = variant || 0;
   var vcol = -1;
   if (id >= 25) {

@@ -467,7 +467,7 @@ hamsterLevels.forEach(function (level, i) {
     });
   });
   if (level.crates && level.crates.length) counted = true;
-  var linkOk = i < 13 ? !linked : linked;
+  var linkOk = i < 3 ? !linked : linked;
   var countOk = i < 97 ? !counted : (i === 97 ? counted : true);
   var colsOk = (level.columns || []).length === 4;
   var hidden = 0;
@@ -569,9 +569,15 @@ check('倉鼠困難關與超難關有標示', gameSrc.indexOf('hardLevel') >= 0 
 check('倉鼠箱堆直向排出後面幾顆', gameSrc.indexOf('is-front') >= 0 && gameSrc.indexOf('is-wait') >= 0 && gameSrc.indexOf('Math.min(col.length') >= 0 && gameSrc.indexOf('ham-more') < 0);
 check('倉鼠道具依關卡解鎖', gameSrc.indexOf('unlockAt') >= 0 && gameSrc.indexOf('slot: 3') >= 0 && gameSrc.indexOf('vac: 16') >= 0);
 var I18n = require('../shared/i18n.js');
-check('預設語言是繁中', I18n.lang() === 'zh-TW' && I18n.t('levelPill', { n: 1, name: '草莓' }) === '第 1 關 · 草莓');
+check('預設語言是繁中', I18n.lang() === 'zh-TW' && I18n.t('levelPill', { n: 1, name: '草莓' }) === '第 1 關');
 I18n.set('en');
-check('英文可切換關卡與食物名', I18n.t('levelPill', { n: 1, name: I18n.food('草莓') }) === 'Level 1 · Strawberry' && I18n.food('西瓜') === 'Watermelon');
+check('英文可切換關卡與食物名', I18n.t('levelPill', { n: 1, name: I18n.food('草莓') }) === 'Level 1' && I18n.food('西瓜') === 'Watermelon');
+I18n.set('zh-CN');
+check('簡中關卡標示不含食物名', I18n.t('levelPill', { n: 1 }) === '第 1 关');
+I18n.set('ja');
+check('日文關卡標示不含食物名', I18n.t('levelPill', { n: 1 }) === 'レベル 1');
+I18n.set('ko');
+check('韓文關卡標示不含食物名', I18n.t('levelPill', { n: 1 }) === '레벨 1');
 I18n.set('zh-TW');
 if (hamsterBad.length) console.error('  問題關卡', hamsterBad.join(','));
 var ham1 = Hamster.fresh(hamsterLevels[0], 5);
