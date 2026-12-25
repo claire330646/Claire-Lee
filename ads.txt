@@ -1,0 +1,3 @@
+# 範本。publisher id 仍是占位，不會對上真實聯播網。
+# 換成正式編號後，這一行的 pub- 後面改成你的 16 位數字。
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

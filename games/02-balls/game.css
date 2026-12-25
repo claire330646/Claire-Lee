@@ -1,0 +1,49 @@
+.tubes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  touch-action: manipulation;
+}
+.tube {
+  width: 52px;
+  min-height: 196px;
+  border: 3px solid #163a86;
+  border-radius: 0 0 26px 26px;
+  background: linear-gradient(180deg, #f4fbff, #d7ecff);
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 0 #0b1f4a;
+}
+.tube.is-on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(31, 122, 107, 0.35); }
+.tube.is-done { box-shadow: 0 0 0 3px var(--gold); }
+.tube.is-pop { animation: tube-pop .32s ease; }
+@keyframes tube-pop {
+  40% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
+.pour-ball { border-radius: 50%; }
+.tube.is-hint { border-color: var(--gold); }
+.tube.is-shake { animation: tube-shake .3s linear; }
+.ball {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(11, 31, 74, 0.22);
+}
+.ball svg { width: 22px; height: 22px; }
+@keyframes tube-shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .tube { min-height: 120px; width: 44px; }
+  .ball { width: 28px; height: 28px; }
+}

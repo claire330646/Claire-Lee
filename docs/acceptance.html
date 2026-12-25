@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>驗收表｜益智小遊戲合集</title>
+  <link rel="stylesheet" href="../css/shared.css">
+</head>
+<body>
+  <article class="doc">
+    <p><a href="../index.html">回首頁</a></p>
+    <h1>驗收表</h1>
+    <p>測試用 Chrome 模擬，標成模擬。沒有實機就標待實機。完整說明在 <code>docs/acceptance.md</code>。接手請先看 <a href="status.md">現況快照</a>。</p>
+    <h2>01 月台疏通</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>10 關可解</td><td>程式通過。台數 3、4、5、7、9、11、12、14、15、16。</td></tr>
+        <tr><td>單獨打開、說明</td><td>模擬通過。</td></tr>
+        <tr><td>第 1 關示範與過關</td><td>模擬通過。3 星，解鎖第 2 關。選關共 10 個，第 3–10 關鎖定。模擬只打完第 1 關。</td></tr>
+        <tr><td>被擋不改盤面</td><td>模擬通過。標出 1 號車，車數仍是 3。</td></tr>
+        <tr><td>重玩連勝提示</td><td>模擬通過。看得到保住連勝與仍要重玩。</td></tr>
+        <tr><td>提示 30／略過 100</td><td>按鈕在。星幣不足改看廣告的那條，模擬沒點完。</td></tr>
+        <tr><td>復原、音效</td><td>這款不適用。</td></tr>
+      </tbody>
+    </table>
+    <h2>廣告與星幣</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>看完才發獎</td><td>模擬通過。關閉不加星幣，倒數結束才加。</td></tr>
+        <tr><td>橫幅不蓋棋盤、三個寬度不橫向捲動</td><td>模擬通過。</td></tr>
+        <tr><td>按鈕約 44px</td><td>模擬通過（含手機橫式棋盤格）。</td></tr>
+        <tr><td>公式、每日上限、冷卻、補簽</td><td>程式通過。</td></tr>
+        <tr><td>真實廣告聯播網</td><td>未接。現在是示範廣告。</td></tr>
+        <tr><td>實機 Safari、加入主畫面、瀏海</td><td>待實機。</td></tr>
+      </tbody>
+    </table>
+    <h2>02 彩球歸位</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>10 關可解</td><td>程式通過。每關 2 支空管、3 到 6 色。</td></tr>
+        <tr><td>說明、取消選取、第 1 關過關</td><td>模擬通過。375 寬沒有橫向捲動。</td></tr>
+        <tr><td>復原、加空管、提示的完整購買</td><td>按鈕在。模擬沒有花星幣點完。</td></tr>
+        <tr><td>實機</td><td>待實機。</td></tr>
+      </tbody>
+    </table>
+    <h2>其餘</h2>
+    <h2>03 磚格工坊</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>方塊種類、固定開局、計分、結束與續關</td><td>程式通過。</td></tr>
+        <tr><td>點選與拖放消掉開局那一列</td><td>模擬通過。分數 13。375 寬格子約 45px，沒有橫向捲動。</td></tr>
+        <tr><td>換一組與最高分寫入</td><td>模擬沒有把一局玩完。最高分要在離開這局時才寫入。</td></tr>
+        <tr><td>實機</td><td>待實機。</td></tr>
+      </tbody>
+    </table>
+    <h2>04 摺線工坊</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>12 關都有一筆路徑</td><td>程式通過。前 3 關指定起點。</td></tr>
+        <tr><td>快速拖曳、中途抬手</td><td>模擬通過。只拖四個轉角就過第 1 關；中途放開會重來。</td></tr>
+        <tr><td>375 寬與節點大小</td><td>模擬通過。沒有橫向捲動，節點直徑約 56px。</td></tr>
+        <tr><td>實機</td><td>待實機。</td></tr>
+      </tbody>
+    </table>
+    <h2>05 貨架三連</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>10 關可解</td><td>程式通過。</td></tr>
+        <tr><td>第 1 關過關、只能拿最下方</td><td>模擬通過。375 寬沒有橫向捲動。</td></tr>
+        <tr><td>第 6 格的購買與廣告</td><td>按鈕在。模擬沒有付費或看完廣告。</td></tr>
+        <tr><td>實機</td><td>待實機。</td></tr>
+      </tbody>
+    </table>
+    <h2>06 旋紋解鎖</h2>
+    <table>
+      <thead><tr><th>項目</th><th>結果</th></tr></thead>
+      <tbody>
+        <tr><td>10 關可解</td><td>程式通過。第 4 關起有齒輪連動。</td></tr>
+        <tr><td>第 1 關過關、沒對準、復原</td><td>模擬通過。</td></tr>
+        <tr><td>375 寬</td><td>模擬通過。沒有橫向捲動。</td></tr>
+        <tr><td>實機</td><td>待實機。</td></tr>
+      </tbody>
+    </table>
+    <p>07 小貨車出庫、08 拼圖修復室、09 像素咖啡館、10 貓咪座位表：待開發。</p>
+    <p>Android 包裝與偵錯 APK：這輪沒做。</p>
+    <h2>已知問題</h2>
+    <ol>
+      <li>月台疏通手機橫式已改成棋盤與工具列並排。模擬 812×375 時三台車都在畫面內。</li>
+      <li>請用靜態伺服器打開。file:// 在部分瀏覽器會讓星幣和進度對不上。</li>
+      <li>「遊玩 2 款遊戲」要等下一款開放才做得到。</li>
+    </ol>
+  </article>
+</body>
+</html>
