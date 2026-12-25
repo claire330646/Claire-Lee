@@ -458,11 +458,11 @@
     if (I18n && I18n.taskDesc) return I18n.taskDesc(task);
     return task.desc || task.id;
   }
+  var HAM_CHECKIN = [3, 6, 9, 12, 15, 18, 25];
   function openDaily() {
     var host = document.getElementById('ham-home-modal');
-    var view = root.Economy ? Economy.checkinView() : { streak: 0, canCheck: true, done: false, gap: 99, rewards: [10, 15, 20, 25, 30, 40, 80] };
+    var view = root.Economy ? Economy.checkinView() : { streak: 0, canCheck: true, done: false, gap: 99 };
     var tasks = root.Economy ? Economy.taskView() : [];
-    var rewards = view.rewards || [10, 15, 20, 25, 30, 40, 80];
     var streak = view.streak || 0;
     var claimedThrough = (view.done || view.gap === 1 || view.gap === 2) ? streak : 0;
     var todayDay = 0;
@@ -471,17 +471,24 @@
     for (var day = 1; day <= 7; day++) {
       var claimed = day <= claimedThrough;
       var today = day === todayDay;
-      var prize = (day === 7 ? '🎁 +' : '+') + rewards[day - 1] + ' ' + t('coins') + (day === 7 ? ' · ' + t('randomBoost') : '');
-      days +=
-        '<button type="button" class="ham-cheese-day' + (day === 7 ? ' is-jackpot' : '') + (claimed ? ' is-done' : '') + (today ? ' is-today' : '') + '" data-day="' + day + '">' +
-          '<div class="ham-cheese-card">' +
-            (day === 7 ? '<i class="ham-cheese-crown" aria-hidden="true"></i>' : '') +
-            '<img src="assets/icons/cheese.png" alt="">' +
-            '<b class="ham-cheese-num">' + day + '</b>' +
-            (claimed ? '<em class="ham-cheese-check" aria-hidden="true">✓</em>' : '') +
-          '</div>' +
-          '<span class="ham-cheese-prize' + (day === 7 ? ' is-gift' : '') + '">' + prize + '</span>' +
-        '</button>';
+      var coins = HAM_CHECKIN[day - 1];
+      if (day < 7) {
+        days +=
+          '<button type="button" class="ham-cal-day d' + day + (claimed ? ' is-done' : '') + (today ? ' is-today' : '') + '" data-day="' + day + '">' +
+            '<span class="ham-cal-label">第 ' + day + ' 天</span>' +
+            '<span class="ham-cal-coin">' + goldCoinSvg(46) + (claimed ? '<em class="ham-cal-check">✓</em>' : '') + '</span>' +
+            '<span class="ham-cal-prize">' + coins + ' 金幣</span>' +
+            (today ? '<i class="ham-cal-today">今天</i>' : '') +
+          '</button>';
+      } else {
+        days +=
+          '<button type="button" class="ham-cal-day is-grand' + (claimed ? ' is-done' : '') + (today ? ' is-today' : '') + '" data-day="7">' +
+            '<span class="ham-cal-grand-art"><svg viewBox="0 0 120 90" aria-hidden="true">' + artGlow(60, 48, 46) + artStack(26, 80, 4, 11) + artChest(66, 56, 1.15) + artSpark(16, 22, 1.2) + artSpark(104, 18, 1.1, '#FFF6B0') + '</svg></span>' +
+            '<span class="ham-cal-grand-txt"><b>第 7 天 · 大獎</b><span class="ham-cal-grand-coins">' + goldCoinSvg(26) + ' 25 金幣</span><span class="ham-cal-grand-gacha">🎁 ＋ 神秘大抽獎</span><small>隨機道具 或 30 分鐘無限愛心</small></span>' +
+            (claimed ? '<em class="ham-cal-check">✓</em>' : '') +
+            (today ? '<i class="ham-cal-today">今天</i>' : '') +
+          '</button>';
+      }
     }
     var taskHtml = tasks.map(function (task) {
       var goal = task.id === 'watch5' ? 3 : task.goal;
@@ -490,7 +497,7 @@
       var value = Math.min(task.value, goal);
       var pct = goal ? Math.round(value / goal * 100) : 0;
       return '<div class="ham-task-card' + (claimed ? ' is-claimed' : '') + '">' +
-        '<div class="ham-task-top"><b>' + (task.id === 'watch5' ? t('adTask3') : taskLabel(task)) + '</b><em>+' + reward + ' ' + t('coins') + '</em></div>' +
+        '<div class="ham-task-top"><b>' + (task.id === 'watch5' ? t('adTask3') : taskLabel(task)) + '</b><em>' + goldCoinSvg(16) + ' +' + reward + '</em></div>' +
         '<div class="ham-task-bottom"><div class="ham-task-track"><i style="width:' + pct + '%"></i><span>' + value + '/' + goal + '</span></div>' +
         (claimed ? '<span class="ham-task-btn is-done">✓ ' + t('claimed') + '</span>' : '<button type="button" class="ham-task-btn' + (task.id === 'watch5' ? ' is-ad' : '') + (value >= goal ? ' is-ready' : '') + '" data-task-claim="' + task.id + '">' + (task.id === 'watch5' && value < goal ? '🎬 ' + t('claim') : t('claim')) + '</button>') +
         '</div>' +
@@ -498,20 +505,26 @@
     }).join('');
     host.hidden = false;
     host.innerHTML =
-      '<div class="ham-daily-card tone-gold" role="dialog" aria-labelledby="ham-daily-title">' +
+      '<div class="ham-daily-card tone-gold ham-daily-v18" role="dialog" aria-labelledby="ham-daily-title">' +
         '<button type="button" class="ham-daily-x" id="ham-daily-x" aria-label="' + t('close') + '">×</button>' +
         '<div class="ham-daily-ribbon"><h2 id="ham-daily-title">' + t('dailyTitle') + '</h2></div>' +
-        '<div class="ham-pop-scroll"><div class="ham-daily-days">' + days + '</div>' +
-        '<div class="ham-daily-tasks">' + taskHtml + '</div>' +
-        '<button type="button" class="ham-daily-claim" id="ham-daily-claim">' + t('claim') + '</button></div>' +
+        '<div class="ham-pop-scroll ham-daily-scroll">' +
+          '<div class="ham-cal-head"><span>📅 7 日簽到</span><b>連續 ' + claimedThrough + ' / 7 天</b></div>' +
+          '<div class="ham-cal-grid">' + days + '</div>' +
+          '<div class="ham-cal-head is-task"><span>📋 每日任務</span></div>' +
+          '<div class="ham-daily-tasks">' + taskHtml + '</div>' +
+          '<button type="button" class="ham-daily-claim" id="ham-daily-claim">' + (view.canCheck && !view.done ? t('claim') : '✓ ' + t('claimed')) + '</button>' +
+        '</div>' +
       '</div>';
     document.getElementById('ham-daily-x').onclick = closeModal;
     function claimDaily() {
       var result = root.Economy ? Economy.doCheckin() : { ok: false };
+      var day7 = false;
       if (result && result.ok) {
-        if (result.streak === 10) addBoost('shuffle', 1);
-        if (result.streak === 20) addBoost('ret', 1);
-        if (result.streak === 30) addBoost('vac', 1);
+        var want = HAM_CHECKIN[Math.max(0, Math.min(6, (result.streak || 1) - 1))];
+        var diff = want - (Number(result.coins) || 0);
+        if (diff && root.Economy) Economy.grantBonus(diff);
+        if (result.streak === 7) day7 = true;
       }
       tasks.forEach(function (task) {
         if (task.id === 'watch5') {
@@ -525,14 +538,67 @@
         if (root.Economy && !task.claimed && task.value >= task.goal) Economy.claimTask(task.id);
       });
       openDaily();
+      if (day7) showDay7Gacha();
     }
     document.getElementById('ham-daily-claim').onclick = claimDaily;
     host.querySelectorAll('[data-task-claim]').forEach(function (btn) { btn.onclick = claimDaily; });
-    host.querySelectorAll('.ham-cheese-day').forEach(function (btn) {
+    host.querySelectorAll('.ham-cal-day').forEach(function (btn) {
       btn.onclick = function () {
         if (btn.classList.contains('is-today')) claimDaily();
       };
     });
+  }
+
+  function showDay7Gacha() {
+    var old = document.getElementById('ham-gacha');
+    if (old) old.remove();
+    var hearts = Math.random() < 0.5;
+    var boosts = [['shuffle', '洗牌'], ['ret', '撿回'], ['vac', '同色消除'], ['slot', '+1 槽']];
+    var pick = boosts[Math.floor(Math.random() * boosts.length)];
+    var file = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' }[pick[0]];
+    var prizeHtml = hearts
+      ? '<span class="ham-gacha-prize-ico">' + heart3dSvg('gacha', true) + '</span><b>30 分鐘無限愛心</b>'
+      : '<span class="ham-gacha-prize-ico"><img src="assets/boosters/' + file + '.png" alt=""></span><b>' + pick[1] + ' ×1</b>';
+    var conf = '';
+    var cols = ['#FF5E8A', '#FFD23F', '#4CD97B', '#4DB8FF', '#B57BFF', '#FF9A3C'];
+    for (var i = 0; i < 28; i++) {
+      conf += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * 0.6).toFixed(2) + 's;transform:rotate(' + Math.floor(Math.random() * 360) + 'deg)"></i>';
+    }
+    var ov = document.createElement('div');
+    ov.id = 'ham-gacha';
+    ov.className = 'ham-gacha';
+    ov.innerHTML =
+      '<div class="ham-gacha-rays" aria-hidden="true"></div>' +
+      '<div class="ham-gacha-confetti" aria-hidden="true">' + conf + '</div>' +
+      '<div class="ham-gacha-flash" aria-hidden="true"></div>' +
+      '<div class="ham-gacha-stage">' +
+        '<div class="ham-gacha-title">第 7 天神秘大抽獎</div>' +
+        '<div class="ham-gacha-coins">' + goldCoinSvg(30) + '<b>+25 金幣</b></div>' +
+        '<button type="button" class="ham-gacha-chest" id="ham-gacha-chest" aria-label="打開寶箱">' +
+          '<svg viewBox="0 0 140 120" aria-hidden="true">' + artGlow(70, 66, 66) + artChest(70, 74, 1.9) + artSpark(18, 30, 1.6) + artSpark(122, 26, 1.5, '#FFF6B0') + '</svg>' +
+        '</button>' +
+        '<div class="ham-gacha-hint" id="ham-gacha-hint">點一下寶箱開獎！</div>' +
+        '<div class="ham-gacha-prize" id="ham-gacha-prize" hidden>' + prizeHtml + '</div>' +
+        '<button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>收下獎勵</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    var opened = false;
+    document.getElementById('ham-gacha-chest').onclick = function () {
+      if (opened) return;
+      opened = true;
+      ov.classList.add('is-open');
+      if (hearts) grantUnlimitedMinutes(30);
+      else addBoost(pick[0], 1);
+      setTimeout(function () {
+        var p = document.getElementById('ham-gacha-prize');
+        var ok = document.getElementById('ham-gacha-ok');
+        var hint = document.getElementById('ham-gacha-hint');
+        if (p) p.hidden = false;
+        if (ok) ok.hidden = false;
+        if (hint) hint.hidden = true;
+      }, 650);
+    };
+    document.getElementById('ham-gacha-ok').onclick = function () { ov.remove(); openDaily(); };
   }
 
   function sideBtn(id, label, icon, badge) {
@@ -832,6 +898,25 @@
     writeMetaRaw(meta);
   }
 
+  /* v18: 每次登入（每次重新載入頁面）進入首頁後自動彈出「每日特價寶箱」 */
+  function scheduleLoginBundle() {
+    if (window._hamLoginBundleShown || window._hamLoginBundlePending) return;
+    window._hamLoginBundlePending = true;
+    var seenHome = false;
+    setTimeout(function tryOpen() {
+      if (!document.getElementById('ham-home')) {
+        if (seenHome) { window._hamLoginBundleShown = true; window._hamLoginBundlePending = false; return; }
+        setTimeout(tryOpen, 250); return;
+      }
+      seenHome = true;
+      var host = document.getElementById('ham-home-modal');
+      if (host && !host.hidden && host.innerHTML.trim()) { setTimeout(tryOpen, 400); return; }
+      window._hamLoginBundleShown = true;
+      window._hamLoginBundlePending = false;
+      openFeature('bundle');
+    }, 400);
+  }
+
   function renderHome(tab) {
     tab = tab || 'home';
     lobby = read();
@@ -882,7 +967,6 @@
             sideBtn('daily', t('daily'), icon('daily'), '!') +
           '</div>' +
           '<div class="ham-side is-right">' +
-            sideBtn('pass', t('pass'), icon('pass')) +
             sideBtn('noads', t('noads'), icon('noads')) +
             sideBtn('bundle', '限時優惠禮包', icon('bundle')) +
             '<button type="button" class="ham-side-btn is-collection" id="ham-decor" data-open="decor" aria-label="' + L({ 'zh-TW': '新年裝扮收藏', 'zh-CN': '新年装扮收藏', en: 'New Year Collection', ja: '新年コレクション', ko: '새해 컬렉션' }) + '">' + collectionLogoSvg() + '<small class="ham-timer ham-col-pill" id="ham-col-badge">' + seasonalOwnedCount() + '/8</small></button>' +
@@ -904,6 +988,7 @@
     } else {
       touchActive();
     }
+    scheduleLoginBundle();
     if (tab !== 'home') openTab(tab);
   }
 
@@ -1394,9 +1479,15 @@
       ['Mochi', stars + 65, 12],
       [lobby.nick, stars, (root.Economy && Economy.getState().winStreak) || 0],
       ['Butter', Math.max(0, stars - 30), 4],
-      ['Nori', Math.max(0, stars - 55), 2]
+      ['Nori', Math.max(0, stars - 55), 2],
+      ['奶油泡芙', Math.max(0, stars + 40), 7],
+      ['焦糖布丁', Math.max(0, stars + 22), 5],
+      ['草莓塔', Math.max(0, stars + 8), 3],
+      ['抹茶捲', Math.max(0, stars - 12), 1],
+      ['蜂蜜鬆餅', Math.max(0, stars - 40), 0],
+      ['藍莓馬芬', Math.max(0, stars - 48), 2]
     ].sort(function (a, b) { return b[1] - a[1]; });
-    var medals = ['👑', '2', '3', '4'];
+    var medals = ['👑', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
     var html = '<div class="ham-rank-list">' + rows.map(function (row, i) {
       var me = row[0] === lobby.nick;
       var tier = i === 0 ? ' is-gold' : i === 1 ? ' is-silver' : i === 2 ? ' is-bronze' : '';
@@ -1413,45 +1504,211 @@
     ]);
   }
 
+  var squadTab = 'lives';
+  function weekKeyLocal() {
+    var d = new Date(Date.now() + 8 * 3600 * 1000);
+    var day = (d.getUTCDay() + 6) % 7;
+    d.setUTCDate(d.getUTCDate() - day);
+    return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+  }
+  function squadWeekState() {
+    var wk = weekKeyLocal();
+    if (lobby.squadWeek !== wk) {
+      lobby.squadWeek = wk;
+      lobby.squadWeekClears = 0;
+      lobby.squadChestClaimed = {};
+      write(lobby);
+    }
+    return Math.max(0, Number(lobby.squadWeekClears) || 0);
+  }
+  function squadShieldSvg() {
+    return '<svg class="ham-sq-shield" viewBox="0 0 80 88" aria-hidden="true">' +
+      '<defs><linearGradient id="sqSh18" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3A8"/><stop offset=".5" stop-color="#FFC52E"/><stop offset="1" stop-color="#F08A0A"/></linearGradient>' +
+      '<radialGradient id="sqIn18" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#FF8FB8"/><stop offset="1" stop-color="#E0245E"/></radialGradient></defs>' +
+      '<path d="M40 4 L74 16 V42 C74 64 58 78 40 85 C22 78 6 64 6 42 V16 Z" fill="#B35E08"/>' +
+      '<path d="M40 1 L74 13 V39 C74 61 58 75 40 82 C22 75 6 61 6 39 V13 Z" fill="url(#sqSh18)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M40 10 L66 19 V39 C66 56 54 67 40 73 C26 67 14 56 14 39 V19 Z" fill="url(#sqIn18)"/>' +
+      '<ellipse cx="40" cy="50" rx="11" ry="9" fill="#F6C48A" stroke="#8A4A1A" stroke-width="1.6"/>' +
+      '<circle cx="28" cy="38" r="4.6" fill="#F6C48A" stroke="#8A4A1A" stroke-width="1.6"/>' +
+      '<circle cx="36" cy="32" r="4.6" fill="#F6C48A" stroke="#8A4A1A" stroke-width="1.6"/>' +
+      '<circle cx="45" cy="32" r="4.6" fill="#F6C48A" stroke="#8A4A1A" stroke-width="1.6"/>' +
+      '<circle cx="52" cy="38" r="4.6" fill="#F6C48A" stroke="#8A4A1A" stroke-width="1.6"/>' +
+      '<ellipse cx="40" cy="51" rx="5" ry="4" fill="#E89A62"/>' +
+      '<path d="M22 16 C30 12 50 12 58 16" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"/>' +
+      '</svg>';
+  }
+  function squadBoostImg(kind) {
+    var file = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' }[kind] || 'shuffle';
+    return '<img class="ham-sq-boost" src="assets/boosters/' + file + '.png" alt="">';
+  }
   function openSquad() {
-    var teams = [
-      ['Mochi', '🐹', 24, 'is-pink'],
-      ['Butter', '🥐', 18, 'is-gold'],
-      ['Nori', '🍙', 31, 'is-green']
-    ];
-    var html = '<div class="ham-squad">' +
-      '<div class="ham-squad-hero"><span class="ham-squad-crest">🛡️</span><div><b>' + t('squadTitle') + '</b><span>' + t('members', { n: 12 }) + '</span></div><em class="ham-squad-hearts">♥ ' + lobby.squadHearts + '</em></div>' +
-      teams.map(function (tm) {
-        return '<div class="ham-squad-card ' + tm[3] + '"><span class="ham-squad-badge">' + tm[1] + '</span>' +
-          '<div class="ham-squad-info"><b>' + tm[0] + '</b><span class="ham-squad-count">👥 ' + t('members', { n: tm[2] }) + '</span></div>' +
-          '<button type="button" class="ham-squad-join" data-squad-join>' + t('joinTeam') + '</button>' +
-          '<button type="button" class="ham-squad-chat" data-squad-chat>💬</button>' +
-        '</div>';
-      }).join('') +
-      '<button type="button" class="ham-squad-ref-btn" id="ham-squad-ref-btn">📸 ' + L({ 'zh-TW': '好友雙向推薦碼 · 各領 100 金幣＋道具', 'zh-CN': '好友双向推荐码 · 各领 100 金币＋道具', en: 'Mutual Referral · 100 Coins + Booster Each', ja: '友達招待コード · 100コイン＋アイテム', ko: '친구 추천 코드 · 100코인 + 부스터' }) + ' ›</button>' +
-      '</div>';
-    modal(t('squadTitle'), html, [
-      { label: t('claim') + ' ♥', primary: true, onClick: function () {
-        lobby.squadHearts += 1;
-        write(lobby);
-        if (root.Economy) Economy.grantBonus(4);
-        openSquad();
-      } },
-      { label: t('close'), onClick: function () { renderHome('home'); } }
-    ]);
     var host = document.getElementById('ham-home-modal');
+    var myWeek = squadWeekState();
+    var mates = ['奶油泡芙', '焦糖布丁', '草莓塔', '抹茶捲', '蜂蜜鬆餅', '藍莓馬芬', '檸檬塔', '巧克力可頌', '肉桂捲', '芒果慕斯', '櫻花糰子'];
+    var mateClears = [38, 34, 31, 29, 27, 24, 22, 19, 17, 14, 12];
+    var teamWeek = myWeek + mateClears.reduce(function (a, b) { return a + b; }, 0);
+    var teamTotalLevels = 1840 + myWeek;
+    var tabs = [['lives', '♥ 互送愛心'], ['chest', '🎁 協力寶箱'], ['tour', '🏆 20隊錦標賽']];
+    var tabsHtml = '<div class="ham-sq-tabs">' + tabs.map(function (tb) {
+      return '<button type="button" class="ham-sq-tab is-' + tb[0] + (squadTab === tb[0] ? ' is-on' : '') + '" data-sq-tab="' + tb[0] + '">' + tb[1] + '</button>';
+    }).join('') + '</div>';
+    var hero = '<div class="ham-sq-hero"><div class="ham-sq-rays" aria-hidden="true"></div>' +
+      '<i class="ham-sq-spark k1">✦</i><i class="ham-sq-spark k2">✧</i><i class="ham-sq-spark k3">✦</i><i class="ham-sq-spark k4">✧</i>' +
+      squadShieldSvg() +
+      '<div class="ham-sq-hero-txt"><b>奶油烘焙小隊</b><span>👥 12 / 50 位成員</span><span>🏁 隊伍總過關 ' + teamTotalLevels + ' 關</span></div>' +
+      '<div class="ham-sq-hero-heart">' + heart3dSvg('sqhero', false) + '<b>' + (lobby.squadHearts || 0) + '</b></div>' +
+      '</div>';
+    var body = '';
+    var now = Date.now();
+    if (squadTab === 'lives') {
+      var askAt = Number(lobby.squadAskAt) || 0;
+      var cd = Math.max(0, askAt + 4 * 3600 * 1000 - now);
+      var incoming = Math.max(0, Math.min(5, Number(lobby.squadIncoming) || 0));
+      if (lobby.squadHelpDay !== todayKey()) { lobby.squadHelpDay = todayKey(); lobby.squadHelpCount = 0; lobby.squadHelped = {}; }
+      var helpCount = Math.max(0, Number(lobby.squadHelpCount) || 0);
+      var helped = lobby.squadHelped || {};
+      var reqs = [0, 2, 4, 6, 8];
+      body = '<div class="ham-sq-ask">' +
+          '<div class="ham-sq-ask-ico">' + heart3dSvg('sqask', true) + '</div>' +
+          '<div class="ham-sq-ask-txt"><b>向隊友求救 ♥</b><span>隊友會送來愛心 · 已收到 <b>' + incoming + ' / 5</b></span>' +
+            '<div class="ham-sq-dots">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < incoming ? 'is-on' : '') + '"></i>'; }).join('') + '</div></div>' +
+          '<button type="button" class="ham-sq-btn is-pink" id="ham-sq-ask"' + (cd > 0 || incoming >= 5 ? ' disabled' : '') + '>' + (incoming >= 5 ? '已滿 5 ♥' : cd > 0 ? '⏱ ' + hmsLong(cd) : '求救 ♥') + '</button>' +
+        '</div>' +
+        (incoming > 0 ? '<button type="button" class="ham-sq-btn is-green ham-sq-wide" id="ham-sq-take">領取隊友愛心 ♥ ×' + incoming + '</button>' : '') +
+        '<div class="ham-sq-sub">🤝 隊友求助 <em>今日已送 ' + helpCount + ' / 5 · 每次 +3 金幣</em></div>' +
+        '<div class="ham-sq-feed">' + reqs.map(function (mi) {
+          var done = !!helped[mi];
+          return '<div class="ham-sq-row' + (done ? ' is-done' : '') + '">' +
+            '<span class="ham-sq-ava"><img src="assets/avatar-hamster.webp" alt="" style="background:' + BOT_TINTS[mi % BOT_TINTS.length] + '"></span>' +
+            '<div class="ham-sq-row-txt"><b>' + mates[mi] + '</b><span>需要愛心！' + heart3dSvg('sqr' + mi, false) + '</span></div>' +
+            (done ? '<span class="ham-sq-sent">✓ 已送出</span>' : '<button type="button" class="ham-sq-btn is-pink" data-sq-help="' + mi + '"' + (helpCount >= 5 ? ' disabled' : '') + '>' + heart3dSvg('sqh' + mi, false) + ' 送愛心 <small>+3 ' + goldCoinSvg(14) + '</small></button>') +
+          '</div>';
+        }).join('') + '</div>';
+    } else if (squadTab === 'chest') {
+      var claimed = lobby.squadChestClaimed || {};
+      var tiers = [
+        { n: 1, goal: 100, coins: 15, extra: '' },
+        { n: 2, goal: 300, coins: 30, extra: 'boost' },
+        { n: 3, goal: 600, coins: 50, extra: 'heart' }
+      ];
+      var pct = Math.min(100, teamWeek / 600 * 100);
+      body = '<div class="ham-sq-chest-head"><b>每週協力寶箱</b><span>本週隊伍合計 <b>' + teamWeek + '</b> / 600 關</span></div>' +
+        '<div class="ham-sq-bar"><i style="width:' + pct.toFixed(1) + '%"></i>' +
+          tiers.map(function (tr) { return '<em class="ham-sq-mark' + (teamWeek >= tr.goal ? ' is-hit' : '') + '" style="left:' + (tr.goal / 600 * 100) + '%">' + tr.goal + '</em>'; }).join('') +
+        '</div>' +
+        '<div class="ham-sq-note">✨ 有貢獻至少 1 關即可每人各領一整份（不拆分）！你本週貢獻 <b>' + myWeek + '</b> 關</div>' +
+        '<div class="ham-sq-tiers">' + tiers.map(function (tr) {
+          var reached = teamWeek >= tr.goal;
+          var got = !!claimed[tr.n];
+          var extra = tr.extra === 'boost' ? '<span class="ham-sq-rw">' + squadBoostImg(['shuffle', 'ret', 'vac', 'slot'][tr.n]) + '隨機道具 ×1</span>' : tr.extra === 'heart' ? '<span class="ham-sq-rw">' + heart3dSvg('sqt' + tr.n, true) + '30 分鐘無限愛心</span>' : '';
+          var btn = got ? '<span class="ham-sq-sent">✓ 已領取</span>' : reached ? '<button type="button" class="ham-sq-btn is-green" data-sq-chest="' + tr.n + '"' + (myWeek < 1 ? ' disabled' : '') + '>' + (myWeek < 1 ? '需貢獻 1 關' : '領取') + '</button>' : '<span class="ham-sq-lock">🔒 ' + tr.goal + ' 關</span>';
+          return '<div class="ham-sq-tier is-t' + tr.n + (reached ? ' is-reached' : '') + '">' +
+            '<div class="ham-sq-tier-chest"><svg viewBox="0 0 70 60" aria-hidden="true">' + artChest(35, 32, 0.9) + '</svg><em>' + tr.n + '</em></div>' +
+            '<div class="ham-sq-tier-txt"><b>第 ' + tr.n + ' 階 · ' + tr.goal + ' 關</b><span class="ham-sq-rw">' + goldCoinSvg(18) + tr.coins + ' 金幣</span>' + extra + '</div>' +
+            btn + '</div>';
+        }).join('') + '</div>';
+    } else {
+      var d = new Date(Date.now() + 8 * 3600 * 1000);
+      var dow = d.getUTCDay();
+      var endT = new Date(d); endT.setUTCHours(24, 0, 0, 0);
+      if (dow === 6) endT.setDate(endT.getDate() + 1);
+      var left = (dow === 0 || dow === 6) ? endT.getTime() - 8 * 3600 * 1000 - now : 0;
+      var untilStart = 0;
+      if (!(dow === 0 || dow === 6)) {
+        var st = new Date(d); st.setUTCHours(0, 0, 0, 0); st.setUTCDate(st.getUTCDate() + (6 - dow));
+        untilStart = st.getTime() - 8 * 3600 * 1000 - now;
+      }
+      var teamNames = ['奶油烘焙小隊', '草莓馬卡龍隊', '蜂蜜鬆餅隊', '抹茶千層隊', '焦糖布丁隊', '藍莓派隊', '檸檬塔隊', '巧克力噴泉隊', '肉桂捲隊', '芒果慕斯隊', '櫻花糰子隊', '楓糖可頌隊', '椰子奶凍隊', '花生醬餅乾隊', '覆盆莓派隊', '栗子蒙布朗隊', '黑糖珍奶隊', '杏仁瓦片隊', '蜜桃果凍隊', '開心果蛋糕隊'];
+      var rnd = seededRand(2026 + (dow === 0 ? 1 : 0));
+      var active = dow === 0 || dow === 6;
+      var teams = teamNames.map(function (nm, i) {
+        var sc = active ? Math.round((20 + rnd() * 160)) : 0;
+        if (i === 0) sc = active ? myWeek + Math.round(mateClears.reduce(function (a, b) { return a + b; }, 0) * 0.6) : 0;
+        return { name: nm, score: sc, me: i === 0 };
+      });
+      teams.sort(function (a, b) { return (b.score - a.score) || (a.me ? -1 : 1); });
+      var myTeamRank = 1;
+      teams.forEach(function (tm, i) { tm.rank = i + 1; if (tm.me) myTeamRank = i + 1; });
+      body = '<div class="ham-sq-tour-head"><span class="ham-tour-pill">⏱ <b>' + (active ? hmsLong(left) : '週六開始 ' + hmsLong(untilStart)) + '</b></span><span class="ham-tour-pill is-rank">小隊名次 <b>#' + myTeamRank + '</b> / 20</span></div>' +
+        '<div class="ham-sq-note">🏆 週末 48 小時 · 20 支小隊比拚隊伍過關數！隊內每位成員都領完整獎勵</div>' +
+        '<div class="ham-sq-rewards">' +
+          '<div class="is-g"><b>🥇 第 1 名</b><span>' + goldCoinSvg(16) + ' 50 金幣 ＋ ' + heart3dSvg('sqg1', true) + ' 1 小時無限愛心</span><small>隊內貢獻前 3 名加碼隨機道具 ×1</small></div>' +
+          '<div class="is-s"><b>🥈 第 2 名</b><span>' + goldCoinSvg(16) + ' 35 金幣 ＋ ' + heart3dSvg('sqg2', true) + ' 30 分鐘無限愛心</span></div>' +
+          '<div class="is-b"><b>🥉 第 3 名</b><span>' + goldCoinSvg(16) + ' 25 金幣</span></div>' +
+          '<div class="is-o"><b>第 4–5 名</b><span>' + goldCoinSvg(16) + ' 15 金幣</span></div>' +
+        '</div>' +
+        '<div class="ham-tour-list ham-sq-teamlist">' + teams.map(function (tm) {
+          var medal = tm.rank === 1 ? '🥇' : tm.rank === 2 ? '🥈' : tm.rank === 3 ? '🥉' : String(tm.rank);
+          return '<div class="ham-tour-row' + (tm.rank <= 3 ? ' is-top' + tm.rank : '') + (tm.me ? ' is-me' : '') + '">' +
+            '<span class="ham-tour-rank">' + medal + '</span>' +
+            '<span class="ham-sq-crest-mini">' + squadShieldSvg() + '</span>' +
+            '<b class="ham-tour-name">' + tm.name + (tm.me ? ' <small>我們</small>' : '') + '</b>' +
+            '<em class="ham-tour-score">🏁 ' + tm.score + ' 關</em></div>';
+        }).join('') + '</div>';
+    }
+    var ref = '<button type="button" class="ham-squad-ref-btn ham-sq-ref" id="ham-squad-ref-btn">📸 好友雙向推薦碼 · 各領 100 金幣＋道具 ›</button>';
+    modal(t('squadTitle'), '<div class="ham-sq">' + hero + tabsHtml + '<div class="ham-sq-body">' + body + '</div>' + ref + '</div>', [
+      { label: t('close'), primary: true, onClick: function () { renderHome('home'); } }
+    ]);
+    var pop = document.querySelector('#ham-home-modal .ham-pop');
+    if (pop) pop.classList.add('is-squad18');
+    host.querySelectorAll('[data-sq-tab]').forEach(function (btn) {
+      btn.onclick = function () { squadTab = btn.getAttribute('data-sq-tab'); openSquad(); };
+    });
     var refBtn = document.getElementById('ham-squad-ref-btn');
     if (refBtn) refBtn.onclick = function () { openQuickSnapModal(true); };
-    host.querySelectorAll('[data-squad-join]').forEach(function (btn) {
+    var ask = document.getElementById('ham-sq-ask');
+    if (ask) ask.onclick = function () {
+      var a = Number(lobby.squadAskAt) || 0;
+      if (Date.now() < a + 4 * 3600 * 1000) return;
+      lobby.squadAskAt = Date.now();
+      lobby.squadIncoming = Math.min(5, (Number(lobby.squadIncoming) || 0) + 3);
+      write(lobby);
+      openSquad();
+      showLobbyToast('已向隊友求救，收到 3 顆愛心（模擬）');
+    };
+    var take = document.getElementById('ham-sq-take');
+    if (take) take.onclick = function () {
+      var inc = Math.max(0, Math.min(5, Number(lobby.squadIncoming) || 0));
+      if (!inc) return;
+      lobby.squadIncoming = 0;
+      write(lobby);
+      addHearts(inc);
+      openSquad();
+      showLobbyToast('領取 ' + inc + ' 顆隊友愛心 ♥');
+    };
+    host.querySelectorAll('[data-sq-help]').forEach(function (btn) {
       btn.onclick = function () {
-        lobby.squadHearts += 1;
+        if (lobby.squadHelpDay !== todayKey()) { lobby.squadHelpDay = todayKey(); lobby.squadHelpCount = 0; lobby.squadHelped = {}; }
+        var k = btn.getAttribute('data-sq-help');
+        lobby.squadHelped = lobby.squadHelped || {};
+        if (lobby.squadHelped[k] || (lobby.squadHelpCount || 0) >= 5) return;
+        lobby.squadHelped[k] = true;
+        lobby.squadHelpCount = (lobby.squadHelpCount || 0) + 1;
         write(lobby);
-        if (root.Economy) Economy.grantBonus(4);
+        if (root.Economy) Economy.grantBonus(3);
         openSquad();
+        showLobbyToast('送出愛心，+3 金幣');
       };
     });
-    host.querySelectorAll('[data-squad-chat]').forEach(function (btn) {
-      btn.onclick = function () { btn.classList.add('is-on'); btn.textContent = '💬 ✓'; };
+    host.querySelectorAll('[data-sq-chest]').forEach(function (btn) {
+      btn.onclick = function () {
+        var n = Number(btn.getAttribute('data-sq-chest'));
+        var mine = squadWeekState();
+        if (mine < 1) return;
+        lobby.squadChestClaimed = lobby.squadChestClaimed || {};
+        if (lobby.squadChestClaimed[n]) return;
+        var team = mine + 267;
+        var goal = n === 1 ? 100 : n === 2 ? 300 : 600;
+        if (team < goal) return;
+        lobby.squadChestClaimed[n] = true;
+        write(lobby);
+        if (root.Economy) Economy.grantBonus(n === 1 ? 15 : n === 2 ? 30 : 50);
+        if (n === 2) addBoost(['shuffle', 'ret', 'vac', 'slot'][Math.floor(Math.random() * 4)], 1);
+        if (n === 3) grantUnlimitedMinutes(30);
+        openSquad();
+        showLobbyToast('協力寶箱第 ' + n + ' 階獎勵已送達！');
+      };
     });
   }
 
@@ -1482,6 +1739,182 @@
     modal(t('albumTitle'), html, [{ label: t('close'), primary: true, onClick: function () { renderHome('home'); } }]);
   }
 
+  /* ===== v18: 30-player tournaments (可頌漂流賽 24h · 起司星星錦標賽) ===== */
+  var RACE_MS = 24 * 3600 * 1000;
+  var RACE_REWARDS = { 1: { mins: 180, coins: 50 }, 2: { mins: 120, coins: 30 }, 3: { mins: 60, coins: 15 } };
+  function seededRand(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () {
+      s |= 0; s = (s + 0x6D2B79F5) | 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function botNames() {
+    return ['奶油泡芙', '焦糖布丁', '草莓塔', '抹茶捲', '蜂蜜鬆餅', '藍莓馬芬', '檸檬塔', '巧克力可頌', '香草泡芙', '肉桂捲', '芒果慕斯', '櫻花糰子', '楓糖鬆餅', '椰子球', '花生餅乾', '覆盆莓派', '栗子蒙布朗', '黑糖珍奶', '杏仁可頌', '蜜桃果凍', '開心果蛋糕', '伯爵奶茶', '香蕉磅蛋糕', '莓果司康', '焦糖瑪奇朵', '柚子戚風', '牛奶糖', '布丁狗狗', '蘋果派'].map(function (n, i) {
+      var lg = lang();
+      if (lg === 'zh-TW') return n;
+      var en = ['Cream Puff', 'Caramel Pudding', 'Berry Tart', 'Matcha Roll', 'Honey Waffle', 'Blueberry Muffin', 'Lemon Tart', 'Choco Croissant', 'Vanilla Puff', 'Cinnamon Roll', 'Mango Mousse', 'Sakura Dango', 'Maple Waffle', 'Coconut Ball', 'Peanut Cookie', 'Raspberry Pie', 'Mont Blanc', 'Brown Sugar', 'Almond Croissant', 'Peach Jelly', 'Pistachio Cake', 'Earl Grey', 'Banana Bread', 'Berry Scone', 'Macchiato', 'Yuzu Chiffon', 'Milk Candy', 'Pudding Pup', 'Apple Pie'];
+      return en[i];
+    });
+  }
+  var BOT_TINTS = ['#FFD1E6', '#FFE2A8', '#FFC1C1', '#CFEFBF', '#D6E8FF', '#F3D9FF', '#FFF1B8', '#C9F5F0'];
+  function ensureRace() {
+    var now = Date.now();
+    if (!lobby.raceStart || (now >= lobby.raceStart + RACE_MS && lobby.raceClaimed)) {
+      lobby.raceStart = now;
+      lobby.raceSeed = Math.floor(Math.random() * 1e9) + 1;
+      lobby.race = 0;
+      lobby.raceClaimed = false;
+      write(lobby);
+    }
+    if (!lobby.raceSeed) { lobby.raceSeed = 7; write(lobby); }
+  }
+  function raceBoard() {
+    ensureRace();
+    var now = Date.now();
+    var end = lobby.raceStart + RACE_MS;
+    var ended = now >= end;
+    var frac = Math.max(0, Math.min(1, (now - lobby.raceStart) / RACE_MS));
+    var rnd = seededRand(lobby.raceSeed);
+    var names = botNames();
+    var rows = [{ name: '你', score: Math.max(0, Number(lobby.race) || 0), me: true, tint: '#FFF1B8' }];
+    for (var i = 0; i < 29; i++) {
+      var pace = 3 + Math.floor(rnd() * 22);
+      var jitter = rnd();
+      var score = Math.floor(pace * Math.min(1, frac * (0.75 + jitter * 0.5)));
+      if (ended) score = Math.floor(pace * (0.8 + jitter * 0.2));
+      rows.push({ name: names[i], score: score, tint: BOT_TINTS[i % BOT_TINTS.length] });
+    }
+    rows.sort(function (a, b) { return (b.score - a.score) || (a.me ? -1 : b.me ? 1 : 0); });
+    rows.forEach(function (r, i) { r.rank = i + 1; });
+    return { rows: rows, ended: ended, left: Math.max(0, end - now), myRank: rows.filter(function (r) { return r.me; })[0].rank };
+  }
+  function hmsLong(ms) {
+    var s = Math.floor(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    function z(n) { return (n < 10 ? '0' : '') + n; }
+    return z(h) + ':' + z(m) + ':' + z(ss);
+  }
+  function croissantBoatSvg(uid) {
+    return '<svg class="ham-race-boat" viewBox="0 0 80 44" aria-hidden="true"><defs><linearGradient id="crb18' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".5" stop-color="#F8BE4A"/><stop offset="1" stop-color="#E08A1C"/></linearGradient></defs>' +
+      '<ellipse cx="40" cy="40" rx="32" ry="3.6" fill="rgba(20,110,140,.25)"/>' +
+      '<path d="M6 24 C10 8, 30 2, 46 6 C62 9, 74 16, 76 26 C70 38, 18 40, 6 24 Z" fill="#B8650A"/>' +
+      '<path d="M6 21 C10 5, 30 -1, 46 3 C62 6, 74 13, 76 23 C70 35, 18 37, 6 21 Z" fill="url(#crb18' + uid + ')" stroke="#A85B10" stroke-width="1.6"/>' +
+      '<path d="M22 8 C26 18, 26 26, 22 32" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M38 5 C42 16, 42 26, 38 33" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M54 8 C57 17, 57 25, 54 31" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M16 14 C26 6, 44 6, 56 11" fill="none" stroke="#FFF8D6" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>' +
+      '</svg>';
+  }
+  function cheeseTrophySvg(rank) {
+    var col = rank === 1 ? ['#FFF4A8', '#FFC928', '#E08A00'] : rank === 2 ? ['#FFFFFF', '#DCE4EE', '#9AA7B8'] : ['#FFD9B0', '#F0A060', '#B8652A'];
+    return '<svg class="ham-cup-trophy" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<path d="M14 12 H50 V24 C50 38 42 46 32 46 C22 46 14 38 14 24 Z" fill="' + col[2] + '"/>' +
+      '<path d="M14 9 H50 V22 C50 36 42 43 32 43 C22 43 14 36 14 22 Z" fill="' + col[1] + '" stroke="#8A4A08" stroke-width="1.6"/>' +
+      '<path d="M14 14 C4 14 4 30 16 30" fill="none" stroke="' + col[1] + '" stroke-width="4"/>' +
+      '<path d="M50 14 C60 14 60 30 48 30" fill="none" stroke="' + col[1] + '" stroke-width="4"/>' +
+      '<path d="M20 13 C22 24 24 32 27 36" stroke="' + col[0] + '" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+      '<rect x="28" y="43" width="8" height="8" fill="' + col[2] + '"/>' +
+      '<rect x="20" y="50" width="24" height="8" rx="3" fill="#8A4FD0" stroke="#5A2A9A" stroke-width="1.4"/>' +
+      '<circle cx="32" cy="25" r="8" fill="#FFD84A" stroke="#C8860A" stroke-width="1.4"/>' +
+      '<path d="M32 19.5 L33.8 23.2 L37.8 23.6 L34.8 26.3 L35.7 30.3 L32 28.2 L28.3 30.3 L29.2 26.3 L26.2 23.6 L30.2 23.2 Z" fill="#FFF6C0"/>' +
+      '</svg>';
+  }
+  function esc(s) { return String(s).replace(/</g, '&lt;'); }
+  function openTournament(kind) {
+    var isRace = kind === 'race';
+    var board, rows, myRank, ended = false, left = 0;
+    if (isRace) {
+      board = raceBoard();
+      rows = board.rows; myRank = board.myRank; ended = board.ended; left = board.left;
+    } else {
+      var mine = Math.max(0, Number(lobby.cup) || 0);
+      var rnd = seededRand(4242);
+      var names = botNames();
+      rows = [{ name: '你', score: mine, me: true, tint: '#FFF1B8' }];
+      for (var i = 0; i < 29; i++) rows.push({ name: names[(i + 5) % 29], score: Math.max(0, mine + Math.round((rnd() - 0.42) * 18) + (i % 3)), tint: BOT_TINTS[(i + 2) % BOT_TINTS.length] });
+      rows.sort(function (a, b) { return (b.score - a.score) || (a.me ? -1 : b.me ? 1 : 0); });
+      rows.forEach(function (r, k) { r.rank = k + 1; });
+      myRank = rows.filter(function (r) { return r.me; })[0].rank;
+      var wk = new Date(); wk.setHours(24, 0, 0, 0);
+      left = wk.getTime() - Date.now();
+    }
+    var top = [rows[1], rows[0], rows[2]];
+    var order = [2, 1, 3];
+    var podium = '<div class="ham-podium' + (isRace ? ' is-race' : ' is-cup') + '">' + top.map(function (r, idx) {
+      var rk = order[idx];
+      var prize = isRace
+        ? '<span class="ham-pod-prize">' + heart3dSvg('pod' + rk, true) + '<b>' + (rk === 1 ? '3h' : rk === 2 ? '2h' : '1h') + '</b></span><span class="ham-pod-prize">' + goldCoinSvg(18) + '<b>' + RACE_REWARDS[rk].coins + '</b></span>'
+        : '<span class="ham-pod-chest">' + '<svg viewBox="0 0 70 56" aria-hidden="true">' + artChest(35, 30, rk === 1 ? 0.95 : 0.8) + '</svg></span><span class="ham-pod-prize">' + goldCoinSvg(18) + '<b>' + (rk === 1 ? 100 : rk === 2 ? 60 : 30) + '</b></span>';
+      return '<div class="ham-pod is-r' + rk + (r.me ? ' is-me' : '') + '">' +
+        '<div class="ham-pod-ava"><img src="assets/avatar-hamster.webp" alt="" style="background:' + r.tint + '">' + (rk === 1 ? '<i class="ham-pod-crown">👑</i>' : '') + '</div>' +
+        (isRace ? croissantBoatSvg(rk) : cheeseTrophySvg(rk)) +
+        '<b class="ham-pod-name">' + esc(r.me ? '你' : r.name) + '</b>' +
+        '<span class="ham-pod-score">' + (isRace ? '🏁 ' : '⭐ ') + r.score + '</span>' +
+        '<div class="ham-pod-block"><em>' + rk + '</em><div class="ham-pod-rewards">' + prize + '</div></div>' +
+      '</div>';
+    }).join('') + '</div>';
+    var legend = isRace
+      ? '<div class="ham-race-legend">' +
+          '<span class="is-gold">🥇 第 1 名：3 小時無限愛心 + 50 金幣</span>' +
+          '<span class="is-silver">🥈 第 2 名：2 小時無限愛心 + 30 金幣</span>' +
+          '<span class="is-bronze">🥉 第 3 名：1 小時無限愛心 + 15 金幣</span>' +
+        '</div>'
+      : '<div class="ham-race-legend is-cuplegend"><span>⭐ 過關收集起司星星，和 29 位烘焙師爭奪前三名寶箱！</span></div>';
+    var head = '<div class="ham-tour-head">' +
+      '<span class="ham-tour-pill">⏱ <b id="ham-tour-timer">' + hmsLong(left) + '</b></span>' +
+      '<span class="ham-tour-pill is-rank">我的名次 <b>#' + myRank + '</b> / 30</span>' +
+      '</div>' +
+      '<div class="ham-tour-sub">' + (isRace ? (ended ? '本場 24 小時賽已結束！' : '30 位玩家 · 24 小時內看誰過關最多！') : '30 位玩家 · 收集最多起司星星奪冠！') + '</div>';
+    var list = '<div class="ham-tour-list">' + rows.map(function (r) {
+      var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : String(r.rank);
+      return '<div class="ham-tour-row' + (r.rank <= 3 ? ' is-top' + r.rank : '') + (r.me ? ' is-me' : '') + '">' +
+        '<span class="ham-tour-rank">' + medal + '</span>' +
+        '<span class="ham-tour-ava"><img src="assets/avatar-hamster.webp" alt="" style="background:' + r.tint + '"></span>' +
+        '<b class="ham-tour-name">' + esc(r.name) + (r.me ? ' <small>你</small>' : '') + '</b>' +
+        '<em class="ham-tour-score">' + (isRace ? '🏁 ' + r.score + ' 關' : '⭐ ' + r.score) + '</em>' +
+      '</div>';
+    }).join('') + '</div>';
+    var html = '<div class="ham-tour' + (isRace ? ' is-race' : ' is-cup') + '">' + head + podium + legend + list + '</div>';
+    var acts = [];
+    if (isRace && ended && !lobby.raceClaimed && myRank <= 3) {
+      acts.push({ label: '領取第 ' + myRank + ' 名獎勵', primary: true, onClick: function () {
+        if (lobby.raceClaimed) return;
+        lobby.raceClaimed = true;
+        write(lobby);
+        var rw = RACE_REWARDS[myRank];
+        if (root.Economy) Economy.grantBonus(rw.coins);
+        grantUnlimitedMinutes(rw.mins);
+        showLobbyToast('第 ' + myRank + ' 名：' + (rw.mins / 60) + ' 小時無限愛心 + ' + rw.coins + ' 金幣');
+        openFeature('race');
+      } });
+    } else if (isRace && ended && !lobby.raceClaimed) {
+      acts.push({ label: '開始下一場', primary: true, onClick: function () {
+        lobby.raceClaimed = true;
+        write(lobby);
+        openFeature('race');
+      } });
+    }
+    acts.push({ label: t('close'), primary: !acts.length, onClick: closeModal });
+    modal(isRace ? t('raceTitle') : t('cupTitle'), html, acts);
+    var pop = document.querySelector('#ham-home-modal .ham-pop');
+    if (pop) pop.classList.add(isRace ? 'is-race18' : 'is-cup18');
+    clearInterval(window.__hamTourTimer);
+    window.__hamTourTimer = setInterval(function () {
+      var el = document.getElementById('ham-tour-timer');
+      if (!el) { clearInterval(window.__hamTourTimer); return; }
+      if (isRace) {
+        var b = raceBoard();
+        el.textContent = b.ended ? '00:00:00' : hmsLong(b.left);
+      } else {
+        var wk2 = new Date(); wk2.setHours(24, 0, 0, 0);
+        el.textContent = hmsLong(Math.max(0, wk2.getTime() - Date.now()));
+      }
+    }, 1000);
+  }
+
   function openFeature(id) {
     if (id === 'decor') {
       var names = [t('stage1'), t('stage2'), t('stage3'), t('stage4'), t('stage5'), t('stage6')];
@@ -1499,33 +1932,50 @@
     }
     if (id === 'noads') {
       var owned = noAdsOn() || !!lobby.adsPackOwned;
+      var megaArt =
+        '<svg class="ham-mega-art" viewBox="0 0 320 170" aria-hidden="true">' +
+          artGlow(160, 96, 96) +
+          '<ellipse cx="160" cy="156" rx="130" ry="9" fill="rgba(40,10,70,.28)"/>' +
+          artStack(52, 150, 6, 17) + artStack(84, 154, 4, 15) + artStack(262, 150, 5, 16) +
+          artCoin(30, 132, 13, -18) + artCoin(112, 140, 13, 14) + artCoin(236, 138, 12, -10) + artCoin(292, 128, 12, 20) +
+          artChest(160, 128, 1.05) +
+          artBoost('shuffle', 112, 84, 58, -14, 1) +
+          artBoost('ret', 160, 66, 62, 0, 1) +
+          artBoost('vac', 208, 84, 58, 14, 1) +
+          artBoost('slot', 246, 118, 50, 10, 1) +
+          artHeart(66, 84, 50, true) +
+          artSpark(22, 60, 1.5) + artSpark(296, 62, 1.4, '#FFF6B0') + artSpark(140, 22, 1.2) + artSpark(196, 18, 1, '#FFF6B0') + artSpark(300, 150, 1) + artSpark(14, 150, 1.1, '#FFF6B0') +
+        '</svg>';
       var noadsHtml =
-        '<div class="ham-noads">' +
-          '<div class="ham-noads-hero" aria-hidden="true">🚫📺</div>' +
-          '<div class="ham-noads-title">永久去除強制廣告</div>' +
-          '<ul class="ham-noads-perks">' +
-            '<li><span>✨</span>移除底部橫幅與強制插頁廣告</li>' +
-            '<li><span>📶</span>解鎖離線暢玩</li>' +
-            '<li><span>🎁</span>加贈禮：道具各 1 顆 + 200 金幣</li>' +
-          '</ul>' +
+        '<div class="ham-mega">' +
+          '<div class="ham-mega-hero">' +
+            '<div class="ham-mega-rays" aria-hidden="true"></div>' +
+            '<i class="ham-mega-confetti c1"></i><i class="ham-mega-confetti c2"></i><i class="ham-mega-confetti c3"></i><i class="ham-mega-confetti c4"></i><i class="ham-mega-confetti c5"></i><i class="ham-mega-confetti c6"></i>' +
+            '<div class="ham-mega-badge"><span class="ham-mega-star s1">★</span><b>NO</b><b>ADS</b><span class="ham-mega-star s2">★</span></div>' +
+            '<div class="ham-mega-ribbon2">去廣告大禮包</div>' +
+          '</div>' +
+          '<div class="ham-mega-loot">' + megaArt + '<span class="ham-mega-coinpill">' + goldCoinSvg(22) + '<b>+200</b></span></div>' +
+          '<div class="ham-mega-perks">' +
+            '<div class="ham-mega-perk is-pink"><span class="ham-mega-pico">🚫</span><b>永久移除底部橫幅與強制插頁廣告</b></div>' +
+            '<div class="ham-mega-perk is-blue"><span class="ham-mega-pico">📶</span><b>解鎖無限離線暢玩</b></div>' +
+            '<div class="ham-mega-perk is-gold"><span class="ham-mega-pico">🎁</span><b>加贈大禮：4 種道具各 1 顆 + 200 金幣</b></div>' +
+          '</div>' +
+          (owned ? '<div class="ham-mega-owned">✓ 已永久去除廣告</div>' : '<button type="button" class="ham-mega-cta" id="ham-mega-buy">$3.99 立即解鎖（模擬）</button>') +
         '</div>';
-      var acts = [];
-      if (!owned) {
-        acts.push({ label: '$3.99 立即購買（模擬）', primary: true, onClick: function () {
-          lobby.adsPackOwned = true;
-          try { localStorage.setItem(noAdsKey(), '1'); } catch (e) {}
-          if (root.Economy) Economy.grantBonus(200);
-          addBoost('slot', 1); addBoost('shuffle', 1); addBoost('ret', 1); addBoost('vac', 1);
-          write(lobby);
-          closeModal();
-          renderHome();
-          showLobbyToast('已永久去除強制廣告（模擬）');
-        } });
-      }
-      acts.push({ label: owned ? t('close') : t('close'), onClick: closeModal });
-      modal(owned ? '已去除廣告' : '去除廣告禮包', noadsHtml, acts);
+      modal(owned ? '已去除廣告' : '去廣告大禮包', noadsHtml, [{ label: t('close'), onClick: closeModal }]);
       var nPop = document.querySelector('#ham-home-modal .ham-pop');
-      if (nPop) nPop.classList.add('is-noads');
+      if (nPop) nPop.classList.add('is-noads', 'is-mega');
+      var buyBtn = document.getElementById('ham-mega-buy');
+      if (buyBtn) buyBtn.onclick = function () {
+        lobby.adsPackOwned = true;
+        try { localStorage.setItem(noAdsKey(), '1'); } catch (e) {}
+        if (root.Economy) Economy.grantBonus(200);
+        addBoost('slot', 1); addBoost('shuffle', 1); addBoost('ret', 1); addBoost('vac', 1);
+        write(lobby);
+        closeModal();
+        renderHome();
+        showLobbyToast('已永久去除強制廣告（模擬）');
+      };
       return;
     }
     if (id === 'bundle') {
@@ -1660,90 +2110,9 @@
       ]);
       return;
     }
-    if (id === 'race') {
-      var goal = 5;
-      var mine = Math.max(0, Math.min(goal, Number(lobby.race) || 0));
-      function croissantBoatSvg(uid) {
-        return '<svg class="ham-race-boat" viewBox="0 0 80 44" aria-hidden="true"><defs><linearGradient id="crb' + uid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".5" stop-color="#F6B23C"/><stop offset="1" stop-color="#D9821A"/></linearGradient></defs>' +
-          '<ellipse cx="40" cy="39" rx="30" ry="4" fill="rgba(20,70,140,.22)"/>' +
-          '<path d="M6 24 C10 8, 30 2, 46 6 C62 9, 74 16, 76 26 C70 38, 18 40, 6 24 Z" fill="#B8650A"/>' +
-          '<path d="M6 21 C10 5, 30 -1, 46 3 C62 6, 74 13, 76 23 C70 35, 18 37, 6 21 Z" fill="url(#crb' + uid + ')" stroke="#A85B10" stroke-width="1.6"/>' +
-          '<path d="M22 8 C26 18, 26 26, 22 32" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<path d="M38 5 C42 16, 42 26, 38 33" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<path d="M54 8 C57 17, 57 25, 54 31" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
-          '<path d="M16 14 C26 6, 44 6, 56 11" fill="none" stroke="#FFF4C2" stroke-width="2.4" stroke-linecap="round" opacity=".85"/>' +
-          '</svg>';
-      }
-      var rivals = [
-        { name: '奶油泡芙', steps: 3, tint: '#FFD1E6' },
-        { name: '焦糖布丁', steps: 2, tint: '#FFE2A8' },
-        { name: '草莓塔', steps: 4, tint: '#FFC1C1' },
-        { name: '抹茶捲', steps: 1, tint: '#CFEFBF' }
-      ];
-      var lanes = [{ name: '你', steps: mine, me: true, tint: '#FFF1B8' }].concat(rivals);
-      var lanesHtml = lanes.map(function (ln, i) {
-        var pct = 8 + (Math.min(goal, ln.steps) / goal) * 74;
-        return '<div class="ham-race-lane' + (ln.me ? ' is-me' : '') + '">' +
-          '<span class="ham-race-name">' + ln.name + '</span>' +
-          '<div class="ham-race-track"><i class="ham-race-ripple"></i>' +
-            '<div class="ham-race-racer" style="left:' + pct.toFixed(1) + '%">' +
-              '<img src="assets/avatar-hamster.webp" alt="" style="background:' + ln.tint + '">' + croissantBoatSvg(i) +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-      var finished = mine >= goal;
-      var rank = 1 + rivals.filter(function (r) { return r.steps >= goal; }).length;
-      var reward = rank === 1 ? 50 : rank === 2 ? 30 : 15;
-      var rewardMins = rank === 1 ? 180 : rank === 2 ? 120 : 60;
-      var raceHtml =
-        '<div class="ham-race">' +
-          '<div class="ham-race-goal">先過 5 關奪冠！</div>' +
-          '<div class="ham-race-river">' +
-            '<div class="ham-race-finish" aria-hidden="true"></div>' +
-            '<div class="ham-race-prize" aria-hidden="true">🏆</div>' +
-            lanesHtml +
-          '</div>' +
-          '<div class="ham-race-podium">' +
-            '<span class="is-gold">🥇 3 小時無限愛心 + 50 金幣</span>' +
-            '<span class="is-silver">🥈 2 小時無限愛心 + 30 金幣</span>' +
-            '<span class="is-bronze">🥉 1 小時無限愛心 + 15 金幣</span>' +
-          '</div>' +
-        '</div>';
-      var acts = [];
-      if (finished && !lobby.raceClaimed) {
-        acts.push({ label: t('claim'), primary: true, onClick: function () {
-          lobby.raceClaimed = true;
-          write(lobby);
-          if (root.Economy) Economy.grantBonus(reward);
-          grantUnlimitedMinutes(rewardMins);
-          openFeature('race');
-        } });
-      }
-      acts.push({ label: t('close'), primary: !(finished && !lobby.raceClaimed), onClick: closeModal });
-      modal(t('raceTitle'), raceHtml, acts);
-      var rPop = document.querySelector('#ham-home-modal .ham-pop');
-      if (rPop) rPop.classList.add('is-race');
+    if (id === 'race' || id === 'cup') {
+      openTournament(id);
       return;
-    }
-    if (id === 'cup') {
-      modal(t('cupTitle'), '<p>' + lobby.nick + ' · ' + lobby.cup + '</p><p>Mochi · ' + (lobby.cup + 2) + '</p><p>Butter · ' + Math.max(0, lobby.cup - 1) + '</p>', [
-        { label: t('close'), primary: true, onClick: closeModal }
-      ]);
-      return;
-    }
-    if (id === 'pass') {
-      modal(t('passTitle'), '<p>' + lobby.pass + '/10</p><p>+12 ' + t('coins') + '</p>', [
-        { label: t('claim'), primary: true, onClick: function () {
-          if (lobby.pass >= 1 && !lobby.passClaimed.free) {
-            lobby.passClaimed.free = true;
-            write(lobby);
-            if (root.Economy) Economy.grantBonus(6);
-          }
-          openFeature('pass');
-        } },
-        { label: t('close'), onClick: closeModal }
-      ]);
     }
   }
 
@@ -1809,8 +2178,11 @@
     lobby.stars += Math.max(1, stars || 1);
     lobby.berries = Math.min(3, lobby.berries + 1);
     lobby.picnic = Math.min(5, lobby.picnic + 1);
-    lobby.race += 1;
+    if (!lobby.raceStart) { lobby.raceStart = Date.now(); lobby.raceSeed = Math.floor(Math.random() * 1e9) + 1; lobby.race = 0; lobby.raceClaimed = false; }
+    if (Date.now() < lobby.raceStart + 24 * 3600 * 1000) lobby.race += 1;
     lobby.cup += stars || 1;
+    squadWeekState();
+    lobby.squadWeekClears = (Number(lobby.squadWeekClears) || 0) + 1;
     lobby.pass = Math.min(10, lobby.pass + 1);
     write(lobby);
   }
