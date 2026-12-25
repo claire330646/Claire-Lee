@@ -665,6 +665,72 @@ body.ham-page {
 }
 .ham-guide img { width: 46px; height: 46px; border-radius: 14px; object-fit: cover; }
 .ham-guide p { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.35; color: #4a2c16; }
+.ham-coach {
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  pointer-events: none;
+}
+.ham-coach[hidden] { display: none; }
+.ham-coach-card {
+  pointer-events: auto;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: auto;
+  bottom: calc(168px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 16px;
+  background: rgba(255, 249, 238, 0.94);
+  box-shadow: 0 0 0 2px #ffe3b0, 0 4px 0 rgba(180, 110, 40, 0.18);
+}
+.ham-coach-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #4a2c16;
+}
+.ham-skip-tutor {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  color: #5a3208;
+  font-size: 14px;
+  font-weight: 900;
+  background: linear-gradient(180deg, #fff6d8, #ffb703 58%, #f08a00);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 4px 0 #b86a00;
+  cursor: pointer;
+}
+.ham-box.is-guide {
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.7),
+    0 0 0 3px #fff,
+    0 0 0 7px rgba(255, 196, 74, 0.95),
+    0 0 16px rgba(255, 196, 74, 0.85),
+    0 5px 0 var(--ham-base, #c48a55);
+}
+.ham-hand {
+  position: fixed;
+  z-index: 35;
+  width: 36px;
+  height: 40px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(120, 60, 16, 0.22));
+  animation: ham-hand-tap 0.9s ease-in-out infinite;
+}
+.ham-hand svg { width: 100%; height: 100%; display: block; }
+@keyframes ham-hand-tap {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(7px) scale(0.94); }
+}
 .ham-unlock { text-align: center; }
 .ham-unlock img { width: 96px; height: 96px; object-fit: contain; }
 .ham-unlock p, .ham-unlock b { display: block; margin-top: 8px; font-weight: 900; }
@@ -738,6 +804,6 @@ body.ham-page {
   50% { transform: translateY(-18px) rotate(12deg) scale(1.04); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ham-cell.is-fresh, .ham-nest.is-run .ham-pet, .ham-unlock-arrow, .ham-win-mascot, .ham-win-mascot img, .ham-win-heart, .ham-runner.is-run .ham-pet, .ham-bit { animation: none; transition: none; }
+  .ham-cell.is-fresh, .ham-nest.is-run .ham-pet, .ham-unlock-arrow, .ham-win-mascot, .ham-win-mascot img, .ham-win-heart, .ham-runner.is-run .ham-pet, .ham-bit, .ham-hand { animation: none; transition: none; }
   .ham-win-mascot { transform: translateX(-50%) translateY(0); }
 }

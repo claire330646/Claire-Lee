@@ -260,8 +260,9 @@
       cancel: '取消',
       coinsStreak: '星幣 {coins} · 連勝 {streak}',
       hamsterTitle: '倉鼠美食家｜益智小遊戲合集',
-      tutorialTap: '點選前排色塊，派倉鼠去吃外圍同色美食！',
-      tutorialSlots: '箱子會進 5 格暫存槽，全卡住就會失敗喔！',
+      tutorialTap: '點發光的前排箱子，看小倉鼠去搬同色方塊！',
+      tutorialSlots: '再點一個箱子，看倉鼠大軍搬完這一輪。',
+      skipTutorial: '跳過教學',
       unlockTitle: '新道具解鎖！',
       unlockGift: '免費獲得 1 顆',
       buyBoost: '購買道具',
@@ -463,8 +464,9 @@
       cancel: 'Cancel',
       coinsStreak: 'Coins {coins} · streak {streak}',
       hamsterTitle: 'Hamster Flow | Puzzle Collection',
-      tutorialTap: 'Tap a front box and send hamsters to eat matching outer treats!',
-      tutorialSlots: 'Boxes go into 5 holding slots. If every slot is stuck, the level fails!',
+      tutorialTap: 'Tap the glowing front box and watch hamsters carry matching tiles!',
+      tutorialSlots: 'Tap one more box and watch the hamster crew finish this round.',
+      skipTutorial: 'Skip',
       unlockTitle: 'New booster unlocked!',
       unlockGift: 'You got 1 free booster',
       buyBoost: 'Buy booster',
@@ -581,6 +583,7 @@
   STR['zh-CN'].langCn = '语言：简中';
   STR['zh-CN'].hamsterTitle = '仓鼠美食家｜益智小游戏合集';
   STR['zh-CN'].levelPill = '第 {n} 关';
+  STR['zh-CN'].skipTutorial = '跳过教学';
   STR['zh-CN'].taskClear3 = '通过 3 关';
   STR['zh-CN'].taskPlay2 = '游玩 2 款游戏';
   STR['zh-CN'].taskWatch1 = '看完 1 次广告';
@@ -760,8 +763,9 @@
       "cancel": "キャンセル",
       "coinsStreak": "コイン {coins} · 連勝 {streak}",
       "hamsterTitle": "ハムスターフロー｜パズルコレクション",
-      "tutorialTap": "手前の箱をタップして、外側の同じ色のお菓子をハムスターに食べさせよう！",
-      "tutorialSlots": "箱はキープスロット5つに入ります。全部埋まると失敗です！",
+      "tutorialTap": "光っている手前の箱をタップして、ハムスターが同じ色を運ぶのを見よう！",
+      "tutorialSlots": "もう1つ箱をタップして、ハムスターたちが運び終わるのを見よう。",
+      "skipTutorial": "スキップ",
       "unlockTitle": "新しいブースター解放！",
       "unlockGift": "ブースターを1個プレゼント",
       "buyBoost": "ブースターを買う",
@@ -963,8 +967,9 @@
       "cancel": "취소",
       "coinsStreak": "코인 {coins} · 연승 {streak}",
       "hamsterTitle": "햄스터 플로우｜퍼즐 컬렉션",
-      "tutorialTap": "앞줄 상자를 눌러 햄스터가 바깥쪽 같은 색 간식을 먹게 해 보세요!",
-      "tutorialSlots": "상자는 보관 슬롯 5칸에 들어가요. 전부 막히면 실패예요!",
+      "tutorialTap": "빛나는 앞줄 상자를 눌러 햄스터가 같은 색을 옮기는 걸 보세요!",
+      "tutorialSlots": "상자 하나를 더 눌러 햄스터들이 이번 판을 옮기는 걸 보세요.",
+      "skipTutorial": "건너뛰기",
       "unlockTitle": "새 부스터 해금!",
       "unlockGift": "부스터 1개를 무료로 받았어요",
       "buyBoost": "부스터 구매",
