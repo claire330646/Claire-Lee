@@ -1837,10 +1837,10 @@
       try { render(); } catch (eRender) {}
       try { showWin(); } catch (eWin) {
         try {
-          modal(t('winTitle', { name: foodName(level().name) }), '<p>' + t('winBody', { name: foodName(level().name), stars: 3, coins: 10 }) + '</p>', [
-            { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } },
-            { label: t('home'), onClick: goHome }
+          modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-stars"><span class="ham-win-star">★</span><span class="ham-win-star is-mid">★</span><span class="ham-win-star">★</span></div>', [
+            { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
           ]);
+          var hw = document.getElementById('ham-modal'); if (hw) hw.classList.add('is-win');
         } catch (eWin2) {}
       }
       return;
@@ -2096,23 +2096,30 @@
     } } catch (eDrop) { drop = ''; }
     var food = '';
     try { food = foodName(level().name); } catch (eFood) { food = ''; }
-    var badges = '<div class="ham-reward-row"><span class="ham-reward-badge"><img src="assets/icons/cheese.png" alt="">' + t('cheeseGot', { n: star }) + '</span>';
-    if (perfect) badges += '<span class="ham-reward-badge">' + t('perfectClear') + '</span><span class="ham-reward-badge">' + t('cleanBonus', { n: bonus }) + '</span>';
-    if (drop) badges += '<span class="ham-reward-badge"><img src="assets/boosters/' + boostFile[drop] + '.png" alt="">' + t('dropBoost', { name: t(drop === 'ret' ? 'takeBack' : drop === 'vac' ? 'vacuum' : drop === 'slot' ? 'slotAdd' : 'shuffle') }) + '</span>';
-    try {
-      if (window.HamsterLobby && window.HamsterLobby.getStreakMeta) {
-        var sm = window.HamsterLobby.getStreakMeta();
-        badges += '<span class="ham-reward-badge">🔥 ×' + sm.mult.toFixed(1) + ' · +' + sm.pts + '</span>';
-        badges += '<span class="ham-reward-badge">🐷 ' + sm.piggy + '/300 ' + heartText('coins') + '</span>';
-      }
-    } catch (eMeta) {}
-    if (heartMins === 15) badges += '<span class="ham-reward-badge">' + heartText('streakHeart15') + '</span>';
-    if (heartMins === 30) badges += '<span class="ham-reward-badge">' + heartText('streakHeart30') + '</span>';
-    badges += '</div>';
+    var lang = (I18n && I18n.lang) ? I18n.lang() : 'zh-TW';
+    var clearWord = lang === 'en' ? 'Clear!' : lang === 'ja' ? 'クリア!' : lang === 'ko' ? '클리어!' : lang === 'zh-CN' ? '通关!' : '過關!';
+    var adWord = lang === 'en' ? '🎬 Watch ad ×2' : lang === 'ja' ? '🎬 広告 ×2' : lang === 'ko' ? '🎬 광고 ×2' : lang === 'zh-CN' ? '🎬 看广告 ×2' : '🎬 看廣告 ×2';
+    var coinWord = t('coinUnit');
+    var sm = { mult: 1, piggy: 0 };
+    try { if (window.HamsterLobby && window.HamsterLobby.getStreakMeta) sm = window.HamsterLobby.getStreakMeta() || sm; } catch (eMeta) {}
+    var pills = '<div class="ham-win-pills">' +
+      '<span class="ham-win-pill is-coin">' + coinIconSvg() + '<b>+' + totalCoins + '</b> ' + coinWord + '</span>' +
+      '<span class="ham-win-pill is-streak">🔥 ×' + Number(sm.mult || 1).toFixed(1) + '</span>' +
+      '<span class="ham-win-pill is-piggy">🐷 +15</span>';
+    if (drop) pills += '<span class="ham-win-pill is-drop"><img src="assets/boosters/' + boostFile[drop] + '.png" alt="">+1</span>';
+    if (heartMins) pills += '<span class="ham-win-pill is-heart">❤️ +' + heartMins + 'm</span>';
+    pills += '</div>';
+    var starRow = '<div class="ham-win-stars" aria-label="' + star + '/3">';
+    for (var si = 1; si <= 3; si++) starRow += '<span class="ham-win-star' + (si <= star ? '' : ' is-off') + (si === 2 ? ' is-mid' : '') + '">★</span>';
+    starRow += '</div>';
     var preview = '';
-    try { preview = '<div class="ham-win">' + foodPreview(level().grid, level().palette) + '</div>'; } catch (ePrev) { preview = ''; }
-    modal(t('winTitle', { name: food }), preview + '<p>' + t('winBody', { name: food, stars: star, coins: totalCoins }) + '</p>' + badges, [
-      { label: t('doubleAd') + adSuffix(), disabled: !!(heartsApi() && heartsApi().adRemaining() <= 0), onClick: function () {
+    try { preview = '<div class="ham-win ham-win-food">' + foodPreview(level().grid, level().palette) + '</div>'; } catch (ePrev) { preview = ''; }
+    var adCapped = !!(heartsApi() && heartsApi().adRemaining() <= 0);
+    modal('Level ' + id + ' · ' + clearWord, starRow + preview + pills, [
+      { label: t('nextLevel'), primary: true, onClick: function () {
+        goNextLevel();
+      } },
+      { label: adWord, html: '<span class="ham-win-ad-label">' + adWord + '</span><small>+' + (totalCoins * 2) + ' ' + coinWord + '</small>', disabled: adCapped, onClick: function () {
         playRewarded({
           placement: 'double',
           onReward: function () {
@@ -2124,15 +2131,11 @@
           onDismiss: function () { toast(t('doubleMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
         });
-      } },
-      { label: t('nextLevel'), primary: true, onClick: function () {
-        goNextLevel();
-      } },
-      { label: t('home'), onClick: goHome }
+      } }
     ]);
     try {
       var host = document.getElementById('ham-modal');
-      if (host) host.classList.add('is-win');
+      if (host) { host.classList.add('is-win'); var xb = host.querySelector('.ham-pop-x'); if (xb) xb.hidden = true; var bs = host.querySelectorAll('.ham-card-btn'); if (bs[0]) bs[0].classList.add('ham-win-next'); if (bs[1]) { bs[1].classList.add('ham-win-ad'); if (adCapped) bs[1].hidden = true; } }
       showCheerMascot();
     } catch (eMascot) {}
   }
@@ -2289,7 +2292,6 @@
         guardHeartStart(function () { load(levelIndex); });
       } },
       { label: t('pickLevel'), onClick: openLevels },
-      { label: t('collection'), onClick: openGallery },
       { label: sOn ? t('soundOn') : t('soundOff'), onClick: function () { unlockAudio(); if (window.Feel) Feel.toggle('sound'); if (soundOn()) popSound(); openPause(); } },
       { label: vOn ? t('vibrateOn') : t('vibrateOff'), onClick: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); } },
       { label: I18n ? I18n.langLabel() : '語言：繁中', onClick: function () { if (I18n) I18n.toggle(); openPause(); } },
