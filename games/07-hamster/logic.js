@@ -334,20 +334,49 @@
     return cols.length ? cols : [colIndex];
   }
 
+  // 某一欄（前排或更深處）是否還有連到 fromColIdx 的連動夥伴。
+  function mateStillExistsInCol(state, mateColIdx, fromColIdx) {
+    var col = state.columns[mateColIdx];
+    if (!col) return false;
+    for (var k = 0; k < col.length; k++) {
+      var b = col[k];
+      if (!b || b.link == null || b.link === 'v') continue;
+      if (linkMates(b).indexOf(fromColIdx) >= 0) return true;
+      if (b.pair) {
+        for (var q = 0; q < b.pair.length; q++) if (linkMates(b.pair[q]).indexOf(fromColIdx) >= 0) return true;
+      }
+    }
+    return false;
+  }
+
   function groupReady(state, colIndex) {
     var cols = linkedCols(state, colIndex);
     if (cols.length < 2) return true;
     for (var i = 0; i < cols.length; i++) {
-      var front = state.columns[cols[i]] && state.columns[cols[i]][0];
-      if (!front || front.link === 'v') return false;
+      var c = cols[i];
+      var front = state.columns[c] && state.columns[c][0];
+      if (!front) return false;
+      if (front.link === 'v') continue;
       var mates = linkMates(front);
-      if (!mates.length) return false;
+      if (!mates.length) {
+        if (cols.length >= 2) return false;
+        continue;
+      }
       for (var m = 0; m < mates.length; m++) {
-        if (cols.indexOf(mates[m]) < 0) return false;
-        var other = state.columns[mates[m]] && state.columns[mates[m]][0];
-        if (!other) return false;
-        var back = linkMates(other);
-        if (back.indexOf(cols[i]) < 0 && other.link !== cols[i]) return false;
+        var mate = mates[m];
+        if (cols.indexOf(mate) >= 0) {
+          var other = state.columns[mate] && state.columns[mate][0];
+          if (!other) return false;
+          var back = linkMates(other);
+          if (back.indexOf(c) < 0 && other.link !== c) {
+            // 前排那一格不是回連的夥伴：若真正的夥伴還在該欄深處，就不能先單獨派出。
+            if (mateStillExistsInCol(state, mate, c)) return false;
+          }
+          continue;
+        }
+        // 夥伴還沒到前排（仍活著）→ 擋住，避免連動被拆開。
+        if (mateStillExistsInCol(state, mate, c)) return false;
+        // 夥伴已不存在（被道具移除等）→ 忽略這個失效連結，避免永久卡死。
       }
     }
     return true;
