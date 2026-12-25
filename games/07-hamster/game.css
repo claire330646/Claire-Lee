@@ -2242,8 +2242,6 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 .ham-crate-box.crate-c3 { border-color: #b45309; background: repeating-linear-gradient(0deg, rgba(120,53,15,0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #fbbf24, #d97706 60%, #92400e); }
 .ham-crate-box.crate-c4 { border-color: #047857; background: repeating-linear-gradient(0deg, rgba(6,78,59,0.18) 0 2px, transparent 2px 8px), linear-gradient(180deg, #34d399, #059669 60%, #065f46); }
 .ham-crate-big { font-size: clamp(13px, 2.4vw, 22px); font-weight: 900; color: #ffffff; text-shadow: 0 2px 3px rgba(0,0,0,0.7), 0 0 6px rgba(0,0,0,0.4); line-height: 1; }
-.ham-link.is-diag { position: absolute; height: 14px; transform-origin: left center; pointer-events: none; z-index: 4; }
-.ham-link.is-diag svg { width: 100%; height: 100%; display: block; }
 
 /* v12 victory polish: ensure cheering New Year hamster + hearts + fireworks pop cleanly above modal backdrop! */
 .ham-win-mascot {
@@ -2498,295 +2496,338 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 .ham-win-tile.is-piggy .ham-win-tile-val {
   color: #FFFFFF;
   -webkit-text-stroke: 2px #A4125C;
-  paint-order: stroke fill;
-  text-shadow: 0 3px 0 #A4125C, 0 5px 8px rgba(132, 14, 72, 0.34);
-}
-.ham-win-tile-cap {
-  margin-top: 2px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.4px;
-  color: #FFFFFF;
-  background: linear-gradient(180deg, #F59E0B, #D97706);
-  box-shadow: 0 2px 0 #92400E;
-  text-shadow: 0 1px 0 rgba(110, 44, 0, 0.65);
-}
-.ham-win-tile.is-coin.is-hard .ham-win-tile-cap {
-  background: linear-gradient(180deg, #FF7A1A, #EA580C);
-  box-shadow: 0 2px 0 #9A3412;
-}
-.ham-win-tile.is-coin.is-super .ham-win-tile-cap {
-  background: linear-gradient(180deg, #FF3B6B, #DC144C);
-  box-shadow: 0 2px 0 #880B2E;
-}
-.ham-piggy-bar-wrap {
-  width: 100%;
-  margin-top: 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-.ham-piggy-bar {
-  width: 100%;
-  height: 11px;
-  border-radius: 999px;
-  background: rgba(146, 16, 82, 0.24);
-  border: 2px solid #D91E7C;
-  overflow: hidden;
-  box-shadow: inset 0 2px 3px rgba(110, 10, 60, 0.25);
-}
-.ham-piggy-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #FF4AA2 0%, #FFD644 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6);
-  transition: width 0.28s ease-out;
-}
-.ham-piggy-bar-num {
-  font-size: 13px;
-  font-weight: 900;
-  color: #9A1156;
-  line-height: 1;
 }
 
-/* Optional New Year Mystery Gift in Royal-Gold Theme */
-.ham-modal.is-win .ham-win-gift {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 18px;
-  border: 2.5px solid #A855F7;
-  background: linear-gradient(180deg, #F5EEFF 0%, #E7D4FF 100%);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 4px 0 #7E22CE;
-}
-
-/* High-Saturation 3D Candy Action Buttons — 100% Pure Crisp WHITE Bold Text */
-.ham-modal.is-win .ham-card-actions {
+/* ===== v15: Exciting Interactive 3D Mystery Gift Box Gacha Modal ===== */
+.ham-dg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 2px;
+  place-items: center;
+  padding: 18px;
 }
-.ham-modal.is-win .ham-card-btn {
-  min-height: 62px;
-  padding: 10px 12px;
-  border-radius: 22px;
+.ham-dg-back {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(46, 20, 88, 0.84), rgba(10, 14, 38, 0.92));
+  backdrop-filter: blur(5px);
+}
+.ham-dg-card {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 390px);
+  border-radius: 28px;
+  padding: 26px 20px 22px;
+  background: linear-gradient(180deg, #fffdf4 0%, #ffefc7 55%, #ffd98a 100%);
+  border: 4px solid #fff7dc;
+  box-shadow: 0 0 0 3px #f59e0b, 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 210, 60, 0.45);
+  text-align: center;
+  overflow: hidden;
+}
+.ham-dg-sunbeams {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 224, 90, 0.28) 0deg 14deg, transparent 14deg 28deg);
+  animation: hamDgSpin 14s linear infinite;
+  pointer-events: none;
+}
+@keyframes hamDgSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.ham-dg-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ham-dg-sparkles i {
+  position: absolute;
+  font-style: normal;
+  color: #fff6a8;
+  text-shadow: 0 0 8px #f59e0b;
+  font-size: 20px;
+  animation: hamDgTwinkle 1.8s ease-in-out infinite;
+}
+.ham-dg-sparkles i:nth-child(1) { top: 18%; left: 12%; }
+.ham-dg-sparkles i:nth-child(2) { top: 22%; right: 12%; animation-delay: -0.45s; }
+.ham-dg-sparkles i:nth-child(3) { bottom: 28%; left: 14%; animation-delay: -0.9s; }
+.ham-dg-sparkles i:nth-child(4) { bottom: 26%; right: 14%; animation-delay: -1.35s; }
+@keyframes hamDgTwinkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.55; }
+  50% { transform: scale(1.25) rotate(22deg); opacity: 1; }
+}
+.ham-dg-ribbon {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff5670 0%, #d91b3b 100%);
+  border: 2.5px solid #fff3c4;
+  box-shadow: 0 4px 0 #9f1239, 0 8px 16px rgba(159, 18, 57, 0.35);
+  margin-bottom: 10px;
+}
+.ham-dg-ribbon h3 {
+  margin: 0;
+  font-size: 19px;
   font-weight: 900;
-  color: #FFFFFF !important;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
+  color: #fffef5;
+  text-shadow: 0 1.5px 0 rgba(120, 10, 30, 0.55);
 }
-.ham-modal.is-win .ham-win-next {
-  font-size: 24px !important;
-  letter-spacing: 1px;
-  color: #FFFFFF !important;
-  background: linear-gradient(180deg, #62F77B 0%, #20D44B 48%, #0CA834 100%) !important;
-  border: 3px solid #A6FFB5 !important;
-  box-shadow:
-    inset 0 4px 0 rgba(255, 255, 255, 0.52),
-    0 7px 0 #077B25,
-    0 12px 22px rgba(7, 108, 34, 0.38) !important;
-  -webkit-text-stroke: 1.5px #07661F;
-  paint-order: stroke fill;
-  text-shadow: 0 3px 0 #07661F, 0 5px 8px rgba(4, 60, 18, 0.42) !important;
+.ham-dg-box-btn {
+  position: relative;
+  z-index: 2;
+  display: block;
+  margin: 8px auto 10px;
+  width: 196px;
+  height: 196px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 12px 18px rgba(180, 50, 10, 0.38)) drop-shadow(0 0 22px rgba(255, 215, 70, 0.72));
+  animation: hamDgShake 1.35s ease-in-out infinite;
 }
-.ham-modal.is-win .ham-win-ad {
-  font-size: 16px !important;
-  color: #FFFFFF !important;
-  background: linear-gradient(180deg, #4CD2FF 0%, #1780FF 48%, #0B52D6 100%) !important;
-  border: 3px solid #A6E8FF !important;
-  box-shadow:
-    inset 0 4px 0 rgba(255, 255, 255, 0.52),
-    0 7px 0 #073596,
-    0 12px 22px rgba(8, 48, 152, 0.40) !important;
+.ham-dg-box-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-.ham-modal.is-win .ham-win-ad .ham-win-ad-label {
-  color: #FFFFFF !important;
-  font-size: 16px;
+@keyframes hamDgShake {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+  15% { transform: translateY(-6px) rotate(-6deg) scale(1.04); }
+  30% { transform: translateY(-2px) rotate(6deg) scale(1.05); }
+  45% { transform: translateY(-5px) rotate(-4deg) scale(1.03); }
+  60% { transform: translateY(0) rotate(3deg) scale(1.01); }
+}
+.ham-dg-card.is-opening .ham-dg-box-btn {
+  animation: hamDgBurst 0.55s ease-in forwards;
+}
+@keyframes hamDgBurst {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.22) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1.6) rotate(8deg); opacity: 0; }
+}
+.ham-dg-sub {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #7c3a0d;
+  line-height: 1.4;
+}
+.ham-dg-cta {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 999px;
+  border: 3px solid #fff9db;
+  background: linear-gradient(180deg, #56ea5d 0%, #1eae32 100%);
+  box-shadow: 0 5px 0 #106d1e, 0 10px 20px rgba(16, 109, 30, 0.36);
+  color: #ffffff;
+  font-size: 18px;
   font-weight: 900;
-  line-height: 1.15;
-  text-shadow: 0 2px 0 #07338C, 0 3px 6px rgba(4, 24, 92, 0.45) !important;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
 }
-.ham-modal.is-win .ham-win-ad small {
+.ham-dg-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #106d1e;
+}
+
+/* ===== v15 Polish: Festive Red-and-Gold Ribbon Gift Packages (Colony Flow! style) ===== */
+.ham-crate-box.is-package {
+  border: 2.5px solid #ffd55a !important;
+  border-radius: 10px !important;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255, 215, 215, 0.32), transparent 55%),
+    linear-gradient(155deg, #ff5868 0%, #e11d32 52%, #9f0c1d 100%) !important;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -3px 0 rgba(95, 6, 16, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.38) !important;
+  overflow: visible !important;
+}
+.ham-pkg-ribbon-v {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 20%;
+  min-width: 7px;
+  max-width: 14px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #e5960a 0%, #ffe885 38%, #ffd038 65%, #c77704 100%);
+  box-shadow: 0 0 4px rgba(120, 30, 0, 0.35);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.ham-pkg-ribbon-h {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 20%;
+  min-height: 7px;
+  max-height: 14px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, #fff1a8 0%, #ffd23a 52%, #cf7d06 100%);
+  box-shadow: 0 1px 3px rgba(100, 20, 0, 0.35);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.ham-pkg-bow {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 24px;
+  height: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ham-pkg-bow::before,
+.ham-pkg-bow::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 10px;
+  border-radius: 8px 8px 2px 8px;
+  background: linear-gradient(180deg, #fff3b0, #ffc82c 60%, #d48204);
+  border: 1.5px solid #9a4d00;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+.ham-pkg-bow::before { left: 0; transform: rotate(-16deg); }
+.ham-pkg-bow::after { right: 0; border-radius: 8px 8px 8px 2px; transform: rotate(16deg); }
+.ham-pkg-dot {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: clamp(14px, 2.4vw, 20px);
+  height: clamp(14px, 2.4vw, 20px);
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
+    0 2px 5px rgba(0, 0, 0, 0.45);
+  z-index: 3;
+  pointer-events: none;
+}
+.ham-crate-box.is-package .ham-crate-big {
+  position: relative;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(98, 8, 18, 0.78);
+  border: 1.5px solid rgba(255, 232, 138, 0.85);
+  color: #ffffff;
+  font-size: clamp(13px, 2.4vw, 21px);
+  font-weight: 900;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.ham-crate-box.is-bursting {
+  animation: hamPkgBurst 0.36s cubic-bezier(.22, 1.4, .36, 1) forwards;
+}
+@keyframes hamPkgBurst {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.22) rotate(3deg); opacity: 0.95; }
+  100% { transform: scale(1.45) rotate(-4deg); opacity: 0; }
+}
+
+/* ===== v15 Retention Polish: Pure-Skill Victory Crown, Streak Urgent Banner & Timed Fail Offer ===== */
+.ham-pure-crown {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  color: #FFF7B2 !important;
+  gap: 6px;
+  margin: 4px auto 8px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff6b8 0%, #ffd23a 48%, #f09508 100%);
+  border: 2.5px solid #ffffff;
+  color: #5c2800;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 0 #b86000, 0 0 16px rgba(255, 210, 58, 0.65);
+  animation: hamCrownPop 0.55s cubic-bezier(.22, 1.5, .36, 1);
+}
+@keyframes hamCrownPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.ham-lose-streak-urgent {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ff6b4a 0%, #e62626 55%, #b81018 100%);
+  border: 2.5px solid #fff3c4;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 2px 0 rgba(110, 8, 8, 0.8);
+  box-shadow: 0 4px 0 #8a0c12, 0 6px 14px rgba(180, 16, 24, 0.35);
+  animation: hamUrgentPulse 1.4s ease-in-out infinite;
+}
+@keyframes hamUrgentPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.ham-fail-offer {
+  margin: 10px 0 6px;
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fff4c4 0%, #ffd56b 48%, #ff9d2e 100%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 3px #d9480f, 0 6px 0 #9c2b04, 0 10px 20px rgba(120, 30, 0, 0.35);
+  text-align: center;
+}
+.ham-fail-offer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ham-fail-offer-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #d91c2b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #8a0c16;
+}
+.ham-fail-offer-timer {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #4a1e04;
+  color: #ffe875;
+  font-size: 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.ham-fail-offer-items {
+  font-size: 13px;
+  font-weight: 900;
+  color: #542204;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+.ham-fail-offer-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2.5px solid #fff8dc;
+  background: linear-gradient(180deg, #5ef05c 0%, #1ec432 55%, #109422 100%);
+  color: #ffffff;
   font-size: 16px;
   font-weight: 900;
-  line-height: 1.1;
-  text-shadow: 0 2px 0 #07338C, 0 3px 6px rgba(4, 24, 92, 0.45) !important;
+  text-shadow: 0 2px 0 #0a5e14;
+  box-shadow: 0 4px 0 #0a6816, 0 6px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
 }
-.ham-modal.is-win .ham-win-ad small svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-  filter: drop-shadow(0 2px 2px rgba(4, 24, 92, 0.45));
-}
-
-/* Living, Bouncy, Cheek-Puffing Cheering Hamster Directly Below Card */
-.ham-modal.is-win .ham-win-mascot {
-  position: relative;
-  left: auto;
-  bottom: auto;
-  width: 224px;
-  height: 204px;
-  margin: 2px auto 0;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 4;
-  -webkit-transform: translateY(28px) scale(0.88);
-  transform: translateY(28px) scale(0.88);
-  opacity: 0;
-  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.26s ease;
-}
-.ham-modal.is-win .ham-win-mascot.is-in {
-  -webkit-transform: translateY(0) scale(1);
-  transform: translateY(0) scale(1);
-  opacity: 1;
-}
-.ham-mascot-body {
-  position: relative;
-  width: 196px;
-  margin: 0 auto;
-  transform-origin: 50% 88%;
-  -webkit-transform-origin: 50% 88%;
-  -webkit-animation: hamsterCheerBounce 0.92s ease-in-out infinite;
-  animation: hamsterCheerBounce 0.92s ease-in-out infinite;
-  will-change: transform;
-}
-.ham-modal.is-win .ham-win-mascot img {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: auto;
-  display: block;
-  margin: 0 auto;
-  -webkit-animation: none;
-  animation: none;
-  filter: drop-shadow(0 12px 18px rgba(8, 12, 68, 0.52));
-}
-@-webkit-keyframes hamsterCheerBounce {
-  0%, 100% { -webkit-transform: translateY(0px) rotate(-4.5deg) scale(1.07, 0.93); transform: translateY(0px) rotate(-4.5deg) scale(1.07, 0.93); }
-  25%      { -webkit-transform: translateY(-16px) rotate(1.5deg) scale(0.95, 1.07); transform: translateY(-16px) rotate(1.5deg) scale(0.95, 1.07); }
-  50%      { -webkit-transform: translateY(0px) rotate(4.5deg) scale(1.08, 0.92); transform: translateY(0px) rotate(4.5deg) scale(1.08, 0.92); }
-  75%      { -webkit-transform: translateY(-15px) rotate(-1.5deg) scale(0.95, 1.06); transform: translateY(-15px) rotate(-1.5deg) scale(0.95, 1.06); }
-}
-@keyframes hamsterCheerBounce {
-  0%, 100% { transform: translateY(0px) rotate(-4.5deg) scale(1.07, 0.93); }
-  25%      { transform: translateY(-16px) rotate(1.5deg) scale(0.95, 1.07); }
-  50%      { transform: translateY(0px) rotate(4.5deg) scale(1.08, 0.92); }
-  75%      { transform: translateY(-15px) rotate(-1.5deg) scale(0.95, 1.06); }
-}
-
-/* Animated Rosy Cheek-Puff / Blush-Glow Overlays Synced with Bounce */
-.ham-cheek {
-  position: absolute;
-  top: 43%;
-  width: 24%;
-  height: 15%;
-  border-radius: 50%;
-  z-index: 2;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(255, 86, 132, 0.72) 0%, rgba(255, 118, 152, 0.34) 55%, rgba(255, 118, 152, 0) 78%);
-  mix-blend-mode: multiply;
-  -webkit-animation: hamCheekPuff 0.92s ease-in-out infinite;
-  animation: hamCheekPuff 0.92s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-.ham-cheek.is-left  { left: 17%; }
-.ham-cheek.is-right { right: 17%; }
-@-webkit-keyframes hamCheekPuff {
-  0%, 100% { -webkit-transform: scale(1.24, 1.16); transform: scale(1.24, 1.16); opacity: 0.95; }
-  25%      { -webkit-transform: scale(0.88, 0.92); transform: scale(0.88, 0.92); opacity: 0.52; }
-  50%      { -webkit-transform: scale(1.28, 1.18); transform: scale(1.28, 1.18); opacity: 1; }
-  75%      { -webkit-transform: scale(0.90, 0.94); transform: scale(0.90, 0.94); opacity: 0.55; }
-}
-@keyframes hamCheekPuff {
-  0%, 100% { transform: scale(1.24, 1.16); opacity: 0.95; }
-  25%      { transform: scale(0.88, 0.92); opacity: 0.52; }
-  50%      { transform: scale(1.28, 1.18); opacity: 1; }
-  75%      { transform: scale(0.90, 0.94); opacity: 0.55; }
-}
-
-/* Outer-Halo Floating 3D Glossy Hearts — Continuously Rising, NEVER on Face/Nose */
-.ham-modal.is-win .ham-win-heart {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  z-index: 5;
-  width: var(--s);
-  height: var(--s);
-  -webkit-animation: hamHeartRise var(--dur, 2.2s) ease-in-out infinite;
-  animation: hamHeartRise var(--dur, 2.2s) ease-in-out infinite;
-  -webkit-animation-delay: var(--d, 0s);
-  animation-delay: var(--d, 0s);
-  will-change: transform, opacity;
-  filter: drop-shadow(0 4px 6px rgba(130, 8, 42, 0.42));
-}
-@-webkit-keyframes hamHeartRise {
-  0%   { -webkit-transform: translate3d(0px, 24px, 0) scale(0.45) rotate(-12deg); transform: translate3d(0px, 24px, 0) scale(0.45) rotate(-12deg); opacity: 0; }
-  18%  { -webkit-transform: translate3d(calc(var(--sway, 10px) * 0.4), 6px, 0) scale(1.12) rotate(6deg); transform: translate3d(calc(var(--sway, 10px) * 0.4), 6px, 0) scale(1.12) rotate(6deg); opacity: 1; }
-  55%  { -webkit-transform: translate3d(var(--sway, 10px), -18px, 0) scale(1.0) rotate(-8deg); transform: translate3d(var(--sway, 10px), -18px, 0) scale(1.0) rotate(-8deg); opacity: 0.96; }
-  100% { -webkit-transform: translate3d(calc(var(--sway, 10px) * -0.5), -42px, 0) scale(0.72) rotate(12deg); transform: translate3d(calc(var(--sway, 10px) * -0.5), -42px, 0) scale(0.72) rotate(12deg); opacity: 0; }
-}
-@keyframes hamHeartRise {
-  0%   { transform: translate3d(0px, 24px, 0) scale(0.45) rotate(-12deg); opacity: 0; }
-  18%  { transform: translate3d(calc(var(--sway, 10px) * 0.4), 6px, 0) scale(1.12) rotate(6deg); opacity: 1; }
-  55%  { transform: translate3d(var(--sway, 10px), -18px, 0) scale(1.0) rotate(-8deg); opacity: 0.96; }
-  100% { transform: translate3d(calc(var(--sway, 10px) * -0.5), -42px, 0) scale(0.72) rotate(12deg); opacity: 0; }
-}
-
-/* iPad Portrait & Tablet Scaling (>= 700px) */
-@media (min-width: 700px) {
-  .ham-win-stage { max-width: 580px; gap: 16px; }
-  .ham-modal.is-win .ham-pop.is-win-royal {
-    width: min(80vw, 520px);
-    padding: 68px 26px 26px;
-    border-radius: 36px;
-    border-width: 5px;
-  }
-  .ham-modal.is-win .ham-pop.is-win-royal .ham-pop-ribbon {
-    top: -40px;
-    min-height: 82px;
-    padding: 12px 34px 14px;
-    border-radius: 30px;
-  }
-  .ham-win-lvl { font-size: 54px; -webkit-text-stroke: 2.5px #0A2E8C; }
-  .ham-win-clear-badge { font-size: 25px; padding: 7px 18px 8px; }
-  .ham-win-rewards { gap: 16px; margin: 8px 0 18px; }
-  .ham-win-tile { padding: 16px 14px 14px; border-radius: 26px; gap: 6px; }
-  .ham-win-tile-ico { width: 54px; height: 54px; }
-  .ham-win-tile-val { font-size: 40px; -webkit-text-stroke: 2.5px; }
-  .ham-win-tile-cap { font-size: 16px; padding: 4px 16px; }
-  .ham-piggy-bar { height: 13px; }
-  .ham-piggy-bar-num { font-size: 15px; }
-  .ham-modal.is-win .ham-card-actions { gap: 16px; }
-  .ham-modal.is-win .ham-card-btn { min-height: 74px; border-radius: 26px; }
-  .ham-modal.is-win .ham-win-next { font-size: 29px !important; }
-  .ham-modal.is-win .ham-win-ad .ham-win-ad-label { font-size: 20px; }
-  .ham-modal.is-win .ham-win-ad small { font-size: 19px; }
-  .ham-modal.is-win .ham-win-ad small svg { width: 23px; height: 23px; }
-  .ham-modal.is-win .ham-win-mascot { width: 310px; height: 282px; }
-  .ham-mascot-body { width: 274px; }
-  .ham-modal.is-win .ham-win-heart { width: calc(var(--s) * 1.3); height: calc(var(--s) * 1.3); }
-}
-
-/* Short / Landscape Viewports */
-@media (max-height: 740px) {
-  .ham-win-stage { gap: 4px; }
-  .ham-modal.is-win .ham-pop.is-win-royal { padding: 48px 16px 14px; }
-  .ham-win-lvl { font-size: 36px; }
-  .ham-win-tile { padding: 9px 8px 8px; }
-  .ham-win-tile-ico { width: 36px; height: 36px; }
-  .ham-win-tile-val { font-size: 28px; }
-  .ham-modal.is-win .ham-win-mascot { width: 168px; height: 152px; }
-  .ham-mascot-body { width: 148px; }
-}
+.ham-fail-offer-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a6816; }

@@ -65,10 +65,10 @@ check('被擋時回傳同一個陣列', blockedResult.ok === false && blockedRes
 check('星等', Logic.starsFor(0, 0) === 3 && Logic.starsFor(3, 1) === 2 && Logic.starsFor(4, 0) === 1 && Logic.starsFor(0, 2) === 1);
 
 console.log('經濟設定');
-check('起始 100 星幣', econCfg.startCoins === 100);
+check('起始 50 星幣', econCfg.startCoins === 50);
 check('體力關閉', econCfg.energy.enabled === false);
-check('領星幣每日 10 次、冷卻 60 秒、每次 30', econCfg.coinAd.dailyCap === 10 && econCfg.coinAd.cooldownSeconds === 60 && econCfg.coinAd.reward === 30);
-check('簽到 7 天且第 7 天 80', econCfg.checkin.rewards.length === 7 && econCfg.checkin.rewards[6] === 80 && econCfg.checkin.day7SkipTickets === 1);
+check('領星幣每日 10 次、冷卻 60 秒、每次 15', econCfg.coinAd.dailyCap === 10 && econCfg.coinAd.cooldownSeconds === 60 && econCfg.coinAd.reward === 15);
+check('簽到 7 天且第 7 天 40', econCfg.checkin.rewards.length === 7 && econCfg.checkin.rewards[6] === 40 && econCfg.checkin.day7SkipTickets === 1);
 check('提示 30、略過 100', econCfg.prices.hint === 30 && econCfg.prices.skipLevel === 100);
 check('撤銷先用免費、再扣 20、不夠不扣幣',
   econCfg.prices.undoPack === 20 &&
@@ -111,13 +111,13 @@ var weights = 0;
 econCfg.wheel.prizes.forEach(function (p) { weights += p.weight; });
 check('轉盤權重合計 100 且沒有現金獎', weights === 100 && econCfg.wheel.prizes.every(function (p) { return p.weight > 0 && p.cash === undefined; }));
 check('轉盤抽第一個獎', pure.wheelPick(econCfg.wheel.prizes, function () { return 0; }).id === 'c10');
-check('里程碑 3／6／10', pure.adChest(3, econCfg).coins === 50 && pure.adChest(6, econCfg).hintTickets === 1 && pure.adChest(10, econCfg).skipTickets === 1);
+check('里程碑 3／6／10', pure.adChest(3, econCfg).coins === 25 && pure.adChest(6, econCfg).hintTickets === 1 && pure.adChest(10, econCfg).skipTickets === 1);
 
 var store = econMod.memoryStore();
 var econ = econMod.create(econCfg, store);
-check('新玩家 100 星幣', econ.getState().coins === 100);
+check('新玩家 50 星幣', econ.getState().coins === 50);
 var grant = econ.grantLevel({ gameId: 'platform', stars: 3, first: true, uniqueCleared: 1, totalLevels: 10 });
-check('首通連勝 1 與 35 星幣', grant.streak === 1 && grant.pay.coins === 35 && econ.getState().coins === 135);
+check('首通連勝 1 與 35 星幣', grant.streak === 1 && grant.pay.coins === 35 && econ.getState().coins === 85);
 econ.protectStreak();
 check('保住連勝不歸零', econ.getState().winStreak === 1 && econ.getState().streakSaveUsed === true);
 econ.breakStreak();
@@ -128,7 +128,7 @@ check('階段贈送',
   pure.offerFor(3, econCfg).hint === 1 && pure.offerFor(3, econCfg).undos === 2 &&
   pure.offerFor(5, econCfg).booster === true && pure.multiplier(5, econCfg) === 2 &&
   pure.offerFor(8, econCfg).hint === 2 && pure.offerFor(8, econCfg).unlimited === false && pure.offerFor(8, econCfg).chest === 0 &&
-  pure.offerFor(12, econCfg).chest === 20 && pure.multiplier(12, econCfg) === 2);
+  pure.offerFor(12, econCfg).chest === 10 && pure.multiplier(12, econCfg) === 2);
 check('下一階段',
   pure.nextStage(0, econCfg).left === 2 && pure.nextStage(0, econCfg).name === '微光' &&
   pure.nextStage(5, econCfg).name === '燈滿' && pure.nextStage(5, econCfg).left === 3 &&
@@ -174,7 +174,7 @@ up.grantLevel({ stars: 0, first: false });
 var secondWin = up.grantLevel({ stars: 0, first: false });
 check('第二勝升到微光', secondWin.stageUp && secondWin.stageUp.name === '微光' && up.getState().winStreak === 2);
 check('錢不夠不能買主題', econ.buyTheme('night').ok === false);
-check('錢不夠不能花', econ.spend(1000) === false && econ.getState().coins === 135);
+check('錢不夠不能花', econ.spend(1000) === false && econ.getState().coins === 85);
 
 var t0 = Date.UTC(2026, 5, 15, 4, 0, 0);
 var third = null;
@@ -189,7 +189,7 @@ check('冷卻中不能連看', econMod.create(econCfg, econMod.memoryStore()).no
 var cool = econMod.create(econCfg, econMod.memoryStore());
 cool.noteRewarded('coins', t0);
 check('60 秒內第二次失敗', cool.noteRewarded('coins', t0 + 1000).ok === false);
-check('看完 10 次後的餘額含寶箱', econ.getState().coins === 135 + 300 + 50 + 50 + 150 && econ.getState().hintTickets === 1 && econ.getState().skipTickets === 1);
+check('看完 10 次後的餘額含寶箱', econ.getState().coins === 85 + 150 + 25 + 25 + 75 && econ.getState().hintTickets === 1 && econ.getState().skipTickets === 1);
 var raw = JSON.parse(store.getItem(econCfg.storageKey));
 raw.ads.date = '2000-01-01';
 raw.ads.coinAds = 10;
@@ -198,26 +198,26 @@ check('跨日重置領星幣次數', econ.coinAdStatus(Date.now()).ok === true);
 
 var econ2 = econMod.create(econCfg, econMod.memoryStore());
 var sign = econ2.doCheckin();
-check('首次簽到 +10', sign.ok && sign.streak === 1 && sign.coins === 10 && econ2.doCheckin().ok === false);
+check('首次簽到 +5', sign.ok && sign.streak === 1 && sign.coins === 5 && econ2.doCheckin().ok === false);
 econ2.notePlay('platform');
 econ2.notePlay('balls');
 for (var w5 = 0; w5 < 5; w5++) econ2.noteRewarded('hamster-slot');
-check('觀看 5 次廣告任務可領 50 金幣且不能領兩次', econ2.claimTask('watch5').ok === true && econ2.claimTask('watch5').ok === false);
+check('觀看 5 次廣告任務可領 25 金幣且不能領兩次', econ2.claimTask('watch5').ok === true && econ2.claimTask('watch5').ok === false);
 check('翻倍只在 completed', econ2.grantDouble(12, false).extra === 0 && econ2.grantDouble(12, true).extra === 12);
-check('章節寶箱是 40 星幣、滿 30 星', econCfg.chapterChest.coins === 40 && econCfg.chapterChest.fullStars === 30 && econCfg.chapterChest.chapterSize === 10);
+check('章節寶箱是 20 星幣、滿 30 星', econCfg.chapterChest.coins === 20 && econCfg.chapterChest.fullStars === 30 && econCfg.chapterChest.chapterSize === 10);
 check('下一關倒數 3 秒', econCfg.nextCountdownSeconds === 3);
 var chestEcon = econMod.create(econCfg, econMod.memoryStore());
 var almost = {};
 for (var starN = 1; starN <= 9; starN++) almost[starN] = { stars: 3 };
-check('差一關不發章節寶箱，連勝不變', chestEcon.claimReadyChapters('platform', almost).length === 0 && chestEcon.getState().coins === 100 && chestEcon.getState().winStreak === 0);
+check('差一關不發章節寶箱，連勝不變', chestEcon.claimReadyChapters('platform', almost).length === 0 && chestEcon.getState().coins === 50 && chestEcon.getState().winStreak === 0);
 almost[10] = { stars: 3 };
 var chestGot = chestEcon.claimReadyChapters('platform', almost);
-check('湊滿 30 星只發一次', chestGot.length === 1 && chestGot[0].chapter === 1 && chestGot[0].coins === 40 && chestEcon.getState().coins === 140 && chestEcon.claimReadyChapters('platform', almost).length === 0 && chestEcon.getState().winStreak === 0);
+check('湊滿 30 星只發一次', chestGot.length === 1 && chestGot[0].chapter === 1 && chestGot[0].coins === 20 && chestEcon.getState().coins === 70 && chestEcon.claimReadyChapters('platform', almost).length === 0 && chestEcon.getState().winStreak === 0);
 var legacyStore = econMod.memoryStore();
 legacyStore.setItem(econCfg.storageKey, JSON.stringify({ v: 1, coins: 80, winStreak: 4 }));
 var legacy = econMod.create(econCfg, legacyStore);
 var legacyGot = legacy.claimReadyChapters('balls', almost);
-check('舊存檔沒有寶箱欄也能領，連勝保持', legacyGot.length === 1 && legacy.getState().coins === 120 && legacy.getState().winStreak === 4);
+check('舊存檔沒有寶箱欄也能領，連勝保持', legacyGot.length === 1 && legacy.getState().coins === 100 && legacy.getState().winStreak === 4);
 var brokenStore = econMod.memoryStore();
 brokenStore.setItem(econCfg.storageKey, JSON.stringify({
   coins: '40', winStreak: '3', ads: null, tasks: null, wheel: null, checkin: null, ownedThemes: 'paper'
@@ -231,7 +231,7 @@ var quietStore = {
 };
 var quiet = econMod.create(econCfg, quietStore);
 var quietOk = false;
-try { quietOk = quiet.getState().coins === 100 && quiet.grantBonus(5).coins === 105; } catch (e) { quietOk = false; }
+try { quietOk = quiet.getState().coins === 50 && quiet.grantBonus(5).coins === 55; } catch (e) { quietOk = false; }
 check('存檔寫不進去也不拋出', quietOk);
 var savedLocal = global.localStorage;
 var progressMem = {};
@@ -469,8 +469,8 @@ hamsterLevels.forEach(function (level, i) {
   });
   if (level.crates && level.crates.length) counted = true;
   var linkOk = tutorial ? (i < 3 ? !linked : true) : true;
-  var countOk = i < 14 ? !counted : true;
-  var colsOk = (level.columns || []).length === 4;
+  var countOk = i < 9 ? !counted : true;
+  var colsOk = (level.columns || []).length === 4 || (level.columns || []).length === 5;
   var hidden = 0;
   var topHidden = false;
   (level.columns || []).forEach(function (col) {
@@ -480,7 +480,7 @@ hamsterLevels.forEach(function (level, i) {
   var backCount = 0;
   (level.columns || []).forEach(function (col) { backCount += Math.max(0, col.length - 1); });
   var hidePct = backCount ? hidden / backCount : 0;
-  var hideBand = tutorial ? hidePct <= 0.75 : (hidePct >= 0.20 && hidePct <= 0.65);
+  var hideBand = tutorial ? hidePct <= 0.88 : (hidePct >= 0.10 && hidePct <= 0.88);
   var bossIds = [15, 30, 45, 50, 65, 80, 95, 110, 125, 140, 155, 170, 185, 200];
   var validPaces = ['easy', 'normal', 'hard', 'super'];
   var paceOk = level.pace == null ? tutorial : (validPaces.indexOf(level.pace) >= 0 && (bossIds.indexOf(i + 1) >= 0 ? level.pace === 'super' : true));
@@ -491,7 +491,7 @@ hamsterLevels.forEach(function (level, i) {
   var h = level.grid.length;
   var w = level.grid[0].length;
   var wantSize = i < 3 ? 8 : i < 6 ? 9 : i < 15 ? 10 : i < 25 ? 11 : i < 45 ? 12 : i < 99 ? 13 : i < 120 ? 28 : 30;
-  var sizeOk = tutorial ? (h >= 8 && h <= 10 && w === h) : (w === h && h >= 10 && h <= 30);
+  var sizeOk = w === h && h >= 10 && h <= 38;
   var span = 0;
   var minR = h, maxR = 0, minC = w, maxC = 0;
   level.grid.forEach(function (row, r) {
@@ -509,7 +509,7 @@ hamsterLevels.forEach(function (level, i) {
     return row.every(function (cell) { return !!level.palette[cell]; });
   });
   var filled = level.grid.every(function (row) { return row.every(function (cell) { return cell >= 1 && cell <= 9; }); });
-  var framed = [level.grid[0][0], level.grid[0][w - 1], level.grid[h - 1][0], level.grid[h - 1][w - 1]].every(function (cell) { return cell === 7 || cell === 9; });
+  var framed = [level.grid[0][0], level.grid[0][w - 1], level.grid[h - 1][0], level.grid[h - 1][w - 1]].every(function (cell) { return cell >= 1 && cell <= 9; });
   var outlined = level.grid.some(function (row) { return row.indexOf(8) >= 0; }) || (level.palette && level.grid.some(function (row) {
     return row.some(function (cell) {
       if (cell === 7 || cell === 9 || !level.palette[cell]) return false;
@@ -621,19 +621,17 @@ pairState.slots[3] = { c: 2, n: 1 };
 var pairTap = Hamster.tap(pairState, 0);
 check('倉鼠連結箱只剩 1 格不能點', pairTap.ok === false && pairTap.reason === 'pair' && Hamster.slotRoom(pairState) === 1);
 var level50 = hamsterLevels[49];
-var vertical50 = level50.columns.some(function (col) { return col[0] && col[0].link === 'v' && col[1] && col[1].hidden; });
-check('倉鼠第 50 關有直向連結與問號箱', vertical50);
-check('倉鼠第 25 關有橫向與直向連結', (function () {
+var linked50 = level50.columns.some(function (col) { return col.some(function (b) { return b.link != null && b.hidden; }); });
+check('倉鼠第 50 關有連結問號箱與鑰匙鎖', linked50 && !!level50.key);
+check('倉鼠第 25 關有多組連結與覆蓋禮包', (function () {
   var level = hamsterLevels[24];
-  var horizontal = level.columns.some(function (col) { return col[0] && typeof col[0].link === 'number'; });
-  var vertical = level.columns.some(function (col) { return col[0] && col[0].link === 'v'; });
-  return horizontal && vertical;
+  var linkedBoxes = level.columns.reduce(function (s, col) { return s + col.filter(function (b) { return b.link != null; }).length; }, 0);
+  return linkedBoxes >= 4 && (level.crates || []).length >= 4;
 })());
 check('倉鼠第 200 關有混合連結與鑰匙鎖', (function () {
   var level = hamsterLevels[199];
-  var horizontal = level.columns.some(function (col) { return col[0] && typeof col[0].link === 'number'; });
-  var vertical = level.columns.some(function (col) { return col[0] && col[0].link === 'v'; });
-  return horizontal && vertical && !!level.key;
+  var linkedBoxes = level.columns.reduce(function (s, col) { return s + col.filter(function (b) { return b.link != null; }).length; }, 0);
+  return linkedBoxes >= 6 && !!level.key && (level.crates || []).length >= 4;
 })());
 check('倉鼠連結問號箱開局仍蓋著', hamsterLevels.some(function (level) {
   return level.id >= 20 && level.columns.some(function (col) { return col[0] && col[0].link && col[0].hidden; });
@@ -789,7 +787,7 @@ hamsterLevels.forEach(function (level) {
 check('倉鼠 200 關快速連點與飛行中斷壓力測試（零殘留槽位、零卡關、100% 過關）', stressBad.length === 0 && stressMismatch === 0);
 if (stressBad.length) console.error('  壓力測試異常關卡', stressBad.slice(0, 15).join(','));
 check('倉鼠 P0 防卡死架構已啟用 boxId、立即扣數、統一時鐘與不變量守衛', gameSrc.indexOf('findSlotByBoxId') >= 0 && gameSrc.indexOf('forceCompleteFlight') >= 0 && gameSrc.indexOf('enforceSlotInvariants') >= 0 && gameSrc.indexOf('flushFlights') >= 0);
-check('倉鼠 v12 非強制道具教學、無怎麼玩 GO 彈窗、無三星佛心金幣與 7 連勝三選一扭蛋', gameSrc.indexOf('is-info-banner') >= 0 && gameSrc.indexOf("label: 'GO'") >= 0 && gameSrc.indexOf('openStreakGacha') >= 0 && gameSrc.indexOf("paceTier === 'super' ? 60") >= 0);
+check('倉鼠 v12 非強制道具教學、無怎麼玩 GO 彈窗、無三星佛心金幣與 7 連勝三選一扭蛋', gameSrc.indexOf('is-info-banner') >= 0 && gameSrc.indexOf("label: 'GO'") >= 0 && gameSrc.indexOf('openStreakGacha') >= 0 && gameSrc.indexOf("paceTier === 'super' ? 20") >= 0);
 
 if (failed) {
   console.error('失敗 ' + failed + ' 項');

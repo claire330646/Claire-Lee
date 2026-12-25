@@ -36,7 +36,7 @@
   function cloneCrates(crates) {
     if (!crates || !crates.length) return null;
     return crates.map(function (crate) {
-      return { r: crate.r, c: crate.c, h: crate.h || 2, w: crate.w || 2, n: crate.n || 0, kind: crate.kind || 'crate', global: !!crate.global, color: crate.color || 0 };
+      return { r: crate.r, c: crate.c, h: crate.h || 2, w: crate.w || 2, n: crate.n || 0, kind: crate.kind || 'crate', global: !!crate.global, color: crate.color || 0, bindColor: crate.bindColor || 0 };
     });
   }
 
@@ -83,8 +83,20 @@
   }
 
   function revealTops(columns) {
-    columns.forEach(function (col) {
-      if (col[0] && !(col[0].hidden && col[0].link)) col[0].hidden = false;
+    columns.forEach(function (col, idx) {
+      var top = col[0];
+      if (!top || !top.hidden) return;
+      if (!top.link) { top.hidden = false; return; }
+      if (top.link === 'v') { top.hidden = false; return; }
+      var mates = linkMates(top);
+      if (!mates.length) { top.hidden = false; return; }
+      var allAtTop = mates.every(function (m) {
+        var other = columns[m] && columns[m][0];
+        if (!other) return false;
+        var back = linkMates(other);
+        return back.indexOf(idx) >= 0 || other.link === idx;
+      });
+      if (allAtTop) top.hidden = false;
     });
   }
 
@@ -316,8 +328,13 @@
     if (!state.crates || r == null) return;
     state.crates.forEach(function (crate) {
       if (crate.n <= 0) return;
-      if (crate.global) crate.n -= 1;
-      else if (besideCrate(crate, r, c)) crate.n -= 1;
+      if (crate.bindColor) {
+        if (clearedColor === crate.bindColor) crate.n -= 1;
+      } else if (crate.global) {
+        crate.n -= 1;
+      } else if (besideCrate(crate, r, c)) {
+        crate.n -= 1;
+      }
     });
   }
 
