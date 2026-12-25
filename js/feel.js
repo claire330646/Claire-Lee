@@ -31,8 +31,15 @@
   function audio() {
     var AC = root.AudioContext || root.webkitAudioContext;
     if (!AC) return null;
-    if (!ctx) ctx = new AC();
-    if (ctx.state === 'suspended') ctx.resume();
+    var shared = root.__hamsterAudioCtx;
+    if (!shared || shared.state === 'closed') {
+      shared = new AC();
+      root.__hamsterAudioCtx = shared;
+    }
+    ctx = shared;
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+      try { var pr = ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+    }
     return ctx;
   }
 

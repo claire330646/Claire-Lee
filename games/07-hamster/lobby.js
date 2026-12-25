@@ -1806,7 +1806,7 @@
     var title = L(SEASONAL_EVENTS.newyear2027.title);
     var wearTxt = L({ 'zh-TW': '穿戴', 'zh-CN': '穿戴', en: 'Equip', ja: '装備', ko: '착용' });
     var removeTxt = L({ 'zh-TW': '卸下', 'zh-CN': '卸下', en: 'Remove', ja: '外す', ko: '해제' });
-    var lockHint = L({ 'zh-TW': '在關卡中咬到 ? 驚喜格並過關獲得', 'zh-CN': '在关卡中咬到 ? 惊喜格并通关获得', en: 'Bite ? gift tile & clear to unlock', ja: '? マスを食べてクリアで獲得', ko: '? 깜짝 칸을 먹고 클리어 시 획득' });
+    var lockHint = L({ 'zh-TW': '在關卡方塊中咬到 🎁 禮物格並過關獲得', 'zh-CN': '在关卡方块中咬到 🎁 礼物格并通关获得', en: 'Bite 🎁 gift tile on board & clear to unlock', ja: '盤面の 🎁 ギフトマスを食べてクリアで獲得', ko: '보드의 🎁 선물 칸을 먹고 클리어 시 획득' });
     var capLabel = L({ 'zh-TW': '收藏空間', 'zh-CN': '收藏空间', en: 'Wardrobe', ja: '収納枠', ko: '보관함' });
     var slotUnit = L({ 'zh-TW': '格', 'zh-CN': '格', en: 'slots', ja: '枠', ko: '칸' });
     var equipAllTxt = L({ 'zh-TW': '全套穿戴', 'zh-CN': '全套穿戴', en: 'Equip All', ja: 'すべて装備', ko: '전체 착용' });
@@ -1882,23 +1882,29 @@
   /* Live Home Fireworks Canvas + Autonomous Walking/Swaying/Bouncing Hamster */
   var fwRaf = 0;
   var wanderTimer = 0;
-  var pokeAudioCtx = null;
   function playPokeChime() {
+    if (root.Feel && !root.Feel.read().sound) return;
     try {
       var AC = root.AudioContext || root.webkitAudioContext;
       if (!AC) return;
-      if (!pokeAudioCtx) pokeAudioCtx = new AC();
-      if (pokeAudioCtx.state === 'suspended') pokeAudioCtx.resume();
-      var now = pokeAudioCtx.currentTime;
+      var c = root.__hamsterAudioCtx;
+      if (!c || c.state === 'closed') {
+        c = new AC();
+        root.__hamsterAudioCtx = c;
+      }
+      if (c.state === 'suspended' || c.state === 'interrupted') {
+        try { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (eR) {}
+      }
+      var now = c.currentTime;
       [587.3, 880, 1174.6].forEach(function (freq, idx) {
-        var o = pokeAudioCtx.createOscillator();
-        var g = pokeAudioCtx.createGain();
+        var o = c.createOscillator();
+        var g = c.createGain();
         o.type = 'sine';
         o.frequency.setValueAtTime(freq, now + idx * 0.055);
         g.gain.setValueAtTime(0.001, now + idx * 0.055);
         g.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.055 + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.22);
-        o.connect(g); g.connect(pokeAudioCtx.destination);
+        o.connect(g); g.connect(c.destination);
         o.start(now + idx * 0.055); o.stop(now + idx * 0.055 + 0.24);
       });
     } catch (e) {}

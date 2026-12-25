@@ -26,6 +26,36 @@
   };
   var CHAPTERS = ['甜蜜點心', '元氣輕食', '豐盛大餐', '夜市小吃', '咖啡廳午茶', '日式和食', '異國料理', '甜點櫃', '水果吧', '節慶大餐'];
   document.body.classList.add('ham-page');
+  // Bulletproof iOS/iPadOS Safari anti-zoom lock (prevents accidental double-tap & pinch zoom during fast play)
+  (function installSafariAntiZoom() {
+    if (window.__hamsterAntiZoomInstalled) return;
+    window.__hamsterAntiZoomInstalled = true;
+    var lastTouchEnd = 0;
+    document.addEventListener('touchend', function (e) {
+      var target = e.target;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)) return;
+      var now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        // Prevent iOS Safari double-tap zoom; .ham-box already dispatches on pointerdown, and regular buttons still work via touch-action: manipulation
+        var isRegularBtn = target && target.closest && target.closest('button:not(.ham-box), a[href]');
+        if (!isRegularBtn && e.cancelable) e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+    document.addEventListener('dblclick', function (e) {
+      var target = e.target;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evName) {
+      document.addEventListener(evName, function (e) {
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+  })();
   var META_KEY = 'puzzle10:hamster-meta';
   function readMeta() {
     try { return JSON.parse(localStorage.getItem(META_KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -331,17 +361,33 @@
     pendingGift = null;
   }
 
+  function giftTileSvg() {
+    return '<svg class="ham-gift-svg" viewBox="0 0 36 36" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="gftBoxR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A78"/><stop offset=".55" stop-color="#E51946"/><stop offset="1" stop-color="#A80B2E"/></linearGradient>' +
+        '<linearGradient id="gftLidR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A94"/><stop offset="1" stop-color="#D91642"/></linearGradient>' +
+        '<linearGradient id="gftGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7B0"/><stop offset=".45" stop-color="#FFD23A"/><stop offset="1" stop-color="#E58B00"/></linearGradient>' +
+      '</defs>' +
+      '<rect x="6" y="15" width="24" height="16" rx="3.2" fill="url(#gftBoxR)" stroke="#7A0620" stroke-width="1.8"/>' +
+      '<rect x="4" y="10.5" width="28" height="6.2" rx="2.4" fill="url(#gftLidR)" stroke="#7A0620" stroke-width="1.8"/>' +
+      '<rect x="15.2" y="10.5" width="5.6" height="20.5" fill="url(#gftGold)" stroke="#9A4E00" stroke-width="1.1"/>' +
+      '<rect x="6" y="20.5" width="24" height="4.2" fill="url(#gftGold)" stroke="#9A4E00" stroke-width="1.0"/>' +
+      '<path d="M18 11 C14.5 5.2 9.2 5.2 9.8 9.2 C10.3 11.4 14.2 11.5 18 11 Z" fill="url(#gftGold)" stroke="#9A4E00" stroke-width="1.2"/>' +
+      '<path d="M18 11 C21.5 5.2 26.8 5.2 26.2 9.2 C25.7 11.4 21.8 11.5 18 11 Z" fill="url(#gftGold)" stroke="#9A4E00" stroke-width="1.2"/>' +
+      '<circle cx="18" cy="11" r="2.2" fill="#FFF7B0" stroke="#9A4E00" stroke-width="1.1"/>' +
+      '</svg>';
+  }
   function collectGiftTile(r, c) {
     if (!state || !state.giftCell || state.giftCollected) return;
     if (state.giftCell.r !== r || state.giftCell.c !== c) return;
     state.giftCollected = true;
     try { burstBits(r, c, '#FFD23A'); burstBits(r, c, '#FF5870'); } catch (eB) {}
     toast(L({
-      'zh-TW': '🎁 發現新年驚喜！過關即可開啟！',
-      'zh-CN': '🎁 发现新年惊喜！通关即可开启！',
-      en: '🎁 New Year Gift found! Clear to open!',
-      ja: '🎁 新年ギフト発見！クリアで開封！',
-      ko: '🎁 새해 선물 발견! 클리어하면 열려요!'
+      'zh-TW': '🎁 撿到新年禮物！過關後開啟！',
+      'zh-CN': '🎁 捡到新年礼物！通关后开启！',
+      en: '🎁 New Year Gift collected! Clear to open!',
+      ja: '🎁 新年ギフト獲得！クリア後に開封！',
+      ko: '🎁 새해 선물을 주웠어요! 클리어 후 열려요!'
     }));
   }
 
@@ -512,6 +558,7 @@
     return 'tone-blue';
   }
   function modal(title, html, actions) {
+    try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (eScr) {}
     var host = document.getElementById('ham-modal');
     host.hidden = false;
     host.classList.remove('is-mech', 'is-win');
@@ -898,7 +945,7 @@
         }
         if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
           el.classList.add('has-gift');
-          el.innerHTML += '<i class="ham-gift-mark" aria-hidden="true">?</i>';
+          el.innerHTML += '<i class="ham-gift-mark" aria-hidden="true">' + giftTileSvg() + '</i>';
         }
         var crate = Logic.crateCovering && Logic.crateCovering(state.crates, r, c);
         if (crate && cell) {
@@ -1619,7 +1666,7 @@
         sl.n = 0;
         if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
       }
-      if (sl.n <= 0 && activeF === 0) {
+      if (sl.n <= 0) {
         state.slots[si] = null;
         slotPopSound();
         paintCarrySlot(si);
@@ -1855,7 +1902,7 @@
     } else el.innerHTML = '';
     if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
       el.classList.add('has-gift');
-      el.innerHTML += '<i class="ham-gift-mark" aria-hidden="true">?</i>';
+      el.innerHTML += '<i class="ham-gift-mark" aria-hidden="true">' + giftTileSvg() + '</i>';
     }
     var crate = Logic.crateCovering && Logic.crateCovering(state.crates, r, c);
     if (crate && cell) {
@@ -1923,8 +1970,17 @@
       dur: tripMs(pts),
       el: el
     });
+    if (slot.n <= 0) {
+      state.slots[index] = null;
+      slotPopSound();
+    }
     paintCarryCell(cell[0], cell[1]);
     paintCarrySlot(index);
+    if (!state.slots[index]) {
+      var slotsHost = document.getElementById('ham-slots');
+      var popEl = slotsHost && slotsHost.children[index];
+      if (popEl) popEl.classList.add('is-pop');
+    }
     document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
   }
   function keyAtCell(r, c) {
@@ -2163,16 +2219,43 @@
   }
   function soundOn() { return !window.Feel || Feel.read().sound; }
   function vibrateOn() { return !window.Feel || Feel.read().vibrate; }
+  var audioPrimed = false;
+  function getSharedAudioCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var c = window.__hamsterAudioCtx;
+    if (!c || c.state === 'closed') {
+      c = new AC();
+      window.__hamsterAudioCtx = c;
+      audioPrimed = false;
+    }
+    if (c.state === 'suspended' || c.state === 'interrupted') {
+      try { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (eR) {}
+    }
+    return c;
+  }
   function unlockAudio() {
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var c = getSharedAudioCtx();
+      if (!c) return;
+      if (!audioPrimed) {
+        audioPrimed = true;
+        try {
+          var buf = c.createBuffer(1, 1, 22050);
+          var src = c.createBufferSource();
+          src.buffer = buf;
+          src.connect(c.destination);
+          src.start(0);
+        } catch (ePrime) {}
+      }
     } catch (e) {}
   }
   document.addEventListener('pointerdown', unlockAudio, { passive: true });
   document.addEventListener('touchstart', unlockAudio, { passive: true });
+  document.addEventListener('click', unlockAudio, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && window.__hamsterAudioCtx) unlockAudio();
+  });
   function buzz() {
     if (window.Feel && !Feel.read().vibrate) return;
     try { navigator.vibrate?.(8); } catch (e) {}
@@ -2180,23 +2263,21 @@
   function popSound() {
     if (!soundOn()) return;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      popSound.ctx = popSound.ctx || new AC();
-      var c = popSound.ctx;
-      if (c.state === 'suspended') c.resume();
+      var c = getSharedAudioCtx();
+      if (!c) return;
+      var now = Math.max(c.currentTime, 0);
       var o = c.createOscillator();
       var g = c.createGain();
       o.type = 'triangle';
-      o.frequency.setValueAtTime(740, c.currentTime);
-      o.frequency.exponentialRampToValueAtTime(420, c.currentTime + 0.08);
-      g.gain.setValueAtTime(0.0001, c.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.06, c.currentTime + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.09);
+      o.frequency.setValueAtTime(740, now);
+      o.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
       o.connect(g);
       g.connect(c.destination);
-      o.start();
-      o.stop(c.currentTime + 0.1);
+      o.start(now);
+      o.stop(now + 0.1);
     } catch (e) {}
   }
 
@@ -2204,12 +2285,7 @@
   var lastBiteAt = 0;
   var PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
   function audioCtxReady() {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    popSound.ctx = popSound.ctx || new AC();
-    var c = popSound.ctx;
-    if (c.state === 'suspended') c.resume();
-    return c;
+    return getSharedAudioCtx();
   }
   function tapSound() {
     if (!soundOn()) return;
@@ -2395,11 +2471,28 @@
     var streakNow = (window.Economy && Economy.getState().winStreak) || grant.streak || 0;
     var piggyNow = Math.max(0, Math.min(300, Number(sm.piggy) || 0));
     var piggyBefore = Math.max(0, piggyNow - 15);
-    var walletFreeWord = L({ 'zh-TW': '免費入袋', 'zh-CN': '免费入袋', en: 'Free Wallet', ja: '無料獲得', ko: '무료 지급' });
-    var pills = '<div class="ham-win-pills">' +
-      '<span class="ham-win-pill is-coin">' + coinIconSvg() + '<span class="ham-coin-txt"><small>' + walletFreeWord + '</small><b>+' + totalCoins + ' ' + coinWord + '</b></span></span>' +
-      '<span class="ham-win-pill is-piggy" id="ham-win-piggy"><span class="ham-piggy-face" aria-hidden="true">' + piggySvg() + '</span><span class="ham-piggy-txt"><small>' + piggyWord + '</small><b><span id="ham-piggy-count">' + piggyBefore + '</span><small>/300</small></b><small class="ham-piggy-add">+15 ' + coinWord + '</small></span><i class="ham-piggy-ring" aria-hidden="true"></i></span>';
-    pills += '</div>';
+    var tierShort = paceTier === 'super'
+      ? L({ 'zh-TW': '超難獎勵', 'zh-CN': '超难奖励', en: 'Super Bonus', ja: '超難関報酬', ko: '초고난도 보상' })
+      : paceTier === 'hard'
+      ? L({ 'zh-TW': '困難獎勵', 'zh-CN': '困难奖励', en: 'Hard Bonus', ja: '難関報酬', ko: '어려움 보상' })
+      : L({ 'zh-TW': '通關金幣', 'zh-CN': '通关金币', en: 'Clear Coins', ja: 'クリア報酬', ko: '클리어 코인' });
+    var piggyPctBefore = Math.max(4, Math.min(100, Math.round((piggyBefore / 300) * 100)));
+    var pills = '<div class="ham-win-rewards">' +
+      '<div class="ham-win-tile is-coin is-' + paceTier + '">' +
+        '<div class="ham-win-tile-ico">' + coinIconSvg() + '</div>' +
+        '<div class="ham-win-tile-val">+' + totalCoins + '</div>' +
+        '<div class="ham-win-tile-cap">' + tierShort + '</div>' +
+      '</div>' +
+      '<div class="ham-win-tile is-piggy" id="ham-win-piggy">' +
+        '<div class="ham-win-tile-ico ham-piggy-face" aria-hidden="true">' + piggySvg() + '</div>' +
+        '<div class="ham-win-tile-val">+15</div>' +
+        '<div class="ham-piggy-bar-wrap">' +
+          '<div class="ham-piggy-bar"><i id="ham-piggy-bar-fill" style="width:' + piggyPctBefore + '%"></i></div>' +
+          '<div class="ham-piggy-bar-num"><span id="ham-piggy-count">' + piggyBefore + '</span> / 300</div>' +
+        '</div>' +
+        '<i class="ham-piggy-ring" aria-hidden="true"></i>' +
+      '</div>' +
+    '</div>';
     pendingGift = null;
     giftCommitted = false;
     giftRerollsLeft = 3;
@@ -2408,18 +2501,12 @@
       pendingGift = window.HamsterSeasonal.rollGift(null);
       giftHtml = '<div class="ham-win-gift" id="ham-win-gift"></div>';
     }
-    var tierLabel = paceTier === 'super'
-      ? L({ 'zh-TW': '超難關獎勵', 'zh-CN': '超难关奖励', en: 'Super-Hard Reward', ja: '超難関ボーナス', ko: '초고난도 보상' })
-      : paceTier === 'hard'
-      ? L({ 'zh-TW': '困難關獎勵', 'zh-CN': '困难关奖励', en: 'Hard Reward', ja: '難関ボーナス', ko: '어려움 보상' })
-      : L({ 'zh-TW': '過關獎勵', 'zh-CN': '通关奖励', en: 'Clear Reward', ja: 'クリア報酬', ko: '클리어 보상' });
-    var tierBadge = '<div class="ham-win-tier is-' + paceTier + '">' + tierLabel + '</div>';
     var isOff = !!(window.HamsterOffline && window.HamsterOffline.isOffline());
     var adCapped = !!(heartsApi() && heartsApi().adRemaining() <= 0);
     var adBtnLabel = isOff
       ? '<span class="ham-win-ad-label">📡 ' + window.HamsterOffline.lockText() + '</span>'
-      : '<span class="ham-win-ad-label">' + L({ 'zh-TW': '🎬 看廣告金幣 2×', 'zh-CN': '🎬 看广告金币 2×', en: '🎬 Watch Ad 2× Coins', ja: '🎬 広告でコイン 2×', ko: '🎬 광고 보고 코인 2×' }) + '</span><small>' + coinIconSvg() + ' +' + (totalCoins * 2) + ' ' + coinWord + '</small>';
-    modal('Level ' + id + ' · ' + clearWord, tierBadge + pills + giftHtml, [
+      : '<span class="ham-win-ad-label">' + L({ 'zh-TW': '🎬 看廣告金幣 2×', 'zh-CN': '🎬 看广告金币 2×', en: '🎬 Watch Ad 2×', ja: '🎬 広告で 2×', ko: '🎬 광고 보고 2×' }) + '</span><small>' + coinIconSvg() + '<span>+' + (totalCoins * 2) + ' ' + coinWord + '</span></small>';
+    modal('Level ' + id + ' · ' + clearWord, pills + giftHtml, [
       { label: t('nextLevel'), primary: true, onClick: function () {
         goNextLevel();
       } },
@@ -2445,6 +2532,36 @@
       var host = document.getElementById('ham-modal');
       if (host) {
         host.classList.add('is-win');
+        var popEl = host.querySelector('.ham-pop');
+        if (popEl) {
+          popEl.classList.remove('tone-pink', 'tone-blue', 'tone-gold', 'tone-green');
+          popEl.classList.add('is-win-royal');
+          var h2 = popEl.querySelector('.ham-pop-ribbon h2');
+          if (h2) {
+            h2.innerHTML = '<span class="ham-win-lvl">LEVEL ' + id + '</span><span class="ham-win-clear-badge">' + clearWord + '</span>';
+          }
+          // Build unified centered Victory stage with sunburst + live fireworks canvas + card + cheering hamster
+          var backEl = host.querySelector('.ham-modal-back');
+          var sunEl = document.createElement('div');
+          sunEl.className = 'ham-win-sunburst';
+          sunEl.setAttribute('aria-hidden', 'true');
+          var fwCanvas = document.createElement('canvas');
+          fwCanvas.className = 'ham-win-fw-canvas';
+          fwCanvas.setAttribute('aria-hidden', 'true');
+          var stageEl = document.createElement('div');
+          stageEl.className = 'ham-win-stage';
+          if (backEl && backEl.nextSibling) {
+            host.insertBefore(sunEl, backEl.nextSibling);
+            host.insertBefore(fwCanvas, sunEl.nextSibling);
+            host.insertBefore(stageEl, fwCanvas.nextSibling);
+          } else {
+            host.appendChild(sunEl);
+            host.appendChild(fwCanvas);
+            host.appendChild(stageEl);
+          }
+          stageEl.appendChild(popEl);
+          startWinFireworksCanvas(fwCanvas);
+        }
         var xb = host.querySelector('.ham-pop-x'); if (xb) xb.hidden = true;
         var bs = host.querySelectorAll('.ham-card-btn');
         if (bs[0]) bs[0].classList.add('ham-win-next');
@@ -2585,13 +2702,18 @@
   }
   function flyCoinsToPiggy(pop, from, to, reduce) {
     if (!pop.isConnected) return;
-    var src = pop.querySelector('.ham-win-pill.is-coin');
+    var src = pop.querySelector('.ham-win-tile.is-coin') || pop.querySelector('.ham-win-pill.is-coin');
     var pig = pop.querySelector('#ham-win-piggy');
     var counter = pop.querySelector('#ham-piggy-count');
+    var barFill = pop.querySelector('#ham-piggy-bar-fill');
     if (!pig) return;
     var n = 6;
+    function setPiggyProgress(val) {
+      if (counter) counter.textContent = val;
+      if (barFill) barFill.style.width = Math.max(4, Math.min(100, Math.round((val / 300) * 100))) + '%';
+    }
     if (reduce || !src) {
-      if (counter) counter.textContent = to;
+      setPiggyProgress(to);
       return;
     }
     var pr = pop.getBoundingClientRect();
@@ -2624,7 +2746,7 @@
           void pig.offsetWidth;
           pig.classList.add('is-hit');
           piggyCoinSound(i);
-          if (counter) counter.textContent = Math.round(from + (to - from) * (i + 1) / n);
+          setPiggyProgress(Math.round(from + (to - from) * (i + 1) / n));
           return;
         }
         var e = ease(t);
@@ -2640,7 +2762,7 @@
       requestAnimationFrame(frame);
       setTimeout(function () { if (coin.isConnected) { coin.remove(); if (counter && i === n - 1) counter.textContent = to; } }, delay + dur + 400);
     })(i);
-    setTimeout(function () { if (counter) counter.textContent = to; }, (n - 1) * 110 + 620 + 500);
+    setTimeout(function () { setPiggyProgress(to); }, (n - 1) * 110 + 620 + 500);
   }
   function heart3dSvg(id, sparkle) {
     var g = 'gh3d_' + id;
@@ -2655,83 +2777,132 @@
       (sparkle ? '<path d="M48 11 L49.8 15.2 L54 17 L49.8 18.8 L48 23 L46.2 18.8 L42 17 L46.2 15.2 Z" fill="#FFF8C8"/>' : '') +
       '</svg>';
   }
+  var winFwRaf = 0;
+  function stopWinFireworksCanvas() {
+    if (winFwRaf) { cancelAnimationFrame(winFwRaf); winFwRaf = 0; }
+  }
+  function startWinFireworksCanvas(canvas) {
+    stopWinFireworksCanvas();
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = 0, H = 0;
+    function resize() {
+      W = window.innerWidth || 390;
+      H = window.innerHeight || 844;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    var PAL = ['#FFE14D', '#FF3FA4', '#2CF0FF', '#6CFF4F', '#FF7A29', '#FFF3A8', '#C56BFF'];
+    var particles = [];
+    function spawnBurst(cx, cy, baseScale) {
+      var c1 = PAL[Math.floor(Math.random() * PAL.length)];
+      var c2 = PAL[Math.floor(Math.random() * PAL.length)];
+      var count = 24;
+      for (var i = 0; i < count; i++) {
+        var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        var spd = (1.6 + Math.random() * 2.8) * (baseScale || 1);
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.35,
+          r: (2.2 + Math.random() * 2.6) * (baseScale || 1),
+          color: i % 3 === 0 ? '#FFFFFF' : (i % 2 === 0 ? c1 : c2),
+          life: 0,
+          maxLife: 44 + Math.floor(Math.random() * 24)
+        });
+      }
+    }
+    // Seed immediate celebratory bursts so frame 0 already sparkles vividly
+    var sc = W >= 700 ? 1.35 : 1.0;
+    spawnBurst(W * 0.16, H * 0.14, sc);
+    spawnBurst(W * 0.84, H * 0.16, sc);
+    spawnBurst(W * 0.14, H * 0.68, sc * 0.9);
+    spawnBurst(W * 0.86, H * 0.66, sc * 0.9);
+    var frameCount = 0;
+    function tick() {
+      if (!canvas.isConnected) { winFwRaf = 0; return; }
+      ctx.clearRect(0, 0, W, H);
+      frameCount++;
+      if (frameCount % 26 === 0) {
+        var side = (frameCount / 26) % 4;
+        var bx = side === 0 ? W * (0.1 + Math.random() * 0.18)
+          : side === 1 ? W * (0.72 + Math.random() * 0.18)
+          : side === 2 ? W * (0.12 + Math.random() * 0.16)
+          : W * (0.74 + Math.random() * 0.16);
+        var by = side < 2 ? H * (0.08 + Math.random() * 0.18) : H * (0.58 + Math.random() * 0.22);
+        spawnBurst(bx, by, sc);
+      }
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.life++;
+        if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.965;
+        p.vy = p.vy * 0.965 + 0.045;
+        var prog = p.life / p.maxLife;
+        var alpha = prog < 0.15 ? prog / 0.15 : Math.max(0, 1 - (prog - 0.15) / 0.85);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * (1 - prog * 0.45), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      winFwRaf = requestAnimationFrame(tick);
+    }
+    winFwRaf = requestAnimationFrame(tick);
+  }
   function winHearts() {
+    // Strictly positioned in an outer halo arc (left, right, above-outer ears) — NEVER over the hamster's face or nose!
     var spots = [
-      { x: '-6px', y: '86px', s: '22px', d: '0s', c: '#ff5d7a' },
-      { x: '168px', y: '92px', s: '22px', d: '.18s', c: '#ff7b62' },
-      { x: '8px', y: '8px', s: '20px', d: '.32s', c: '#ff8fa3' },
-      { x: '148px', y: '2px', s: '22px', d: '.08s', c: '#ff4f6d' },
-      { x: '78px', y: '-10px', s: '20px', d: '.26s', c: '#ff6b81' },
-      { x: '-2px', y: '42px', s: '18px', d: '.4s', c: '#ff6f88' }
+      { x: '-14%', y: '56%', s: '26px', d: '-0.2s', dur: '2.1s', sway: '-12px' },
+      { x: '-6%',  y: '24%', s: '22px', d: '-1.1s', dur: '2.4s', sway: '-10px' },
+      { x: '2%',   y: '10%', s: '20px', d: '-0.6s', dur: '2.2s', sway: '-8px' },
+      { x: '92%',  y: '10%', s: '20px', d: '-1.5s', dur: '2.3s', sway: '8px' },
+      { x: '98%',  y: '24%', s: '24px', d: '-0.4s', dur: '2.1s', sway: '10px' },
+      { x: '104%', y: '56%', s: '26px', d: '-1.3s', dur: '2.5s', sway: '12px' },
+      { x: '-18%', y: '38%', s: '18px', d: '-1.8s', dur: '2.6s', sway: '-14px' },
+      { x: '108%', y: '38%', s: '18px', d: '-0.9s', dur: '2.4s', sway: '14px' }
     ];
     return spots.map(function (spot, idx) {
-      return '<i class="ham-win-heart" style="--x:' + spot.x + ';--y:' + spot.y + ';--s:' + spot.s + ';--d:' + spot.d + '" aria-hidden="true">' +
-        heart3dSvg('wh' + idx, false) + '</i>';
+      return '<i class="ham-win-heart" style="--x:' + spot.x + ';--y:' + spot.y + ';--s:' + spot.s + ';--d:' + spot.d + ';--dur:' + spot.dur + ';--sway:' + spot.sway + '" aria-hidden="true">' +
+        heart3dSvg('wh' + idx, idx % 2 === 0) + '</i>';
     }).join('');
-  }
-  function winFireworks() {
-    var bursts = [
-      { x: '-58%', y: '10%', c: '#FFE05A', d: '0s', s: 1.05 },
-      { x: '56%', y: '6%', c: '#FF5E84', d: '.35s', s: 1.1 },
-      { x: '-44%', y: '52%', c: '#5AE4FF', d: '.7s', s: 0.9 },
-      { x: '48%', y: '48%', c: '#FFD23A', d: '1.05s', s: 0.95 }
-    ];
-    return bursts.map(function (b) {
-      var rays = '';
-      for (var i = 0; i < 8; i++) rays += '<b style="--a:' + (i * 45) + 'deg"></b>';
-      return '<i class="ham-win-fw" style="--fx:' + b.x + ';--fy:' + b.y + ';--fc:' + b.c + ';--fd:' + b.d + ';--fs:' + b.s + '" aria-hidden="true">' + rays + '</i>';
-    }).join('');
-  }
-  function placeCheerMascot(mascot) {
-    if (!mascot) return;
-    var ad = document.getElementById('ad-game');
-    var pop = document.querySelector('.ham-modal.is-win .ham-pop');
-    var adTop = window.innerHeight - 64;
-    if (ad && !ad.hidden) {
-      var rect = ad.getBoundingClientRect();
-      if (rect.height > 0) adTop = rect.top;
-    }
-    var floor = Math.max(8, Math.round(window.innerHeight - adTop + 6));
-    mascot.style.bottom = floor + 'px';
-    var isTablet = window.innerWidth >= 700;
-    var maxH = isTablet ? Math.min(310, Math.round(window.innerHeight * 0.28)) : 188;
-    var room = maxH;
-    if (pop) {
-      var popBottom = pop.getBoundingClientRect().bottom;
-      room = Math.round(adTop - popBottom - 6);
-    }
-    var h = Math.max(isTablet ? 140 : 72, Math.min(maxH, room));
-    var scale = h / 188;
-    mascot.style.width = Math.round(212 * scale) + 'px';
-    mascot.style.height = h + 'px';
-    var img = mascot.querySelector('img');
-    if (img) {
-      img.style.width = Math.round(176 * scale) + 'px';
-      img.style.marginTop = Math.round(14 * scale) + 'px';
-    }
   }
   function showCheerMascot() {
-    var appEl = document.querySelector('.ham-app');
-    if (!appEl) return;
-    var mascot = appEl.querySelector('.ham-win-mascot');
+    var stage = document.querySelector('#ham-modal.is-win .ham-win-stage');
+    if (!stage) return;
+    var mascot = stage.querySelector('.ham-win-mascot');
     if (!mascot) {
       mascot = document.createElement('div');
       mascot.className = 'ham-win-mascot';
       mascot.setAttribute('aria-hidden', 'true');
-      mascot.innerHTML = '<img src="assets/hamster-win-cheeks.png" alt="">' + winHearts() + winFireworks();
-      appEl.appendChild(mascot);
-      placeCheerMascot(mascot);
-      requestAnimationFrame(function () { placeCheerMascot(mascot); mascot.classList.add('is-in'); });
+      mascot.innerHTML =
+        '<div class="ham-mascot-body">' +
+          '<img src="assets/hamster-win-cheeks.png" alt="">' +
+          '<i class="ham-cheek is-left"></i>' +
+          '<i class="ham-cheek is-right"></i>' +
+        '</div>' +
+        winHearts();
+      stage.appendChild(mascot);
+      requestAnimationFrame(function () { mascot.classList.add('is-in'); });
     } else {
-      placeCheerMascot(mascot);
       mascot.classList.add('is-in');
     }
   }
   function playGachaDrumroll() {
+    if (!soundOn()) return;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC();
+      var ctx = getSharedAudioCtx();
+      if (!ctx) return;
       var notes = [330, 370, 415, 440, 494, 554, 622, 659];
       notes.forEach(function (freq, idx) {
         var o = ctx.createOscillator();
@@ -2830,7 +3001,8 @@
     });
   }
   function hideCheerMascot() {
-    document.querySelectorAll('.ham-win-mascot').forEach(function (node) { node.remove(); });
+    stopWinFireworksCanvas();
+    document.querySelectorAll('.ham-win-mascot, .ham-win-fw-canvas, .ham-win-sunburst').forEach(function (node) { node.remove(); });
   }
   function rescue(kind) {
     var cost = kind === 'slot' ? price().hamsterSlot : price().hamsterReturn;
@@ -3048,7 +3220,7 @@
     grantBoost: grantBoost,
     openStreakGacha: openStreakGacha,
     showMechIntro: showMechIntro,
-    triggerWinForTest: function () { won = true; showWin(); }
+    triggerWinForTest: function (withGift) { won = true; if (withGift && state) state.giftCollected = true; showWin(); }
   };
   var screen = '';
   try { screen = new URLSearchParams(location.search).get('screen') || ''; } catch (e) { screen = ''; }

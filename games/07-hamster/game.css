@@ -1,5 +1,15 @@
 /* 倉鼠美食家。暖杏野餐布、奶白托盤、立體數字箱。 */
-html, body.ham-page { height: 100%; overflow: hidden; }
+html, body, body.ham-page {
+  height: 100%;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+button, .ham-box, .ham-card-btn, .ham-icon, .ham-book-btn, .ham-boost, .ham-cell {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 body.ham-page {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "PingFang SC", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Noto Sans TC", "Noto Sans SC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
@@ -958,7 +968,7 @@ body.ham-page {
   50% { transform: translateY(-18px) rotate(12deg) scale(1.04); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ham-cell.is-fresh, .ham-nest.is-run .ham-pet, .ham-unlock-arrow, .ham-win-mascot, .ham-win-mascot img, .ham-win-heart, .ham-runner.is-run .ham-pet, .ham-bit, .ham-hand, .ham-peek { animation: none; transition: none; }
+  .ham-cell.is-fresh, .ham-nest.is-run .ham-pet, .ham-unlock-arrow, .ham-runner.is-run .ham-pet, .ham-bit, .ham-hand, .ham-peek { animation: none; transition: none; }
   .ham-win-mascot { transform: translateX(-50%) translateY(0); }
 }
 
@@ -1809,7 +1819,7 @@ html, body.ham-page { height: 100%; height: 100dvh; }
     0 5px 0 #A85B10,
     0 9px 16px rgba(0, 0, 0, .24) !important;
 }
-.ham-win-ad .ham-win-ad-label, .ham-win-ad small { color: #5A3318 !important; text-shadow: 0 1px 0 rgba(255,255,255,.6) !important; }
+/* v13: white bold stroked text on .ham-win-ad */
 
 /* Victory Modal: Extra top clearance so Ribbon NEVER overlaps the middle 3D star! */
 .ham-modal.is-win .ham-pop {
@@ -1944,28 +1954,35 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   50% { transform: scaleX(-1) rotate(22deg) translate(4px, -3px) scale(1.03); }
 }
 
-/* In-Game ? Mystery Gift Cube Emblem (does not obscure cube color!) */
+/* In-Game 3D Gold-and-Red Gift Box Cube Emblem (unmistakable vs bottom ? blind box!) */
 .ham-cell.has-gift {
   position: relative;
-  box-shadow: inset 0 0 0 2px #fff6b0, 0 0 10px rgba(255, 210, 58, .92) !important;
-  z-index: 2;
+  box-shadow: inset 0 0 0 2.5px #FFF7B0, 0 0 12px rgba(255, 214, 58, 0.96), 0 0 20px rgba(255, 72, 118, 0.55) !important;
+  z-index: 3;
 }
 .ham-gift-mark {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-style: normal;
-  font-weight: 900;
-  font-size: clamp(11px, 2.8vw, 18px);
-  color: #fffbe0;
-  text-shadow: -1.5px -1.5px 0 #b84e00, 1.5px -1.5px 0 #b84e00, -1.5px 1.5px 0 #b84e00, 1.5px 1.5px 0 #b84e00, 0 0 6px #ffd23a;
-  animation: ham-gift-pulse 1.25s ease-in-out infinite alternate;
+  inset: -12%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
+  -webkit-animation: ham-gift-pulse 1.15s ease-in-out infinite alternate;
+  animation: ham-gift-pulse 1.15s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 5px rgba(255, 224, 92, 0.95)) drop-shadow(0 2px 3px rgba(120, 8, 32, 0.5));
+}
+.ham-gift-svg {
+  width: 96%;
+  height: 96%;
+  display: block;
+}
+@-webkit-keyframes ham-gift-pulse {
+  0% { -webkit-transform: scale(0.92) rotate(-4deg); transform: scale(0.92) rotate(-4deg); }
+  100% { -webkit-transform: scale(1.14) rotate(4deg); transform: scale(1.14) rotate(4deg); }
 }
 @keyframes ham-gift-pulse {
-  0% { transform: scale(.92); }
-  100% { transform: scale(1.16); }
+  0% { transform: scale(0.92) rotate(-4deg); }
+  100% { transform: scale(1.14) rotate(4deg); }
 }
 
 /* Victory Wallet Coin Clarity + Collectible Card & 3x Ad Re-roll */
@@ -2240,4 +2257,536 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+
+/* ===== v13: Pinterest High-Saturation 3D Victory Screen Overhaul ===== */
+.ham-modal.is-win {
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 14px calc(70px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+.ham-modal.is-win .ham-modal-back {
+  background: radial-gradient(ellipse 88% 68% at 50% 42%, rgba(44, 86, 235, 0.90) 0%, rgba(25, 36, 136, 0.95) 54%, rgba(12, 16, 72, 0.98) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.ham-win-sunburst {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  width: 170vmax;
+  height: 170vmax;
+  margin-left: -85vmax;
+  margin-top: -85vmax;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.34;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 224, 92, 0.42) 0deg 10deg,
+    rgba(255, 224, 92, 0) 10deg 22.5deg
+  );
+  -webkit-mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 36%, transparent 66%);
+  mask-image: radial-gradient(circle at center, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 36%, transparent 66%);
+  -webkit-animation: hamWinSunSpin 22s linear infinite;
+  animation: hamWinSunSpin 22s linear infinite;
+}
+@-webkit-keyframes hamWinSunSpin {
+  from { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+  to   { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+}
+@keyframes hamWinSunSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.ham-win-fw-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.ham-win-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Sculpted Golden-Rimmed Luminous Pearl Victory Card */
+.ham-modal.is-win .ham-pop.is-win-royal {
+  position: relative;
+  width: min(92vw, 412px);
+  max-height: none;
+  margin: 0 auto;
+  padding: 58px 18px 20px;
+  border-radius: 30px;
+  border: 4px solid #FFD23A;
+  background: linear-gradient(180deg, #FFFDF7 0%, #FFF6DA 58%, #FFEBB5 100%);
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -4px 0 rgba(244, 174, 24, 0.35),
+    0 0 0 3px #D48400,
+    0 10px 0 #A85B00,
+    0 22px 48px rgba(7, 11, 58, 0.62);
+  overflow: visible;
+  font-family: "PingFang TC", "Hiragino Maru Gothic ProN", "Noto Sans TC", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+}
+
+/* Royal-Cobalt & Gold 3D Header Banner with HUGE Chunky LEVEL X */
+.ham-modal.is-win .ham-pop.is-win-royal .ham-pop-ribbon {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  width: max-content;
+  min-width: 82%;
+  max-width: 96%;
+  height: auto;
+  min-height: 68px;
+  padding: 10px 26px 12px;
+  border-radius: 26px;
+  border: 3.5px solid #FFE169 !important;
+  background: linear-gradient(180deg, #4CC2FF 0%, #1B74FF 46%, #0D47CC 100%) !important;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -4px 0 rgba(7, 36, 128, 0.45),
+    0 6px 0 #092D94,
+    0 14px 26px rgba(6, 14, 72, 0.48) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-modal.is-win .ham-pop.is-win-royal .ham-pop-ribbon::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 4px;
+  height: 40%;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.42), rgba(255,255,255,0));
+  pointer-events: none;
+}
+.ham-modal.is-win .ham-pop.is-win-royal .ham-pop-ribbon h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  white-space: nowrap;
+  line-height: 1.05;
+}
+.ham-win-lvl {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #FFFFFF;
+  -webkit-text-stroke: 2px #0A2E8C;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 #0A2E8C,
+    0 4px 0 #07206B,
+    0 6px 12px rgba(4, 12, 54, 0.55);
+}
+.ham-win-clear-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #FF55AA 0%, #EC1778 55%, #C1085B 100%);
+  border: 2.5px solid #FFE680;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 #8A0642;
+  text-shadow: 0 2px 0 #7E063C, 0 3px 6px rgba(60, 0, 28, 0.45);
+}
+
+/* Roomy Icon-First Glossy Reward Tiles */
+.ham-modal.is-win .ham-card-body {
+  padding: 4px 0 0;
+  text-align: center;
+}
+.ham-win-rewards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+.ham-win-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 10px 11px;
+  border-radius: 22px;
+  overflow: visible;
+}
+.ham-win-tile.is-coin {
+  background: linear-gradient(180deg, #FFFCE6 0%, #FFE996 58%, #FFD257 100%);
+  border: 3px solid #F59E0B;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.88),
+    0 5px 0 #C47100,
+    0 10px 18px rgba(160, 92, 0, 0.22);
+}
+.ham-win-tile.is-coin.is-super {
+  background: linear-gradient(180deg, #FFF5CC 0%, #FFD659 55%, #FFB326 100%);
+  border-color: #EA580C;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.88),
+    0 5px 0 #B43806,
+    0 10px 20px rgba(190, 56, 6, 0.28);
+}
+.ham-win-tile.is-piggy {
+  background: linear-gradient(180deg, #FFF0F7 0%, #FFC9E5 58%, #FFA1D1 100%);
+  border: 3px solid #EC3891;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.88),
+    0 5px 0 #B51867,
+    0 10px 18px rgba(168, 22, 94, 0.22);
+}
+.ham-win-tile.is-piggy.is-hit {
+  -webkit-animation: ham-piggy-squish 0.34s ease;
+  animation: ham-piggy-squish 0.34s ease;
+}
+.ham-win-tile-ico {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 5px rgba(120, 54, 0, 0.26));
+}
+.ham-win-tile-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ham-win-tile-val {
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: -0.5px;
+}
+.ham-win-tile.is-coin .ham-win-tile-val {
+  color: #FFFFFF;
+  -webkit-text-stroke: 2px #9A4800;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #9A4800, 0 5px 8px rgba(120, 54, 0, 0.34);
+}
+.ham-win-tile.is-piggy .ham-win-tile-val {
+  color: #FFFFFF;
+  -webkit-text-stroke: 2px #A4125C;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #A4125C, 0 5px 8px rgba(132, 14, 72, 0.34);
+}
+.ham-win-tile-cap {
+  margin-top: 2px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #F59E0B, #D97706);
+  box-shadow: 0 2px 0 #92400E;
+  text-shadow: 0 1px 0 rgba(110, 44, 0, 0.65);
+}
+.ham-win-tile.is-coin.is-hard .ham-win-tile-cap {
+  background: linear-gradient(180deg, #FF7A1A, #EA580C);
+  box-shadow: 0 2px 0 #9A3412;
+}
+.ham-win-tile.is-coin.is-super .ham-win-tile-cap {
+  background: linear-gradient(180deg, #FF3B6B, #DC144C);
+  box-shadow: 0 2px 0 #880B2E;
+}
+.ham-piggy-bar-wrap {
+  width: 100%;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.ham-piggy-bar {
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(146, 16, 82, 0.24);
+  border: 2px solid #D91E7C;
+  overflow: hidden;
+  box-shadow: inset 0 2px 3px rgba(110, 10, 60, 0.25);
+}
+.ham-piggy-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #FF4AA2 0%, #FFD644 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  transition: width 0.28s ease-out;
+}
+.ham-piggy-bar-num {
+  font-size: 13px;
+  font-weight: 900;
+  color: #9A1156;
+  line-height: 1;
+}
+
+/* Optional New Year Mystery Gift in Royal-Gold Theme */
+.ham-modal.is-win .ham-win-gift {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 2.5px solid #A855F7;
+  background: linear-gradient(180deg, #F5EEFF 0%, #E7D4FF 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 4px 0 #7E22CE;
+}
+
+/* High-Saturation 3D Candy Action Buttons — 100% Pure Crisp WHITE Bold Text */
+.ham-modal.is-win .ham-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 2px;
+}
+.ham-modal.is-win .ham-card-btn {
+  min-height: 62px;
+  padding: 10px 12px;
+  border-radius: 22px;
+  font-weight: 900;
+  color: #FFFFFF !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.ham-modal.is-win .ham-win-next {
+  font-size: 24px !important;
+  letter-spacing: 1px;
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #62F77B 0%, #20D44B 48%, #0CA834 100%) !important;
+  border: 3px solid #A6FFB5 !important;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.52),
+    0 7px 0 #077B25,
+    0 12px 22px rgba(7, 108, 34, 0.38) !important;
+  -webkit-text-stroke: 1.5px #07661F;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #07661F, 0 5px 8px rgba(4, 60, 18, 0.42) !important;
+}
+.ham-modal.is-win .ham-win-ad {
+  font-size: 16px !important;
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #4CD2FF 0%, #1780FF 48%, #0B52D6 100%) !important;
+  border: 3px solid #A6E8FF !important;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.52),
+    0 7px 0 #073596,
+    0 12px 22px rgba(8, 48, 152, 0.40) !important;
+}
+.ham-modal.is-win .ham-win-ad .ham-win-ad-label {
+  color: #FFFFFF !important;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-shadow: 0 2px 0 #07338C, 0 3px 6px rgba(4, 24, 92, 0.45) !important;
+}
+.ham-modal.is-win .ham-win-ad small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #FFF7B2 !important;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 2px 0 #07338C, 0 3px 6px rgba(4, 24, 92, 0.45) !important;
+}
+.ham-modal.is-win .ham-win-ad small svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  filter: drop-shadow(0 2px 2px rgba(4, 24, 92, 0.45));
+}
+
+/* Living, Bouncy, Cheek-Puffing Cheering Hamster Directly Below Card */
+.ham-modal.is-win .ham-win-mascot {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 224px;
+  height: 204px;
+  margin: 2px auto 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+  -webkit-transform: translateY(28px) scale(0.88);
+  transform: translateY(28px) scale(0.88);
+  opacity: 0;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.26s ease;
+}
+.ham-modal.is-win .ham-win-mascot.is-in {
+  -webkit-transform: translateY(0) scale(1);
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+.ham-mascot-body {
+  position: relative;
+  width: 196px;
+  margin: 0 auto;
+  transform-origin: 50% 88%;
+  -webkit-transform-origin: 50% 88%;
+  -webkit-animation: hamsterCheerBounce 0.92s ease-in-out infinite;
+  animation: hamsterCheerBounce 0.92s ease-in-out infinite;
+  will-change: transform;
+}
+.ham-modal.is-win .ham-win-mascot img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  -webkit-animation: none;
+  animation: none;
+  filter: drop-shadow(0 12px 18px rgba(8, 12, 68, 0.52));
+}
+@-webkit-keyframes hamsterCheerBounce {
+  0%, 100% { -webkit-transform: translateY(0px) rotate(-4.5deg) scale(1.07, 0.93); transform: translateY(0px) rotate(-4.5deg) scale(1.07, 0.93); }
+  25%      { -webkit-transform: translateY(-16px) rotate(1.5deg) scale(0.95, 1.07); transform: translateY(-16px) rotate(1.5deg) scale(0.95, 1.07); }
+  50%      { -webkit-transform: translateY(0px) rotate(4.5deg) scale(1.08, 0.92); transform: translateY(0px) rotate(4.5deg) scale(1.08, 0.92); }
+  75%      { -webkit-transform: translateY(-15px) rotate(-1.5deg) scale(0.95, 1.06); transform: translateY(-15px) rotate(-1.5deg) scale(0.95, 1.06); }
+}
+@keyframes hamsterCheerBounce {
+  0%, 100% { transform: translateY(0px) rotate(-4.5deg) scale(1.07, 0.93); }
+  25%      { transform: translateY(-16px) rotate(1.5deg) scale(0.95, 1.07); }
+  50%      { transform: translateY(0px) rotate(4.5deg) scale(1.08, 0.92); }
+  75%      { transform: translateY(-15px) rotate(-1.5deg) scale(0.95, 1.06); }
+}
+
+/* Animated Rosy Cheek-Puff / Blush-Glow Overlays Synced with Bounce */
+.ham-cheek {
+  position: absolute;
+  top: 43%;
+  width: 24%;
+  height: 15%;
+  border-radius: 50%;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 86, 132, 0.72) 0%, rgba(255, 118, 152, 0.34) 55%, rgba(255, 118, 152, 0) 78%);
+  mix-blend-mode: multiply;
+  -webkit-animation: hamCheekPuff 0.92s ease-in-out infinite;
+  animation: hamCheekPuff 0.92s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.ham-cheek.is-left  { left: 17%; }
+.ham-cheek.is-right { right: 17%; }
+@-webkit-keyframes hamCheekPuff {
+  0%, 100% { -webkit-transform: scale(1.24, 1.16); transform: scale(1.24, 1.16); opacity: 0.95; }
+  25%      { -webkit-transform: scale(0.88, 0.92); transform: scale(0.88, 0.92); opacity: 0.52; }
+  50%      { -webkit-transform: scale(1.28, 1.18); transform: scale(1.28, 1.18); opacity: 1; }
+  75%      { -webkit-transform: scale(0.90, 0.94); transform: scale(0.90, 0.94); opacity: 0.55; }
+}
+@keyframes hamCheekPuff {
+  0%, 100% { transform: scale(1.24, 1.16); opacity: 0.95; }
+  25%      { transform: scale(0.88, 0.92); opacity: 0.52; }
+  50%      { transform: scale(1.28, 1.18); opacity: 1; }
+  75%      { transform: scale(0.90, 0.94); opacity: 0.55; }
+}
+
+/* Outer-Halo Floating 3D Glossy Hearts — Continuously Rising, NEVER on Face/Nose */
+.ham-modal.is-win .ham-win-heart {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 5;
+  width: var(--s);
+  height: var(--s);
+  -webkit-animation: hamHeartRise var(--dur, 2.2s) ease-in-out infinite;
+  animation: hamHeartRise var(--dur, 2.2s) ease-in-out infinite;
+  -webkit-animation-delay: var(--d, 0s);
+  animation-delay: var(--d, 0s);
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 6px rgba(130, 8, 42, 0.42));
+}
+@-webkit-keyframes hamHeartRise {
+  0%   { -webkit-transform: translate3d(0px, 24px, 0) scale(0.45) rotate(-12deg); transform: translate3d(0px, 24px, 0) scale(0.45) rotate(-12deg); opacity: 0; }
+  18%  { -webkit-transform: translate3d(calc(var(--sway, 10px) * 0.4), 6px, 0) scale(1.12) rotate(6deg); transform: translate3d(calc(var(--sway, 10px) * 0.4), 6px, 0) scale(1.12) rotate(6deg); opacity: 1; }
+  55%  { -webkit-transform: translate3d(var(--sway, 10px), -18px, 0) scale(1.0) rotate(-8deg); transform: translate3d(var(--sway, 10px), -18px, 0) scale(1.0) rotate(-8deg); opacity: 0.96; }
+  100% { -webkit-transform: translate3d(calc(var(--sway, 10px) * -0.5), -42px, 0) scale(0.72) rotate(12deg); transform: translate3d(calc(var(--sway, 10px) * -0.5), -42px, 0) scale(0.72) rotate(12deg); opacity: 0; }
+}
+@keyframes hamHeartRise {
+  0%   { transform: translate3d(0px, 24px, 0) scale(0.45) rotate(-12deg); opacity: 0; }
+  18%  { transform: translate3d(calc(var(--sway, 10px) * 0.4), 6px, 0) scale(1.12) rotate(6deg); opacity: 1; }
+  55%  { transform: translate3d(var(--sway, 10px), -18px, 0) scale(1.0) rotate(-8deg); opacity: 0.96; }
+  100% { transform: translate3d(calc(var(--sway, 10px) * -0.5), -42px, 0) scale(0.72) rotate(12deg); opacity: 0; }
+}
+
+/* iPad Portrait & Tablet Scaling (>= 700px) */
+@media (min-width: 700px) {
+  .ham-win-stage { max-width: 580px; gap: 16px; }
+  .ham-modal.is-win .ham-pop.is-win-royal {
+    width: min(80vw, 520px);
+    padding: 68px 26px 26px;
+    border-radius: 36px;
+    border-width: 5px;
+  }
+  .ham-modal.is-win .ham-pop.is-win-royal .ham-pop-ribbon {
+    top: -40px;
+    min-height: 82px;
+    padding: 12px 34px 14px;
+    border-radius: 30px;
+  }
+  .ham-win-lvl { font-size: 54px; -webkit-text-stroke: 2.5px #0A2E8C; }
+  .ham-win-clear-badge { font-size: 25px; padding: 7px 18px 8px; }
+  .ham-win-rewards { gap: 16px; margin: 8px 0 18px; }
+  .ham-win-tile { padding: 16px 14px 14px; border-radius: 26px; gap: 6px; }
+  .ham-win-tile-ico { width: 54px; height: 54px; }
+  .ham-win-tile-val { font-size: 40px; -webkit-text-stroke: 2.5px; }
+  .ham-win-tile-cap { font-size: 16px; padding: 4px 16px; }
+  .ham-piggy-bar { height: 13px; }
+  .ham-piggy-bar-num { font-size: 15px; }
+  .ham-modal.is-win .ham-card-actions { gap: 16px; }
+  .ham-modal.is-win .ham-card-btn { min-height: 74px; border-radius: 26px; }
+  .ham-modal.is-win .ham-win-next { font-size: 29px !important; }
+  .ham-modal.is-win .ham-win-ad .ham-win-ad-label { font-size: 20px; }
+  .ham-modal.is-win .ham-win-ad small { font-size: 19px; }
+  .ham-modal.is-win .ham-win-ad small svg { width: 23px; height: 23px; }
+  .ham-modal.is-win .ham-win-mascot { width: 310px; height: 282px; }
+  .ham-mascot-body { width: 274px; }
+  .ham-modal.is-win .ham-win-heart { width: calc(var(--s) * 1.3); height: calc(var(--s) * 1.3); }
+}
+
+/* Short / Landscape Viewports */
+@media (max-height: 740px) {
+  .ham-win-stage { gap: 4px; }
+  .ham-modal.is-win .ham-pop.is-win-royal { padding: 48px 16px 14px; }
+  .ham-win-lvl { font-size: 36px; }
+  .ham-win-tile { padding: 9px 8px 8px; }
+  .ham-win-tile-ico { width: 36px; height: 36px; }
+  .ham-win-tile-val { font-size: 28px; }
+  .ham-modal.is-win .ham-win-mascot { width: 168px; height: 152px; }
+  .ham-mascot-body { width: 148px; }
 }
