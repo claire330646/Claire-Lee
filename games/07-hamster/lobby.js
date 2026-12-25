@@ -574,15 +574,6 @@
     modal(t('settings'), '<p>' + lobby.nick + '</p>', [
       { label: soundOn() ? t('soundOn') : t('soundOff'), onClick: function () { if (root.Feel) Feel.toggle('sound'); openSettings(); } },
       { label: t('lang'), onClick: function () { if (I18n) I18n.toggle(); renderHome('home'); } },
-      { label: t('replayTutorial'), onClick: function () {
-        var progress = saveProgress();
-        progress.tutorialDone = false;
-        progress.tutorialStep = 1;
-        if (root.Progress) Progress.save('hamster', progress);
-        writeMeta(progress);
-        closeModal();
-        if (root.HamsterPlay) root.HamsterPlay.start(0);
-      } },
       { label: noAdsOn() ? t('noAdsOn') : t('noAdsOff'), onClick: function () {
         try { localStorage.setItem(noAdsKey(), noAdsOn() ? '0' : '1'); } catch (e) {}
         openSettings();

@@ -204,7 +204,7 @@
       rescueSlot: '加 1 槽繼續',
       rescueBack: '救回 1 格繼續',
       back: '返回',
-      levelPill: '第 {n} 關 · {name}',
+      levelPill: '第 {n} 關',
       pauseMenu: '暫停選單',
       speedToggle: '切換搬運速度',
       speedFast: '搬運加速',
@@ -224,8 +224,8 @@
       returned: '箱子回到最上層',
       vacuumed: '吸走了一種顏色',
       noSlotBox: '槽裡沒有箱子',
-      pairNeed: '連結箱要兩個空槽，現在只剩 {n} 格',
-      pairOnly: '連結箱要兩個空槽',
+      pairNeed: '連體箱要對應數量的空槽，現在只剩 {n} 格',
+      pairOnly: '連體箱要一起露頭，而且空槽要夠',
       slotsFull: '暫存槽滿了',
       emptyCol: '空',
       pairBox: '連結雙箱',
@@ -268,7 +268,7 @@
       adBoost: '看廣告免費領',
       streakBoost: '連勝獎勵：免費開局道具 +1',
       teachMystery: '後面的箱子先蓋著問號，輪到最前面才會翻開真正的顏色喔！',
-      teachLink: '這兩箱用起司牽絲黏在一起，要留兩個空槽才能一起出發！',
+      teachLink: '相鄰箱子用金色繩結綁在一起，要一起露頭，並留下足夠空槽才能一起出發！',
       teachKey: '食物圖裡藏著金起司鑰匙。把鑰匙旁邊清乾淨，它就會飛出來打開鎖住的那一列！',
       teachCrate: '餅乾木箱蓋住一小塊點心，旁邊每清一格倒數就減 1，歸零才會打開！',
       perfectClear: '零道具完美過關',
@@ -407,7 +407,7 @@
       rescueSlot: 'Add 1 slot and continue',
       rescueBack: 'Return 1 box and continue',
       back: 'Back',
-      levelPill: 'Level {n} · {name}',
+      levelPill: 'Level {n}',
       pauseMenu: 'Pause menu',
       speedToggle: 'Toggle carry speed',
       speedFast: 'Carry speed up',
@@ -580,7 +580,7 @@
   });
   STR['zh-CN'].langCn = '语言：简中';
   STR['zh-CN'].hamsterTitle = '仓鼠美食家｜益智小游戏合集';
-  STR['zh-CN'].levelPill = '第 {n} 关 · {name}';
+  STR['zh-CN'].levelPill = '第 {n} 关';
   STR['zh-CN'].taskClear3 = '通过 3 关';
   STR['zh-CN'].taskPlay2 = '游玩 2 款游戏';
   STR['zh-CN'].taskWatch1 = '看完 1 次广告';
@@ -704,7 +704,7 @@
       "rescueSlot": "スロットを1つ足して続ける",
       "rescueBack": "箱を1つ戻して続ける",
       "back": "戻る",
-      "levelPill": "ステージ {n} · {name}",
+      "levelPill": "レベル {n}",
       "pauseMenu": "ポーズメニュー",
       "speedToggle": "運搬スピード切替",
       "speedFast": "運搬スピードアップ",
@@ -907,7 +907,7 @@
       "rescueSlot": "슬롯 1칸 추가하고 계속",
       "rescueBack": "상자 1개 되돌리고 계속",
       "back": "뒤로",
-      "levelPill": "{n}판 · {name}",
+      "levelPill": "레벨 {n}",
       "pauseMenu": "일시정지 메뉴",
       "speedToggle": "운반 속도 전환",
       "speedFast": "운반 속도 증가",

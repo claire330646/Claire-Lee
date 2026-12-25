@@ -67,6 +67,13 @@
   var rushing = false;
   var busyAnim = false;
   var carryTimer = null;
+  var carryRaf = 0;
+  var reserved = null;
+  var flights = [];
+  var slotFlying = [];
+  var slotSpawnAt = [];
+  var flightSeq = 0;
+  var carryActive = false;
   var app = document.getElementById('app');
   (function bindPressFeel() {
     var SEL = 'button, .ham-cheese-day, .ham-box.is-front';
@@ -115,14 +122,13 @@
           '<div class="ham-board" id="ham-board"></div>' +
           '<div class="ham-swarm" id="ham-swarm" aria-hidden="true"></div>' +
           '<div class="ham-nest" id="ham-nest" aria-hidden="true"></div>' +
-        '</div>' +
         '<div class="ham-slots" id="ham-slots"></div>' +
+        '</div>' +
         '<div class="ham-cols" id="ham-cols"></div>' +
         '<div class="ham-dock">' +
           '<div class="ham-boost" id="ham-boost"></div>' +
           '<div class="ad-slot" id="ad-game"></div>' +
         '</div>' +
-        '<div class="ham-tutorial" id="ham-tutorial" hidden></div>' +
         '<div class="ham-modal" id="ham-modal" hidden></div>' +
         '<div class="ham-banner" id="ham-banner" hidden></div>' +
         '<div class="ham-toast" id="ham-toast" hidden></div>' +
@@ -138,7 +144,7 @@
   }
   function goHome() {
     playMounted = false;
-    clearTimeout(carryTimer);
+    stopCarry();
     if (window.HamsterLobby) window.HamsterLobby.showHome();
     else location.href = '../../index.html';
   }
@@ -251,12 +257,15 @@
   function denSvg() {
     return '<span class="ham-den"><span class="ham-hole"></span>' + petSvg() + '</span>';
   }
-  function petSvg() {
+  function petSvg(hex) {
+    var body = hex || '#e8a15a';
+    var belly = hex ? shade(hex, 52) : '#fff1d2';
+    var ear = hex ? shade(hex, -12) : '#e8a15a';
     return '<svg class="ham-pet" viewBox="0 0 40 36" aria-hidden="true">' +
-      '<ellipse cx="20" cy="22" rx="14" ry="11" fill="#e8a15a"/>' +
-      '<ellipse cx="20" cy="25" rx="9" ry="7" fill="#fff1d2"/>' +
-      '<circle cx="10" cy="11" r="6.2" fill="#e8a15a"/>' +
-      '<circle cx="30" cy="11" r="6.2" fill="#e8a15a"/>' +
+      '<ellipse cx="20" cy="22" rx="14" ry="11" fill="' + body + '"/>' +
+      '<ellipse cx="20" cy="25" rx="9" ry="7" fill="' + belly + '"/>' +
+      '<circle cx="10" cy="11" r="6.2" fill="' + ear + '"/>' +
+      '<circle cx="30" cy="11" r="6.2" fill="' + ear + '"/>' +
       '<circle cx="10" cy="11.4" r="3.2" fill="#ff9fbe"/>' +
       '<circle cx="30" cy="11.4" r="3.2" fill="#ff9fbe"/>' +
       '<circle cx="15.2" cy="20.2" r="2.5" fill="#2a1a12"/>' +
@@ -297,7 +306,7 @@
     if (dir === 'v') {
       return '<svg viewBox="0 0 18 36" aria-hidden="true"><path d="M9 2v32" stroke="#FF9F1C" stroke-width="10" stroke-linecap="round"/><path d="M9 3v30" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/><path d="M7 6v8" stroke="#FFF4C2" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
-    return '<svg viewBox="0 0 36 18" aria-hidden="true"><path d="M2 9h32" stroke="#FF9F1C" stroke-width="10" stroke-linecap="round"/><path d="M3 9h30" stroke="#FFD43B" stroke-width="6" stroke-linecap="round"/><path d="M8 7h8" stroke="#FFF4C2" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    return '<svg viewBox="0 0 48 22" aria-hidden="true"><path d="M3 11h42" stroke="#C46A00" stroke-width="12" stroke-linecap="round"/><path d="M4 11h40" stroke="#FFB703" stroke-width="8" stroke-linecap="round"/><path d="M6 11h36" stroke="#FFE27A" stroke-width="4" stroke-linecap="round"/><circle cx="8" cy="11" r="4.2" fill="#FFD24A" stroke="#C46A00" stroke-width="1.4"/><circle cx="40" cy="11" r="4.2" fill="#FFD24A" stroke="#C46A00" stroke-width="1.4"/><path d="M12 8h10" stroke="#FFF6C8" stroke-width="2" stroke-linecap="round"/></svg>';
   }
   function paintLinks() {
     var cols = document.getElementById('ham-cols');
@@ -317,7 +326,9 @@
         pipe.style.height = Math.max(14, b.top - a.bottom + 8) + 'px';
         cols.appendChild(pipe);
       }
-      if (typeof col[0].link === 'number' && col[0].link === index + 1 && state.columns[index + 1] && state.columns[index + 1][0]) {
+      var mates = Logic.linkMates ? Logic.linkMates(col[0]) : (typeof col[0].link === 'number' ? [col[0].link] : []);
+      mates.forEach(function (mate) {
+        if (mate !== index + 1 || !state.columns[index + 1] || !state.columns[index + 1][0]) return;
         var left = wrap.children[0].getBoundingClientRect();
         var rightWrap = cols.children[index + 1];
         if (!rightWrap || !rightWrap.children[0]) return;
@@ -325,11 +336,11 @@
         var bar = document.createElement('i');
         bar.className = 'ham-link is-h';
         bar.innerHTML = pipeSvg('h');
-        bar.style.left = (left.right - host.left - 4) + 'px';
-        bar.style.top = (left.top + left.height / 2 - host.top - 6) + 'px';
-        bar.style.width = Math.max(14, right.left - left.right + 8) + 'px';
+        bar.style.left = (left.right - host.left - 6) + 'px';
+        bar.style.top = (left.top + left.height / 2 - host.top - 8) + 'px';
+        bar.style.width = Math.max(18, right.left - left.right + 12) + 'px';
         cols.appendChild(bar);
-      }
+      });
     });
   }
   function foodPreview(grid, palette) {
@@ -353,7 +364,7 @@
     prevGrid = null;
     busyAnim = false;
     rushing = false;
-    clearTimeout(carryTimer);
+    stopCarry();
     save.current = levelById(index + 1).id;
     Progress.save('hamster', save);
     writeMeta();
@@ -366,13 +377,12 @@
     }
     render();
     showPace(LEVELS[index]);
-    maybeTutorial();
     maybeUnlockTeach();
     maybeMechTeach();
   }
   function maybeMechTeach() {
     var id = level().id;
-    var kind = id === 8 ? 'mystery' : id === 14 ? 'link' : id === 50 ? 'key' : id === 98 ? 'crate' : '';
+    var kind = id === 4 ? 'link' : id === 8 ? 'mystery' : id === 50 ? 'key' : id === 98 ? 'crate' : '';
     if (!kind) return;
     save.mechSeen = save.mechSeen || {};
     if (save.mechSeen[kind]) return;
@@ -396,7 +406,7 @@
   }
   function render() {
     var lv = level();
-    document.getElementById('ham-capsule').textContent = t('levelPill', { n: lv.id, name: foodName(lv.name) }) + ' · ' + t('progressLeft', { n: Logic.countCells(state.grid) });
+    document.getElementById('ham-capsule').textContent = t('levelPill', { n: lv.id });
     paintSpeed();
     document.getElementById('ham-pause').setAttribute('aria-label', t('pauseMenu'));
     document.title = t('hamsterTitle');
@@ -418,7 +428,8 @@
         if (cell) el.setAttribute('data-c', String(cell));
         else el.setAttribute('data-c', String(ghost));
         paintTone(el, cell || ghost, lv.palette);
-        if (!cell && was) {
+        if (cell && reserved && reserved[r] && reserved[r][c]) el.classList.add('is-reserved');
+        if (!cell && was && !carryActive) {
           el.classList.remove('is-gone');
           el.classList.add('is-fresh');
           el.setAttribute('data-c', String(was));
@@ -446,7 +457,7 @@
     slots.className = 'ham-slots' + (state.slotCap >= 6 ? ' is-six' : '');
     state.slots.forEach(function (slot, index) {
       var el = document.createElement('div');
-      var waiting = !!(slot && !Logic.firstExposed(state.grid, slot.c, state.crates));
+      var waiting = !!(slot && (slot.n - (slotFlying[index] || 0) > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved));
       el.className = 'ham-slot' + (slot ? ' is-busy' : '') + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
       if (slot) {
         el.innerHTML = chip(slot);
@@ -469,7 +480,7 @@
           var box = col[n];
           var mystery = !!box.hidden;
           var locked = n === 0 && Logic.columnLocked(state, index);
-          var ready = n === 0 && !locked && !(box.count > 0) && columnReachable(index);
+          var ready = n === 0 && !locked && !(box.count > 0) && columnReachable(index) && (!Logic.groupReady || Logic.groupReady(state, index));
           var el = document.createElement(n === 0 ? 'button' : 'div');
           if (n === 0) el.type = 'button';
           el.className = 'ham-box' + (n === 0 ? ' is-front' : ' is-wait') + (mystery ? ' is-mystery' : '') + (box.link ? ' is-linked' : '') + (box.count > 0 ? ' is-counted' : '') + (ready ? ' is-ready' : '') + (locked ? ' is-padlock' : '');
@@ -482,7 +493,7 @@
           }
           el.innerHTML = (locked ? '<span class="ham-padlock" aria-hidden="true"></span>' : '') + (mystery ? '<b>?</b>' : (box.count > 0 ? '<span class="ham-lock" aria-hidden="true"></span><b class="ham-count">' + box.count + '</b>' + chip(box) : chip(box)));
           if (n === 0) {
-            el.disabled = won || lost || busyAnim;
+            el.disabled = won || lost;
             el.setAttribute('aria-label', locked ? t('lockedCol') : box.count > 0 ? t('countedBox') : box.link ? t('pairBox') : t('box'));
             el.addEventListener('click', function () { onColumn(index); });
           } else {
@@ -495,7 +506,6 @@
     });
     paintLinks();
     paintBoost();
-    maybeTutorial();
   }
   var unlockAt = { slot: 3, shuffle: 6, ret: 9, vac: 16 };
   var boostFile = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' };
@@ -572,32 +582,6 @@
       bar.appendChild(btn);
     });
   }
-  function maybeTutorial() {
-    var host = document.getElementById('ham-tutorial');
-    if (!host) return;
-    var appEl = document.querySelector('.ham-app');
-    if (level().id !== 1 || save.tutorialDone) {
-      host.hidden = true;
-      host.innerHTML = '';
-      if (appEl) appEl.classList.remove('is-tutorial');
-      return;
-    }
-    if (appEl) appEl.classList.add('is-tutorial');
-    var step = save.tutorialStep || 1;
-    host.hidden = false;
-    host.innerHTML = '<div class="ham-guide"><img src="assets/avatar-hamster.webp" alt=""><p>' + (step === 1 ? t('tutorialTap') : t('tutorialSlots')) + '</p></div><i class="ham-guide-finger" aria-hidden="true">▼</i>';
-    var target = document.querySelector('.ham-box.is-front.is-ready') || document.querySelector('.ham-box.is-front');
-    var finger = host.querySelector('.ham-guide-finger');
-    requestAnimationFrame(function () {
-      var live = document.querySelector('.ham-box.is-front.is-ready') || document.querySelector('.ham-box.is-front');
-      if (live && finger) {
-        var box = live.getBoundingClientRect();
-        finger.style.left = (box.left + box.width / 2 - 18) + 'px';
-        finger.style.top = (box.top - 34) + 'px';
-        live.classList.add('is-guide');
-      }
-    });
-  }
   function maybeUnlockTeach() {
     var id = level().id;
     var map = { 3: 'slot', 6: 'shuffle', 9: 'ret', 16: 'vac' };
@@ -615,12 +599,14 @@
     ]);
   }
   function useSlot() {
+    if (carryActive) return;
     if (state.slotCap >= 6) return;
     spendBoost('slot', price().hamsterSlot, 'hamster-slot', function () {
       if (Logic.addSlot(state)) { usedBoost = true; lost = false; render(); toast(t('extraSlot')); }
     });
   }
   function useShuffle() {
+    if (carryActive) return;
     spendBoost('shuffle', price().hamsterShuffle, 'hamster-shuffle', function () {
       Logic.shuffleColumns(state, Math.random);
       Logic.revealTops(state.columns);
@@ -630,6 +616,7 @@
     });
   }
   function useReturn() {
+    if (carryActive) return;
     if (!state.slots.some(function (slot) { return !!slot; })) { toast(t('noSlotBox')); return; }
     spendBoost('ret', price().hamsterReturn, 'hamster-return', function () {
       var found = -1;
@@ -642,6 +629,7 @@
     });
   }
   function useVacuum() {
+    if (carryActive) return;
     spendBoost('vac', price().hamsterVacuum, 'hamster-vacuum', function () {
       var color = 0;
       state.grid.forEach(function (row) { row.forEach(function (cell) { if (cell && !color) color = cell; }); });
@@ -655,11 +643,381 @@
       else toast(t('vacuumed'));
     });
   }
+  function speedScale() {
+    if (rushing) return 3;
+    if (speed === 2) return 2;
+    return 1;
+  }
   function paceMs() {
     var beat = 300;
     if (rushing) return Math.round(beat / 3);
     if (speed === 2) return Math.round(beat / 2);
     return beat;
+  }
+  function spawnGap() {
+    return Math.round(108 / speedScale());
+  }
+  function stopCarry() {
+    carryActive = false;
+    busyAnim = false;
+    flights = [];
+    slotFlying = [];
+    slotSpawnAt = [];
+    reserved = null;
+    if (carryRaf) cancelAnimationFrame(carryRaf);
+    carryRaf = 0;
+    clearTimeout(carryTimer);
+    carryTimer = null;
+    var host = document.getElementById('ham-swarm');
+    if (host) host.innerHTML = '';
+  }
+  function ensureReserved() {
+    if (reserved) return;
+    reserved = state.grid.map(function (row) { return row.map(function () { return 0; }); });
+    slotFlying = state.slots.map(function () { return 0; });
+    slotSpawnAt = state.slots.map(function () { return 0; });
+  }
+  function syncSlotCarry() {
+    while (slotFlying.length < state.slots.length) slotFlying.push(0);
+    while (slotSpawnAt.length < state.slots.length) slotSpawnAt.push(0);
+  }
+  function playPoint(rect) {
+    var host = document.getElementById('ham-swarm').getBoundingClientRect();
+    return { x: rect.left + rect.width / 2 - host.left, y: rect.top + rect.height / 2 - host.top };
+  }
+  function cellPoint(r, c) {
+    var board = document.getElementById('ham-board');
+    var el = board && board.children[r * state.grid[0].length + c];
+    if (!el) return { x: 0, y: 0 };
+    return playPoint(el.getBoundingClientRect());
+  }
+  function slotPoint(index) {
+    var slots = document.getElementById('ham-slots');
+    var el = slots && slots.children[index];
+    if (!el) return { x: 0, y: 0 };
+    var box = el.getBoundingClientRect();
+    var host = document.getElementById('ham-swarm').getBoundingClientRect();
+    return { x: box.left + box.width / 2 - host.left, y: box.top - host.top + 2 };
+  }
+  function walkable(r, c) {
+    var h = state.grid.length;
+    var w = state.grid[0].length;
+    if (r === h && c >= 0 && c < w) return true;
+    if ((c === -1 || c === w) && r >= 0 && r <= h) return true;
+    if (r < 0 || c < 0 || r >= h || c >= w) return false;
+    return !state.grid[r][c];
+  }
+  function walkPoint(r, c) {
+    var h = state.grid.length;
+    var w = state.grid[0].length;
+    if (r >= 0 && r < h && c >= 0 && c < w) return cellPoint(r, c);
+    var board = document.getElementById('ham-board').getBoundingClientRect();
+    var host = document.getElementById('ham-swarm').getBoundingClientRect();
+    var cellW = board.width / w;
+    var cellH = board.height / h;
+    var x = board.left - host.left + (c + 0.5) * cellW;
+    var y = board.top - host.top + (r + 0.5) * cellH;
+    if (r === h) y = board.bottom - host.top + 6;
+    if (c === -1) x = board.left - host.left - 6;
+    if (c === w) x = board.right - host.left + 6;
+    return { x: x, y: y };
+  }
+  function nearestWalk(r, c) {
+    var opts = [[r, c], [r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1], [state.grid.length, c]];
+    for (var i = 0; i < opts.length; i++) {
+      if (walkable(opts[i][0], opts[i][1])) return opts[i];
+    }
+    return [state.grid.length, Math.max(0, Math.min(state.grid[0].length - 1, c))];
+  }
+  function findWalkPath(sr, sc, tr, tc) {
+    var start = nearestWalk(sr, sc);
+    var goal = nearestWalk(tr, tc);
+    var key = function (r, c) { return r + ',' + c; };
+    var q = [start];
+    var prev = {};
+    prev[key(start[0], start[1])] = null;
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (q.length) {
+      var cur = q.shift();
+      if (cur[0] === goal[0] && cur[1] === goal[1]) break;
+      for (var d = 0; d < dirs.length; d++) {
+        var nr = cur[0] + dirs[d][0];
+        var nc = cur[1] + dirs[d][1];
+        var k = key(nr, nc);
+        if (prev[k] !== undefined || !walkable(nr, nc)) continue;
+        prev[k] = cur;
+        q.push([nr, nc]);
+      }
+    }
+    var path = [];
+    var node = prev[key(goal[0], goal[1])] !== undefined || (goal[0] === start[0] && goal[1] === start[1]) ? goal : start;
+    while (node) {
+      path.push(node);
+      node = prev[key(node[0], node[1])];
+    }
+    path.reverse();
+    return path;
+  }
+  function curvePoints(cells, from, to, jitter) {
+    var pts = [from];
+    cells.forEach(function (cell) { pts.push(walkPoint(cell[0], cell[1])); });
+    pts.push(to);
+    if (pts.length < 2) return [from, to];
+    var sampled = [];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i];
+      var b = pts[i + 1];
+      var mx = (a.x + b.x) / 2 + jitter;
+      var my = (a.y + b.y) / 2 - Math.abs(jitter) * 0.4;
+      for (var s = 0; s < 4; s++) {
+        var t = s / 4;
+        var u = 1 - t;
+        sampled.push({
+          x: u * u * a.x + 2 * u * t * mx + t * t * b.x,
+          y: u * u * a.y + 2 * u * t * my + t * t * b.y
+        });
+      }
+    }
+    sampled.push(pts[pts.length - 1]);
+    return sampled;
+  }
+  function pathLength(pts) {
+    var n = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i].x - pts[i - 1].x;
+      var dy = pts[i].y - pts[i - 1].y;
+      n += Math.sqrt(dx * dx + dy * dy);
+    }
+    return n;
+  }
+  function tripMs(pts) {
+    var dist = pathLength(pts);
+    var ms = 800 + Math.min(400, dist * 0.85);
+    return Math.max(320, Math.round(ms / speedScale()));
+  }
+  function pointOn(pts, t) {
+    if (!pts.length) return { x: 0, y: 0 };
+    if (t <= 0) return pts[0];
+    if (t >= 1) return pts[pts.length - 1];
+    var total = pathLength(pts) || 1;
+    var want = total * t;
+    var acc = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i].x - pts[i - 1].x;
+      var dy = pts[i].y - pts[i - 1].y;
+      var seg = Math.sqrt(dx * dx + dy * dy);
+      if (acc + seg >= want) {
+        var u = seg ? (want - acc) / seg : 1;
+        return { x: pts[i - 1].x + dx * u, y: pts[i - 1].y + dy * u };
+      }
+      acc += seg;
+    }
+    return pts[pts.length - 1];
+  }
+  function paintCarrySlot(index) {
+    var slots = document.getElementById('ham-slots');
+    var el = slots && slots.children[index];
+    var slot = state.slots[index];
+    if (!el) return;
+    if (!slot) {
+      el.className = 'ham-slot' + (index >= 5 ? ' is-extra' : '');
+      el.innerHTML = '';
+      el.removeAttribute('data-c');
+      el.style.background = '';
+      return;
+    }
+    var waiting = (slot.n - (slotFlying[index] || 0) > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
+    el.className = 'ham-slot is-busy' + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
+    el.innerHTML = chip(slot);
+    paintTone(el, slot.c, level().palette);
+  }
+  function paintCarryCell(r, c) {
+    var board = document.getElementById('ham-board');
+    var el = board && board.children[r * state.grid[0].length + c];
+    if (!el) return;
+    var cell = state.grid[r][c];
+    var ghost = level().grid[r][c];
+    el.className = 'ham-cell' + (cell ? '' : ' is-ghost');
+    el.setAttribute('data-c', String(cell || ghost));
+    if (cell) paintTone(el, cell, level().palette);
+    else {
+      el.style.background = '';
+      el.style.removeProperty('--ham-base');
+    }
+    if (cell && reserved && reserved[r][c]) el.classList.add('is-reserved');
+    if (state.key && !state.key.got && state.key.r === r && state.key.c === c && cell) {
+      el.classList.add('has-key');
+      el.innerHTML = '<i class="ham-key" aria-hidden="true"></i>';
+    } else el.innerHTML = '';
+    var crate = Logic.crateCovering && Logic.crateCovering(state.crates, r, c);
+    if (crate && cell) {
+      el.classList.add('is-crated');
+      if (r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
+    }
+  }
+  function burstBits(r, c, hex) {
+    var host = document.getElementById('ham-swarm');
+    var pt = cellPoint(r, c);
+    for (var i = 0; i < 6; i++) {
+      var bit = document.createElement('i');
+      bit.className = 'ham-bit';
+      bit.style.left = pt.x + 'px';
+      bit.style.top = pt.y + 'px';
+      bit.style.background = hex;
+      bit.style.setProperty('--dx', ((i % 3) - 1) * 10 + 'px');
+      bit.style.setProperty('--dy', (i < 3 ? -12 : 10) + 'px');
+      host.appendChild(bit);
+      setTimeout(function (node) { return function () { if (node.parentNode) node.parentNode.removeChild(node); }; }(bit), 400);
+    }
+  }
+  function spawnHamster(index, cell, now) {
+    var slot = state.slots[index];
+    if (!slot) return;
+    var hex = (level().palette && level().palette[slot.c]) || '#e8a15a';
+    reserved[cell[0]][cell[1]] = 1;
+    slotFlying[index] = (slotFlying[index] || 0) + 1;
+    slotSpawnAt[index] = now;
+    var host = document.getElementById('ham-swarm');
+    var el = document.createElement('span');
+    el.className = 'ham-runner is-run';
+    el.innerHTML = petSvg(hex);
+    var board = document.getElementById('ham-board');
+    var cellPx = board ? board.getBoundingClientRect().width / state.grid[0].length : 12;
+    var size = Math.max(18, Math.min(24, cellPx * 1.55));
+    el.style.width = size + 'px';
+    el.style.height = Math.round(size * 0.88) + 'px';
+    host.appendChild(el);
+    var from = slotPoint(index);
+    var to = cellPoint(cell[0], cell[1]);
+    var startCol = Math.max(0, Math.min(state.grid[0].length - 1, cell[1]));
+    var walk = findWalkPath(state.grid.length, startCol, cell[0], cell[1]);
+    var jitter = ((flightSeq % 5) - 2) * 2.2;
+    var pts = curvePoints(walk, from, to, jitter);
+    flights.push({
+      id: ++flightSeq,
+      slot: index,
+      color: slot.c,
+      r: cell[0],
+      c: cell[1],
+      hex: hex,
+      phase: 'out',
+      pts: pts,
+      t0: now,
+      dur: tripMs(pts),
+      el: el
+    });
+    paintCarryCell(cell[0], cell[1]);
+    paintCarrySlot(index);
+    document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
+  }
+  function biteCell(flight) {
+    var r = flight.r;
+    var c = flight.c;
+    if (state.grid[r][c]) {
+      state.grid[r][c] = 0;
+      Logic.noteClear(state, r, c);
+      Logic.tickCounts(state, r, c);
+    }
+    if (reserved && reserved[r]) reserved[r][c] = 0;
+    burstBits(r, c, flight.hex);
+    paintCarryCell(r, c);
+    if (state.crates) {
+      state.crates.forEach(function (crate) {
+        if (crate.n <= 0) {
+          for (var rr = crate.r; rr < crate.r + crate.h; rr++) {
+            for (var cc = crate.c; cc < crate.c + crate.w; cc++) paintCarryCell(rr, cc);
+          }
+        }
+      });
+    }
+    popSound();
+    buzz();
+    flight.phase = 'back';
+    flight.el.classList.add('is-back');
+    var mini = document.createElement('i');
+    mini.className = 'ham-mini';
+    mini.style.background = flight.hex;
+    flight.el.appendChild(mini);
+    var from = cellPoint(r, c);
+    var to = slotPoint(flight.slot);
+    var walk = findWalkPath(r, c, state.grid.length, c);
+    var pts = curvePoints(walk, from, to, ((flight.id % 5) - 2) * 2.2);
+    flight.pts = pts;
+    flight.t0 = performance.now();
+    flight.dur = tripMs(pts);
+    document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
+  }
+  function landHamster(flight) {
+    var slot = state.slots[flight.slot];
+    if (slot) {
+      slot.n -= 1;
+      slotFlying[flight.slot] = Math.max(0, (slotFlying[flight.slot] || 1) - 1);
+      if (slot.n <= 0 && !(slotFlying[flight.slot] > 0)) state.slots[flight.slot] = null;
+    } else {
+      slotFlying[flight.slot] = Math.max(0, (slotFlying[flight.slot] || 1) - 1);
+    }
+    if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
+    paintCarrySlot(flight.slot);
+    var slots = document.getElementById('ham-slots');
+    var el = slots && slots.children[flight.slot];
+    if (el) {
+      el.classList.add(state.slots[flight.slot] ? 'is-catch' : 'is-pop');
+    }
+  }
+  function canSpawn(index) {
+    var slot = state.slots[index];
+    if (!slot) return null;
+    if (slot.n - (slotFlying[index] || 0) <= 0) return null;
+    return Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
+  }
+  function carryIdle() {
+    if (flights.length) return false;
+    for (var i = 0; i < state.slots.length; i++) {
+      if (canSpawn(i)) return false;
+    }
+    return true;
+  }
+  function tickCarry(now) {
+    if (!carryActive || !state) return;
+    maybeRush();
+    paintSpeed();
+    ensureReserved();
+    var gap = spawnGap();
+    for (var i = 0; i < state.slots.length; i++) {
+      if (now < (slotSpawnAt[i] || 0) + gap) continue;
+      var cell = canSpawn(i);
+      if (cell) spawnHamster(i, cell, now);
+    }
+    for (var f = flights.length - 1; f >= 0; f--) {
+      var flight = flights[f];
+      var t = (now - flight.t0) / Math.max(1, flight.dur);
+      var pt = pointOn(flight.pts, Math.min(1, t));
+      flight.el.style.left = pt.x + 'px';
+      flight.el.style.top = pt.y + 'px';
+      if (t >= 1) {
+        if (flight.phase === 'out') biteCell(flight);
+        else {
+          landHamster(flight);
+          flights.splice(f, 1);
+        }
+      }
+    }
+    if (carryIdle()) {
+      finishCarry();
+      return;
+    }
+    carryRaf = requestAnimationFrame(tickCarry);
+  }
+  function startCarry() {
+    ensureReserved();
+    syncSlotCarry();
+    carryActive = true;
+    busyAnim = true;
+    maybeRush();
+    paintSpeed();
+    document.getElementById('ham-nest').classList.add('is-run');
+    if (carryRaf) cancelAnimationFrame(carryRaf);
+    carryRaf = requestAnimationFrame(tickCarry);
   }
   function paintSpeed() {
     var btn = document.getElementById('ham-speed');
@@ -679,40 +1037,36 @@
     }
   }
   function finishCarry() {
+    carryActive = false;
     busyAnim = false;
     rushing = false;
-    document.getElementById('ham-nest').classList.remove('is-run');
+    if (carryRaf) cancelAnimationFrame(carryRaf);
+    carryRaf = 0;
+    reserved = null;
+    flights = [];
+    var nest = document.getElementById('ham-nest');
+    if (nest) nest.classList.remove('is-run');
     if (Logic.countCells(state.grid) === 0) { won = true; render(); showWin(); return; }
     lost = Logic.clogged(state);
     render();
     if (lost) showLose();
   }
   function runCarry() {
-    maybeRush();
-    paintSpeed();
-    var before = Logic.cloneGrid(state.grid);
-    var moved = Logic.carryStep(state, rushing ? 8 : speed === 2 ? 5 : 3);
-    render();
-    if (moved) flySwarm(before);
-    document.getElementById('ham-nest').classList.add('is-run');
-    if (moved > 0) {
-      carryTimer = setTimeout(runCarry, paceMs());
-      return;
-    }
-    finishCarry();
+    startCarry();
   }
   function boxReachable(box) {
     if (!box) return false;
     if (box.hidden) return true;
-    return !!Logic.firstExposed(state.grid, box.c, state.crates);
+    return !!Logic.pickCarryCell(state.grid, box.c, state.crates, reserved);
   }
   function columnReachable(index) {
     var col = state.columns[index];
     if (!col || !col[0]) return false;
     if (boxReachable(col[0])) return true;
     if (col[0].link === 'v' && col[1] && boxReachable(col[1])) return true;
-    if (typeof col[0].link === 'number') {
-      var mate = state.columns[col[0].link];
+    var mates = Logic.linkMates ? Logic.linkMates(col[0]) : (typeof col[0].link === 'number' ? [col[0].link] : []);
+    for (var i = 0; i < mates.length; i++) {
+      var mate = state.columns[mates[i]];
       if (mate && mate[0] && boxReachable(mate[0])) return true;
     }
     return false;
@@ -744,45 +1098,32 @@
       o.stop(c.currentTime + 0.1);
     } catch (e) {}
   }
-  function flySwarm(before) {
-    var host = document.getElementById('ham-swarm');
-    var nest = document.getElementById('ham-nest');
-    var board = document.getElementById('ham-board');
-    if (!host || !nest || !board) return;
-    host.innerHTML = '';
-    var cells = [];
-    state.grid.forEach(function (row, r) {
-      row.forEach(function (cell, c) {
-        if (!cell && before[r] && before[r][c]) cells.push([r, c]);
-      });
-    });
-    var nestBox = nest.getBoundingClientRect();
-    var playBox = host.getBoundingClientRect();
-    cells.slice(0, 4).forEach(function (cell, i) {
-      var target = board.children[cell[0] * state.grid[0].length + cell[1]];
-      if (!target) return;
-      var box = target.getBoundingClientRect();
-      var fromLeft = lvDual() && box.left > nestBox.left + nestBox.width / 2;
-      var pet = document.createElement('span');
-      pet.className = 'ham-fly';
-      pet.innerHTML = petSvg();
-      pet.style.left = ((fromLeft ? nestBox.right - 28 : nestBox.left + 8) - playBox.left) + 'px';
-      pet.style.top = (nestBox.top - playBox.top) + 'px';
-      pet.style.setProperty('--dx', (box.left + box.width / 2 - (fromLeft ? nestBox.right - 18 : nestBox.left + 18)) + 'px');
-      pet.style.setProperty('--dy', (box.top + box.height / 2 - nestBox.top) + 'px');
-      pet.style.animationDelay = (i * 30) + 'ms';
-      host.appendChild(pet);
-    });
-    if (cells.length) { popSound(); buzz(); }
-  }
   function lvDual() { return !!level().dualNest; }
+  function shakeLinked(index) {
+    var cols = Logic.linkedCols ? Logic.linkedCols(state, index) : [index];
+    var host = document.getElementById('ham-cols');
+    cols.forEach(function (i) {
+      var wrap = host && host.children[i];
+      var btn = wrap && wrap.children[0];
+      if (!btn) return;
+      btn.classList.remove('is-shake');
+      void btn.offsetWidth;
+      btn.classList.add('is-shake');
+    });
+  }
   function onColumn(index) {
-    if (won || lost || busyAnim) return;
+    if (won || lost) return;
     var top = state.columns[index] && state.columns[index][0];
     if (!top) return;
     if (Logic.columnLocked(state, index)) { toast(t('lockedCol')); return; }
     if (top.count > 0) { toast(t('countedWait', { n: top.count })); return; }
-    if (Logic.linkNeed(state, index) === 2 && Logic.slotRoom(state) < 2) {
+    if (Logic.groupReady && !Logic.groupReady(state, index)) {
+      shakeLinked(index);
+      toast(t('pairOnly'));
+      return;
+    }
+    if (Logic.linkNeed(state, index) > 1 && Logic.slotRoom(state) < Logic.linkNeed(state, index)) {
+      shakeLinked(index);
       toast(t('pairNeed', { n: Logic.slotRoom(state) }));
       return;
     }
@@ -790,22 +1131,16 @@
     var step = Logic.place(state, index);
     if (!step.ok) {
       history.pop();
-      toast(step.reason === 'pair' ? t('pairOnly') : t('slotsFull'));
+      shakeLinked(index);
+      toast(step.reason === 'pair' || step.reason === 'linkedWait' ? t('pairOnly') : t('slotsFull'));
       return;
     }
     clicks += 1;
-    if (level().id === 1 && !save.tutorialDone) {
-      save.tutorialStep = 2;
-      Progress.save('hamster', save);
-      writeMeta();
-    }
     if (window.Feel) Feel.tap();
-    busyAnim = true;
     rushing = false;
     maybeRush();
-    document.getElementById('ham-nest').classList.add('is-run');
     render();
-    carryTimer = setTimeout(runCarry, Math.round(paceMs() * 0.45));
+    startCarry();
   }
   function stars() {
     return usedBoost ? 2 : 3;
@@ -922,7 +1257,7 @@
     var found = -1;
     state.slots.forEach(function (slot, i) {
       if (!slot || found >= 0) return;
-      if (!Logic.firstExposed(state.grid, slot.c, state.crates)) found = i;
+      if (!Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved)) found = i;
     });
     if (found < 0) state.slots.forEach(function (slot, i) { if (slot && found < 0) found = i; });
     return found;

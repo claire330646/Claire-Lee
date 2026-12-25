@@ -172,7 +172,7 @@ function hex(c) {
 }
 
 var BACKGROUNDS = {
-  strawberry: ['#2F9BFF', '#5EE0C0', 'dots'],
+  strawberry: ['#2EB0FF', '#2AF0D0', 'dots'],
   egg: ['#FFB020', '#FF6B6B', 'gingham'],
   watermelon: ['#FFE14A', '#3DB8FF', 'stripes'],
   boba: ['#D9A6FF', '#FF8FCB', 'dots'],
