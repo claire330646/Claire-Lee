@@ -42,7 +42,7 @@
       packBig: '大補給包', packBigDesc: '$9.99 · 900 金幣，4 種道具各 3 顆。',
       packOwned: '已擁有', packOnce: '已購買過新手包',
       heartsTitle: '愛心體力', heartsOut: '愛心用完了', heartRule: '過關不扣愛心，只有失敗或中途放棄才扣 1 顆。每 20 分鐘回復 1 顆。',
-      heartRefill: '補滿 5 顆愛心', heartAd: '看廣告 +1 愛心', heartUnlimitedBuy: '30 分鐘無限愛心 · $0.99',
+      heartRefill: '補滿 7 顆愛心', heartAd: '看廣告 +1 愛心', heartUnlimitedBuy: '30 分鐘無限愛心 · $0.99',
       heartUnlimitedTitle: '30 分鐘無限愛心', heartUnlimitedDesc: '$0.99 · 模擬內購。立刻獲得 30 分鐘無限愛心，時間可疊加。',
       heartUnlimitedDone: '已加上 30 分鐘無限愛心',
       heartShopDesc: '$0.99 · 30 分鐘內失敗也不扣愛心，時間可疊加。',
@@ -83,7 +83,7 @@
       packBig: '大补给包', packBigDesc: '$9.99 · 900 金币，4 种道具各 3 颗。',
       packOwned: '已拥有', packOnce: '已购买过新手包',
       heartsTitle: '爱心体力', heartsOut: '爱心用完了', heartRule: '过关不扣爱心，只有失败或中途放弃才扣 1 颗。每 20 分钟恢复 1 颗。',
-      heartRefill: '补满 5 颗爱心', heartAd: '看广告 +1 爱心', heartUnlimitedBuy: '30 分钟无限爱心 · $0.99',
+      heartRefill: '补满 7 颗爱心', heartAd: '看广告 +1 爱心', heartUnlimitedBuy: '30 分钟无限爱心 · $0.99',
       heartUnlimitedTitle: '30 分钟无限爱心', heartUnlimitedDesc: '$0.99 · 模拟内购。立刻获得 30 分钟无限爱心，时间可叠加。',
       heartUnlimitedDone: '已加上 30 分钟无限爱心',
       heartShopDesc: '$0.99 · 30 分钟内失败也不扣爱心，时间可叠加。',
@@ -124,7 +124,7 @@
       packBig: 'Large supply pack', packBigDesc: '$9.99 · 900 coins and 3 of each of the 4 boosters.',
       packOwned: 'Owned', packOnce: 'Starter bundle already bought',
       heartsTitle: 'Hearts', heartsOut: 'Out of hearts', heartRule: 'Wins never cost a heart. Only a loss or leaving mid-run costs 1. One heart returns every 20 minutes.',
-      heartRefill: 'Full refill (5 hearts)', heartAd: 'Watch ad +1 heart', heartUnlimitedBuy: '30-min unlimited hearts · $0.99',
+      heartRefill: 'Full refill (7 hearts)', heartAd: 'Watch ad +1 heart', heartUnlimitedBuy: '30-min unlimited hearts · $0.99',
       heartUnlimitedTitle: '30-min unlimited hearts', heartUnlimitedDesc: '$0.99 · simulated purchase. Adds 30 minutes of unlimited hearts. Time stacks.',
       heartUnlimitedDone: 'Added 30 minutes of unlimited hearts',
       heartShopDesc: '$0.99 · 30 minutes with no heart loss, even on a fail. Time stacks.',
@@ -165,7 +165,7 @@
       packBig: '大きな補給', packBigDesc: '$4.99 · コイン900と4種のブースターを各3個。',
       packOwned: '所持済み', packOnce: 'スターターパックは購入済み',
       heartsTitle: 'ハート', heartsOut: 'ハートがなくなりました', heartRule: 'クリアではハートは減りません。失敗または途中でやめたときだけ1つ減ります。20分ごとに1つ回復します。',
-      heartRefill: 'ハートを5つ全回復', heartAd: '広告を見て +1 ハート', heartUnlimitedBuy: '30分無限ハート · $0.99',
+      heartRefill: 'ハートを7つ全回復', heartAd: '広告を見て +1 ハート', heartUnlimitedBuy: '30分無限ハート · $0.99',
       heartUnlimitedTitle: '30分無限ハート', heartUnlimitedDesc: '$0.99 · 模擬購入。すぐに無限ハート30分。時間は加算されます。',
       heartUnlimitedDone: '無限ハートを30分追加しました',
       heartShopDesc: '$0.99 · 30分間は失敗してもハートが減りません。時間は加算されます。',
@@ -206,7 +206,7 @@
       packBig: '큰 보급 묶음', packBigDesc: '$4.99 · 코인 900과 부스터 4종 각 3개.',
       packOwned: '보유 중', packOnce: '스타터 묶음은 이미 구매했어요',
       heartsTitle: '하트', heartsOut: '하트가 없어요', heartRule: '클리어하면 하트가 줄지 않아요. 실패하거나 중간에 나가면 1개가 줄어요. 20분마다 1개가 회복돼요.',
-      heartRefill: '하트 5개 모두 충전', heartAd: '광고 보고 하트 +1', heartUnlimitedBuy: '30분 무한 하트 · $0.99',
+      heartRefill: '하트 7개 모두 충전', heartAd: '광고 보고 하트 +1', heartUnlimitedBuy: '30분 무한 하트 · $0.99',
       heartUnlimitedTitle: '30분 무한 하트', heartUnlimitedDesc: '$0.99 · 모의 구매. 무한 하트 30분을 바로 받아요. 시간은 더해져요.',
       heartUnlimitedDone: '무한 하트 30분을 추가했어요',
       heartShopDesc: '$0.99 · 30분 동안 실패해도 하트가 줄지 않아요. 시간은 더해져요.',
@@ -518,7 +518,7 @@
           if (lobby.adsTaskDay !== todayKey() && task.value >= 3) {
             lobby.adsTaskDay = todayKey();
             write(lobby);
-            if (root.Economy) Economy.grantBonus(40);
+            if (root.Economy) Economy.grantBonus(20);
           }
           return;
         }
@@ -540,8 +540,8 @@
   }
 
 
-  var HEARTS_MAX = 5;
-  var HEART_REGEN_MS = 20 * 60 * 1000;
+  var HEARTS_MAX = 7;
+  var HEART_REGEN_MS = 30 * 60 * 1000;
   var AD_DAILY_CAP = 3;
   var HEART_REFILL_COST = 100;
   var META_KEY_H = 'puzzle10:hamster-meta';
@@ -669,37 +669,22 @@
   function heartPillHtml(meta) {
     meta = syncHearts(meta);
     if (hasUnlimitedHearts(meta)) return heart3dSvg('pill', true) + '<em>∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()) + '</em>';
-    if (meta.hearts >= HEARTS_MAX) return heart3dSvg('pill', false) + '<em>' + meta.hearts + '</em>';
-    return heart3dSvg('pill', false) + '<em>' + meta.hearts + ' · ' + mmss(nextHeartMs(meta)) + '</em>';
+    if (meta.hearts >= HEARTS_MAX) return heart3dSvg('pill', false) + '<em>' + meta.hearts + '/' + HEARTS_MAX + '</em>';
+    return heart3dSvg('pill', false) + '<em>' + meta.hearts + '/' + HEARTS_MAX + ' · ' + mmss(nextHeartMs(meta)) + '</em>';
   }
   function heartPillText(meta) {
     meta = meta || loadHearts();
     if (hasUnlimitedHearts(meta)) return '💖 ∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now());
-    if (meta.hearts >= HEARTS_MAX) return '❤️ ' + meta.hearts;
-    return '❤️ ' + meta.hearts + ' · ' + mmss(nextHeartMs(meta));
+    if (meta.hearts >= HEARTS_MAX) return '❤️ ' + meta.hearts + '/' + HEARTS_MAX;
+    return '❤️ ' + meta.hearts + '/' + HEARTS_MAX + ' · ' + mmss(nextHeartMs(meta));
   }
   function streakUnlimitedMinutes(streak) {
-    if (streak === 5) return 15;
-    if (streak >= 15 && (streak - 15) % 10 === 0) return 30;
+    // v15: 連勝不給愛心，只給抽獎
     return 0;
   }
   function noteWinStreakHearts(streak) {
-    streak = Math.floor(Number(streak) || 0);
-    var meta = loadHearts();
-    var claimed = Math.floor(Number(meta.heartStreakClaimed) || 0);
-    if (streak < claimed) claimed = 0;
-    var mins = streakUnlimitedMinutes(streak);
-    if (!mins || streak <= claimed) {
-      meta.heartStreakClaimed = Math.max(claimed, streak < 5 ? 0 : claimed);
-      if (streak < 5) meta.heartStreakClaimed = 0;
-      writeMetaRaw(meta);
-      return 0;
-    }
-    meta.heartStreakClaimed = streak;
-    var base = Math.max(Date.now(), meta.unlimitedHeartsUntil || 0);
-    meta.unlimitedHeartsUntil = base + mins * 60 * 1000;
-    writeMetaRaw(meta);
-    return mins;
+    // v15: 連勝不自動贈送無限愛心（只在 7 連勝三選一抽獎取得）
+    return 0;
   }
   function noteStreakBroken() {
     var meta = readMetaRaw();
@@ -756,7 +741,7 @@
     var unlimited = hasUnlimitedHearts(meta);
     var status = unlimited
       ? ('💖 ∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()))
-      : (meta.hearts + '/5' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
+      : (meta.hearts + '/7' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
     var left = adRemaining();
     var html = '<div class="ham-heart-modal">' +
       '<div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + heart3dSvg('hero', unlimited) + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
@@ -967,7 +952,7 @@
       var meta = loadHearts();
       status.textContent = hasUnlimitedHearts(meta)
         ? ('💖 ∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()))
-        : (meta.hearts + '/5' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
+        : (meta.hearts + '/7' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
     }
   }
 
@@ -1227,7 +1212,7 @@
       if (lobby.freeGiftDay === todayKey()) { modal(t('shopTitle'), '<p>' + t('giftDone') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]); return; }
       lobby.freeGiftDay = todayKey();
       write(lobby);
-      if (root.Economy) Economy.grantBonus(20);
+      if (root.Economy) Economy.grantBonus(10);
       openShop();
     };
   }
@@ -1303,13 +1288,13 @@
           '<button type="button" class="ham-squad-chat" data-squad-chat>💬</button>' +
         '</div>';
       }).join('') +
-      '<button type="button" class="ham-squad-ref-btn" id="ham-squad-ref-btn">📸 ' + L({ 'zh-TW': '好友雙向推薦碼 · 各領 200 金幣＋道具', 'zh-CN': '好友双向推荐码 · 各领 200 金币＋道具', en: 'Mutual Referral · 200 Coins + Booster Each', ja: '友達招待コード · 200コイン＋アイテム', ko: '친구 추천 코드 · 200코인 + 부스터' }) + ' ›</button>' +
+      '<button type="button" class="ham-squad-ref-btn" id="ham-squad-ref-btn">📸 ' + L({ 'zh-TW': '好友雙向推薦碼 · 各領 100 金幣＋道具', 'zh-CN': '好友双向推荐码 · 各领 100 金币＋道具', en: 'Mutual Referral · 100 Coins + Booster Each', ja: '友達招待コード · 100コイン＋アイテム', ko: '친구 추천 코드 · 100코인 + 부스터' }) + ' ›</button>' +
       '</div>';
     modal(t('squadTitle'), html, [
       { label: t('claim') + ' ♥', primary: true, onClick: function () {
         lobby.squadHearts += 1;
         write(lobby);
-        if (root.Economy) Economy.grantBonus(8);
+        if (root.Economy) Economy.grantBonus(4);
         openSquad();
       } },
       { label: t('close'), onClick: function () { renderHome('home'); } }
@@ -1321,7 +1306,7 @@
       btn.onclick = function () {
         lobby.squadHearts += 1;
         write(lobby);
-        if (root.Economy) Economy.grantBonus(8);
+        if (root.Economy) Economy.grantBonus(4);
         openSquad();
       };
     });
@@ -1388,7 +1373,7 @@
           if (lobby.bundleDay === todayKey()) { modal(t('bundleTitle'), '<p>' + t('giftDone') + '</p>'); return; }
           lobby.bundleDay = todayKey();
           write(lobby);
-          if (root.Economy) Economy.grantBonus(15);
+          if (root.Economy) Economy.grantBonus(8);
           openFeature('bundle');
         } },
         { label: t('close'), onClick: closeModal }
@@ -1397,7 +1382,63 @@
     }
     if (id === 'macaron') {
       var streak = eco().winStreak || 0;
-      modal(t('macaronTitle'), '<p>' + t('streak') + ' ' + streak + '</p><p>1 / 3 / 5</p>', [{ label: t('close'), primary: true, onClick: closeModal }]);
+      function cuteMacaronSvg(topC, midC, botC, creamC) {
+        return '<svg viewBox="0 0 64 56" aria-hidden="true">' +
+          '<ellipse cx="32" cy="48" rx="22" ry="5" fill="rgba(160,60,110,0.16)"/>' +
+          '<rect x="7" y="31" width="50" height="14" rx="7" fill="' + botC + '" stroke="#fff" stroke-width="2"/>' +
+          '<rect x="5" y="25" width="54" height="9" rx="4.5" fill="' + creamC + '"/>' +
+          '<path d="M8 26 C8 11, 56 11, 56 26 Z" fill="' + topC + '" stroke="#fff" stroke-width="2"/>' +
+          '<ellipse cx="22" cy="18" rx="7" ry="3" fill="rgba(255,255,255,0.48)" transform="rotate(-14 22 18)"/>' +
+          '<circle cx="24" cy="22" r="2.3" fill="#4a1e2e"/><circle cx="40" cy="22" r="2.3" fill="#4a1e2e"/>' +
+          '<circle cx="23.2" cy="21.2" r="0.8" fill="#fff"/><circle cx="39.2" cy="21.2" r="0.8" fill="#fff"/>' +
+          '<ellipse cx="18.5" cy="24.5" rx="2.8" ry="1.6" fill="#ff7aa8" opacity="0.7"/>' +
+          '<ellipse cx="45.5" cy="24.5" rx="2.8" ry="1.6" fill="#ff7aa8" opacity="0.7"/>' +
+          '<path d="M28.5 23.5 Q32 27 35.5 23.5" fill="none" stroke="#4a1e2e" stroke-width="2" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+      var steps = [
+        { need: 7, title: '7 連勝神秘抽獎', desc: '雙重開局加成全開 ＋ 3 張抽獎牌（38% 送 💖 30 分鐘無限愛心！）', badge: '🎁 大獎', jackpot: true,
+          svg: cuteMacaronSvg('#c084fc', '#a855f7', '#9333ea', '#fef08a') },
+        { need: 5, title: '5 連勝甜蜜衝刺', desc: '開局自動清掉外緣 12 格，起手直接破局！', badge: '⚡ 清 12 格',
+          svg: cuteMacaronSvg('#fde047', '#facc15', '#eab308', '#fff7ed') },
+        { need: 3, title: '3 連勝暖身加成', desc: '開局自動揭曉 1 個「?」神秘盲盒！', badge: '🔍 開盲盒',
+          svg: cuteMacaronSvg('#6ee7b7', '#34d399', '#10b981', '#fefce8') },
+        { need: 1, title: '1 連勝甜蜜起跑', desc: '累積連勝熱度，距離開局加成只差 2 關！', badge: '🔥 起跑',
+          svg: cuteMacaronSvg('#fda4af', '#fb7185', '#f43f5e', '#fff1f2') }
+      ];
+      var nextGoal = streak < 1 ? 1 : (streak < 3 ? 3 : (streak < 5 ? 5 : 7));
+      var remainText = streak >= 7 ? '🎉 已達最高 7 連勝滿級加成！' : ('再連勝 ' + (nextGoal - streak) + ' 關解鎖下一階加成！');
+      var ladderHtml = steps.map(function (st) {
+        var isDone = streak >= st.need;
+        var isCur = (!isDone && st.need === nextGoal) || (streak >= 7 && st.need === 7);
+        var cls = 'ham-mac-step' + (st.jackpot ? ' is-jackpot' : '') + (isDone ? ' is-done' : '') + (isCur ? ' is-current' : '');
+        var badgeTxt = isDone ? '✓ 已啟動' : st.badge;
+        return '<div class="' + cls + '">' +
+          (st.jackpot || isCur ? '<span class="ham-mac-spark" aria-hidden="true">✦</span>' : '') +
+          '<div class="ham-mac-pedestal">' + st.svg + '</div>' +
+          '<div class="ham-mac-info">' +
+            '<div class="ham-mac-title">' + st.title + '</div>' +
+            '<div class="ham-mac-desc">' + st.desc + '</div>' +
+          '</div>' +
+          '<span class="ham-mac-badge">' + badgeTxt + '</span>' +
+        '</div>';
+      }).join('');
+      var macHtml =
+        '<div class="ham-mac-wrap">' +
+          '<div class="ham-mac-hero">' +
+            '<div class="ham-mac-hero-left">' +
+              '<span class="ham-mac-hero-label">🧁 MACARON WIN STREAK</span>' +
+              '<span class="ham-mac-hero-val">目前 ' + streak + ' 連勝 🔥</span>' +
+              '<span class="ham-mac-hero-sub">' + remainText + '</span>' +
+            '</div>' +
+            '<img class="ham-mac-hamster" src="assets/avatar-hamster.webp" alt="">' +
+          '</div>' +
+          '<div class="ham-mac-ladder">' + ladderHtml + '</div>' +
+          '<div class="ham-mac-note">⚠️ 只要中斷失敗或中途離開，連勝加成就會歸零重來喔！</div>' +
+        '</div>';
+      modal(t('macaronTitle'), macHtml, [{ label: t('close'), primary: true, onClick: closeModal }]);
+      var mPop = document.querySelector('#ham-home-modal .ham-pop');
+      if (mPop) mPop.classList.add('is-macaron');
       return;
     }
     if (id === 'picnic') {
@@ -1406,7 +1447,7 @@
           if (lobby.picnic >= 5 && !lobby.picnicClaimed) {
             lobby.picnicClaimed = true;
             write(lobby);
-            if (root.Economy) Economy.grantBonus(25);
+            if (root.Economy) Economy.grantBonus(12);
           }
           openFeature('picnic');
         } },
@@ -1421,7 +1462,7 @@
           if (!lobby.raceClaimed && lobby.race >= 3) {
             lobby.raceClaimed = true;
             write(lobby);
-            if (root.Economy) Economy.grantBonus(40);
+            if (root.Economy) Economy.grantBonus(20);
           }
           openFeature('race');
         } },
@@ -1441,7 +1482,7 @@
           if (lobby.pass >= 1 && !lobby.passClaimed.free) {
             lobby.passClaimed.free = true;
             write(lobby);
-            if (root.Economy) Economy.grantBonus(12);
+            if (root.Economy) Economy.grantBonus(6);
           }
           openFeature('pass');
         } },
@@ -2165,7 +2206,7 @@
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    function paintScene(bgImg, heroImg) {
+    function paintScene(bgImg, heroImg, logoImg) {
       // Sky & Meadow background
       var sky = ctx.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, '#0b1442');
@@ -2274,59 +2315,159 @@
       ctx.lineWidth = 14;
       ctx.strokeRect(7, 7, W - 14, H - 14);
 
-      // Top branded pill
-      ctx.fillStyle = 'rgba(20, 28, 64, 0.78)';
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(140, 18, 400, 44, 22);
-      else ctx.rect(140, 18, 400, 44);
-      ctx.fill();
-      ctx.strokeStyle = '#ffe05a';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.fillStyle = '#fff9d6';
-      ctx.font = '900 21px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('✨ 倉鼠美食家 · Hamster Flow ✨', W / 2, 47);
+      // Top official Game 07 Logo image
+      if (logoImg && logoImg.naturalWidth) {
+        var maxLw = 290, maxLh = 98;
+        var lScale = Math.min(maxLw / logoImg.naturalWidth, maxLh / logoImg.naturalHeight);
+        var lw = logoImg.naturalWidth * lScale;
+        var lh = logoImg.naturalHeight * lScale;
+        ctx.save();
+        ctx.shadowColor = 'rgba(15, 23, 42, 0.55)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+        ctx.drawImage(logoImg, (W - lw) / 2, 12, lw, lh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = 'rgba(20, 28, 64, 0.82)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(140, 18, 400, 48, 24);
+        else ctx.rect(140, 18, 400, 48);
+        ctx.fill();
+        ctx.strokeStyle = '#ffe05a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#fff9d6';
+        ctx.font = '900 24px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t('logo'), W / 2, 50);
+      }
 
-      // Bottom referral footer bar
-      ctx.fillStyle = 'rgba(255, 252, 240, 0.95)';
+      // Bottom referral ad footer card (bigger bolder ad copy + Apple App Store & Google Play badges)
+      var fy = H - 134, fh = 116;
+      ctx.fillStyle = 'rgba(255, 252, 242, 0.96)';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(24, H - 84, W - 48, 62, 18);
-      else ctx.rect(24, H - 84, W - 48, 62);
+      if (ctx.roundRect) ctx.roundRect(20, fy, W - 40, fh, 20);
+      else ctx.rect(20, fy, W - 40, fh);
       ctx.fill();
       ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3;
       ctx.stroke();
 
+      // Bigger bold ad headline & reward copy
       ctx.fillStyle = '#7c2d12';
-      ctx.font = '800 17px system-ui, sans-serif';
+      ctx.font = '900 20px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('🐹 ' + (lobby.nick || '小倉鼠') + ' · 2027 新年限定美照', 44, H - 56);
-      ctx.fillStyle = '#b45309';
-      ctx.font = '700 14px system-ui, sans-serif';
-      ctx.fillText('輸入我的推薦碼過第 5 關，雙方各領 200 金幣＋隨機道具！', 44, H - 33);
+      ctx.fillText('🐹 ' + (lobby.nick || '小倉鼠') + ' 邀你一起玩！', 38, fy + 31);
 
-      // Referral code badge on bottom right
+      ctx.fillStyle = '#c2410c';
+      ctx.font = '800 16px system-ui, -apple-system, sans-serif';
+      ctx.fillText('輸入推薦碼過第 5 關 → 雙方各領 100 金幣＋道具！', 38, fy + 57);
+
+      // Prominent referral code pill on right
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(W - 196, H - 73, 158, 40, 12);
-      else ctx.rect(W - 196, H - 73, 158, 40);
+      if (ctx.roundRect) ctx.roundRect(W - 210, fy + 14, 174, 48, 14);
+      else ctx.rect(W - 210, fy + 14, 174, 48);
       ctx.fill();
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 20px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '900 24px ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(refCode, W - 117, H - 46);
+      ctx.fillText(refCode, W - 123, fy + 46);
+
+      // Helper to draw crisp App Store & Google Play store badges
+      function drawStoreBadge(x, y, bw, bh, kind) {
+        ctx.save();
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, 10);
+        else ctx.rect(x, y, bw, bh);
+        ctx.fill();
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (kind === 'apple') {
+          // Crisp Apple icon
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(x + 21, y + 21, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.arc(x + 28, y + 19, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(x + 22, y + 10.5, 2.2, 4, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#d1d5db';
+          ctx.font = '600 9px system-ui, sans-serif';
+          ctx.fillText('Download on the', x + 36, y + 15);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 14px system-ui, sans-serif';
+          ctx.fillText('App Store', x + 36, y + 30);
+        } else {
+          // Crisp colorful Google Play triangle
+          ctx.beginPath();
+          ctx.moveTo(x + 14, y + 10);
+          ctx.lineTo(x + 29, y + 19);
+          ctx.lineTo(x + 14, y + 28);
+          ctx.closePath();
+          ctx.fillStyle = '#34d399';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x + 14, y + 10);
+          ctx.lineTo(x + 24, y + 16);
+          ctx.lineTo(x + 14, y + 19);
+          ctx.closePath();
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x + 24, y + 16);
+          ctx.lineTo(x + 29, y + 19);
+          ctx.lineTo(x + 24, y + 22);
+          ctx.closePath();
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x + 14, y + 19);
+          ctx.lineTo(x + 24, y + 22);
+          ctx.lineTo(x + 14, y + 28);
+          ctx.closePath();
+          ctx.fillStyle = '#f87171';
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#d1d5db';
+          ctx.font = '600 9px system-ui, sans-serif';
+          ctx.fillText('GET IT ON', x + 36, y + 15);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 14px system-ui, sans-serif';
+          ctx.fillText('Google Play', x + 36, y + 30);
+        }
+        ctx.restore();
+      }
+      drawStoreBadge(38, fy + 70, 148, 38, 'apple');
+      drawStoreBadge(196, fy + 70, 152, 38, 'google');
+      ctx.fillStyle = '#92400e';
+      ctx.font = '800 13px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('iOS · Android 免費下載', W - 38, fy + 94);
     }
 
     var bgImg = new Image();
     var heroImg = new Image();
-    var loaded = 0;
-    function done() { loaded += 1; if (loaded >= 2) paintScene(bgImg, heroImg); }
-    bgImg.onload = done; bgImg.onerror = done;
-    heroImg.onload = done; heroImg.onerror = done;
+    var logoImg = new Image();
+    function repaint() { paintScene(bgImg, heroImg, logoImg); }
+    bgImg.onload = repaint; bgImg.onerror = repaint;
+    heroImg.onload = repaint; heroImg.onerror = repaint;
+    logoImg.onload = repaint; logoImg.onerror = repaint;
     bgImg.src = 'assets/home-meadow.webp';
     heroImg.src = 'assets/hamster-hero.png';
-    paintScene(null, null);
+    logoImg.src = logoSrc();
+    paintScene(null, null, null);
   }
 
   function openQuickSnapModal(focusReferral) {
@@ -2334,15 +2475,15 @@
     var snappedToday = ref.lastSnapDay === todayKey();
     var title = L({ 'zh-TW': '快拍美照 · 好友推薦', 'zh-CN': '快拍美照 · 好友推荐', en: 'Quick-Snap & Referral', ja: 'スナップ＆友達招待', ko: '스냅샷 & 친구 추천' });
     var shareBtnTxt = snappedToday
-      ? L({ 'zh-TW': '📤 分享 / 儲存美照（今日已領 +100）', 'zh-CN': '📤 分享 / 保存美照（今日已领 +100）', en: '📤 Share / Save Photo (Claimed Today)', ja: '📤 シェア / 保存（本日受取済）', ko: '📤 공유 / 저장 (오늘 수령 완료)' })
-      : (L({ 'zh-TW': '📤 分享 / 儲存美照領 ', 'zh-CN': '📤 分享 / 保存美照领 ', en: '📤 Share / Save Photo ', ja: '📤 シェア / 保存で ', ko: '📤 공유 / 저장하고 ' }) + goldCoinSvg(18) + ' +100');
+      ? L({ 'zh-TW': '📤 分享 / 儲存美照（今日已領 +50）', 'zh-CN': '📤 分享 / 保存美照（今日已领 +50）', en: '📤 Share / Save Photo (Claimed Today)', ja: '📤 シェア / 保存（本日受取済）', ko: '📤 공유 / 저장 (오늘 수령 완료)' })
+      : (L({ 'zh-TW': '📤 分享 / 儲存美照領 ', 'zh-CN': '📤 分享 / 保存美照领 ', en: '📤 Share / Save Photo ', ja: '📤 シェア / 保存で ', ko: '📤 공유 / 저장하고 ' }) + goldCoinSvg(18) + ' +50');
     var html = '<div class="ham-snap-wrap">' +
       '<div class="ham-snap-frame"><canvas id="ham-snap-canvas" class="ham-snap-canvas"></canvas></div>' +
       '<button type="button" class="ham-snap-share" id="ham-snap-share">' + shareBtnTxt + '</button>' +
-      '<p class="ham-snap-note">' + L({ 'zh-TW': '每日首次分享／儲存帶推薦碼美照可免費領 100 金幣（每日限領 1 次）', 'zh-CN': '每日首次分享／保存带推荐码美照可免费领 100 金币（每日限领 1 次）', en: 'Share or save your postcard once a day for +100 Coins!', ja: '毎日1回シェア・保存で100コイン獲得！', ko: '하루 1회 공유/저장 시 100코인 지급!' }) + '</p>' +
+      '<p class="ham-snap-note">' + L({ 'zh-TW': '每日限領 1 次', 'zh-CN': '每日限领 1 次', en: 'Once per day', ja: '1日1回限定', ko: '하루 1회 한정' }) + '</p>' +
       '<div class="ham-ref-box">' +
         '<div class="ham-ref-head"><b>🎁 ' + L({ 'zh-TW': '雙向好友推薦碼', 'zh-CN': '双向好友推荐码', en: 'Mutual Referral Code', ja: '友達招待コード', ko: '양방향 친구 추천 코드' }) + '</b><span class="ham-ref-mile">' + Math.min(3, ref.inviteCount) + '/3 好友派對裝</span></div>' +
-        '<p class="ham-ref-desc">' + L({ 'zh-TW': '好友輸入推薦碼並打過第 5 關 → 雙方立刻各領 ', 'zh-CN': '好友输入推荐码并打过第 5 关 → 双方立刻各领 ', en: 'Friend clears Lv.5 → BOTH get ', ja: '友達がLv.5クリアで双方に ', ko: '친구가 Lv.5 클리어 시 양쪽 모두 ' }) + goldCoinSvg(16) + ' <b>200 + 隨機道具 1 顆</b>！</p>' +
+        '<p class="ham-ref-desc">' + L({ 'zh-TW': '好友輸入推薦碼並打過第 5 關 → 雙方立刻各領 ', 'zh-CN': '好友输入推荐码并打过第 5 关 → 双方立刻各领 ', en: 'Friend clears Lv.5 → BOTH get ', ja: '友達がLv.5クリアで双方に ', ko: '친구가 Lv.5 클리어 시 양쪽 모두 ' }) + goldCoinSvg(16) + ' <b>100 + 隨機道具 1 顆</b>！</p>' +
         '<div class="ham-ref-my"><span>' + L({ 'zh-TW': '我的推薦碼', 'zh-CN': '我的推荐码', en: 'My Code', ja: '自分のコード', ko: '내 코드' }) + '</span><code id="ham-ref-code">' + ref.code + '</code><button type="button" class="ham-ref-copy" id="ham-ref-copy">' + L({ 'zh-TW': '複製', 'zh-CN': '复制', en: 'Copy', ja: 'コピー', ko: '복사' }) + '</button></div>' +
         '<div class="ham-ref-redeem">' +
           '<input type="text" id="ham-ref-input" maxlength="10" placeholder="' + L({ 'zh-TW': '輸入好友碼 (如 HAM-8K2P)', 'zh-CN': '输入好友码 (如 HAM-8K2P)', en: 'Enter friend code (HAM-XXXX)', ja: '招待コードを入力', ko: '친구 코드 입력' }) + '"' + (ref.redeemedByMe ? ' value="' + ref.redeemedByMe + '" disabled' : '') + '>' +
@@ -2362,7 +2503,7 @@
             if (blob && navigator.share && navigator.canShare) {
               var file = new File([blob], 'hamster-flow-' + ref.code + '.png', { type: 'image/png' });
               if (navigator.canShare({ files: [file] })) {
-                navigator.share({ title: '倉鼠美食家 · Hamster Flow', text: '快來玩倉鼠美食家！輸入我的推薦碼 ' + ref.code + ' 雙方各領 200 金幣＋道具！', files: [file] }).catch(function () {});
+                navigator.share({ title: '倉鼠美食家 · Hamster Flow', text: '快來玩倉鼠美食家！輸入我的推薦碼 ' + ref.code + ' 雙方各領 100 金幣＋道具！', files: [file] }).catch(function () {});
               } else {
                 var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hamster-flow-' + ref.code + '.png'; a.click();
               }
@@ -2376,10 +2517,10 @@
       if (curRef.lastSnapDay !== todayKey()) {
         curRef.lastSnapDay = todayKey();
         writeReferral(curRef);
-        if (root.Economy && Economy.grantBonus) Economy.grantBonus(100);
+        if (root.Economy && Economy.grantBonus) Economy.grantBonus(50);
         var coinEl = document.getElementById('ham-coin-n');
         if (coinEl && root.Economy) coinEl.textContent = String(Economy.getState().coins);
-        showLobbyToast('📸 分享成功！獲得 +100 金幣！');
+        showLobbyToast('📸 分享成功！獲得 +50 金幣！');
         openQuickSnapModal();
       } else {
         showLobbyToast('📸 已儲存美照！');
@@ -2409,12 +2550,12 @@
       cur.redeemedByMe = val;
       cur.inviteCount = (cur.inviteCount || 0) + 1;
       writeReferral(cur);
-      if (root.Economy && Economy.grantBonus) Economy.grantBonus(200);
+      if (root.Economy && Economy.grantBonus) Economy.grantBonus(100);
       var pool = ['slot', 'shuffle', 'ret', 'vac'];
       addBoost(pool[Math.floor(Math.random() * pool.length)], 1);
       var coinEl = document.getElementById('ham-coin-n');
       if (coinEl && root.Economy) coinEl.textContent = String(Economy.getState().coins);
-      showLobbyToast('🎉 推薦碼綁定成功！獲得 200 金幣＋隨機道具 1 顆！');
+      showLobbyToast('🎉 推薦碼綁定成功！獲得 100 金幣＋隨機道具 1 顆！');
       openQuickSnapModal();
     };
     if (focusReferral) {
@@ -2482,6 +2623,7 @@
       noteWinStreak: noteWinStreakHearts,
       noteStreakBroken: noteStreakBroken,
       openModal: openHeartModal,
+      refillFull: function () { fillHearts(); paintHeartPill(); },
       guardPlay: guardPlay,
       touch: touchActive,
       text: function (key, vars) { return t(key, vars); },

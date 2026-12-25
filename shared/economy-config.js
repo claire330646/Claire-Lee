@@ -10,7 +10,7 @@
   'use strict';
   return {
     currencyName: '星幣',
-    startCoins: 100,
+    startCoins: 50,
     storageKey: 'puzzle10:economy',
     energy: { enabled: false, max: 0, label: '體力' },
 
@@ -31,16 +31,16 @@
         { min: 2, mult: 1.2 }
       ],
       milestones: {
-        3: { coins: 30, hintTickets: 0, skipTickets: 0, label: '連勝 3：30 星幣' },
+        3: { coins: 15, hintTickets: 0, skipTickets: 0, label: '連勝 3：15 星幣' },
         5: { coins: 0, hintTickets: 1, skipTickets: 0, label: '連勝 5：提示券 ×1' },
-        10: { coins: 80, hintTickets: 1, skipTickets: 0, label: '連勝 10：80 星幣與提示券' }
+        10: { coins: 40, hintTickets: 1, skipTickets: 0, label: '連勝 10：40 星幣與提示券' }
       },
       stages: [
         { min: 2, id: 'glow', name: '微光', mult: 1.2, hints: 1, undos: 0, booster: 0, chest: 0, summary: '提示 1' },
         { min: 3, id: 'rewind', name: '回手', mult: 1.5, hints: 1, undos: 2, booster: 0, chest: 0, summary: '提示 1、撤銷 2' },
         { min: 5, id: 'token', name: '專屬', mult: 2, hints: 1, undos: 2, booster: 1, chest: 0, summary: '提示 1、撤銷 2、本款道具 1' },
         { min: 8, id: 'lantern', name: '燈滿', mult: 2, hints: 2, undos: 2, booster: 1, chest: 0, summary: '提示 2、撤銷 2、本款道具 1' },
-        { min: 12, id: 'full', name: '滿盞', mult: 2, hints: 2, undos: 2, booster: 1, chest: 20, summary: '提示 2、撤銷 2、本款道具 1，過關 +20' }
+        { min: 12, id: 'full', name: '滿盞', mult: 2, hints: 2, undos: 2, booster: 1, chest: 10, summary: '提示 2、撤銷 2、本款道具 1，過關 +10' }
       ],
       boosters: {
         platform: '指路一次',
@@ -51,11 +51,11 @@
         rings: '對準提示',
         hamster: '第6格'
       },
-      every10: { coins: 40, charm: 1 },
+      every10: { coins: 20, charm: 1 },
       blocksTarget: 100,
       charmOnDay7: 1,
       charmMax: 3,
-      charmOverflowCoins: 20,
+      charmOverflowCoins: 10,
       comfortHints: 1,
       protect: { coins: 40, adDailyCap: 2 },
       /** 舊欄位。守住改看每日廣告上限，價格不隨連勝上漲。 */
@@ -106,7 +106,7 @@
 
     /** 「看廣告領星幣」：每日上限與冷卻只約束這個入口。 */
     coinAd: {
-      reward: 30,
+      reward: 15,
       dailyCap: 10,
       cooldownSeconds: 60
     },
@@ -115,17 +115,17 @@
     adMilestones: {
       barMax: 10,
       chests: {
-        3: { coins: 50, hintTickets: 0, skipTickets: 0, label: '3 次：50 星幣' },
-        6: { coins: 50, hintTickets: 1, skipTickets: 0, label: '6 次：提示券 ×1 與 50 星幣' },
-        10: { coins: 150, hintTickets: 0, skipTickets: 1, label: '10 次：150 星幣與略過券 ×1' }
+        3: { coins: 25, hintTickets: 0, skipTickets: 0, label: '3 次：25 星幣' },
+        6: { coins: 25, hintTickets: 1, skipTickets: 0, label: '6 次：提示券 ×1 與 25 星幣' },
+        10: { coins: 75, hintTickets: 0, skipTickets: 1, label: '10 次：75 星幣與略過券 ×1' }
       }
     },
 
     /** 連續登入。第 7 天另給略過券。滿一輪送下一個未擁有的主題，都有了就改發星幣。 */
     checkin: {
-      rewards: [10, 15, 20, 25, 30, 40, 80],
+      rewards: [5, 8, 10, 12, 15, 20, 40],
       day7SkipTickets: 1,
-      cycleCoinsIfAllOwned: 200,
+      cycleCoinsIfAllOwned: 100,
       makeupOncePerWeek: true
     },
 
@@ -133,25 +133,25 @@
       freePerDay: 1,
       extraViaAd: 3,
       prizes: [
-        { id: 'c10', label: '10 星幣', coins: 10, hintTickets: 0, weight: 30 },
-        { id: 'c20', label: '20 星幣', coins: 20, hintTickets: 0, weight: 25 },
-        { id: 'c40', label: '40 星幣', coins: 40, hintTickets: 0, weight: 15 },
-        { id: 'c80', label: '80 星幣', coins: 80, hintTickets: 0, weight: 5 },
+        { id: 'c10', label: '5 星幣', coins: 5, hintTickets: 0, weight: 30 },
+        { id: 'c20', label: '10 星幣', coins: 10, hintTickets: 0, weight: 25 },
+        { id: 'c40', label: '20 星幣', coins: 20, hintTickets: 0, weight: 15 },
+        { id: 'c80', label: '40 星幣', coins: 40, hintTickets: 0, weight: 5 },
         { id: 'hint', label: '提示券 ×1', coins: 0, hintTickets: 1, weight: 15 },
-        { id: 'c5', label: '5 星幣', coins: 5, hintTickets: 0, weight: 10 }
+        { id: 'c5', label: '3 星幣', coins: 3, hintTickets: 0, weight: 10 }
       ]
     },
 
     tasks: [
-      { id: 'clear3', desc: '通過 3 關', goal: 3, type: 'clears', reward: 30 },
-      { id: 'watch5', desc: '觀看 5 次廣告', goal: 5, type: 'ads', reward: 50 },
-      { id: 'watch1', desc: '看完 1 次廣告', goal: 1, type: 'ads', reward: 20 }
+      { id: 'clear3', desc: '通過 3 關', goal: 3, type: 'clears', reward: 15 },
+      { id: 'watch5', desc: '觀看 5 次廣告', goal: 5, type: 'ads', reward: 25 },
+      { id: 'watch1', desc: '看完 1 次廣告', goal: 1, type: 'ads', reward: 10 }
     ],
 
     achievements: [
-      { id: 'clear-platform', desc: '月台疏通全部過關', reward: 100, kind: 'game-all', gameId: 'platform' },
-      { id: 'clears-10', desc: '累積過關 10 次', reward: 50, kind: 'total', goal: 10 },
-      { id: 'clears-25', desc: '累積過關 25 次', reward: 80, kind: 'total', goal: 25 },
+      { id: 'clear-platform', desc: '月台疏通全部過關', reward: 50, kind: 'game-all', gameId: 'platform' },
+      { id: 'clears-10', desc: '累積過關 10 次', reward: 25, kind: 'total', goal: 10 },
+      { id: 'clears-25', desc: '累積過關 25 次', reward: 40, kind: 'total', goal: 25 },
       { id: 'streak-5', desc: '連勝達到 5，獲得連勝護符', reward: 0, charm: 1, kind: 'streak', goal: 5 }
     ],
 
@@ -159,7 +159,7 @@
     chapterChest: {
       chapterSize: 10,
       fullStars: 30,
-      coins: 40
+      coins: 20
     },
 
     /** 過關後「下一關」自動倒數的秒數。按取消或按其他按鈕會停。 */

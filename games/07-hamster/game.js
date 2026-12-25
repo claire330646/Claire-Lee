@@ -290,7 +290,7 @@
     var meta = api.load();
     var unlimited = api.hasUnlimited(meta);
     var left = api.adRemaining();
-    var status = unlimited ? api.pillText(meta) : (meta.hearts + '/5');
+    var status = unlimited ? api.pillText(meta) : (meta.hearts + '/7');
     var actions = [
       { label: heartText('heartRefill') + ' · 100 ' + heartText('coins'), primary: true, onClick: function () {
         if (!Economy.canSpend(100)) { toast(heartText('heartNoCoins', { n: 100 })); return; }
@@ -356,7 +356,7 @@
     giftCommitted = true;
     var res = window.HamsterSeasonal.commitGift(pendingGift.item.id);
     if (res && !res.isNew && window.Economy && Economy.grantBonus) {
-      Economy.grantBonus(10);
+      Economy.grantBonus(5);
     }
     pendingGift = null;
   }
@@ -764,7 +764,7 @@
         pipe.style.height = Math.max(14, b.top - a.bottom + 8) + 'px';
         cols.appendChild(pipe);
       }
-      var maxRow = Math.min(col.length, 3);
+      var maxRow = Math.min(col.length, 4);
       for (var rA = 0; rA < maxRow; rA++) {
         var bA = col[rA];
         if (!bA || !wrap.children[rA]) continue;
@@ -773,46 +773,19 @@
           if (mate !== index + 1 || !state.columns[index + 1]) return;
           var rightCol = state.columns[index + 1];
           var rightWrap = cols.children[index + 1];
-          if (!rightWrap) return;
-          var rB = -1;
-          if (rightCol[rA]) {
-            var backSame = Logic.linkMates ? Logic.linkMates(rightCol[rA]) : (typeof rightCol[rA].link === 'number' ? [rightCol[rA].link] : []);
-            if (backSame.indexOf(index) >= 0) rB = rA;
-          }
-          if (rB < 0) {
-            for (var k = 0; k < Math.min(rightCol.length, 3); k++) {
-              var bm = rightCol[k];
-              var back = Logic.linkMates ? Logic.linkMates(bm) : (typeof bm.link === 'number' ? [bm.link] : []);
-              if (back.indexOf(index) >= 0) { rB = k; break; }
-            }
-          }
-          if (rB < 0 || !rightWrap.children[rB]) return;
+          if (!rightWrap || !rightCol[rA] || !rightWrap.children[rA]) return;
+          var backSame = Logic.linkMates ? Logic.linkMates(rightCol[rA]) : (typeof rightCol[rA].link === 'number' ? [rightCol[rA].link] : []);
+          if (backSame.indexOf(index) < 0) return;
           var left = wrap.children[rA].getBoundingClientRect();
-          var right = rightWrap.children[rB].getBoundingClientRect();
-          if (rA === rB && rA === 0) {
-            var bar = document.createElement('i');
-            bar.className = 'ham-link is-h';
-            bar.innerHTML = pipeSvg('h');
-            bar.style.left = (left.right - host.left - 6) + 'px';
-            bar.style.top = (left.top + left.height / 2 - host.top - 8) + 'px';
-            bar.style.width = Math.max(18, right.left - left.right + 12) + 'px';
-            cols.appendChild(bar);
-          } else if (rA !== rB) {
-            var x1 = left.left + left.width / 2 - host.left;
-            var y1 = left.top + left.height / 2 - host.top;
-            var x2 = right.left + right.width / 2 - host.left;
-            var y2 = right.top + right.height / 2 - host.top;
-            var len = Math.hypot(x2 - x1, y2 - y1);
-            var ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-            var diag = document.createElement('i');
-            diag.className = 'ham-link is-diag';
-            diag.innerHTML = pipeSvg('h');
-            diag.style.left = x1 + 'px';
-            diag.style.top = (y1 - 7) + 'px';
-            diag.style.width = len + 'px';
-            diag.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
-            cols.appendChild(diag);
-          }
+          var right = rightWrap.children[rA].getBoundingClientRect();
+          if (left.width <= 0 || right.width <= 0) return;
+          var bar = document.createElement('i');
+          bar.className = 'ham-link is-h';
+          bar.innerHTML = pipeSvg('h');
+          bar.style.left = (left.right - host.left - 6) + 'px';
+          bar.style.top = (left.top + left.height / 2 - host.top - 8) + 'px';
+          bar.style.width = Math.max(18, right.left - left.right + 12) + 'px';
+          cols.appendChild(bar);
         });
       }
     });
@@ -846,8 +819,81 @@
     Progress.save('hamster', save);
     writeMeta();
     closeModal();
-    // v14: removed per-level streak free-slot leak (streak rewards now come from the 7-win 3-card gacha)
+    // v15: 3 / 5 / 7 Win-Streak Opening Boosters (strictly preserves tile-count === box-capacity invariant!)
+    var streakToastMsg = '';
+    try {
+      var openStreak = (window.Economy && Economy.getState().winStreak) || 0;
+      if (openStreak >= 3 && level().id >= 2 && state && state.columns) {
+        var didReveal = false;
+        var clearedCount = 0;
+        if (openStreak >= 3) {
+          // Reveal 1 shallowest hidden '?' box
+          outerRev: for (var rr = 0; rr < 8; rr++) {
+            for (var cc = 0; cc < state.columns.length; cc++) {
+              var bx = state.columns[cc][rr];
+              if (bx && bx.hidden) { bx.hidden = false; didReveal = true; break outerRev; }
+            }
+          }
+        }
+        if (openStreak >= 5 && Logic.exposed) {
+          // Auto-clear up to 12 reachable outer-edge tiles while decrementing matching box (n > 1) proportionally
+          for (var step = 0; step < 12; step++) {
+            var expCells = Logic.exposed(state.grid, state.crates);
+            if (!expCells || !expCells.length) break;
+            var picked = null;
+            var pickedBox = null;
+            for (var ei = 0; ei < expCells.length && !picked; ei++) {
+              var er = expCells[ei][0], ec = expCells[ei][1];
+              var eColor = state.grid[er][ec];
+              if (!eColor) continue;
+              // Find shallowest box of matching color with n > 1 so no box disappears or breaks links
+              for (var br = 0; br < 12 && !pickedBox; br++) {
+                for (var bc = 0; bc < state.columns.length; bc++) {
+                  var candBox = state.columns[bc][br];
+                  if (candBox && candBox.c === eColor && candBox.n > 1) {
+                    picked = [er, ec, eColor];
+                    pickedBox = candBox;
+                    break;
+                  }
+                }
+              }
+            }
+            if (!picked || !pickedBox) break;
+            state.grid[picked[0]][picked[1]] = 0;
+            pickedBox.n -= 1;
+            if (Logic.tickCounts) Logic.tickCounts(state, picked[0], picked[1], picked[2]);
+            clearedCount += 1;
+          }
+        }
+        if (openStreak >= 7 && (didReveal || clearedCount > 0)) {
+          streakToastMsg = L({
+            'zh-TW': '🔥 ' + openStreak + ' 連勝滿級加成：揭曉盲盒＋開局掃光 ' + clearedCount + ' 格！',
+            'zh-CN': '🔥 ' + openStreak + ' 连胜满级加成：揭晓盲盒＋开局扫光 ' + clearedCount + ' 格！',
+            en: '🔥 ' + openStreak + '-Streak Bonus: Revealed 1 ? box + cleared ' + clearedCount + ' tiles!',
+            ja: '🔥 ' + openStreak + '連勝ボーナス：？箱を1つ開放＋' + clearedCount + 'マス消去！',
+            ko: '🔥 ' + openStreak + '연승 보너스: ? 상자 공개 + ' + clearedCount + '칸 제거!'
+          });
+        } else if (openStreak >= 5 && clearedCount > 0) {
+          streakToastMsg = L({
+            'zh-TW': '🔥 ' + openStreak + ' 連勝加成：開局自動清掉外緣 ' + clearedCount + ' 格！',
+            'zh-CN': '🔥 ' + openStreak + ' 连胜加成：开局自动清掉外缘 ' + clearedCount + ' 格！',
+            en: '🔥 ' + openStreak + '-Streak Bonus: Auto-cleared ' + clearedCount + ' outer tiles!',
+            ja: '🔥 ' + openStreak + '連勝ボーナス：外周' + clearedCount + 'マスを自動消去！',
+            ko: '🔥 ' + openStreak + '연승 보너스: 외곽 ' + clearedCount + '칸 자동 제거!'
+          });
+        } else if (didReveal) {
+          streakToastMsg = L({
+            'zh-TW': '🔥 ' + openStreak + ' 連勝加成：已揭曉 1 個盲盒！',
+            'zh-CN': '🔥 ' + openStreak + ' 连胜加成：已揭晓 1 个盲盒！',
+            en: '🔥 ' + openStreak + '-Streak Bonus: Revealed 1 hidden ? box!',
+            ja: '🔥 ' + openStreak + '連勝ボーナス：？箱を1つ開放しました！',
+            ko: '🔥 ' + openStreak + '연승 보너스: 숨겨진 ? 상자 1개 공개!'
+          });
+        }
+      }
+    } catch (eStreakBoost) {}
     render();
+    if (streakToastMsg) setTimeout(function () { toast(streakToastMsg); }, 280);
     showPace(level());
     maybeUnlockTeach();
     maybeMechTeach();
@@ -895,18 +941,31 @@
     if (!board || !state) return;
     board.querySelectorAll('.ham-crate-box').forEach(function (n) { n.remove(); });
     if (!state.crates || !state.crates.length) return;
+    var lv = level();
     var rows = state.grid.length;
     var cols = state.grid[0].length;
     state.crates.forEach(function (crate, idx) {
-      if (!crate || crate.n <= 0 || !crate.global) return;
+      if (!crate || crate.n <= 0 || (!crate.global && !crate.bindColor && crate.kind !== 'package')) return;
       var box = document.createElement('div');
-      box.className = 'ham-crate-box crate-c' + (crate.color || ((idx % 4) + 1));
+      var isPkg = crate.kind === 'package' || !!crate.bindColor;
+      box.className = 'ham-crate-box' + (isPkg ? ' is-package' : (' crate-c' + (crate.color || ((idx % 4) + 1))));
       box.setAttribute('data-crate-idx', String(idx));
       box.style.left = (crate.c / cols * 100) + '%';
       box.style.top = (crate.r / rows * 100) + '%';
       box.style.width = (crate.w / cols * 100) + '%';
       box.style.height = (crate.h / rows * 100) + '%';
-      box.innerHTML = '<span class="ham-crate-plank"></span><b class="ham-crate-big">' + crate.n + '</b>';
+      if (isPkg) {
+        var bHex = (crate.bindColor && lv && lv.palette && lv.palette[crate.bindColor]) ? softenHex(lv.palette[crate.bindColor]) : '#ffd23a';
+        box.style.setProperty('--pkg-bind', bHex);
+        box.innerHTML =
+          '<span class="ham-pkg-ribbon-v" aria-hidden="true"></span>' +
+          '<span class="ham-pkg-ribbon-h" aria-hidden="true"></span>' +
+          '<span class="ham-pkg-bow" aria-hidden="true"></span>' +
+          '<span class="ham-pkg-dot" style="background:' + bHex + '" aria-hidden="true"></span>' +
+          '<b class="ham-crate-big">' + crate.n + '</b>';
+      } else {
+        box.innerHTML = '<span class="ham-crate-plank"></span><b class="ham-crate-big">' + crate.n + '</b>';
+      }
       board.appendChild(box);
     });
   }
@@ -953,7 +1012,7 @@
           el.classList.add('is-crated');
           if (crate.kind === 'choco') el.classList.add('is-choco');
           if (crate.color) el.classList.add('crate-c' + crate.color);
-          if (!crate.global && r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
+          if (!crate.global && !crate.bindColor && crate.kind !== 'package' && r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
         }
         board.appendChild(el);
       });
@@ -980,6 +1039,7 @@
       slots.appendChild(el);
     });
     var cols = document.getElementById('ham-cols');
+    cols.className = 'ham-cols' + (state.columns.length >= 5 ? ' has-5cols' : '');
     cols.innerHTML = '';
     state.columns.forEach(function (col, index) {
       var wrap = document.createElement('div');
@@ -991,7 +1051,7 @@
         wrap.setAttribute('aria-hidden', 'true');
       } else {
         wrap.removeAttribute('aria-hidden');
-        var show = Math.min(col.length, 3);
+        var show = Math.min(col.length, 4);
         for (var n = 0; n < show; n++) {
           var box = col[n];
           var mystery = !!box.hidden;
@@ -1601,9 +1661,16 @@
     if (speed === 2) return Math.round(beat / (2 * 1.15));
     return Math.round(beat / 1.15);
   }
-  function spawnGap() {
-    // 同一格暫存箱每隔約 0.24 秒派出一隻同色倉鼠，排成單列連續搬運（2x 時減半）。
-    return Math.round(240 / speedScale());
+  function spawnGap(slot) {
+    var n = (slot && slot.n) || 0;
+    var base = n > 20 ? 50 : (n > 12 ? 85 : 145);
+    return Math.max(24, Math.round(base / speedScale()));
+  }
+  function streamCapFor(slot) {
+    var n = (slot && slot.n) || 0;
+    if (n > 20) return 14;
+    if (n > 12) return 10;
+    return 6;
   }
   var localBoxSeq = 100000;
   function ensureSlotBoxIds() {
@@ -1842,9 +1909,10 @@
   }
   function tripMs(pts) {
     var dist = pathLength(pts);
-    // 走路速度約 215 px/s（1x），2x 加倍。
-    var baseMs = Math.max(360, Math.round((dist / 215) * 1000));
-    return Math.max(160, Math.round(baseMs / speedScale()));
+    // 大盤面加速奔跑，讓 20-50+ 大箱連續流暢清空。
+    var spd = (state && state.grid && state.grid.length >= 20) ? 310 : 230;
+    var baseMs = Math.max(260, Math.round((dist / spd) * 1000));
+    return Math.max(120, Math.round(baseMs / speedScale()));
   }
   function pointOn(pts, t) {
     if (!pts.length) return { x: 0, y: 0 };
@@ -1997,12 +2065,26 @@
     flight.bitten = true;
     var r = flight.r;
     var c = flight.c;
+    var prevPkgOpen = state.crates ? state.crates.map(function (k) { return k.n > 0; }) : null;
     if (state.grid[r][c]) {
       var clearedCol = state.grid[r][c];
       state.grid[r][c] = 0;
       collectGiftTile(r, c);
       Logic.noteClear(state, r, c);
       Logic.tickCounts(state, r, c, clearedCol);
+    }
+    if (prevPkgOpen && state.crates) {
+      state.crates.forEach(function (k, ki) {
+        if (prevPkgOpen[ki] && k.n <= 0) {
+          popSound();
+          var boardEl = document.getElementById('ham-board');
+          var pkgEl = boardEl && boardEl.querySelector('.ham-crate-box[data-crate-idx="' + ki + '"]');
+          if (pkgEl) {
+            pkgEl.classList.add('is-bursting');
+            setTimeout(function (n) { return function () { if (n.parentNode) n.parentNode.removeChild(n); }; }(pkgEl), 360);
+          }
+        }
+      });
     }
     biteSound();
     if (reserved && reserved[r]) reserved[r][c] = 0;
@@ -2058,7 +2140,7 @@
   function canSpawn(index) {
     var slot = state.slots[index];
     if (!slot || slot.n <= 0) return null;
-    if (flightsByBoxId(slot.boxId) >= MAX_STREAM) return null;
+    if (flightsByBoxId(slot.boxId) >= streamCapFor(slot)) return null;
     return Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
   }
   function carryIdle() {
@@ -2076,12 +2158,12 @@
     maybeRush();
     paintSpeed();
     ensureReserved();
-    var gap = spawnGap();
     var spawnOrder = state.slots.map(function (sl, idx) { return { sl: sl, idx: idx }; })
       .filter(function (x) { return x.sl && x.sl.n > 0; })
       .sort(function (a, b) { return a.sl.n - b.sl.n || (a.sl.boxId || 0) - (b.sl.boxId || 0); });
     for (var oi = 0; oi < spawnOrder.length; oi++) {
       var i = spawnOrder[oi].idx;
+      var gap = spawnGap(spawnOrder[oi].sl);
       if (now < (slotSpawnAt[i] || 0) + gap) continue;
       var cell = canSpawn(i);
       if (cell) spawnHamster(i, cell, now);
@@ -2445,7 +2527,7 @@
       if (gained > 0) Economy.spend(gained);
     } catch (eGrant) {}
     var paceTier = level().pace || 'normal';
-    var totalCoins = paceTier === 'super' ? 60 : paceTier === 'hard' ? 40 : 25;
+    var totalCoins = paceTier === 'super' ? 20 : paceTier === 'hard' ? 10 : 5;
     try { if (Economy.grantBonus) Economy.grantBonus(totalCoins); } catch (eBonus) {}
     var heartMins = 0;
     try {
@@ -2500,7 +2582,14 @@
     var adBtnLabel = isOff
       ? '<span class="ham-win-ad-label">📡 ' + window.HamsterOffline.lockText() + '</span>'
       : '<span class="ham-win-ad-label">' + L({ 'zh-TW': '🎬 看廣告金幣 2×', 'zh-CN': '🎬 看广告金币 2×', en: '🎬 Watch Ad 2×', ja: '🎬 広告で 2×', ko: '🎬 광고 보고 2×' }) + '</span><small>' + coinIconSvg() + '<span>+' + (totalCoins * 2) + ' ' + coinWord + '</span></small>';
-    modal('Level ' + id + ' · ' + clearWord, pills + giftHtml, [
+    if (save.lossStreak && save.lossStreak[id]) {
+      save.lossStreak[id] = 0;
+      Progress.save('hamster', save);
+    }
+    var crownHtml = (!usedBoost && (paceTier === 'hard' || paceTier === 'super'))
+      ? '<div class="ham-pure-crown">👑 ' + L({ 'zh-TW': '純實力通關', 'zh-CN': '纯实力通关', en: 'Pure Skill Clear', ja: 'ノーアイテム制覇', ko: '노아이템 클리어' }) + '</div>'
+      : '';
+    modal('Level ' + id + ' · ' + clearWord, crownHtml + pills + giftHtml, [
       { label: t('nextLevel'), primary: true, onClick: function () {
         goNextLevel();
       } },
@@ -2575,9 +2664,176 @@
       writeMeta();
       setTimeout(function () { openStreakGacha(streakNow); }, 650);
     }
+    var giftRevealed = false;
+    function playGiftDrumroll() {
+      if (!soundOn()) return;
+      try {
+        var c = audioCtxReady();
+        if (!c) return;
+        var now = c.currentTime;
+        // Rising drumroll ticks
+        for (var k = 0; k < 10; k++) {
+          var t0 = now + k * 0.068;
+          var o = c.createOscillator();
+          var g = c.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(220 + k * 42, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.11, t0 + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+          o.connect(g); g.connect(c.destination);
+          o.start(t0); o.stop(t0 + 0.06);
+        }
+        // Bright celebratory chime at 0.72s
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, idx) {
+          var t1 = now + 0.72 + idx * 0.045;
+          var o2 = c.createOscillator();
+          var g2 = c.createGain();
+          o2.type = 'sine';
+          o2.frequency.setValueAtTime(freq, t1);
+          g2.gain.setValueAtTime(0.0001, t1);
+          g2.gain.exponentialRampToValueAtTime(0.14, t1 + 0.015);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.36);
+          o2.connect(g2); g2.connect(c.destination);
+          o2.start(t1); o2.stop(t1 + 0.38);
+        });
+      } catch (e) {}
+    }
+    function mysteryGiftBox3dSvg() {
+      return '<svg class="ham-dg-box-svg" viewBox="0 0 180 180" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="dgRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff5b70"/><stop offset="55%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9f1239"/></linearGradient>' +
+          '<linearGradient id="dgLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7888"/><stop offset="100%" stop-color="#be123c"/></linearGradient>' +
+          '<linearGradient id="dgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff8b0"/><stop offset="45%" stop-color="#ffd23a"/><stop offset="100%" stop-color="#d97706"/></linearGradient>' +
+        '</defs>' +
+        '<ellipse cx="90" cy="156" rx="58" ry="12" fill="rgba(60,12,24,0.34)"/>' +
+        '<rect x="30" y="72" width="120" height="82" rx="16" fill="url(#dgRed)" stroke="#fff3c4" stroke-width="3.5"/>' +
+        '<rect x="77" y="72" width="26" height="82" fill="url(#dgGold)"/>' +
+        '<rect x="30" y="104" width="120" height="20" fill="url(#dgGold)"/>' +
+        '<rect x="22" y="50" width="136" height="30" rx="11" fill="url(#dgLid)" stroke="#fff3c4" stroke-width="3.5"/>' +
+        '<rect x="77" y="50" width="26" height="30" fill="url(#dgGold)"/>' +
+        '<path d="M90 52 C68 20, 34 32, 54 52 C68 58, 84 55, 90 52 Z" fill="url(#dgGold)" stroke="#92400e" stroke-width="2.5"/>' +
+        '<path d="M90 52 C112 20, 146 32, 126 52 C112 58, 96 55, 90 52 Z" fill="url(#dgGold)" stroke="#92400e" stroke-width="2.5"/>' +
+        '<circle cx="90" cy="52" r="11" fill="#fff3b0" stroke="#b45309" stroke-width="3"/>' +
+        '<text x="90" y="128" text-anchor="middle" font-size="38" font-weight="900" fill="#ffffff" stroke="#881337" stroke-width="5" paint-order="stroke">?</text>' +
+      '</svg>';
+    }
+    function openDecoGachaModal() {
+      if (!pendingGift || !window.HamsterSeasonal) return;
+      var old = document.getElementById('ham-deco-gacha');
+      if (old) old.remove();
+      var wrap = document.createElement('div');
+      wrap.id = 'ham-deco-gacha';
+      wrap.className = 'ham-dg-overlay';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      var titleTxt = L({ 'zh-TW': '🧧 新年神秘裝飾禮物盒', 'zh-CN': '🧧 新年神秘装饰礼物盒', en: '🧧 Mystery New Year Gift Box', ja: '🧧 新年ミステリーギフト', ko: '🧧 새해 미스터리 선물함' });
+      var ctaTxt = L({ 'zh-TW': '🎁 點擊拆開新年禮物！', 'zh-CN': '🎁 点击拆开新年礼物！', en: '🎁 Tap to Open New Year Gift!', ja: '🎁 タップして開封！', ko: '🎁 탭하여 선물 열기!' });
+      var subTxt = L({ 'zh-TW': '點禮物盒或下方按鈕，揭曉你的限定新年裝飾！', 'zh-CN': '点礼物盒或下方按钮，揭晓你的限定新年装饰！', en: 'Tap the glowing box to reveal your New Year decoration!', ja: '光るギフトをタップして限定デコを開封！', ko: '빛나는 선물함을 눌러 새해 장식을 열어보세요!' });
+
+      function paintUnopened() {
+        wrap.innerHTML =
+          '<div class="ham-dg-back"></div>' +
+          '<div class="ham-dg-card is-mystery">' +
+            '<div class="ham-dg-sunbeams" aria-hidden="true"></div>' +
+            '<div class="ham-dg-sparkles" aria-hidden="true"><i>✦</i><i>★</i><i>✦</i><i>★</i></div>' +
+            '<div class="ham-dg-ribbon"><h3>' + titleTxt + '</h3></div>' +
+            '<button type="button" class="ham-dg-box-btn" id="ham-dg-box-btn" aria-label="' + ctaTxt + '">' +
+              mysteryGiftBox3dSvg() +
+            '</button>' +
+            '<p class="ham-dg-sub">' + subTxt + '</p>' +
+            '<button type="button" class="ham-dg-cta" id="ham-dg-open-btn">' + ctaTxt + '</button>' +
+          '</div>';
+        var opened = false;
+        function triggerOpen() {
+          if (opened) return;
+          opened = true;
+          var card = wrap.querySelector('.ham-dg-card');
+          var boxBtn = wrap.querySelector('#ham-dg-box-btn');
+          var openBtn = wrap.querySelector('#ham-dg-open-btn');
+          if (openBtn) openBtn.disabled = true;
+          if (card) card.classList.add('is-opening');
+          if (boxBtn) boxBtn.classList.add('is-opening');
+          playGiftDrumroll();
+          buzz();
+          setTimeout(function () {
+            if (card) card.classList.add('is-burst');
+            giftRevealed = true;
+            paintRevealed();
+            paintWinGiftCard();
+          }, 750);
+        }
+        var b1 = wrap.querySelector('#ham-dg-box-btn');
+        var b2 = wrap.querySelector('#ham-dg-open-btn');
+        if (b1) b1.onclick = triggerOpen;
+        if (b2) b2.onclick = triggerOpen;
+      }
+
+      function paintRevealed() {
+        var it = pendingGift.item;
+        var isNew = pendingGift.isNew;
+        var itemName = window.HamsterSeasonal.label(it.name);
+        var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
+        var dupBadge = L({ 'zh-TW': '重複收藏 · +5 金幣', 'zh-CN': '重复收藏 · +5 金币', en: 'Duplicate · +5 Coins', ja: '重複 · +5コイン', ko: '중복 · +5 코인' });
+        var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
+        var rerollTxt = L({ 'zh-TW': '🎬 看廣告再抽一次 +5 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '🎬 看广告再抽一次 +5 金币 (剩 ' + giftRerollsLeft + '/3)', en: '🎬 Ad Re-roll +5 Coins (' + giftRerollsLeft + '/3)', ja: '🎬 広告で引き直し +5 (残' + giftRerollsLeft + '/3)', ko: '🎬 광고 다시뽑기 +5 (' + giftRerollsLeft + '/3)' });
+        var okTxt = L({ 'zh-TW': '✨ 收下新年禮物', 'zh-CN': '✨ 收下新年礼物', en: '✨ Collect Gift', ja: '✨ 受け取る', ko: '✨ 선물 받기' });
+        wrap.innerHTML =
+          '<div class="ham-dg-back"></div>' +
+          '<div class="ham-dg-card is-revealed">' +
+            '<div class="ham-dg-sunbeams" aria-hidden="true"></div>' +
+            '<div class="ham-dg-flash" aria-hidden="true"></div>' +
+            '<div class="ham-dg-ribbon"><h3>' + (isNew ? '🎉 ' + newBadge : '🎁 ' + dupBadge) + '</h3></div>' +
+            '<div class="ham-dg-prize-pop">' +
+              '<div class="ham-dg-prize-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
+              '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
+              '<b class="ham-dg-prize-name">' + itemName + '</b>' +
+              (!isNew ? '<small class="ham-wg-ask">' + dupAsk + '</small>' : '') +
+            '</div>' +
+            '<div class="ham-dg-actions">' +
+              (!isNew && giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-dg-reroll">' + rerollTxt + '</button>' : '') +
+              '<button type="button" class="ham-dg-ok" id="ham-dg-ok">' + okTxt + '</button>' +
+            '</div>' +
+          '</div>';
+        var rBtn = wrap.querySelector('#ham-dg-reroll');
+        if (rBtn) rBtn.onclick = function () {
+          if (giftRerollsLeft <= 0 || !pendingGift) return;
+          playRewarded({
+            placement: 'gift_reroll',
+            onReward: function () {
+              if (window.Economy && Economy.grantBonus) Economy.grantBonus(5);
+              giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
+              pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
+              giftRevealed = false;
+              paintUnopened();
+              toast(L({ 'zh-TW': '✨ 獲得 +10 金幣！快再次拆開神秘禮物！', 'zh-CN': '✨ 获得 +10 金币！快再次拆开神秘礼物！', en: '✨ +10 Coins! Tap to open your re-rolled gift!', ja: '✨ +10コイン！もう一度開封しよう！', ko: '✨ +10 코인! 다시 선물함을 열어보세요!' }));
+            },
+            onDismiss: function () { toast(t('doubleMiss')); },
+            onUnavailable: function () { toast(t('noAd')); }
+          });
+        };
+        var okBtn = wrap.querySelector('#ham-dg-ok');
+        if (okBtn) okBtn.onclick = function () {
+          wrap.remove();
+          paintWinGiftCard();
+        };
+      }
+
+      paintUnopened();
+      document.body.appendChild(wrap);
+    }
+    window.__hamsterOpenDecoGacha = openDecoGachaModal;
+
     function paintWinGiftCard() {
       var box = document.getElementById('ham-win-gift');
       if (!box || !pendingGift || !window.HamsterSeasonal) return;
+      if (!giftRevealed) {
+        var openCta = L({ 'zh-TW': '🎁 點擊拆開新年禮物！', 'zh-CN': '🎁 点击拆开新年礼物！', en: '🎁 Tap to Open New Year Gift!', ja: '🎁 新年ギフトを開封！', ko: '🎁 새해 선물 열기!' });
+        box.innerHTML = '<button type="button" class="ham-wg-open-btn" id="ham-wg-open-btn">' + openCta + '</button>';
+        var ob = document.getElementById('ham-wg-open-btn');
+        if (ob) ob.onclick = openDecoGachaModal;
+        return;
+      }
       var it = pendingGift.item;
       var isNew = pendingGift.isNew;
       var itemName = window.HamsterSeasonal.label(it.name);
@@ -2594,7 +2850,7 @@
             (!isNew ? '<small class="ham-wg-ask">' + dupAsk + '</small>' : '') +
           '</div>' +
         '</div>' +
-        (giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
+        (!isNew && giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
       var btn = document.getElementById('ham-wg-reroll');
       if (btn) btn.onclick = function () {
         if (giftRerollsLeft <= 0 || !pendingGift) return;
@@ -2604,8 +2860,8 @@
             if (window.Economy && Economy.grantBonus) Economy.grantBonus(10);
             giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
             pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
-            paintWinGiftCard();
-            toast(L({ 'zh-TW': '✨ 重抽完成！並獲得 +10 金幣', 'zh-CN': '✨ 重抽完成！并获得 +10 金币', en: '✨ Re-rolled! +10 Coins', ja: '✨ 引き直し完了！+10コイン', ko: '✨ 다시 뽑기 완료! +10 코인' }));
+            giftRevealed = false;
+            openDecoGachaModal();
           },
           onDismiss: function () { toast(t('doubleMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
@@ -2613,6 +2869,9 @@
       };
     }
     paintWinGiftCard();
+    if (pendingGift && window.HamsterSeasonal) {
+      setTimeout(function () { if (pendingGift && !giftRevealed) openDecoGachaModal(); }, 420);
+    }
   }
   function starSvg(i) {
     var g = 'sg' + i;
@@ -2927,19 +3186,19 @@
   }
   function rollStreakGachaPrize() {
     var r = Math.random() * 100;
-    if (r < 30) return { id: 'coins50', weight: 30, epic: false, icon: coinIconSvg(), label: '50 金幣', desc: '立即存入錢包！' };
-    if (r < 58) return { id: 'hearts10', weight: 28, epic: false, icon: '💖', label: '10 分鐘無限愛心', desc: '立即延長無限愛心！' };
-    if (r < 74) return { id: 'ret', weight: 16, epic: false, icon: '<img src="assets/boosters/pickup.png" alt="">', label: '撤回道具 ×1', desc: '價值 150 金幣' };
-    if (r < 86) return { id: 'shuffle', weight: 12, epic: false, icon: '<img src="assets/boosters/shuffle.png" alt="">', label: '洗牌道具 ×1', desc: '價值 180 金幣' };
-    if (r < 95) return { id: 'slot', weight: 9, epic: false, icon: '<img src="assets/boosters/slot.png" alt="">', label: '+1 暫存槽 ×1', desc: '價值 220 金幣' };
-    return { id: 'vac', weight: 5, epic: true, icon: '<img src="assets/boosters/vacuum.png" alt="">', label: '大口吸 ×1', desc: '超稀有 5% 大獎！價值 260 金幣' };
+    if (r < 38) return { id: 'hearts30', weight: 38, epic: true, icon: '💖', label: '30 分鐘無限愛心', desc: '最高機率大獎！暢玩 30 分鐘！' };
+    if (r < 66) return { id: 'coins25', weight: 28, epic: false, icon: coinIconSvg(), label: '25 金幣', desc: '立即存入錢包！' };
+    if (r < 80) return { id: 'ret', weight: 14, epic: false, icon: '<img src="assets/boosters/pickup.png" alt="">', label: '撤回道具 ×1', desc: '價值 150 金幣' };
+    if (r < 90) return { id: 'shuffle', weight: 10, epic: false, icon: '<img src="assets/boosters/shuffle.png" alt="">', label: '洗牌道具 ×1', desc: '價值 180 金幣' };
+    if (r < 96) return { id: 'slot', weight: 6, epic: false, icon: '<img src="assets/boosters/slot.png" alt="">', label: '+1 暫存槽 ×1', desc: '價值 220 金幣' };
+    return { id: 'vac', weight: 4, epic: true, icon: '<img src="assets/boosters/vacuum.png" alt="">', label: '大口吸 ×1', desc: '超稀有 4% 大獎！價值 260 金幣' };
   }
   function applyGachaPrize(prize) {
     if (!prize) return;
-    if (prize.id === 'coins50') {
-      try { if (window.Economy && Economy.grantBonus) Economy.grantBonus(50); } catch (e) {}
-    } else if (prize.id === 'hearts10') {
-      try { if (heartsApi() && heartsApi().grantUnlimited) heartsApi().grantUnlimited(10); } catch (e) {}
+    if (prize.id === 'coins25' || prize.id === 'coins50') {
+      try { if (window.Economy && Economy.grantBonus) Economy.grantBonus(25); } catch (e) {}
+    } else if (prize.id === 'hearts30' || prize.id === 'hearts10') {
+      try { if (heartsApi() && heartsApi().grantUnlimited) heartsApi().grantUnlimited(30); } catch (e) {}
     } else if (prize.id === 'ret' || prize.id === 'shuffle' || prize.id === 'slot' || prize.id === 'vac') {
       grantBoost(prize.id, 1);
     }
@@ -3087,8 +3346,81 @@
       guardHeartStart(function () { load(levelIndex); });
     } });
     actions.push({ label: t('home'), onClick: goHome });
-    var loseHtml = '<div class="ham-lose">' + (curStreak >= 2 ? '<div class="ham-lose-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + curStreak + ' 🔥</div>' : '') + '<p>' + t('loseBody') + '</p></div>';
+    var lvObj = level();
+    var lvId = lvObj ? lvObj.id : 1;
+    var lvPace = (lvObj && lvObj.pace) || 'normal';
+    save.lossStreak = save.lossStreak || {};
+    save.lossStreak[lvId] = (save.lossStreak[lvId] || 0) + 1;
+    var showFailOffer = save.lossStreak[lvId] >= 2 && (lvPace === 'hard' || lvPace === 'super');
+    var offerUntil = 0;
+    if (showFailOffer) {
+      var nowMs = Date.now();
+      if (!save.failOfferUntil || save.failOfferUntil < nowMs + 10000) {
+        save.failOfferUntil = nowMs + 15 * 60 * 1000;
+      }
+      offerUntil = save.failOfferUntil;
+    }
+    Progress.save('hamster', save);
+    var streakBannerHtml = curStreak >= 3
+      ? '<div class="ham-lose-streak-urgent">🔥 ' + L({
+          'zh-TW': '別讓 ' + curStreak + ' 連勝開局加成斷掉！',
+          'zh-CN': '别让 ' + curStreak + ' 连胜开局加成断掉！',
+          en: 'Don\'t lose your ' + curStreak + '-Streak opening bonus!',
+          ja: curStreak + '連勝の開幕ボーナスを止めないで！',
+          ko: curStreak + '연승 오프닝 보너스를 놓치지 마세요!'
+        }) + '</div>'
+      : (curStreak >= 2 ? '<div class="ham-lose-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + curStreak + ' 🔥</div>' : '');
+    var failOfferHtml = showFailOffer
+      ? '<div class="ham-fail-offer" id="ham-fail-offer">' +
+          '<div class="ham-fail-offer-top">' +
+            '<span class="ham-fail-offer-tag">⚡ ' + L({ 'zh-TW': '限時救急禮包 (模擬)', 'zh-CN': '限时救急礼包 (模拟)', en: 'FAIL OFFER (Sim)', ja: '緊急救済パック (模擬)', ko: '긴급 구조 팩 (모의)' }) + '</span>' +
+            '<span class="ham-fail-offer-timer" id="ham-fail-offer-timer">15:00</span>' +
+          '</div>' +
+          '<div class="ham-fail-offer-items">🪙 300 金幣 ＋ 撤回 / 洗牌 / 大口吸 各 1 顆 ＋ 💖 補滿 7/7 愛心</div>' +
+          '<button type="button" class="ham-fail-offer-btn" id="ham-fail-offer-buy">⚡ 立即救急 · $0.99</button>' +
+        '</div>'
+      : '';
+    var loseHtml = '<div class="ham-lose">' + streakBannerHtml + '<p>' + t('loseBody') + '</p>' + failOfferHtml + '</div>';
     modal(t('loseTitle'), loseHtml, actions);
+    if (showFailOffer) {
+      var timerEl = document.getElementById('ham-fail-offer-timer');
+      var buyBtn = document.getElementById('ham-fail-offer-buy');
+      function tickOffer() {
+        if (!timerEl || !document.body.contains(timerEl)) { clearInterval(offerIv); return; }
+        var remSec = Math.max(0, Math.ceil((offerUntil - Date.now()) / 1000));
+        var mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+        var ss = String(remSec % 60).padStart(2, '0');
+        timerEl.textContent = mm + ':' + ss;
+      }
+      var offerIv = setInterval(tickOffer, 1000);
+      tickOffer();
+      if (buyBtn) {
+        buyBtn.onclick = function () {
+          clearInterval(offerIv);
+          try { if (Economy.grantBonus) Economy.grantBonus(300); } catch (e) {}
+          ['ret', 'shuffle', 'vac'].forEach(function (k) { grantBoost(k, 1); });
+          try {
+            var hApi = heartsApi();
+            if (hApi && hApi.refillFull) hApi.refillFull();
+            else if (hApi && hApi.refill) hApi.refill(7);
+          } catch (eH) {}
+          if (state.slotCap < 6) Logic.addSlot(state);
+          else {
+            var firstOcc = state.slots.findIndex(function (s) { return !!s; });
+            if (firstOcc >= 0) Logic.returnSlot(state, firstOcc, returnTargetCol());
+          }
+          save.lossStreak[lvId] = 0;
+          save.failOfferUntil = 0;
+          Progress.save('hamster', save);
+          writeMeta();
+          lost = false;
+          closeModal();
+          render();
+          startCarry();
+          toast('⚡ 救急禮包已領取！+300 金幣、3 道具、7/7 愛心補滿！');
+        };
+      }
+    }
     var lp = document.querySelector('#ham-modal .ham-pop');
     if (lp) {
       lp.classList.add('is-lose');

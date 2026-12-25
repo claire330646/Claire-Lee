@@ -2394,3 +2394,428 @@ html, body {
   0%, 100% { opacity: 0.45; transform: scale(0.75); }
   50% { opacity: 1; transform: scale(1.25); }
 }
+
+/* ===== v15: Bigger, Livelier Pop-Out Side Activity Logos ===== */
+.ham-side {
+  gap: 18px !important;
+  overflow: visible !important;
+}
+.ham-side.is-left { left: 12px !important; }
+.ham-side.is-right { right: 12px !important; }
+.ham-side-btn,
+.ham-side-btn > span,
+.ham-side-btn > div {
+  overflow: visible !important;
+}
+.ham-side-btn {
+  position: relative !important;
+}
+.ham-side-btn > svg,
+.ham-side-btn > img,
+.ham-side-btn .ham-col-logo-svg,
+.ham-side-btn .ham-cam-logo {
+  width: 134% !important;
+  height: 134% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: -17% 0 0 -17% !important;
+  filter: drop-shadow(0 6px 10px rgba(24, 14, 6, 0.38)) drop-shadow(0 0 8px rgba(255, 240, 170, 0.45)) !important;
+  transition: transform .18s cubic-bezier(.22, 1.4, .36, 1) !important;
+  pointer-events: none;
+  will-change: transform;
+}
+.ham-side.is-left .ham-side-btn > svg,
+.ham-side.is-left .ham-side-btn > img {
+  animation: hamLogoFloatL 2.9s ease-in-out infinite;
+}
+.ham-side.is-right .ham-side-btn > svg,
+.ham-side.is-right .ham-side-btn > img {
+  animation: hamLogoFloatR 3.1s ease-in-out infinite;
+}
+.ham-side .ham-side-btn:nth-child(2) > svg,
+.ham-side .ham-side-btn:nth-child(2) > img { animation-delay: -0.75s; }
+.ham-side .ham-side-btn:nth-child(3) > svg,
+.ham-side .ham-side-btn:nth-child(3) > img { animation-delay: -1.55s; }
+.ham-side .ham-side-btn:nth-child(4) > svg,
+.ham-side .ham-side-btn:nth-child(4) > img { animation-delay: -2.25s; }
+
+@keyframes hamLogoFloatL {
+  0%, 100% { transform: translateY(0) rotate(-6deg) scale(1.02); }
+  50% { transform: translateY(-3.5px) rotate(3deg) scale(1.06); }
+}
+@keyframes hamLogoFloatR {
+  0%, 100% { transform: translateY(0) rotate(6deg) scale(1.02); }
+  50% { transform: translateY(-3.5px) rotate(-3deg) scale(1.06); }
+}
+.ham-side-btn::after {
+  content: '✦';
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  font-size: 13px;
+  line-height: 1;
+  color: #fff9c4;
+  text-shadow: 0 0 6px rgba(255, 210, 60, 0.95), 0 1px 2px rgba(120, 53, 15, 0.7);
+  pointer-events: none;
+  animation: hamSideSparkle 2.3s ease-in-out infinite;
+}
+.ham-side .ham-side-btn:nth-child(2)::after { animation-delay: -0.6s; }
+.ham-side .ham-side-btn:nth-child(3)::after { animation-delay: -1.2s; }
+.ham-side .ham-side-btn:nth-child(4)::after { animation-delay: -1.8s; }
+@keyframes hamSideSparkle {
+  0%, 100% { transform: scale(0.82) rotate(0deg); opacity: 0.7; }
+  50% { transform: scale(1.26) rotate(24deg); opacity: 1; }
+}
+.ham-side-btn:active > svg,
+.ham-side-btn:active > img {
+  animation: none !important;
+  transform: scale(0.92) !important;
+}
+
+/* Lively 60fps micro-animations for Bottom Nav Logos, Quick-Snap Camera, Acorn & 15m Heart */
+.ham-tab svg,
+.ham-tab img {
+  will-change: transform;
+  animation: hamTabIdle 3.2s ease-in-out infinite;
+}
+.ham-tab:nth-child(2) svg, .ham-tab:nth-child(2) img { animation-delay: -0.8s; }
+.ham-tab:nth-child(3) svg, .ham-tab:nth-child(3) img { animation-delay: -1.6s; }
+.ham-tab:nth-child(4) svg, .ham-tab:nth-child(4) img { animation-delay: -2.4s; }
+.ham-tab.is-on svg,
+.ham-tab.is-on img {
+  animation: hamTabActivePulse 2.1s ease-in-out infinite;
+}
+@keyframes hamTabIdle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-2deg); }
+}
+@keyframes hamTabActivePulse {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.07); }
+}
+.ham-quicksnap-cta .ham-cam-logo {
+  will-change: transform;
+  animation: hamCamShimmer 2.6s ease-in-out infinite;
+}
+@keyframes hamCamShimmer {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(4deg) scale(1.08); }
+}
+.ham-claim.is-heart15 svg,
+.ham-event img,
+.ham-event svg {
+  will-change: transform;
+  animation: hamHeartBeat 2.2s ease-in-out infinite;
+}
+@keyframes hamHeartBeat {
+  0%, 100% { transform: scale(1); }
+  25% { transform: scale(1.08); }
+  45% { transform: scale(0.98); }
+  65% { transform: scale(1.05); }
+}
+
+@media (min-width: 600px) {
+  .ham-side { gap: 24px !important; }
+  .ham-side.is-left { left: 18px !important; }
+  .ham-side.is-right { right: 18px !important; }
+  .ham-side-btn::after { font-size: 16px; top: -10px; right: -8px; }
+}
+
+/* ===== v15: Unclipped Modal Ribbon & Close X + Narrow iPhone Zero-Clipping Fix ===== */
+.ham-home-modal {
+  padding: calc(34px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)) !important;
+}
+.ham-home-modal .ham-pop {
+  box-sizing: border-box !important;
+  max-width: min(94vw, 410px) !important;
+  max-height: calc(100dvh - 58px - env(safe-area-inset-top)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
+  padding: 34px 12px 14px !important;
+}
+.ham-home-modal .ham-pop-scroll {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 4px 4px !important;
+  margin: 0 !important;
+}
+.ham-home-modal .ham-pop-scroll::-webkit-scrollbar { display: none; }
+.ham-home-modal .ham-pop-x {
+  top: -16px !important;
+  right: -12px !important;
+  z-index: 8 !important;
+}
+.ham-home-modal .ham-pop-ribbon {
+  top: -26px !important;
+  z-index: 7 !important;
+}
+.ham-home-body,
+.ham-shop,
+.ham-piggy-hero,
+.ham-pack2,
+.ham-tool-row {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+.ham-shop {
+  grid-template-columns: minmax(0, 1fr) !important;
+  overflow-x: hidden !important;
+  padding: 4px 2px 6px !important;
+}
+.ham-pack2 {
+  overflow: visible !important;
+  grid-template-columns: 50px minmax(0, 1fr) auto !important;
+  padding: 12px 10px !important;
+  gap: 8px !important;
+}
+.ham-pack-info {
+  min-width: 0 !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+.ham-pack-info p {
+  margin: 3px 0 0 !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.ham-price-btn {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 480px) {
+  .ham-home-modal .ham-pop {
+    width: min(94vw, 366px) !important;
+    padding: 34px 12px 14px !important;
+  }
+  .ham-pack2 {
+    grid-template-columns: 44px minmax(0, 1fr) auto !important;
+    padding: 12px 9px !important;
+    gap: 7px !important;
+  }
+  .ham-pack-ico {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 26px !important;
+    border-radius: 14px !important;
+  }
+  .ham-pack-info b {
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+  }
+  .ham-pack-info p {
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+  }
+  .ham-price-btn {
+    min-width: 68px !important;
+    padding: 8px 10px !important;
+    font-size: 14px !important;
+  }
+  .ham-piggy-hero {
+    grid-template-columns: 48px minmax(0, 1fr) auto !important;
+    padding: 12px 9px !important;
+    gap: 7px !important;
+  }
+  .ham-piggy-face { width: 48px !important; height: 48px !important; }
+  .ham-piggy-break { min-width: 68px !important; padding: 8px 10px !important; font-size: 14px !important; }
+}
+
+@media (max-width: 480px) {
+  .ham-top { gap: 4px !important; padding-inline: 6px !important; }
+  .ham-coin, .ham-shield, .ham-heart-pill { padding: 3px 8px !important; font-size: 13px !important; gap: 4px !important; }
+  .ham-gear { width: 42px !important; height: 42px !important; flex-shrink: 0 !important; }
+}
+
+/* ===== v15: Cute & Lively Macaron Win-Streak Modal (Royal Match / Candy Crush style) ===== */
+.ham-pop.is-macaron {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 224, 244, 0.85), transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(255, 241, 184, 0.8), transparent 48%),
+    linear-gradient(180deg, #fff5fb 0%, #ffe6f3 52%, #fff3d6 100%) !important;
+  box-shadow:
+    inset 0 3px 0 #fff,
+    0 0 0 5px #fff4d6,
+    0 0 0 9px #ff77b7,
+    0 0 0 12px #fff8e8,
+    0 10px 0 #c73c7e,
+    0 18px 30px rgba(120, 20, 75, .32) !important;
+}
+.ham-mac-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 2px 4px;
+}
+.ham-mac-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ff7bc0 0%, #ff5599 52%, #e8327c 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 4px 0 #a81c58, 0 8px 14px rgba(180, 25, 90, .25);
+  color: #ffffff;
+}
+.ham-mac-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ham-mac-hero-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffe8f4;
+  letter-spacing: 0.04em;
+}
+.ham-mac-hero-val {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 2px 0 #8a1044;
+}
+.ham-mac-hero-sub {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff6c2;
+}
+.ham-mac-hamster {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 3px solid #fff8d6;
+  background: radial-gradient(circle at 35% 30%, #fffef5, #ffe28a);
+  box-shadow: 0 4px 0 #b86c08, 0 6px 12px rgba(0,0,0,.22);
+  object-fit: cover;
+  flex-shrink: 0;
+  animation: hamMacBounce 1.5s ease-in-out infinite;
+}
+@keyframes hamMacBounce {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  50% { transform: translateY(-6px) rotate(4deg) scale(1.06); }
+}
+.ham-mac-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ham-mac-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff5e6 100%);
+  border: 2.5px solid #f7c7dc;
+  box-shadow: 0 4px 0 #e6a3c0, 0 6px 12px rgba(150, 40, 90, .12);
+  transition: transform .2s ease;
+}
+.ham-mac-step.is-done {
+  background: linear-gradient(180deg, #f2fff4 0%, #d8fbe0 100%);
+  border-color: #4ade80;
+  box-shadow: 0 4px 0 #16a34a;
+}
+.ham-mac-step.is-current {
+  background: linear-gradient(180deg, #fffdf0 0%, #ffe89e 100%);
+  border-color: #ff9d1c;
+  box-shadow: 0 0 0 3px rgba(255, 196, 46, .45), 0 5px 0 #d97706;
+}
+.ham-mac-step.is-jackpot {
+  background: linear-gradient(135deg, #fff3c4 0%, #ffd0ea 50%, #d7f3ff 100%);
+  border-color: #ff4fa3;
+  box-shadow: 0 0 0 2px rgba(255, 79, 163, .3), 0 5px 0 #c9186b;
+}
+.ham-mac-pedestal {
+  position: relative;
+  width: 56px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.95), rgba(255,214,235,.55) 70%, rgba(255,170,210,.2));
+  box-shadow: inset 0 -4px 0 rgba(210, 120, 160, .25);
+}
+.ham-mac-pedestal svg {
+  width: 50px;
+  height: 46px;
+  filter: drop-shadow(0 3px 4px rgba(130, 30, 70, .24));
+  animation: hamMacWiggle 2.6s ease-in-out infinite;
+}
+.ham-mac-step:nth-child(2) .ham-mac-pedestal svg { animation-delay: -0.6s; }
+.ham-mac-step:nth-child(3) .ham-mac-pedestal svg { animation-delay: -1.2s; }
+.ham-mac-step:nth-child(4) .ham-mac-pedestal svg { animation-delay: -1.8s; }
+@keyframes hamMacWiggle {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-3px) rotate(3deg); }
+}
+.ham-mac-info {
+  min-width: 0;
+}
+.ham-mac-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #5c1e3e;
+  line-height: 1.2;
+}
+.ham-mac-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #8a4264;
+  line-height: 1.3;
+}
+.ham-mac-badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  color: #fff;
+  background: linear-gradient(180deg, #ffb44a, #f07810);
+  box-shadow: 0 2.5px 0 #b04c04;
+}
+.ham-mac-step.is-done .ham-mac-badge {
+  background: linear-gradient(180deg, #56e868, #1ca832);
+  box-shadow: 0 2.5px 0 #0e6c1c;
+}
+.ham-mac-step.is-jackpot .ham-mac-badge {
+  background: linear-gradient(180deg, #ff66b2, #e01872);
+  box-shadow: 0 2.5px 0 #990a4a;
+}
+.ham-mac-spark {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  font-size: 14px;
+  color: #ffd23a;
+  text-shadow: 0 0 6px rgba(255, 190, 20, .9), 0 1px 2px rgba(140, 60, 0, .5);
+  pointer-events: none;
+  animation: hamSideSparkle 2s ease-in-out infinite;
+}
+.ham-mac-note {
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .75);
+  border: 2px dashed #f59ac4;
+  font-size: 12px;
+  font-weight: 800;
+  color: #7d2c54;
+  text-align: center;
+  line-height: 1.35;
+}
