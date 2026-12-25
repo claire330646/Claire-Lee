@@ -1652,7 +1652,7 @@
     if (id === 'ny_glasses') return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="nyGl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff5b8"/><stop offset="1" stop-color="#f09a00"/></linearGradient></defs><rect x="6" y="21" width="22" height="18" rx="7" fill="rgba(255,90,110,.35)" stroke="url(#nyGl)" stroke-width="4"/><rect x="36" y="21" width="22" height="18" rx="7" fill="rgba(255,90,110,.35)" stroke="url(#nyGl)" stroke-width="4"/><path d="M28 29h8" stroke="url(#nyGl)" stroke-width="4" stroke-linecap="round"/><text x="32" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#ffd23a" stroke="#9e4c00" stroke-width="1">2027</text></svg>';
     if (id === 'ny_bowtie') return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 20 L31 32 L10 44 Q6 32 10 20 Z" fill="#e62244" stroke="#ffd23a" stroke-width="2.5"/><path d="M54 20 L33 32 L54 44 Q58 32 54 20 Z" fill="#e62244" stroke="#ffd23a" stroke-width="2.5"/><circle cx="32" cy="32" r="6.5" fill="#ffd23a" stroke="#fff4d0" stroke-width="2"/></svg>';
     if (id === 'ny_sparkler') return '<svg viewBox="0 0 64 64" aria-hidden="true"><line x1="14" y1="54" x2="36" y2="28" stroke="#8a5a32" stroke-width="4" stroke-linecap="round"/><g stroke="#ffd23a" stroke-width="2.8" stroke-linecap="round"><line x1="38" y1="10" x2="38" y2="42"/><line x1="22" y1="26" x2="54" y2="26"/><line x1="27" y1="15" x2="49" y2="37"/><line x1="49" y1="15" x2="27" y2="37"/></g><circle cx="38" cy="26" r="5" fill="#fffbe6"/></svg>';
-    if (id === 'ny_lights') return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lgG" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff8c00"/></radialGradient><radialGradient id="lgR" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffe4ea"/><stop offset=".55" stop-color="#ff5e84"/><stop offset="1" stop-color="#c81d48"/></radialGradient><radialGradient id="lgC" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#e8fcff"/><stop offset=".55" stop-color="#5ae4ff"/><stop offset="1" stop-color="#0d94c8"/></radialGradient></defs><path d="M4 18 Q20 34 32 22 Q44 34 60 18" fill="none" stroke="#5a2c0c" stroke-width="2.6" stroke-linecap="round"/><path d="M6 26 Q32 48 58 26" fill="none" stroke="#7c3e12" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="26" r="5.5" fill="url(#lgG)" stroke="#fff6b8" stroke-width="1.2"/><circle cx="25" cy="34" r="5.5" fill="url(#lgR)" stroke="#ffd6e0" stroke-width="1.2"/><circle cx="32" cy="24" r="5.8" fill="url(#lgG)" stroke="#fff6b8" stroke-width="1.2"/><circle cx="39" cy="34" r="5.5" fill="url(#lgC)" stroke="#d8f9ff" stroke-width="1.2"/><circle cx="50" cy="26" r="5.5" fill="url(#lgG)" stroke="#fff6b8" stroke-width="1.2"/></svg>';
+    if (id === 'ny_lights') return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="lgWarm" cx="42%" cy="35%" r="65%"><stop offset="0" stop-color="#FFFDF2"/><stop offset=".45" stop-color="#FFE680"/><stop offset=".85" stop-color="#FFB326"/><stop offset="1" stop-color="#E68A00"/></radialGradient><radialGradient id="lgHalo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFE680" stop-opacity=".75"/><stop offset=".55" stop-color="#FFB326" stop-opacity=".28"/><stop offset="1" stop-color="#FFB326" stop-opacity="0"/></radialGradient></defs><rect x="4" y="8" width="56" height="48" rx="12" fill="#17244d" stroke="#f5c451" stroke-width="2"/><path d="M8 38 L32 16 L56 38" fill="none" stroke="#4d280e" stroke-width="2.2" stroke-linecap="round"/><path d="M16 44 Q32 34 48 44" fill="none" stroke="#4d280e" stroke-width="1.8" stroke-linecap="round"/><g><circle cx="14" cy="34" r="7" fill="url(#lgHalo)"/><ellipse cx="14" cy="34" rx="2.4" ry="3.1" fill="url(#lgWarm)"/></g><g><circle cx="23" cy="25" r="7" fill="url(#lgHalo)"/><ellipse cx="23" cy="25" rx="2.4" ry="3.1" fill="url(#lgWarm)"/></g><g><circle cx="32" cy="18" r="8" fill="url(#lgHalo)"/><ellipse cx="32" cy="18" rx="2.6" ry="3.3" fill="url(#lgWarm)"/></g><g><circle cx="41" cy="25" r="7" fill="url(#lgHalo)"/><ellipse cx="41" cy="25" rx="2.4" ry="3.1" fill="url(#lgWarm)"/></g><g><circle cx="50" cy="34" r="7" fill="url(#lgHalo)"/><ellipse cx="50" cy="34" rx="2.4" ry="3.1" fill="url(#lgWarm)"/></g><g><circle cx="22" cy="41" r="6" fill="url(#lgHalo)"/><ellipse cx="22" cy="41" rx="2.1" ry="2.7" fill="url(#lgWarm)"/></g><g><circle cx="32" cy="39" r="6.5" fill="url(#lgHalo)"/><ellipse cx="32" cy="39" rx="2.2" ry="2.8" fill="url(#lgWarm)"/></g><g><circle cx="42" cy="41" r="6" fill="url(#lgHalo)"/><ellipse cx="42" cy="41" rx="2.1" ry="2.7" fill="url(#lgWarm)"/></g></svg>';
     if (id === 'ny_bunting') return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 18 Q32 30 60 18" fill="none" stroke="#8a4c18" stroke-width="2.6"/><polygon points="10,20 22,23 15,38" fill="#e62244" stroke="#ffd23a" stroke-width="1.6"/><polygon points="26,24 38,24 32,40" fill="#ffd23a" stroke="#fff6d0" stroke-width="1.6"/><polygon points="42,23 54,20 49,38" fill="#e62244" stroke="#ffd23a" stroke-width="1.6"/></svg>';
     if (id === 'ny_nightsky') return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="12" fill="#16296b" stroke="#ffd23a" stroke-width="2.6"/><g stroke="#ffd23a" stroke-width="2.2" stroke-linecap="round"><line x1="24" y1="18" x2="24" y2="34"/><line x1="16" y1="26" x2="32" y2="26"/><line x1="18" y1="20" x2="30" y2="32"/><line x1="30" y1="20" x2="18" y2="32"/></g><g stroke="#ff6b8b" stroke-width="2" stroke-linecap="round"><line x1="44" y1="26" x2="44" y2="40"/><line x1="37" y1="33" x2="51" y2="33"/></g><circle cx="45" cy="18" r="2" fill="#fff"/></svg>';
     return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g27ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7C2"/><stop offset=".45" stop-color="#FFD94A"/><stop offset=".78" stop-color="#F5A623"/><stop offset="1" stop-color="#FFE680"/></linearGradient></defs><rect x="2" y="10" width="60" height="44" rx="12" fill="#172554" stroke="#FBBF24" stroke-width="2"/><text x="32" y="42" text-anchor="middle" font-size="22" font-weight="900" font-family="system-ui,sans-serif" fill="#8B4B00" stroke="#8B4B00" stroke-width="4" stroke-linejoin="round" transform="translate(0 3)">2027</text><text x="32" y="42" text-anchor="middle" font-size="22" font-weight="900" font-family="system-ui,sans-serif" fill="url(#g27ic)" stroke="#FFFBEB" stroke-width="1.2" stroke-linejoin="round">2027</text><path d="M12 18l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2zM52 15l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4z" fill="#FFFBEB"/></svg>';
@@ -1670,52 +1670,79 @@
   function renderHomeDecoHtml() {
     var html = '';
     if (seasonalHas('ny_lights')) {
+      // Exact pixel coordinates on home-meadow.webp (720x1280), locked to .ham-scene-img cover + 50% 42%
       var bulbs = [
-        // Upper roof ridge swags
-        { x: 196, y: 118, c: 'gold', r: 6.2, d: 0 },
-        { x: 214, y: 103, c: 'ruby', r: 5.8, d: 1 },
-        { x: 232, y: 86, c: 'gold', r: 6.4, d: 2 },
-        { x: 250, y: 69, c: 'aqua', r: 5.8, d: 3 },
-        { x: 268, y: 51, c: 'gold', r: 6.4, d: 4 },
-        { x: 288, y: 34, c: 'pearl', r: 7.2, d: 0 },
-        { x: 308, y: 50, c: 'gold', r: 6.4, d: 1 },
-        { x: 326, y: 66, c: 'ruby', r: 5.8, d: 2 },
-        { x: 345, y: 82, c: 'gold', r: 6.4, d: 3 },
-        { x: 364, y: 98, c: 'aqua', r: 5.8, d: 4 },
-        { x: 384, y: 114, c: 'gold', r: 6.2, d: 0 },
-        // Lush lower scalloped eaves garland
-        { x: 208, y: 132, c: 'gold', r: 5.4, d: 2 },
-        { x: 230, y: 141, c: 'ruby', r: 5.6, d: 3 },
-        { x: 254, y: 133, c: 'pearl', r: 5.8, d: 4 },
-        { x: 278, y: 144, c: 'gold', r: 6.0, d: 1 },
-        { x: 302, y: 144, c: 'aqua', r: 5.6, d: 0 },
-        { x: 326, y: 133, c: 'gold', r: 5.8, d: 2 },
-        { x: 350, y: 141, c: 'ruby', r: 5.6, d: 4 },
-        { x: 372, y: 131, c: 'gold', r: 5.4, d: 1 }
+        // Left slope of main triangular gable roof eave
+        { x: 396, y: 560, s: 1.0, d: 0 },
+        { x: 412, y: 546, s: 0.96, d: 2 },
+        { x: 428, y: 524, s: 1.02, d: 4 },
+        { x: 444, y: 497, s: 0.98, d: 1 },
+        { x: 460, y: 466, s: 1.04, d: 3 },
+        { x: 476, y: 432, s: 0.98, d: 0 },
+        { x: 492, y: 398, s: 1.02, d: 2 },
+        { x: 507, y: 371, s: 0.96, d: 4 },
+        // Gable peak apex bulb
+        { x: 518, y: 361, s: 1.12, d: 1 },
+        // Right slope of main triangular gable roof eave
+        { x: 531, y: 381, s: 0.98, d: 3 },
+        { x: 547, y: 408, s: 1.02, d: 0 },
+        { x: 563, y: 437, s: 0.98, d: 2 },
+        { x: 579, y: 467, s: 1.04, d: 4 },
+        { x: 595, y: 496, s: 0.98, d: 1 },
+        { x: 612, y: 522, s: 1.02, d: 3 },
+        { x: 630, y: 545, s: 0.98, d: 0 },
+        { x: 651, y: 563, s: 1.05, d: 2 },
+        // Right lower horizontal eave above right window
+        { x: 674, y: 568, s: 0.96, d: 4 },
+        { x: 697, y: 568, s: 0.98, d: 1 },
+        // Lower arched front porch eave above cottage door
+        { x: 456, y: 566, s: 0.92, d: 3 },
+        { x: 473, y: 551, s: 0.95, d: 0 },
+        { x: 491, y: 540, s: 0.98, d: 2 },
+        { x: 510, y: 534, s: 1.0, d: 4 },
+        { x: 529, y: 533, s: 1.02, d: 1 },
+        { x: 548, y: 536, s: 0.98, d: 3 },
+        { x: 567, y: 544, s: 0.95, d: 0 },
+        { x: 586, y: 557, s: 0.92, d: 2 }
       ];
       var bSvg = bulbs.map(function (b) {
-        var grad = b.c === 'ruby' ? 'flRuby' : b.c === 'aqua' ? 'flAqua' : b.c === 'pearl' ? 'flPearl' : 'flGold';
-        var halo = b.c === 'ruby' ? 'rgba(255,95,135,0.58)' : b.c === 'aqua' ? 'rgba(100,235,255,0.55)' : 'rgba(255,222,95,0.68)';
+        var rx = (2.7 * b.s).toFixed(2);
+        var ry = (3.4 * b.s).toFixed(2);
+        var haloR = (13.5 * b.s).toFixed(1);
+        var innerR = (6.8 * b.s).toFixed(1);
+        var sockY = (b.y - 3.4 * b.s - 1.8).toFixed(1);
         return '<g class="ham-fairy-bulb d-' + b.d + '">' +
-          '<circle cx="' + b.x + '" cy="' + b.y + '" r="' + (b.r * 2.5) + '" fill="' + halo + '" class="ham-fairy-halo"/>' +
-          '<path d="M' + b.x + ' ' + (b.y - b.r * 1.9) + ' L' + (b.x + 1.5) + ' ' + (b.y - 1.5) + ' L' + (b.x + b.r * 1.9) + ' ' + b.y + ' L' + (b.x + 1.5) + ' ' + (b.y + 1.5) + ' L' + b.x + ' ' + (b.y + b.r * 1.9) + ' L' + (b.x - 1.5) + ' ' + (b.y + 1.5) + ' L' + (b.x - b.r * 1.9) + ' ' + b.y + ' L' + (b.x - 1.5) + ' ' + (b.y - 1.5) + ' Z" fill="#fffbe0" opacity="0.88" class="ham-fairy-star"/>' +
-          '<rect x="' + (b.x - 2.3) + '" y="' + (b.y - b.r - 2.6) + '" width="4.6" height="3.2" rx="1" fill="#7a4414"/>' +
-          '<circle cx="' + b.x + '" cy="' + b.y + '" r="' + b.r + '" fill="url(#' + grad + ')" stroke="#fff8d0" stroke-width="1.1"/>' +
-          '<ellipse cx="' + (b.x - b.r * 0.28) + '" cy="' + (b.y - b.r * 0.3) + '" rx="' + (b.r * 0.32) + '" ry="' + (b.r * 0.2) + '" fill="#ffffff" opacity="0.9"/>' +
+          '<circle cx="' + b.x + '" cy="' + b.y + '" r="' + haloR + '" fill="url(#flWarmHalo)"/>' +
+          '<circle cx="' + b.x + '" cy="' + b.y + '" r="' + innerR + '" fill="url(#flWarmCore)"/>' +
+          '<rect x="' + (b.x - 1.3).toFixed(1) + '" y="' + sockY + '" width="2.6" height="2.3" rx="0.7" fill="#522a0d"/>' +
+          '<ellipse cx="' + b.x + '" cy="' + b.y + '" rx="' + rx + '" ry="' + ry + '" fill="url(#flWarmBulb)"/>' +
+          '<ellipse cx="' + (b.x - 0.7).toFixed(1) + '" cy="' + (b.y - 0.9).toFixed(1) + '" rx="' + (0.9 * b.s).toFixed(2) + '" ry="' + (1.2 * b.s).toFixed(2) + '" fill="#FFFDF5" opacity="0.92"/>' +
         '</g>';
       }).join('');
-      html += '<svg class="ham-deco-lights" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true">' +
+      html += '<svg class="ham-deco-lights" viewBox="0 0 720 1280" preserveAspectRatio="none" aria-hidden="true">' +
         '<defs>' +
-          '<radialGradient id="flGold" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fffef0"/><stop offset=".45" stop-color="#ffe05a"/><stop offset="1" stop-color="#ff9800"/></radialGradient>' +
-          '<radialGradient id="flRuby" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff0f4"/><stop offset=".45" stop-color="#ff6b92"/><stop offset="1" stop-color="#d61a48"/></radialGradient>' +
-          '<radialGradient id="flAqua" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#f0feff"/><stop offset=".45" stop-color="#6aeaff"/><stop offset="1" stop-color="#0ea5d8"/></radialGradient>' +
-          '<radialGradient id="flPearl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff4b8"/><stop offset="1" stop-color="#ffbe3b"/></radialGradient>' +
+          '<radialGradient id="flWarmBulb" cx="42%" cy="35%" r="65%">' +
+            '<stop offset="0" stop-color="#FFFDF0"/>' +
+            '<stop offset=".42" stop-color="#FFE680"/>' +
+            '<stop offset=".82" stop-color="#FFB326"/>' +
+            '<stop offset="1" stop-color="#E68A00"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="flWarmCore" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" stop-color="#FFF7CC" stop-opacity="0.78"/>' +
+            '<stop offset=".55" stop-color="#FFD24D" stop-opacity="0.34"/>' +
+            '<stop offset="1" stop-color="#FFB326" stop-opacity="0"/>' +
+          '</radialGradient>' +
+          '<radialGradient id="flWarmHalo" cx="50%" cy="50%" r="50%">' +
+            '<stop offset="0" stop-color="#FFE070" stop-opacity="0.46"/>' +
+            '<stop offset=".5" stop-color="#FFB326" stop-opacity="0.18"/>' +
+            '<stop offset="1" stop-color="#FF9E1B" stop-opacity="0"/>' +
+          '</radialGradient>' +
         '</defs>' +
-        '<path d="M192 120 L288 31 L388 116" fill="none" stroke="#5c2d0c" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<path d="M192 120 L288 31 L388 116" fill="none" stroke="#f7c85c" stroke-width="1.2" stroke-dasharray="6 5" opacity="0.75"/>' +
-        '<path d="M196 122 Q226 154 254 131 Q290 160 326 131 Q356 154 384 118" fill="none" stroke="#5c2d0c" stroke-width="2.8" stroke-linecap="round"/>' +
-        '<path d="M196 122 Q226 154 254 131 Q290 160 326 131 Q356 154 384 118" fill="none" stroke="#ffd86a" stroke-width="1.1" opacity="0.8"/>' +
-        '<g class="ham-bulb-glow">' + bSvg + '</g>' +
+        // Delicate dark-bronze wire hugging the left & right triangular gable eaves + right lower eave
+        '<path d="M393 558 Q405 552 414 543 Q423 534 430 521 Q438 509 446 494 Q454 480 462 463 Q470 447 478 429 Q486 413 494 395 Q502 381 510 368 L518 359 L531 378 Q540 393 549 406 Q557 421 565 435 Q573 451 581 465 Q589 481 597 494 Q605 509 614 520 Q623 533 632 543 Q642 554 653 561 Q664 567 676 566 Q688 568 700 566 L718 567" fill="none" stroke="#47230a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>' +
+        // Delicate dark-bronze wire hugging the arched front porch eave
+        '<path d="M453 566 Q465 557 474 549 Q483 543 492 538 Q501 534 511 532 Q520 530 530 531 Q540 531 549 534 Q559 538 568 542 Q578 548 588 555 L598 566" fill="none" stroke="#47230a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>' +
+        bSvg +
       '</svg>';
     }
     if (seasonalHas('ny_bunting')) {
@@ -2191,7 +2218,7 @@
         ctx.moveTo(350, 185);
         ctx.quadraticCurveTo(465, 95, 620, 185);
         ctx.stroke();
-        var lCols = ['#ffe05a', '#ff6b92', '#6aeaff', '#fff8d0'];
+        var lCols = ['#FFFDF0', '#FFE680', '#FFD24D', '#FFB326'];
         for (var li = 0; li <= 8; li++) {
           var u = li / 8;
           var lx = (1 - u) * (1 - u) * 350 + 2 * (1 - u) * u * 465 + u * u * 620;

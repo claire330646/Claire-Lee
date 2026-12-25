@@ -775,10 +775,16 @@
           var rightWrap = cols.children[index + 1];
           if (!rightWrap) return;
           var rB = -1;
-          for (var k = 0; k < Math.min(rightCol.length, 3); k++) {
-            var bm = rightCol[k];
-            var back = Logic.linkMates ? Logic.linkMates(bm) : (typeof bm.link === 'number' ? [bm.link] : []);
-            if (back.indexOf(index) >= 0) { rB = k; break; }
+          if (rightCol[rA]) {
+            var backSame = Logic.linkMates ? Logic.linkMates(rightCol[rA]) : (typeof rightCol[rA].link === 'number' ? [rightCol[rA].link] : []);
+            if (backSame.indexOf(index) >= 0) rB = rA;
+          }
+          if (rB < 0) {
+            for (var k = 0; k < Math.min(rightCol.length, 3); k++) {
+              var bm = rightCol[k];
+              var back = Logic.linkMates ? Logic.linkMates(bm) : (typeof bm.link === 'number' ? [bm.link] : []);
+              if (back.indexOf(index) >= 0) { rB = k; break; }
+            }
           }
           if (rB < 0 || !rightWrap.children[rB]) return;
           var left = wrap.children[rA].getBoundingClientRect();
@@ -840,12 +846,7 @@
     Progress.save('hamster', save);
     writeMeta();
     closeModal();
-    var offer = Economy.offer ? Economy.offer() : {};
-    if (offer && offer.booster && save.streakBoostAt !== level().id) {
-      save.streakBoostAt = level().id;
-      grantBoost('slot', 1);
-      toast(t('streakBoost'));
-    }
+    // v14: removed per-level streak free-slot leak (streak rewards now come from the 7-win 3-card gacha)
     render();
     showPace(level());
     maybeUnlockTeach();
@@ -2450,14 +2451,7 @@
     try {
       if (heartsApi() && heartsApi().noteWinStreak) heartMins = heartsApi().noteWinStreak(grant.streak || ((window.Economy && Economy.getState().winStreak) || 0)) || 0;
     } catch (eHeart) {}
-    var drop = '';
-    try { if (perfect) {
-      if (Math.random() < 0.55) {
-        var pool = ['slot', 'shuffle', 'ret', 'vac'].filter(function (id) { return boostOpen(id); });
-        drop = pool[Math.floor(Math.random() * pool.length)] || '';
-        if (drop) grantBoost(drop, 1);
-      }
-    } } catch (eDrop) { drop = ''; }
+    var drop = ''; // v14: removed 55% per-level free booster drop leak
     var food = '';
     try { food = foodName(level().name); } catch (eFood) { food = ''; }
     var lang = (I18n && I18n.lang) ? I18n.lang() : 'zh-TW';

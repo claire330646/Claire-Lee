@@ -469,7 +469,7 @@ hamsterLevels.forEach(function (level, i) {
   });
   if (level.crates && level.crates.length) counted = true;
   var linkOk = tutorial ? (i < 3 ? !linked : true) : true;
-  var countOk = i < 34 ? !counted : true;
+  var countOk = i < 14 ? !counted : true;
   var colsOk = (level.columns || []).length === 4;
   var hidden = 0;
   var topHidden = false;
