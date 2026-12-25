@@ -29,7 +29,8 @@
       localStorage.setItem(META_KEY, JSON.stringify({
         tutorialDone: !!save.tutorialDone,
         tutorialStep: save.tutorialStep || 1,
-        boostInv: save.boostInv || { slot: 0, shuffle: 0, ret: 0, vac: 0 },
+        boostInv: save.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 },
+        boostStarterV2: !!save.boostStarterV2,
         unlockSeen: save.unlockSeen || {},
         mechSeen: save.mechSeen || {},
         streakBoostAt: save.streakBoostAt || 0
@@ -40,7 +41,19 @@
     var meta = readMeta();
     save.tutorialDone = !!meta.tutorialDone;
     save.tutorialStep = meta.tutorialStep || 1;
-    save.boostInv = meta.boostInv || save.boostInv || { slot: 0, shuffle: 0, ret: 0, vac: 0 };
+    var cur = meta.boostInv || save.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 };
+    if (!meta.boostStarterV2) {
+      cur = {
+        slot: Math.max(2, cur.slot || 0),
+        shuffle: Math.max(2, cur.shuffle || 0),
+        ret: Math.max(2, cur.ret || 0),
+        vac: Math.max(2, cur.vac || 0)
+      };
+      save.boostStarterV2 = true;
+    } else {
+      save.boostStarterV2 = true;
+    }
+    save.boostInv = cur;
     save.unlockSeen = meta.unlockSeen || {};
     save.mechSeen = meta.mechSeen || {};
     save.streakBoostAt = meta.streakBoostAt || 0;
@@ -75,6 +88,9 @@
   var flightSeq = 0;
   var carryActive = false;
   var tutorialTaps = 0;
+  var tutorialSkipped = false;
+  var demoAdIndex = 0;
+  var demoAdTimer = null;
   var app = document.getElementById('app');
   (function bindPressFeel() {
     var SEL = 'button, .ham-cheese-day, .ham-box.is-front';
@@ -125,6 +141,8 @@
           '<div class="ham-nest" id="ham-nest" aria-hidden="true"></div>' +
         '<div class="ham-slots" id="ham-slots"></div>' +
         '</div>' +
+        '<img class="ham-peek ham-peek-left" src="assets/hamster-peek.png" alt="" aria-hidden="true">' +
+        '<img class="ham-peek ham-peek-right" src="assets/hamster-peek.png" alt="" aria-hidden="true">' +
         '<div class="ham-cols" id="ham-cols"></div>' +
         '<div class="ham-dock">' +
           '<div class="ham-boost" id="ham-boost"></div>' +
@@ -175,16 +193,76 @@
     data.lastAt = Date.now();
     writeHamAds(data);
   }
+  function demoAdsForLang() {
+    var lang = I18n ? I18n.lang() : 'zh-TW';
+    var map = {
+      'zh-TW': [
+        { icon: 'assets/avatar-hamster.webp', title: '倉鼠美食家', sub: '超療癒像素甜點搬運！一玩就停不下來', cta: '立即免費試玩' },
+        { icon: 'assets/icons/macaron.png', title: '馬卡龍貨架三消', sub: '療癒整理甜點櫃，連消超爽快！', cta: '立即免費試玩' },
+        { icon: 'assets/icons/croissant.png', title: '可頌烘焙派對', sub: '收集金黃麵包，打造夢幻甜點小屋', cta: '立即免費試玩' }
+      ],
+      'zh-CN': [
+        { icon: 'assets/avatar-hamster.webp', title: '仓鼠美食家', sub: '超治愈像素甜点搬运！一玩就停不下来', cta: '立即免费试玩' },
+        { icon: 'assets/icons/macaron.png', title: '马卡龙货架三消', sub: '治愈整理甜点柜，连消超爽快！', cta: '立即免费试玩' },
+        { icon: 'assets/icons/croissant.png', title: '可颂烘焙派对', sub: '收集金黄面包，打造梦幻甜点小屋', cta: '立即免费试玩' }
+      ],
+      en: [
+        { icon: 'assets/avatar-hamster.webp', title: 'Hamster Flow', sub: 'Cozy pixel treat puzzle! Tap & clear!', cta: 'Play Free' },
+        { icon: 'assets/icons/macaron.png', title: 'Macaron Shelf Match', sub: 'Sort sweet treats & trigger combos!', cta: 'Play Free' },
+        { icon: 'assets/icons/croissant.png', title: 'Bakery Rush', sub: 'Collect golden pastries & build your cafe', cta: 'Play Free' }
+      ],
+      ja: [
+        { icon: 'assets/avatar-hamster.webp', title: 'ハムスターフロー', sub: '癒やしのピクセルスイーツパズル！', cta: '無料で遊ぶ' },
+        { icon: 'assets/icons/macaron.png', title: 'マカロン棚マッチ', sub: 'かわいいお菓子を3つそろえてスッキリ！', cta: '無料で遊ぶ' },
+        { icon: 'assets/icons/croissant.png', title: 'ベーカリーパーティー', sub: '焼きたてパンを集めて夢のお店へ', cta: '無料で遊ぶ' }
+      ],
+      ko: [
+        { icon: 'assets/avatar-hamster.webp', title: '햄스터 플로우', sub: '힐링 픽셀 디저트 퍼즐! 지금 도전!', cta: '무료 플레이' },
+        { icon: 'assets/icons/macaron.png', title: '마카롱 선반 매치', sub: '달콤한 디저트를 정리하고 콤보 달성!', cta: '무료 플레이' },
+        { icon: 'assets/icons/croissant.png', title: '크루아상 베이커리', sub: '황금빛 빵을 모아 나만의 카페 완성', cta: '무료 플레이' }
+      ]
+    };
+    return map[lang] || map['zh-TW'];
+  }
+  function renderDemoBanner() {
+    var slot = document.getElementById('ad-game');
+    if (!slot || noAdsOn()) return;
+    var items = demoAdsForLang();
+    var item = items[demoAdIndex % items.length];
+    slot.innerHTML =
+      '<button type="button" class="ham-demo-ad" id="ham-demo-ad">' +
+        '<span class="ham-demo-ad-icon"><img src="' + item.icon + '" alt=""></span>' +
+        '<span class="ham-demo-ad-body">' +
+          '<span class="ham-demo-ad-title">' + item.title + '</span>' +
+          '<span class="ham-demo-ad-meta"><span class="ham-demo-ad-badge">Ad</span><span class="ham-demo-ad-sub">' + item.sub + '</span></span>' +
+        '</span>' +
+        '<span class="ham-demo-ad-cta">' + item.cta + '</span>' +
+      '</button>';
+    var btn = document.getElementById('ham-demo-ad');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (window.Ads && Ads.showInterstitial) {
+          Ads.showInterstitial({ force: true, onDone: function () {} });
+        }
+      });
+    }
+  }
   function mountBanner() {
     var slot = document.getElementById('ad-game');
     if (!slot) return;
+    clearInterval(demoAdTimer);
     if (noAdsOn()) {
       slot.hidden = true;
       slot.innerHTML = '';
       return;
     }
     slot.hidden = false;
-    if (window.Ads) Ads.mount(slot, 'game');
+    renderDemoBanner();
+    demoAdTimer = setInterval(function () {
+      if (!playMounted) { clearInterval(demoAdTimer); return; }
+      demoAdIndex = (demoAdIndex + 1) % 3;
+      renderDemoBanner();
+    }, 12000);
   }
   function goNextLevel() {
     var plan = adPlan();
@@ -236,7 +314,8 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ham-card-btn' + (action.primary ? ' is-primary' : '');
-      btn.textContent = action.label;
+      if (action.html) btn.innerHTML = action.html;
+      else btn.textContent = action.label;
       btn.disabled = !!action.disabled;
       btn.addEventListener('click', action.onClick);
       row.appendChild(btn);
@@ -257,7 +336,50 @@
     ]);
   }
   function denSvg() {
-    return '<span class="ham-den"><span class="ham-hole"></span>' + petSvg() + '</span>';
+    return '<span class="ham-den"><span class="ham-hole"></span></span>';
+  }
+  function coinIconSvg() {
+    return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="12" fill="#d99416"/><circle cx="16" cy="15" r="12" fill="#ffd24a"/><circle cx="16" cy="15" r="8" fill="#ffe78f"/><text x="16" y="19" text-anchor="middle" font-size="11" font-weight="900" fill="#b86a00">$</text></svg>';
+  }
+  function softenHex(hex) {
+    if (!hex || hex.charAt(0) !== '#' || hex.length < 7) return hex;
+    var n = parseInt(hex.slice(1, 7), 16);
+    var r = ((n >> 16) & 255) / 255;
+    var g = ((n >> 8) & 255) / 255;
+    var b = (n & 255) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    s = s * 0.80;
+    if (l > 0.16 && l < 0.56) l = Math.min(0.60, l + 0.045);
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var nr, ng, nb;
+    if (s === 0) { nr = ng = nb = l; }
+    else {
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      nr = hue2rgb(p, q, h + 1 / 3);
+      ng = hue2rgb(p, q, h);
+      nb = hue2rgb(p, q, h - 1 / 3);
+    }
+    var R = Math.max(0, Math.min(255, Math.round(nr * 255)));
+    var G = Math.max(0, Math.min(255, Math.round(ng * 255)));
+    var B = Math.max(0, Math.min(255, Math.round(nb * 255)));
+    return '#' + ((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1);
   }
   function petSvg(hex) {
     var body = hex || '#e8a15a';
@@ -297,7 +419,7 @@
   }
   function paintTone(el, cell, palette) {
     if (!cell || !palette || !palette[cell]) return;
-    var hex = palette[cell];
+    var hex = softenHex(palette[cell]);
     el.style.background = toneFill(hex);
     el.style.setProperty('--ham-base', shade(hex, -58));
     var n = parseInt(hex.slice(1), 16);
@@ -367,6 +489,7 @@
     busyAnim = false;
     rushing = false;
     tutorialTaps = 0;
+    tutorialSkipped = false;
     stopCarry();
     save.current = levelById(index + 1).id;
     Progress.save('hamster', save);
@@ -413,11 +536,7 @@
     paintSpeed();
     document.getElementById('ham-pause').setAttribute('aria-label', t('pauseMenu'));
     document.title = t('hamsterTitle');
-    var kicker = document.querySelector('#ad-game .ad-kicker');
-    var adLink = document.querySelector('#ad-game .ad-banner span:last-child');
-    var uiLang = I18n ? I18n.lang() : 'zh-TW';
-    if (kicker) kicker.textContent = uiLang === 'en' ? 'Ad' : uiLang === 'zh-CN' ? '广告' : uiLang === 'ja' ? '広告' : uiLang === 'ko' ? '광고' : '廣告';
-    if (adLink) adLink.textContent = uiLang === 'en' ? 'Demo ad link · game' : uiLang === 'zh-CN' ? '示范广告连结 · 游戏' : uiLang === 'ja' ? 'デモ広告リンク · ゲーム' : uiLang === 'ko' ? '데모 광고 링크 · 게임' : '示範廣告連結 · 遊戲';
+    if (!document.getElementById('ham-demo-ad') && !noAdsOn()) renderDemoBanner();
     var board = document.getElementById('ham-board');
     board.className = 'ham-board' + (lv.grid[0].length >= 9 ? ' is-wide' : '') + (lv.grid[0].length >= 22 ? ' is-dense' : '');
     board.style.gridTemplateColumns = 'repeat(' + state.grid[0].length + ', 1fr)';
@@ -454,7 +573,7 @@
     document.getElementById('ham-nest').className = 'ham-nest' + (lv.dualNest ? ' is-dual' : '');
     document.getElementById('ham-nest').innerHTML = lv.dualNest
       ? denSvg() + denSvg()
-      : '<span class="ham-hole"></span>' + petSvg();
+      : '<span class="ham-hole"></span>';
     var slots = document.getElementById('ham-slots');
     slots.innerHTML = '';
     slots.className = 'ham-slots' + (state.slotCap >= 6 ? ' is-six' : '');
@@ -512,11 +631,12 @@
     maybeTutorial();
   }
   function tutorialOn() {
-    return playMounted && level().id === 1 && !save.tutorialDone;
+    return playMounted && level().id === 1 && !(save.done && save.done[1]) && !tutorialSkipped && tutorialTaps < 3;
   }
   function finishTutorial() {
+    tutorialSkipped = true;
     save.tutorialDone = true;
-    save.tutorialStep = 3;
+    save.tutorialStep = 4;
     Progress.save('hamster', save);
     writeMeta();
     hideTutorial();
@@ -527,7 +647,7 @@
       host.hidden = true;
       host.innerHTML = '';
     }
-    document.querySelectorAll('.ham-box.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+    document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
   }
   function handSvg() {
     return '<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M18 22V10.5c0-2.4 1.8-4.2 4-4.2s4 1.8 4 4.2V22" fill="#ffe7c8" stroke="#c9843a" stroke-width="2" stroke-linecap="round"/><path d="M14.5 24.5c0-2.2 1.7-4 3.8-4s3.8 1.8 3.8 4v7.2" fill="#ffe7c8" stroke="#c9843a" stroke-width="2"/><path d="M22.2 25.2c0-2.1 1.6-3.8 3.6-3.8s3.6 1.7 3.6 3.8v6.4" fill="#ffe7c8" stroke="#c9843a" stroke-width="2"/><path d="M29.4 27c0-1.9 1.5-3.4 3.3-3.4 1.9 0 3.3 1.5 3.3 3.4v8.2c0 6.2-4.6 10.3-11.2 10.3S13.6 41.4 13.6 35.2v-6.4c0-2 1.5-3.6 3.4-3.6" fill="#ffd7a8" stroke="#c9843a" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="8.2" r="2.1" fill="#fff6e4"/></svg>';
@@ -539,10 +659,11 @@
       hideTutorial();
       return;
     }
-    var step = tutorialTaps >= 1 ? 2 : 1;
+    var step = tutorialTaps >= 2 ? 3 : tutorialTaps >= 1 ? 2 : 1;
     save.tutorialStep = step;
     host.hidden = false;
-    host.innerHTML = '<div class="ham-coach-card"><p>' + (step === 1 ? t('tutorialTap') : t('tutorialSlots')) + '</p><button type="button" class="ham-skip-tutor" id="ham-skip-tutor">' + t('skipTutorial') + '</button></div><i class="ham-hand" aria-hidden="true">' + handSvg() + '</i>';
+    var msg = step === 1 ? t('tutorialTap') : step === 2 ? t('tutorialSlots') : t('tutorialBoost');
+    host.innerHTML = '<div class="ham-coach-card"><p>' + msg + '</p><button type="button" class="ham-skip-tutor" id="ham-skip-tutor">' + t('skipTutorial') + '</button></div><i class="ham-hand" aria-hidden="true">' + handSvg() + '</i>';
     var skip = document.getElementById('ham-skip-tutor');
     if (skip) skip.addEventListener('click', function (e) {
       e.preventDefault();
@@ -554,16 +675,28 @@
   function placeTutorialHand() {
     var host = document.getElementById('ham-coach');
     if (!host || host.hidden || !tutorialOn()) return;
-    document.querySelectorAll('.ham-box.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+    document.querySelectorAll('.ham-box.is-guide, .ham-boost-btn.is-guide').forEach(function (node) { node.classList.remove('is-guide'); });
+    var hand = host.querySelector('.ham-hand');
+    var card = host.querySelector('.ham-coach-card');
     if (tutorialTaps >= 2) {
-      var handDone = host.querySelector('.ham-hand');
-      if (handDone) handDone.hidden = true;
+      var targetBoost = document.querySelector('.ham-boost-btn[data-boost="slot"]:not(:disabled)') || document.querySelector('.ham-boost-btn[data-boost="shuffle"]');
+      var dock = document.querySelector('.ham-dock');
+      if (card && dock) {
+        var dockBox = dock.getBoundingClientRect();
+        card.style.bottom = 'auto';
+        card.style.top = Math.max(8, dockBox.top - card.offsetHeight - 36) + 'px';
+      }
+      if (targetBoost && hand) {
+        var bb = targetBoost.getBoundingClientRect();
+        hand.hidden = false;
+        hand.style.left = (bb.left + bb.width / 2 - 12) + 'px';
+        hand.style.top = (bb.top - 22) + 'px';
+        targetBoost.classList.add('is-guide');
+      }
       return;
     }
     var ready = document.querySelectorAll('.ham-box.is-front.is-ready');
     var live = ready[0] || document.querySelector('.ham-box.is-front');
-    var hand = host.querySelector('.ham-hand');
-    var card = host.querySelector('.ham-coach-card');
     var slots = document.getElementById('ham-slots');
     if (card && slots) {
       var slotBox = slots.getBoundingClientRect();
@@ -578,16 +711,11 @@
       live.classList.add('is-guide');
     }
   }
-  var unlockAt = { slot: 3, shuffle: 6, ret: 9, vac: 16 };
+  var unlockAt = { slot: 1, shuffle: 1, ret: 1, vac: 1 };
   var boostFile = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' };
-  function boostOpen(id) { return (save.unlocked || 1) >= unlockAt[id] || level().id >= unlockAt[id]; }
+  function boostOpen() { return true; }
   function boostInv() {
-    save.boostInv = save.boostInv || { slot: 0, shuffle: 0, ret: 0, vac: 0 };
-    if (save.boostFree) {
-      ['slot', 'shuffle', 'ret', 'vac'].forEach(function (id) {
-        if (save.boostInv[id] == null && save.boostFree[id] != null) save.boostInv[id] = save.boostFree[id];
-      });
-    }
+    save.boostInv = save.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 };
     return save.boostInv;
   }
   function grantBoost(id, n) {
@@ -598,24 +726,27 @@
   }
   function boostCount(id) { return boostInv()[id] || 0; }
   function badge(id) {
-    if (!boostOpen(id)) return 'Lv.' + unlockAt[id];
     var n = boostCount(id);
     return n > 0 ? String(n) : '+';
   }
   function spendBoost(id, cost, placement, done) {
-    if (!boostOpen(id)) { toast(t('lockedAt', { n: unlockAt[id] })); return; }
     if (boostCount(id) > 0) {
       boostInv()[id] -= 1;
       Progress.save('hamster', save);
       writeMeta();
+      if (tutorialOn() && tutorialTaps >= 2) {
+        tutorialTaps = 3;
+        hideTutorial();
+      }
       done();
       return;
     }
     openBoostBuy(id, cost, placement, done);
   }
   function openBoostBuy(id, cost, placement, done) {
-    modal(t('buyBoost'), '<p>' + t(id === 'slot' ? 'slotDesc' : id === 'shuffle' ? 'shuffleDesc' : id === 'ret' ? 'returnDesc' : 'vacuumDesc') + '</p>', [
-      { label: t('buyBoost') + ' · ' + cost, primary: true, onClick: function () {
+    var priceTag = '<span class="ham-coin-inline">' + coinIconSvg() + '<span>' + cost + ' ' + t('coinUnit') + '</span></span>';
+    modal(t('buyBoost'), '<p>' + t(id === 'slot' ? 'slotDesc' : id === 'shuffle' ? 'shuffleDesc' : id === 'ret' ? 'returnDesc' : 'vacuumDesc') + '</p><p>' + priceTag + '</p>', [
+      { label: t('buyBoost') + ' · ' + cost + ' ' + t('coinUnit'), html: t('buyBoost') + ' · ' + priceTag, primary: true, onClick: function () {
         if (!Economy.canSpend(cost)) { toast(t('coinsShort')); return; }
         Economy.spend(cost);
         closeModal();
@@ -644,7 +775,8 @@
     items.forEach(function (item) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'ham-boost-btn' + (boostOpen(item.id) ? '' : ' is-locked');
+      btn.className = 'ham-boost-btn';
+      btn.setAttribute('data-boost', item.id);
       btn.disabled = item.id === 'slot' && state.slotCap >= 6;
       btn.innerHTML = '<img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>' + (item.id === 'slot' && state.slotCap >= 6 ? '✓' : badge(item.id)) + '</b>';
       btn.setAttribute('aria-label', item.label + '。' + item.desc);
@@ -653,22 +785,7 @@
       bar.appendChild(btn);
     });
   }
-  function maybeUnlockTeach() {
-    var id = level().id;
-    var map = { 3: 'slot', 6: 'shuffle', 9: 'ret', 16: 'vac' };
-    var boostId = map[id];
-    if (!boostId) return;
-    save.unlockSeen = save.unlockSeen || {};
-    if (save.unlockSeen[id]) return;
-    save.unlockSeen[id] = true;
-    grantBoost(boostId, 1);
-    Progress.save('hamster', save);
-    writeMeta();
-    paintBoost();
-    modal(t('unlockTitle'), '<div class="ham-unlock"><img src="assets/boosters/' + boostFile[boostId] + '.png" alt=""><p>' + t(boostId === 'slot' ? 'slotDesc' : boostId === 'shuffle' ? 'shuffleDesc' : boostId === 'ret' ? 'returnDesc' : 'vacuumDesc') + '</p><b>' + t('unlockGift') + '</b><i class="ham-unlock-arrow" aria-hidden="true"></i></div>', [
-      { label: t('gotIt'), primary: true, onClick: closeModal }
-    ]);
-  }
+  function maybeUnlockTeach() {}
   function useSlot() {
     if (carryActive) return;
     if (state.slotCap >= 6) return;
@@ -861,10 +978,24 @@
     }
     return n;
   }
+  function holePoint(refPt) {
+    var holes = document.querySelectorAll('#ham-nest .ham-hole');
+    if (!holes.length) return { x: 160, y: 260 };
+    var best = playPoint(holes[0].getBoundingClientRect());
+    if (holes.length > 1 && refPt) {
+      var bestD = Math.hypot(best.x - refPt.x, best.y - refPt.y);
+      for (var i = 1; i < holes.length; i++) {
+        var pt = playPoint(holes[i].getBoundingClientRect());
+        var d = Math.hypot(pt.x - refPt.x, pt.y - refPt.y);
+        if (d < bestD) { best = pt; bestD = d; }
+      }
+    }
+    return best;
+  }
   function tripMs(pts) {
     var dist = pathLength(pts);
-    var ms = 800 + Math.min(400, dist * 0.85);
-    return Math.max(320, Math.round(ms / speedScale()));
+    var baseMs = Math.max(680, Math.min(1080, Math.round((dist / 175) * 1000)));
+    return Math.max(240, Math.round(baseMs / speedScale()));
   }
   function pointOn(pts, t) {
     if (!pts.length) return { x: 0, y: 0 };
@@ -944,7 +1075,7 @@
   function spawnHamster(index, cell, now) {
     var slot = state.slots[index];
     if (!slot) return;
-    var hex = (level().palette && level().palette[slot.c]) || '#e8a15a';
+    var hex = softenHex((level().palette && level().palette[slot.c]) || '#e8a15a');
     reserved[cell[0]][cell[1]] = 1;
     slotFlying[index] = (slotFlying[index] || 0) + 1;
     slotSpawnAt[index] = now;
@@ -960,10 +1091,13 @@
     host.appendChild(el);
     var from = slotPoint(index);
     var to = cellPoint(cell[0], cell[1]);
-    var startCol = Math.max(0, Math.min(state.grid[0].length - 1, cell[1]));
-    var walk = findWalkPath(state.grid.length, startCol, cell[0], cell[1]);
-    var jitter = ((flightSeq % 5) - 2) * 2.2;
-    var pts = curvePoints(walk, from, to, jitter);
+    var boardRect = board.getBoundingClientRect();
+    var hostRect = host.getBoundingClientRect();
+    var entryY = boardRect.bottom - hostRect.top + 6;
+    var straightUp = { x: from.x, y: entryY };
+    var slotCol = Math.max(0, Math.min(state.grid[0].length - 1, Math.floor((from.x - (boardRect.left - hostRect.left)) / Math.max(1, cellPx))));
+    var walk = findWalkPath(state.grid.length, slotCol, cell[0], cell[1]);
+    var pts = [from, straightUp].concat(curvePoints(walk, straightUp, to, 0).slice(1));
     flights.push({
       id: ++flightSeq,
       slot: index,
@@ -1010,9 +1144,9 @@
     mini.style.background = flight.hex;
     flight.el.appendChild(mini);
     var from = cellPoint(r, c);
-    var to = slotPoint(flight.slot);
+    var to = holePoint(from);
     var walk = findWalkPath(r, c, state.grid.length, c);
-    var pts = curvePoints(walk, from, to, ((flight.id % 5) - 2) * 2.2);
+    var pts = curvePoints(walk, from, to, 0);
     flight.pts = pts;
     flight.t0 = performance.now();
     flight.dur = tripMs(pts);
@@ -1038,6 +1172,7 @@
   function canSpawn(index) {
     var slot = state.slots[index];
     if (!slot) return null;
+    if ((slotFlying[index] || 0) >= 1) return null;
     if (slot.n - (slotFlying[index] || 0) <= 0) return null;
     return Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
   }
@@ -1120,7 +1255,7 @@
     if (Logic.countCells(state.grid) === 0) { won = true; render(); showWin(); return; }
     lost = Logic.clogged(state);
     render();
-    if (tutorialOn() && tutorialTaps >= 2) finishTutorial();
+    if (tutorialOn()) maybeTutorial();
     if (lost) showLose();
   }
   function runCarry() {

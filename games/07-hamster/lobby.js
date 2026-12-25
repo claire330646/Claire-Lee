@@ -248,7 +248,7 @@
       localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({
         tutorialDone: !!progress.tutorialDone,
         tutorialStep: progress.tutorialStep || 1,
-        boostInv: progress.boostInv || { slot: 0, shuffle: 0, ret: 0, vac: 0 },
+        boostInv: progress.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 },
         unlockSeen: progress.unlockSeen || {},
         mechSeen: progress.mechSeen || {},
         streakBoostAt: progress.streakBoostAt || 0
@@ -300,7 +300,7 @@
     if (name === 'album') return '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="18" width="28" height="34" rx="3" fill="#ffe7b0" transform="rotate(-8 30 35)"/><rect x="20" y="14" width="28" height="34" rx="3" fill="#fff6e4"/><path d="M34 24l2 4 4 .4-3 2.8.8 4L34 33.2 30.2 35.2l.8-4-3-2.8 4-.4z" fill="#ffd24a"/></svg>';
     if (name === 'coin') return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="12" fill="#e0a020"/><circle cx="16" cy="15" r="12" fill="#ffd24a"/><circle cx="16" cy="15" r="8" fill="#ffe58a"/><text x="16" y="19" text-anchor="middle" font-size="11" font-weight="800" fill="#c47a00">$</text></svg>';
     if (name === 'heart') return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27 C6 20 4 12 10 9 c3-2 6 0 6 3 0-3 3-5 6-3 6 3 4 11-6 18z" fill="#ff5d7a"/><path d="M16 24 C9 19 8 13 12 11 c2-1 4 0 4 2" fill="#ff9ab0"/></svg>';
-    if (name === 'gear') return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6" fill="#e8f4ff"/><path d="M16 3l2 4h4l1 4 4 1v4l-4 1-1 4h-4l-2 4-2-4H10l-1-4-4-1v-4l4-1 1-4h4z" fill="#8eb4d8"/><circle cx="16" cy="16" r="3.5" fill="#5d7f9e"/></svg>';
+    if (name === 'gear') return '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gearG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#c9dcef"/><stop offset="1" stop-color="#89a8c6"/></linearGradient></defs><path d="M13.6 3.6c.4-1 4.4-1 4.8 0l.8 2.8c.9.2 1.8.6 2.6 1.1l2.5-1.5c.9-.5 3.7 2.3 3.2 3.2l-1.5 2.5c.5.8.9 1.7 1.1 2.6l2.8.8c1 .4 1 4.4 0 4.8l-2.8.8c-.2.9-.6 1.8-1.1 2.6l1.5 2.5c.5.9-2.3 3.7-3.2 3.2l-2.5-1.5c-.8.5-1.7.9-2.6 1.1l-.8 2.8c-.4 1-4.4 1-4.8 0l-.8-2.8c-.9-.2-1.8-.6-2.6-1.1l-2.5 1.5c-.9.5-3.7-2.3-3.2-3.2l1.5-2.5c-.5-.8-.9-1.7-1.1-2.6l-2.8-.8c-1-.4-1-4.4 0-4.8l2.8-.8c.2-.9.6-1.8 1.1-2.6L4.5 9.2c-.5-.9 2.3-3.7 3.2-3.2l2.5 1.5c.8-.5 1.7-.9 2.6-1.1z" fill="url(#gearG)" stroke="#4f6d8a" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="16" r="5.2" fill="#e8f4ff" stroke="#4f6d8a" stroke-width="1.6"/><circle cx="16" cy="16" r="2.4" fill="#6b89a8"/></svg>';
     if (name === 'berry') return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10c2 4 8 4 8 4s-2 4-8 6c-6-2-8-6-8-6s6 0 8-4z" fill="#3fbf62"/><path d="M24 16c10 2 14 12 10 20-3 6-17 6-20 0-4-8 0-18 10-20z" fill="#ff3b5c"/><circle cx="20" cy="26" r="1.4" fill="#ffd0d8"/><circle cx="28" cy="30" r="1.4" fill="#ffd0d8"/><circle cx="23" cy="34" r="1.4" fill="#ffd0d8"/></svg>';
     if (name === 'gift') return '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="14" width="20" height="12" rx="2" fill="#ff8ec8"/><rect x="6" y="14" width="20" height="4" fill="#ffd24a"/><path d="M16 8c-4 0-5 6 0 7 5-1 4-7 0-7z" fill="#ff5d8f"/></svg>';
     return badge('');
@@ -640,10 +640,10 @@
         if (root.Economy) Economy.grantBonus(20);
         openShop();
       } },
-      { label: t('buySlot'), primary: true, onClick: function () { buyTool('slot', prices.hamsterSlot || 50); } },
-      { label: t('buyShuffle'), onClick: function () { buyTool('shuffle', prices.hamsterShuffle || 40); } },
-      { label: t('buyPickup'), onClick: function () { buyTool('ret', prices.hamsterReturn || 30); } },
-      { label: t('buyVacuum'), onClick: function () { buyTool('vac', prices.hamsterVacuum || 60); } },
+      { label: t('slotName') + ' · ' + (prices.hamsterSlot || 50) + ' ' + t('coins'), primary: true, onClick: function () { buyTool('slot', prices.hamsterSlot || 50); } },
+      { label: t('shuffleName') + ' · ' + (prices.hamsterShuffle || 40) + ' ' + t('coins'), onClick: function () { buyTool('shuffle', prices.hamsterShuffle || 40); } },
+      { label: t('pickupName') + ' · ' + (prices.hamsterReturn || 30) + ' ' + t('coins'), onClick: function () { buyTool('ret', prices.hamsterReturn || 30); } },
+      { label: t('vacuumName') + ' · ' + (prices.hamsterVacuum || 60) + ' ' + t('coins'), onClick: function () { buyTool('vac', prices.hamsterVacuum || 60); } },
       { label: t('watchAd') + ' · ' + t('slotName'), onClick: function () { watchBoostAd('slot'); } },
       { label: t('watchAd') + ' · ' + t('shuffleName'), onClick: function () { watchBoostAd('shuffle'); } },
       { label: t('watchAd') + ' · ' + t('pickupName'), onClick: function () { watchBoostAd('ret'); } },
