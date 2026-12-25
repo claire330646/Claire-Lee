@@ -905,13 +905,13 @@ body.ham-page {
   max-height: calc(100dvh - 214px);
   overflow: auto;
 }
-.ham-modal.is-win .ham-preview { width: min(100%, 168px); }
+.ham-modal.is-win .ham-preview { width: min(100%, 108px); }
 .ham-modal.is-win .ham-card-actions { flex-wrap: nowrap; }
 .ham-modal.is-win .ham-card-btn { font-size: 13px; padding: 8px 8px; min-width: 0; }
 .ham-win-mascot {
   position: fixed;
   left: 50%;
-  bottom: 2px;
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   width: 196px;
   height: 188px;
   overflow: visible;

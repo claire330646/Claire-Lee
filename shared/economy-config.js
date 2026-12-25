@@ -72,10 +72,10 @@
       autoPiece: 30,
       autoColor: 40,
       skipLevel: 100,
-      hamsterSlot: 50,
-      hamsterShuffle: 40,
-      hamsterReturn: 30,
-      hamsterVacuum: 60
+      hamsterSlot: 170,
+      hamsterShuffle: 140,
+      hamsterReturn: 110,
+      hamsterVacuum: 200
     },
 
     /**

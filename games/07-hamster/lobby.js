@@ -40,7 +40,16 @@
       packStart: '新手超值包', packStartDesc: '$0.99 · 限購 1 次。500 金幣，4 種道具各 2 顆。',
       packSmall: '小補給包', packSmallDesc: '$1.99 · 300 金幣，擴充槽、洗牌、撿回各 1 顆。',
       packBig: '大補給包', packBigDesc: '$4.99 · 900 金幣，4 種道具各 3 顆。',
-      packOwned: '已擁有', packOnce: '已購買過新手包'
+      packOwned: '已擁有', packOnce: '已購買過新手包',
+      heartsTitle: '愛心體力', heartsOut: '愛心用完了', heartRule: '過關不扣愛心，只有失敗或中途放棄才扣 1 顆。每 20 分鐘回復 1 顆。',
+      heartRefill: '補滿 5 顆愛心', heartAd: '看廣告 +1 愛心', heartUnlimitedBuy: '30 分鐘無限愛心 · $0.99',
+      heartUnlimitedTitle: '30 分鐘無限愛心', heartUnlimitedDesc: '$0.99 · 模擬內購。立刻獲得 30 分鐘無限愛心，時間可疊加。',
+      heartUnlimitedDone: '已加上 30 分鐘無限愛心',
+      heartShopDesc: '$0.99 · 30 分鐘內失敗也不扣愛心，時間可疊加。',
+      adToday: '今日剩 {n}/3', adLeft: '今日廣告 {n}/3', adCapDone: '今日免費廣告次數已用完 (3/3)',
+      heartNoCoins: '需要 {n} 金幣才能補滿愛心',
+      welcomeBack: '歡迎回來！', welcomeBackBody: '送你 {n} 分鐘無限愛心，盡情狂玩吧！', welcomeBackShuffle: '另外送你 1 個洗牌道具。',
+      streakHeart15: '💖 無限愛心 +15 分鐘', streakHeart30: '💖 無限愛心 +30 分鐘', adTask3: '觀看 3 次廣告'
     },
     'zh-CN': {
       logo: '仓鼠美食家', logoEn: 'Hamster Flow', loading: '正在准备甜点小屋',
@@ -72,7 +81,16 @@
       packStart: '新手超值包', packStartDesc: '$0.99 · 限购 1 次。500 金币，4 种道具各 2 颗。',
       packSmall: '小补给包', packSmallDesc: '$1.99 · 300 金币，扩充槽、洗牌、捡回各 1 颗。',
       packBig: '大补给包', packBigDesc: '$4.99 · 900 金币，4 种道具各 3 颗。',
-      packOwned: '已拥有', packOnce: '已购买过新手包'
+      packOwned: '已拥有', packOnce: '已购买过新手包',
+      heartsTitle: '爱心体力', heartsOut: '爱心用完了', heartRule: '过关不扣爱心，只有失败或中途放弃才扣 1 颗。每 20 分钟恢复 1 颗。',
+      heartRefill: '补满 5 颗爱心', heartAd: '看广告 +1 爱心', heartUnlimitedBuy: '30 分钟无限爱心 · $0.99',
+      heartUnlimitedTitle: '30 分钟无限爱心', heartUnlimitedDesc: '$0.99 · 模拟内购。立刻获得 30 分钟无限爱心，时间可叠加。',
+      heartUnlimitedDone: '已加上 30 分钟无限爱心',
+      heartShopDesc: '$0.99 · 30 分钟内失败也不扣爱心，时间可叠加。',
+      adToday: '今日剩 {n}/3', adLeft: '今日广告 {n}/3', adCapDone: '今日免费广告次数已用完 (3/3)',
+      heartNoCoins: '需要 {n} 金币才能补满爱心',
+      welcomeBack: '欢迎回来！', welcomeBackBody: '送你 {n} 分钟无限爱心，尽情畅玩吧！', welcomeBackShuffle: '另外送你 1 个洗牌道具。',
+      streakHeart15: '💖 无限爱心 +15 分钟', streakHeart30: '💖 无限爱心 +30 分钟', adTask3: '观看 3 次广告'
     },
     en: {
       logo: 'Hamster Flow', logoEn: 'Hamster Flow', loading: 'Warming up the bakery',
@@ -104,7 +122,16 @@
       packStart: 'Starter Bundle', packStartDesc: '$0.99 · Once only. 500 coins and 2 of each of the 4 boosters.',
       packSmall: 'Small supply pack', packSmallDesc: '$1.99 · 300 coins, plus 1 Extra Slot, 1 Shuffle, and 1 Pick Up.',
       packBig: 'Large supply pack', packBigDesc: '$4.99 · 900 coins and 3 of each of the 4 boosters.',
-      packOwned: 'Owned', packOnce: 'Starter bundle already bought'
+      packOwned: 'Owned', packOnce: 'Starter bundle already bought',
+      heartsTitle: 'Hearts', heartsOut: 'Out of hearts', heartRule: 'Wins never cost a heart. Only a loss or leaving mid-run costs 1. One heart returns every 20 minutes.',
+      heartRefill: 'Full refill (5 hearts)', heartAd: 'Watch ad +1 heart', heartUnlimitedBuy: '30-min unlimited hearts · $0.99',
+      heartUnlimitedTitle: '30-min unlimited hearts', heartUnlimitedDesc: '$0.99 · simulated purchase. Adds 30 minutes of unlimited hearts. Time stacks.',
+      heartUnlimitedDone: 'Added 30 minutes of unlimited hearts',
+      heartShopDesc: '$0.99 · 30 minutes with no heart loss, even on a fail. Time stacks.',
+      adToday: 'Left today {n}/3', adLeft: 'Ads today {n}/3', adCapDone: 'Today\'s free ads are used up (3/3)',
+      heartNoCoins: 'Need {n} Coins to refill hearts',
+      welcomeBack: 'Welcome back!', welcomeBackBody: 'Here are {n} minutes of unlimited hearts. Play as much as you like!', welcomeBackShuffle: 'Plus 1 Shuffle booster.',
+      streakHeart15: '💖 Unlimited hearts +15 min', streakHeart30: '💖 Unlimited hearts +30 min', adTask3: 'Watch 3 ads'
     },
     ja: {
       logo: 'ハムスターフロー', logoEn: 'Hamster Flow', loading: 'スイーツのおうちを準備中',
@@ -136,7 +163,16 @@
       packStart: 'スターターパック', packStartDesc: '$0.99 · 1回限り。コイン500と4種のブースターを各2個。',
       packSmall: '小さな補給', packSmallDesc: '$1.99 · コイン300、スロット追加・シャッフル・ピックアップを各1個。',
       packBig: '大きな補給', packBigDesc: '$4.99 · コイン900と4種のブースターを各3個。',
-      packOwned: '所持済み', packOnce: 'スターターパックは購入済み'
+      packOwned: '所持済み', packOnce: 'スターターパックは購入済み',
+      heartsTitle: 'ハート', heartsOut: 'ハートがなくなりました', heartRule: 'クリアではハートは減りません。失敗または途中でやめたときだけ1つ減ります。20分ごとに1つ回復します。',
+      heartRefill: 'ハートを5つ全回復', heartAd: '広告を見て +1 ハート', heartUnlimitedBuy: '30分無限ハート · $0.99',
+      heartUnlimitedTitle: '30分無限ハート', heartUnlimitedDesc: '$0.99 · 模擬購入。すぐに無限ハート30分。時間は加算されます。',
+      heartUnlimitedDone: '無限ハートを30分追加しました',
+      heartShopDesc: '$0.99 · 30分間は失敗してもハートが減りません。時間は加算されます。',
+      adToday: '本日残り {n}/3', adLeft: '本日の広告 {n}/3', adCapDone: '本日の無料広告は終了しました (3/3)',
+      heartNoCoins: 'ハート全回復には {n} コイン必要です',
+      welcomeBack: 'おかえりなさい！', welcomeBackBody: '無限ハートを {n} 分プレゼント！思いきり遊んでね。', welcomeBackShuffle: 'さらにシャッフルを1個プレゼント。',
+      streakHeart15: '💖 無限ハート +15分', streakHeart30: '💖 無限ハート +30分', adTask3: '広告を3回見る'
     },
     ko: {
       logo: '햄스터 플로우', logoEn: 'Hamster Flow', loading: '디저트 하우스를 준비하는 중',
@@ -168,7 +204,16 @@
       packStart: '스타터 묶음', packStartDesc: '$0.99 · 1회 한정. 코인 500과 부스터 4종 각 2개.',
       packSmall: '작은 보급 묶음', packSmallDesc: '$1.99 · 코인 300, 슬롯 추가·셔플·되돌리기 각 1개.',
       packBig: '큰 보급 묶음', packBigDesc: '$4.99 · 코인 900과 부스터 4종 각 3개.',
-      packOwned: '보유 중', packOnce: '스타터 묶음은 이미 구매했어요'
+      packOwned: '보유 중', packOnce: '스타터 묶음은 이미 구매했어요',
+      heartsTitle: '하트', heartsOut: '하트가 없어요', heartRule: '클리어하면 하트가 줄지 않아요. 실패하거나 중간에 나가면 1개가 줄어요. 20분마다 1개가 회복돼요.',
+      heartRefill: '하트 5개 모두 충전', heartAd: '광고 보고 하트 +1', heartUnlimitedBuy: '30분 무한 하트 · $0.99',
+      heartUnlimitedTitle: '30분 무한 하트', heartUnlimitedDesc: '$0.99 · 모의 구매. 무한 하트 30분을 바로 받아요. 시간은 더해져요.',
+      heartUnlimitedDone: '무한 하트 30분을 추가했어요',
+      heartShopDesc: '$0.99 · 30분 동안 실패해도 하트가 줄지 않아요. 시간은 더해져요.',
+      adToday: '오늘 남음 {n}/3', adLeft: '오늘 광고 {n}/3', adCapDone: '오늘의 무료 광고를 모두 사용했어요 (3/3)',
+      heartNoCoins: '하트를 모두 채우려면 코인 {n}개가 필요해요',
+      welcomeBack: '다시 만나서 반가워요!', welcomeBackBody: '무한 하트 {n}분을 드려요. 마음껏 플레이하세요!', welcomeBackShuffle: '셔플 아이템 1개도 드려요.',
+      streakHeart15: '💖 무한 하트 +15분', streakHeart30: '💖 무한 하트 +30분', adTask3: '광고 3회 보기'
     }
   };
 
@@ -219,7 +264,7 @@
     try {
       var data = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!data || typeof data !== 'object') return base;
-      Object.keys(base).forEach(function (key) {
+      Object.keys(data).forEach(function (key) {
         if (data[key] != null) base[key] = data[key];
       });
       if (!base.eventEnds || base.eventEnds < Date.now()) base.eventEnds = Date.now() + 1000 * 60 * 60 * 20;
@@ -245,14 +290,19 @@
   }
   function writeMeta(progress) {
     try {
-      localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({
+      var prev = {};
+      try { prev = JSON.parse(localStorage.getItem('puzzle10:hamster-meta') || '{}') || {}; } catch (e2) { prev = {}; }
+      var next = Object.assign({}, prev, {
         tutorialDone: !!progress.tutorialDone,
         tutorialStep: progress.tutorialStep || 1,
-        boostInv: progress.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 },
+        boostInv: progress.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 },
         unlockSeen: progress.unlockSeen || {},
         mechSeen: progress.mechSeen || {},
         streakBoostAt: progress.streakBoostAt || 0
-      }));
+      });
+      if (progress.boostStarterV2 != null) next.boostStarterV2 = !!progress.boostStarterV2;
+      if (progress.boostTut) next.boostTut = progress.boostTut;
+      localStorage.setItem('puzzle10:hamster-meta', JSON.stringify(next));
     } catch (e) {}
   }
   function noAdsKey() { return root.ECONOMY_CONFIG && ECONOMY_CONFIG.hamsterAds ? ECONOMY_CONFIG.hamsterAds.noAdsKey : 'puzzle10:hamster-noads'; }
@@ -372,6 +422,7 @@
       btn.type = 'button';
       btn.textContent = action.label;
       if (action.primary) btn.className = 'is-primary';
+      if (action.disabled) btn.disabled = true;
       btn.addEventListener('click', function () {
         if (action.onClick) action.onClick();
         else host.hidden = true;
@@ -413,11 +464,14 @@
         '</button>';
     }
     var taskHtml = tasks.map(function (task) {
-      var value = Math.min(task.value, task.goal);
-      var pct = task.goal ? Math.round(value / task.goal * 100) : 0;
-      return '<div class="ham-task-card' + (task.claimed ? ' is-claimed' : '') + '">' +
-        '<div class="ham-task-top"><b>' + taskLabel(task) + '</b><em>+' + (task.reward || 0) + ' ' + t('coins') + '</em></div>' +
-        '<div class="ham-task-track"><i style="width:' + pct + '%"></i><span>' + value + '/' + task.goal + '</span></div>' +
+      var goal = task.id === 'watch5' ? 3 : task.goal;
+      var reward = task.id === 'watch5' ? 40 : (task.reward || 0);
+      var claimed = task.id === 'watch5' ? lobby.adsTaskDay === todayKey() : task.claimed;
+      var value = Math.min(task.value, goal);
+      var pct = goal ? Math.round(value / goal * 100) : 0;
+      return '<div class="ham-task-card' + (claimed ? ' is-claimed' : '') + '">' +
+        '<div class="ham-task-top"><b>' + (task.id === 'watch5' ? t('adTask3') : taskLabel(task)) + '</b><em>+' + reward + ' ' + t('coins') + '</em></div>' +
+        '<div class="ham-task-track"><i style="width:' + pct + '%"></i><span>' + value + '/' + goal + '</span></div>' +
       '</div>';
     }).join('');
     host.hidden = false;
@@ -433,11 +487,21 @@
     function claimDaily() {
       var result = root.Economy ? Economy.doCheckin() : { ok: false };
       if (result && result.ok) {
-        if (result.streak === 3) addBoost('shuffle', 1);
-        if (result.streak === 5) addBoost('ret', 1);
-        if (result.streak === 7) addBoost('vac', 1);
+        if (result.streak === 10) addBoost('shuffle', 1);
+        if (result.streak === 20) addBoost('ret', 1);
+        if (result.streak === 30) addBoost('vac', 1);
       }
-      tasks.forEach(function (task) { if (root.Economy && !task.claimed && task.value >= task.goal) Economy.claimTask(task.id); });
+      tasks.forEach(function (task) {
+        if (task.id === 'watch5') {
+          if (lobby.adsTaskDay !== todayKey() && task.value >= 3) {
+            lobby.adsTaskDay = todayKey();
+            write(lobby);
+            if (root.Economy) Economy.grantBonus(40);
+          }
+          return;
+        }
+        if (root.Economy && !task.claimed && task.value >= task.goal) Economy.claimTask(task.id);
+      });
       openDaily();
     }
     document.getElementById('ham-daily-claim').onclick = claimDaily;
@@ -450,6 +514,280 @@
 
   function sideBtn(id, label, icon, badge) {
     return '<button type="button" class="ham-side-btn" data-open="' + id + '">' + icon + '<span>' + label + '</span><small class="ham-timer" data-timer></small>' + (badge ? '<em class="ham-dot">' + badge + '</em>' : '') + '</button>';
+  }
+
+
+  var HEARTS_MAX = 5;
+  var HEART_REGEN_MS = 20 * 60 * 1000;
+  var AD_DAILY_CAP = 3;
+  var HEART_REFILL_COST = 100;
+  var META_KEY_H = 'puzzle10:hamster-meta';
+
+  function readMetaRaw() {
+    try { return JSON.parse(localStorage.getItem(META_KEY_H) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeMetaRaw(meta) {
+    try { localStorage.setItem(META_KEY_H, JSON.stringify(meta)); } catch (e) {}
+  }
+  function adDayKey(now) {
+    var d = new Date(now || Date.now());
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function syncHearts(meta, now) {
+    meta = meta || {};
+    now = now || Date.now();
+    if (meta.hearts == null || !isFinite(Number(meta.hearts))) meta.hearts = HEARTS_MAX;
+    meta.hearts = Math.max(0, Math.min(HEARTS_MAX, Math.floor(Number(meta.hearts))));
+    if (!meta.lastHeartAt || !isFinite(Number(meta.lastHeartAt))) meta.lastHeartAt = now;
+    meta.unlimitedHeartsUntil = Math.max(0, Number(meta.unlimitedHeartsUntil) || 0);
+    if (meta.hearts >= HEARTS_MAX) {
+      meta.hearts = HEARTS_MAX;
+      meta.lastHeartAt = now;
+      return meta;
+    }
+    var elapsed = now - meta.lastHeartAt;
+    if (elapsed < 0) { meta.lastHeartAt = now; return meta; }
+    var gained = Math.floor(elapsed / HEART_REGEN_MS);
+    if (gained > 0) {
+      meta.hearts = Math.min(HEARTS_MAX, meta.hearts + gained);
+      meta.lastHeartAt += gained * HEART_REGEN_MS;
+      if (meta.hearts >= HEARTS_MAX) meta.lastHeartAt = now;
+    }
+    return meta;
+  }
+  function syncAdDay(meta, now) {
+    var key = adDayKey(now);
+    if (meta.adDailyDate !== key) {
+      meta.adDailyDate = key;
+      meta.adDailyCount = 0;
+    }
+    meta.adDailyCount = Math.max(0, Math.min(AD_DAILY_CAP, Math.floor(Number(meta.adDailyCount) || 0)));
+    return meta;
+  }
+  function loadHearts() {
+    var meta = readMetaRaw();
+    syncHearts(meta);
+    syncAdDay(meta);
+    writeMetaRaw(meta);
+    return meta;
+  }
+  function hasUnlimitedHearts(meta, now) {
+    meta = meta || readMetaRaw();
+    return (Number(meta.unlimitedHeartsUntil) || 0) > (now || Date.now());
+  }
+  function grantUnlimitedMinutes(minutes) {
+    var meta = loadHearts();
+    var base = Math.max(Date.now(), meta.unlimitedHeartsUntil || 0);
+    meta.unlimitedHeartsUntil = base + minutes * 60 * 1000;
+    writeMetaRaw(meta);
+    return meta;
+  }
+  function addHearts(n) {
+    var meta = loadHearts();
+    meta.hearts = Math.min(HEARTS_MAX, (meta.hearts || 0) + (n || 1));
+    if (meta.hearts >= HEARTS_MAX) meta.lastHeartAt = Date.now();
+    writeMetaRaw(meta);
+    return meta;
+  }
+  function fillHearts() {
+    var meta = loadHearts();
+    meta.hearts = HEARTS_MAX;
+    meta.lastHeartAt = Date.now();
+    writeMetaRaw(meta);
+    return meta;
+  }
+  function deductHeart() {
+    var meta = loadHearts();
+    if (hasUnlimitedHearts(meta)) return meta;
+    if (meta.hearts >= HEARTS_MAX) meta.lastHeartAt = Date.now();
+    meta.hearts = Math.max(0, meta.hearts - 1);
+    writeMetaRaw(meta);
+    return meta;
+  }
+  function canPlayHearts() {
+    var meta = loadHearts();
+    return hasUnlimitedHearts(meta) || meta.hearts > 0;
+  }
+  function adRemaining() {
+    var meta = loadHearts();
+    return Math.max(0, AD_DAILY_CAP - (meta.adDailyCount || 0));
+  }
+  function noteAdWatched() {
+    var meta = loadHearts();
+    meta.adDailyCount = Math.min(AD_DAILY_CAP, (meta.adDailyCount || 0) + 1);
+    writeMetaRaw(meta);
+    return meta;
+  }
+  function mmss(ms) {
+    var sec = Math.max(0, Math.ceil(ms / 1000));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function nextHeartMs(meta) {
+    if (!meta || meta.hearts >= HEARTS_MAX) return 0;
+    return Math.max(0, HEART_REGEN_MS - (Date.now() - (meta.lastHeartAt || Date.now())));
+  }
+  function heartPillText(meta) {
+    meta = meta || loadHearts();
+    if (hasUnlimitedHearts(meta)) return '💖 ∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now());
+    if (meta.hearts >= HEARTS_MAX) return '❤️ ' + meta.hearts;
+    return '❤️ ' + meta.hearts + ' · ' + mmss(nextHeartMs(meta));
+  }
+  function streakUnlimitedMinutes(streak) {
+    if (streak === 5) return 15;
+    if (streak >= 15 && (streak - 15) % 10 === 0) return 30;
+    return 0;
+  }
+  function noteWinStreakHearts(streak) {
+    streak = Math.floor(Number(streak) || 0);
+    var meta = loadHearts();
+    var claimed = Math.floor(Number(meta.heartStreakClaimed) || 0);
+    if (streak < claimed) claimed = 0;
+    var mins = streakUnlimitedMinutes(streak);
+    if (!mins || streak <= claimed) {
+      meta.heartStreakClaimed = Math.max(claimed, streak < 5 ? 0 : claimed);
+      if (streak < 5) meta.heartStreakClaimed = 0;
+      writeMetaRaw(meta);
+      return 0;
+    }
+    meta.heartStreakClaimed = streak;
+    var base = Math.max(Date.now(), meta.unlimitedHeartsUntil || 0);
+    meta.unlimitedHeartsUntil = base + mins * 60 * 1000;
+    writeMetaRaw(meta);
+    return mins;
+  }
+  function noteStreakBroken() {
+    var meta = readMetaRaw();
+    meta.heartStreakClaimed = 0;
+    writeMetaRaw(meta);
+  }
+  function rewardedAd(opts) {
+    opts = opts || {};
+    if (adRemaining() <= 0) {
+      if (opts.onCapped) opts.onCapped();
+      else if (opts.onUnavailable) opts.onUnavailable();
+      return false;
+    }
+    if (!root.Ads || !Ads.showRewarded) {
+      if (opts.onUnavailable) opts.onUnavailable();
+      return false;
+    }
+    Ads.showRewarded({
+      placement: opts.placement,
+      onReward: function () {
+        noteAdWatched();
+        if (opts.onReward) opts.onReward();
+      },
+      onDismiss: opts.onDismiss,
+      onUnavailable: opts.onUnavailable
+    });
+    return true;
+  }
+  function adLeftLabel() {
+    var left = adRemaining();
+    if (left <= 0) return t('adCapDone');
+    return t('adLeft', { n: left });
+  }
+
+  function paintHeartPill() {
+    var btn = document.getElementById('ham-heart-btn');
+    if (!btn) return;
+    var meta = loadHearts();
+    var unlimited = hasUnlimitedHearts(meta);
+    btn.classList.toggle('is-unlimited', unlimited);
+    var label = btn.querySelector('span');
+    if (label) label.textContent = heartPillText(meta);
+    btn.setAttribute('aria-label', t('heartsTitle'));
+  }
+
+  function openHeartModal(opts) {
+    opts = opts || {};
+    var meta = loadHearts();
+    var unlimited = hasUnlimitedHearts(meta);
+    var status = unlimited
+      ? ('💖 ∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()))
+      : (meta.hearts + '/5' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
+    var left = adRemaining();
+    var html = '<div class="ham-heart-modal">' +
+      '<p class="ham-heart-status" id="ham-heart-status">' + status + '</p>' +
+      '<p>' + t('heartRule') + '</p>' +
+      '<p class="ham-ad-left">' + (left > 0 ? t('adToday', { n: left }) : t('adCapDone')) + '</p>' +
+      '</div>';
+    var actions = [
+      { label: t('heartRefill') + ' · ' + HEART_REFILL_COST + ' ' + t('coins'), primary: true, onClick: function () {
+        if (!root.Economy || !Economy.canSpend(HEART_REFILL_COST)) {
+          modal(t('heartsTitle'), '<p>' + t('heartNoCoins', { n: HEART_REFILL_COST }) + '</p>', [{ label: t('close'), primary: true, onClick: function () { openHeartModal(opts); } }]);
+          return;
+        }
+        Economy.spend(HEART_REFILL_COST);
+        fillHearts();
+        paintHeartPill();
+        if (opts.afterRefill) opts.afterRefill();
+        else openHeartModal(opts);
+      } },
+      { label: left > 0 ? (t('heartAd') + ' · ' + t('adToday', { n: left })) : t('adCapDone'), disabled: left <= 0, onClick: function () {
+        if (adRemaining() <= 0) { openHeartModal(opts); return; }
+        rewardedAd({
+          placement: 'hamster-heart',
+          onReward: function () {
+            addHearts(1);
+            paintHeartPill();
+            openHeartModal(opts);
+          },
+          onDismiss: function () { openHeartModal(opts); },
+          onUnavailable: function () { openHeartModal(opts); },
+          onCapped: function () { openHeartModal(opts); }
+        });
+      } },
+      { label: t('heartUnlimitedBuy'), onClick: function () {
+        modal(t('heartUnlimitedTitle'), '<p>' + t('simNote') + '</p><p>' + t('heartUnlimitedDesc') + '</p>', [
+          { label: t('simBuy') + ' · $0.99', primary: true, onClick: function () {
+            grantUnlimitedMinutes(30);
+            paintHeartPill();
+            modal(t('heartUnlimitedTitle'), '<p>' + t('heartUnlimitedDone') + '</p>', [{ label: t('close'), primary: true, onClick: function () {
+              if (opts.afterRefill && canPlayHearts()) opts.afterRefill();
+              else openHeartModal(opts);
+            } }]);
+          } },
+          { label: t('close'), onClick: function () { openHeartModal(opts); } }
+        ]);
+      } },
+      { label: t('close'), onClick: function () { if (opts.onClose) opts.onClose(); else closeModal(); } }
+    ];
+    modal(opts.out ? t('heartsOut') : t('heartsTitle'), html, actions);
+  }
+
+  function guardPlay(startFn) {
+    if (canPlayHearts()) { startFn(); return true; }
+    openHeartModal({ out: true, afterRefill: function () { if (canPlayHearts()) startFn(); else openHeartModal({ out: true, afterRefill: function () { if (canPlayHearts()) startFn(); } }); } });
+    return false;
+  }
+
+  function checkComeback() {
+    var meta = readMetaRaw();
+    var now = Date.now();
+    var last = Number(meta.lastActiveAt) || 0;
+    var gift = null;
+    if (last > 0) {
+      var away = now - last;
+      if (away >= 7 * 86400000) gift = { minutes: 60, shuffle: 1 };
+      else if (away >= 24 * 3600000) gift = { minutes: 30, shuffle: 0 };
+    }
+    meta.lastActiveAt = now;
+    writeMetaRaw(meta);
+    if (!gift) return;
+    grantUnlimitedMinutes(gift.minutes);
+    if (gift.shuffle) addBoost('shuffle', 1);
+    var body = '<p>' + t('welcomeBackBody', { n: gift.minutes }) + '</p>' + (gift.shuffle ? '<p>' + t('welcomeBackShuffle') + '</p>' : '');
+    modal(t('welcomeBack'), body, [{ label: t('claim'), primary: true, onClick: closeModal }]);
+  }
+  function touchActive() {
+    var meta = readMetaRaw();
+    meta.lastActiveAt = Date.now();
+    writeMetaRaw(meta);
   }
 
   function renderHome(tab) {
@@ -471,6 +809,7 @@
           '<div class="ham-status-row">' +
             '<button type="button" class="ham-coin" id="ham-coin-btn">' + icon('coin') + '<b id="ham-coin-n">' + ecoState.coins + '</b><span class="ham-plus" id="ham-coin-plus" aria-hidden="true">+</span></button>' +
             '<button type="button" class="ham-shield" id="ham-shield-btn">' + icon('heart') + '<span>' + (ecoState.winStreak || 0) + ' · ' + (ecoState.streakCharms || 0) + '</span></button>' +
+            '<button type="button" class="ham-heart-pill" id="ham-heart-btn" aria-label="' + t('heartsTitle') + '"><span>' + heartPillText(loadHearts()) + '</span></button>' +
           '</div>' +
           '<button type="button" class="ham-gear" id="ham-settings" aria-label="' + t('settings') + '">' + icon('gear') + '</button>' +
         '</div>' +
@@ -504,22 +843,41 @@
       '</div>';
     bindHome();
     paintTimers();
+    if (!checkComeback.done) {
+      checkComeback.done = true;
+      checkComeback();
+    } else {
+      touchActive();
+    }
     if (tab !== 'home') openTab(tab);
   }
 
   function paintTimers() {
     var text = leftText(lobby.eventEnds - Date.now());
     document.querySelectorAll('[data-timer]').forEach(function (node) { node.textContent = text; });
+    paintHeartPill();
+    var status = document.getElementById('ham-heart-status');
+    if (status) {
+      var meta = loadHearts();
+      status.textContent = hasUnlimitedHearts(meta)
+        ? ('💖 ∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()))
+        : (meta.hearts + '/5' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
+    }
   }
 
   function bindHome() {
     document.getElementById('ham-profile').onclick = openProfile;
     document.getElementById('ham-coin-btn').onclick = function () { openTab('shop'); };
     document.getElementById('ham-shield-btn').onclick = function () { openFeature('macaron'); };
+    var heartBtn = document.getElementById('ham-heart-btn');
+    if (heartBtn) heartBtn.onclick = function () { openHeartModal(); };
+    paintHeartPill();
     document.getElementById('ham-settings').onclick = openSettings;
     document.getElementById('ham-start').onclick = function () {
       var progress = saveProgress();
-      if (root.HamsterPlay) root.HamsterPlay.start(Math.max(0, (progress.current || 1) - 1));
+      guardPlay(function () {
+        if (root.HamsterPlay) root.HamsterPlay.start(Math.max(0, (progress.current || 1) - 1));
+      });
     };
     document.getElementById('ham-berry-claim').onclick = function () {
       if (lobby.berries < 3 || lobby.berryClaimed) return;
@@ -603,6 +961,30 @@
   function buySimPack(id) {
     if (id === 'ads' && (lobby.adsPackOwned || noAdsOn())) { modal(t('shopTitle'), '<p>' + t('packOwned') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]); return; }
     if (id === 'starter' && lobby.starterBought) { modal(t('shopTitle'), '<p>' + t('packOnce') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]); return; }
+    if (id === 'unlimited') {
+      modal(t('heartUnlimitedTitle'), '<p>' + t('simNote') + '</p><p>' + t('heartUnlimitedDesc') + '</p>', [
+        { label: t('simBuy') + ' · $0.99', primary: true, onClick: function () {
+          grantUnlimitedMinutes(30);
+          modal(t('heartUnlimitedTitle'), '<p>' + t('heartUnlimitedDone') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]);
+        } },
+        { label: t('close'), onClick: openShop }
+      ]);
+      return;
+    }
+    if (id === 'piggy') {
+      var saved = lobby.piggyCoins || 0;
+      if (saved < 120) { modal(t('shopTitle'), '<p>' + t('piggyNeed') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]); return; }
+      modal(t('piggyTitle'), '<p>' + t('simNote') + '</p><p>' + t('piggyDesc', { n: saved }) + '</p>', [
+        { label: t('simBuy'), primary: true, onClick: function () {
+          if (root.Economy) Economy.grantBonus(saved);
+          lobby.piggyCoins = 0;
+          write(lobby);
+          modal(t('piggyTitle'), '<p>' + t('piggyDone', { n: saved }) + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]);
+        } },
+        { label: t('close'), onClick: openShop }
+      ]);
+      return;
+    }
     modal(t('shopTitle'), '<p>' + t('simNote') + '</p>', [
       { label: t('simBuy'), primary: true, onClick: function () {
         if (id === 'ads') {
@@ -629,6 +1011,8 @@
     var prices = (root.ECONOMY_CONFIG && ECONOMY_CONFIG.prices) || {};
     var html = '<p>' + t('coins') + ' ' + eco().coins + '</p>' +
       '<p class="ham-sim-note">' + t('simNote') + '</p>' +
+      packCard('piggy', t('piggyTitle'), t('piggyDesc', { n: lobby.piggyCoins || 0 }), false) +
+      packCard('unlimited', t('heartUnlimitedTitle'), t('heartShopDesc'), false) +
       packCard('ads', t('packAds'), t('packAdsDesc'), lobby.adsPackOwned || noAdsOn()) +
       packCard('starter', t('packStart'), t('packStartDesc'), !!lobby.starterBought) +
       packCard('small', t('packSmall'), t('packSmallDesc'), false) +
@@ -646,10 +1030,10 @@
       { label: t('shuffleName') + ' · ' + (prices.hamsterShuffle || 40) + ' ' + t('coins'), onClick: function () { buyTool('shuffle', prices.hamsterShuffle || 40); } },
       { label: t('pickupName') + ' · ' + (prices.hamsterReturn || 30) + ' ' + t('coins'), onClick: function () { buyTool('ret', prices.hamsterReturn || 30); } },
       { label: t('vacuumName') + ' · ' + (prices.hamsterVacuum || 60) + ' ' + t('coins'), onClick: function () { buyTool('vac', prices.hamsterVacuum || 60); } },
-      { label: t('watchAd') + ' · ' + t('slotName'), onClick: function () { watchBoostAd('slot'); } },
-      { label: t('watchAd') + ' · ' + t('shuffleName'), onClick: function () { watchBoostAd('shuffle'); } },
-      { label: t('watchAd') + ' · ' + t('pickupName'), onClick: function () { watchBoostAd('ret'); } },
-      { label: t('watchAd') + ' · ' + t('vacuumName'), onClick: function () { watchBoostAd('vac'); } },
+      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('slotName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('slot'); } },
+      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('shuffleName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('shuffle'); } },
+      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('pickupName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('ret'); } },
+      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('vacuumName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('vac'); } },
       { label: t('close'), onClick: function () { renderHome('home'); } }
     ]);
     document.querySelectorAll('[data-pack]').forEach(function (btn) {
@@ -673,26 +1057,33 @@
     modal(t('shopTitle'), '<p>' + t('bought') + '</p>', [{ label: t('close'), primary: true, onClick: function () { renderHome('shop'); } }]);
   }
   function watchBoostAd(id) {
+    if (adRemaining() <= 0) {
+      modal(t('shopTitle'), '<p>' + t('adCapDone') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]);
+      return;
+    }
     if (!root.Ads) return;
-    Ads.showRewarded({
+    rewardedAd({
       placement: 'hamster-shop',
       onReward: function () {
         if (root.Economy) Economy.noteRewarded('hamster-shop');
         addBoost(id, 1);
         openShop();
+      },
+      onCapped: function () {
+        modal(t('shopTitle'), '<p>' + t('adCapDone') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]);
       }
     });
   }
 
   function openRanks() {
-    var stars = Object.keys(saveProgress().done || {}).length * 3 + lobby.decor;
+    var stars = (lobby.seasonPoints || 0) + Object.keys(saveProgress().done || {}).length * 20 + lobby.decor * 10;
     var rows = [
-      ['Mochi', stars + 8],
+      ['Mochi', stars + 65],
       [lobby.nick, stars],
-      ['Butter', Math.max(0, stars - 2)],
-      ['Nori', Math.max(0, stars - 5)]
+      ['Butter', Math.max(0, stars - 30)],
+      ['Nori', Math.max(0, stars - 55)]
     ].sort(function (a, b) { return b[1] - a[1]; });
-    modal(t('ranksTitle'), rows.map(function (row, i) { return '<p>' + (i + 1) + '. ' + row[0] + ' · ' + row[1] + '</p>'; }).join(''), [
+    modal(t('ranksTitle'), rows.map(function (row, i) { return '<p>' + (i + 1) + '. ' + row[0] + ' · ' + row[1] + ' ' + t('rankPts') + '</p>'; }).join(''), [
       { label: t('close'), primary: true, onClick: function () { renderHome('home'); } }
     ]);
   }
@@ -877,8 +1268,18 @@
     requestAnimationFrame(step);
   }
 
+  function notePlayDrop() {
+    lobby.playsCount = (lobby.playsCount || 0) + 1;
+    if (lobby.playsCount % 7 === 0) {
+      var pool = ['slot', 'shuffle', 'ret', 'vac'];
+      addBoost(pool[Math.floor(Math.random() * pool.length)], 1);
+    }
+  }
+
   function noteClear(stars) {
     lobby = read();
+    lobby.piggyCoins = Math.min(300, (lobby.piggyCoins || 0) + 15);
+    notePlayDrop();
     lobby.stars += Math.max(1, stars || 1);
     lobby.berries = Math.min(3, lobby.berries + 1);
     lobby.picnic = Math.min(5, lobby.picnic + 1);
@@ -893,14 +1294,50 @@
     if (screen === 'home') renderHome('home');
     else showSplash(screen === 'splash');
     clearInterval(tickTimer);
-    tickTimer = setInterval(paintTimers, 30000);
+    tickTimer = setInterval(paintTimers, 1000);
   }
 
   root.HamsterLobby = {
     boot: boot,
     showHome: function () { renderHome('home'); },
     noteClear: noteClear,
-    read: read
+    getStreakMeta: function () {
+      return { pts: lobby.lastPts || 50, mult: lobby.lastMult || 1.0, piggy: lobby.piggyCoins || 0, totalPts: lobby.seasonPoints || 0 };
+    },
+    noteAttempt: function () {
+      var st = (root.Economy && Economy.getState().winStreak) || 1;
+    var mult = st >= 10 ? 2.0 : st >= 5 ? 1.5 : st >= 3 ? 1.2 : 1.0;
+    var pts = Math.round((20 + 3 * 10) * mult);
+    lobby.seasonPoints = (lobby.seasonPoints || 0) + pts;
+    lobby.lastPts = pts;
+    lobby.lastMult = mult;
+    notePlayDrop();
+      write(lobby);
+    },
+    read: read,
+    hearts: {
+      max: HEARTS_MAX,
+      regenMs: HEART_REGEN_MS,
+      syncHearts: syncHearts,
+      load: loadHearts,
+      hasUnlimited: hasUnlimitedHearts,
+      canPlay: canPlayHearts,
+      deduct: deductHeart,
+      add: addHearts,
+      fill: fillHearts,
+      grantUnlimited: grantUnlimitedMinutes,
+      adRemaining: adRemaining,
+      noteAd: noteAdWatched,
+      rewardedAd: rewardedAd,
+      adLeftLabel: adLeftLabel,
+      noteWinStreak: noteWinStreakHearts,
+      noteStreakBroken: noteStreakBroken,
+      openModal: openHeartModal,
+      guardPlay: guardPlay,
+      touch: touchActive,
+      text: function (key, vars) { return t(key, vars); },
+      pillText: heartPillText
+    }
   };
   if (I18n) I18n.onChange(function () {
     if (document.getElementById('ham-home')) renderHome('home');
