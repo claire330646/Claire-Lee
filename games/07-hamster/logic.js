@@ -413,8 +413,8 @@
   }
 
   function clogged(state) {
-    if (slotRoom(state) > 0) return false;
     if (countCells(state.grid) === 0) return false;
+    if (slotRoom(state) > 0 && !queuesEmpty(state)) return false;
     for (var i = 0; i < state.slots.length; i++) {
       var slot = state.slots[i];
       if (slot && firstExposed(state.grid, slot.c, state.crates, state.reserved)) return false;
@@ -594,6 +594,7 @@
     shuffleColumns: shuffleColumns,
     returnSlot: returnSlot,
     vacuum: vacuum,
+    dropOrphanBoxes: dropOrphanBoxes,
     revealTops: revealTops,
     tickCounts: tickCounts,
     boxList: boxList,

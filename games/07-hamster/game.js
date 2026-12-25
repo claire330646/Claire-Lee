@@ -174,6 +174,39 @@
     mountBanner();
     document.getElementById('ham-pause').addEventListener('click', openPause);
     document.getElementById('ham-board').addEventListener('click', onBoardTap);
+    var colsEl = document.getElementById('ham-cols');
+    if (colsEl) {
+      colsEl.addEventListener('pointerdown', function (e) {
+        if (e.button && e.button !== 0) return;
+        var wrap = e.target.closest ? e.target.closest('.ham-col:not(.is-gone)') : null;
+        if (!wrap) {
+          // 容錯：手指點到兩欄之間的細縫時，自動吸附到最近的可點欄位（28px 內）
+          var list = colsEl.querySelectorAll('.ham-col:not(.is-gone)');
+          var best = null;
+          var bestDist = 28;
+          for (var i = 0; i < list.length; i++) {
+            var r = list[i].getBoundingClientRect();
+            var dx = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0;
+            var dy = e.clientY < r.top ? r.top - e.clientY : e.clientY > r.bottom ? e.clientY - r.bottom : 0;
+            var d = Math.hypot(dx, dy);
+            if (d < bestDist) { bestDist = d; best = list[i]; }
+          }
+          wrap = best;
+        }
+        if (!wrap) return;
+        var idx = parseInt(wrap.getAttribute('data-col'), 10);
+        if (isNaN(idx)) return;
+        // 教學聚光燈開啟時只放行正在引導的那一欄
+        if (ftue && !ftuePause && ftue.kind === 'lv1' && ftue.step < 3) {
+          if (!ftueTarget || !wrap.contains(ftueTarget)) return;
+        }
+        e.preventDefault();
+        unlockAudio();
+        lastColDownAt = performance.now();
+        lastColDownIdx = idx;
+        onColumn(idx);
+      });
+    }
     document.getElementById('ham-speed').addEventListener('click', function () {
       speed = speed === 1 ? 2 : 1;
       try { localStorage.setItem(SPEED_KEY, String(speed)); } catch (e) {}
@@ -698,7 +731,10 @@
           if (n === 0) {
             el.disabled = won || lost;
             el.setAttribute('aria-label', locked ? t('lockedCol') : box.count > 0 ? t('countedBox') : box.link ? t('pairBox') : t('box'));
-            el.addEventListener('click', function () { onColumn(index); });
+            el.addEventListener('click', function () {
+            if (index === lastColDownIdx && performance.now() - lastColDownAt < 380) return;
+            onColumn(index);
+          });
           } else {
             el.setAttribute('aria-label', mystery ? t('mysteryBox') : t('queuedBox'));
           }
@@ -1665,8 +1701,23 @@
     slotSpawnAt = [];
     var nest = document.getElementById('ham-nest');
     if (nest) nest.classList.remove('is-run');
+    // 自癒防呆：盤面上已無任何某色格時，清空該色殘留槽位與孤兒箱，絕不卡關。
+    var leftByColor = {};
+    for (var gr = 0; gr < state.grid.length; gr++) {
+      for (var gc = 0; gc < state.grid[gr].length; gc++) {
+        var cellC = state.grid[gr][gc];
+        if (cellC) leftByColor[cellC] = (leftByColor[cellC] || 0) + 1;
+      }
+    }
+    for (var si = 0; si < state.slots.length; si++) {
+      var sl = state.slots[si];
+      if (sl && !leftByColor[sl.c]) {
+        state.slots[si] = null;
+        if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
+      }
+    }
     if (Logic.countCells(state.grid) === 0) {
-      for (var si = 0; si < state.slots.length; si++) state.slots[si] = null;
+      for (var si0 = 0; si0 < state.slots.length; si0++) state.slots[si0] = null;
       pendingBoost = null;
       won = true;
       render();
@@ -1751,6 +1802,8 @@
       btn.classList.add('is-shake');
     });
   }
+  var lastColDownAt = 0;
+  var lastColDownIdx = -1;
   function onColumn(index) {
     if (won || lost) return;
     var top = state.columns[index] && state.columns[index][0];
