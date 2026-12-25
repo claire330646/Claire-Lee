@@ -72,10 +72,10 @@
       autoPiece: 30,
       autoColor: 40,
       skipLevel: 100,
-      hamsterSlot: 170,
-      hamsterShuffle: 140,
-      hamsterReturn: 110,
-      hamsterVacuum: 200
+      hamsterSlot: 220,
+      hamsterShuffle: 180,
+      hamsterReturn: 150,
+      hamsterVacuum: 260
     },
 
     /**
@@ -88,8 +88,20 @@
       minSecondsBetween: 180,
       storageKey: 'puzzle10:hamster-ads',
       noAdsKey: 'puzzle10:hamster-no-ads',
-      noAdsPrice: 'US$2.99–$3.99',
-      starterPackPrice: 'US$1.99'
+      noAdsPrice: 'US$3.99',
+      starterPackPrice: 'US$1.99',
+      hamsterIap: {
+        noAds: '$3.99',
+        streakRescue: '$1.99',
+        starterPack: '$1.99',
+        smallPack: '$4.99',
+        megaPack: '$9.99',
+        piggyBank: '$0.99',
+        unlimitedHearts: '$0.99',
+        wardrobeExpand: '$0.99',
+        wardrobeExpandCoins: 500,
+        boosterTrial: '$0.99'
+      }
     },
 
     /** 「看廣告領星幣」：每日上限與冷卻只約束這個入口。 */

@@ -17,20 +17,30 @@
 
   function cloneBox(box) {
     if (!box) return null;
-    if (box.pair) return { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, link: box.link == null ? null : box.link };
-    return { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, link: box.link == null ? null : box.link };
+    if (box.pair) return { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
+    return { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
   }
 
   function cloneKey(key) {
     if (!key) return null;
-    return { r: key.r, c: key.c, col: key.col, got: !!key.got };
+    return { r: key.r, c: key.c, col: key.col, color: key.color || '#ffd23a', got: !!key.got };
+  }
+
+  function cloneKeys(keys) {
+    if (!keys || !keys.length) return null;
+    return keys.map(cloneKey);
   }
 
   function cloneCrates(crates) {
     if (!crates || !crates.length) return null;
     return crates.map(function (crate) {
-      return { r: crate.r, c: crate.c, h: crate.h || 2, w: crate.w || 2, n: crate.n || 0 };
+      return { r: crate.r, c: crate.c, h: crate.h || 2, w: crate.w || 2, n: crate.n || 0, kind: crate.kind || 'crate' };
     });
+  }
+
+  function cloneSealed(sealed) {
+    if (!sealed || !sealed.length) return null;
+    return sealed.map(function (s) { return { col: s.col, n: s.n || 0 }; });
   }
 
   function crateCovering(crates, r, c) {
@@ -53,13 +63,17 @@
   }
 
   function cloneState(state) {
+    var keys = cloneKeys(state.keys);
     return {
       grid: cloneGrid(state.grid),
       columns: state.columns.map(function (col) { return col.map(cloneBox); }),
       slots: state.slots.map(cloneBox),
       slotCap: state.slotCap,
-      key: cloneKey(state.key),
+      key: keys ? keys[0] : cloneKey(state.key),
+      keys: keys,
       locks: state.locks ? state.locks.slice() : null,
+      lockColors: state.lockColors ? state.lockColors.slice() : null,
+      sealed: cloneSealed(state.sealed),
       crates: cloneCrates(state.crates),
       dualNest: !!state.dualNest,
       reserved: state.reserved ? state.reserved.map(function (row) { return row.slice(); }) : null
@@ -72,23 +86,94 @@
     });
   }
 
-  function fresh(level, slotCap) {
-    var key = level.key ? { r: level.key.r, c: level.key.c, col: level.key.col, got: false } : null;
-    var locks = null;
-    if (key) {
-      locks = level.columns.map(function (_, i) { return i === key.col; });
+  function syncLocks(state) {
+    var len = state.columns.length;
+    var any = (state.keys && state.keys.length) || (state.sealed && state.sealed.length);
+    if (!any) { state.locks = null; state.lockColors = null; return; }
+    var locks = [];
+    var colors = [];
+    for (var i = 0; i < len; i++) { locks.push(false); colors.push(null); }
+    if (state.keys) {
+      state.keys.forEach(function (k) {
+        if (!k.got && k.col >= 0 && k.col < len) {
+          locks[k.col] = true;
+          if (!colors[k.col]) colors[k.col] = k.color || '#ffd23a';
+        }
+      });
     }
+    if (state.sealed) {
+      state.sealed.forEach(function (s) {
+        if (s.n > 0 && s.col >= 0 && s.col < len) {
+          locks[s.col] = true;
+        }
+      });
+    }
+    state.locks = locks;
+    state.lockColors = colors;
+  }
+
+  function pickGiftCell(level) {
+    if (!level || !level.grid || !level.grid.length) return null;
+    var id = Number(level.id) || 0;
+    var eligible = id === 1 || id === 3 || level.pace === 'hard' || level.pace === 'super';
+    if (!eligible) return null;
+    var rows = level.grid.length;
+    var cols = level.grid[0].length;
+    var keys = (level.keys && level.keys.length) ? level.keys : (level.key ? [level.key] : []);
+    var crates = level.crates || [];
+    function blocked(r, c) {
+      for (var i = 0; i < keys.length; i++) if (keys[i].r === r && keys[i].c === c) return true;
+      for (var j = 0; j < crates.length; j++) {
+        var cr = crates[j];
+        if (r >= cr.r && r < cr.r + cr.h && c >= cr.c && c < cr.c + cr.w) return true;
+      }
+      return false;
+    }
+    var r0 = Math.max(0, Math.floor(rows * 0.25));
+    var r1 = Math.min(rows - 1, Math.floor(rows * 0.65));
+    var c0 = Math.max(0, Math.floor(cols * 0.25));
+    var c1 = Math.min(cols - 1, Math.floor(cols * 0.75));
+    var cands = [];
+    for (var r = r0; r <= r1; r++) {
+      for (var c = c0; c <= c1; c++) {
+        if (level.grid[r][c] && !blocked(r, c)) cands.push({ r: r, c: c });
+      }
+    }
+    if (!cands.length) {
+      for (var rr = 0; rr < rows; rr++) {
+        for (var cc = 0; cc < cols; cc++) {
+          if (level.grid[rr][cc] && !blocked(rr, cc)) cands.push({ r: rr, c: cc });
+        }
+      }
+    }
+    if (!cands.length) return null;
+    var pick = cands[((id * 7 + 3) % cands.length + cands.length) % cands.length];
+    return { r: pick.r, c: pick.c };
+  }
+
+  function fresh(level, slotCap) {
+    var rawKeys = (level.keys && level.keys.length) ? level.keys : (level.key ? [level.key] : []);
+    var keys = rawKeys.length ? rawKeys.map(function (k) {
+      return { r: k.r, c: k.c, col: k.col, color: k.color || '#ffd23a', got: false };
+    }) : null;
+    var sealed = cloneSealed(level.sealed);
     var state = {
       grid: cloneGrid(level.grid),
       columns: level.columns.map(function (col) { return col.map(cloneBox); }),
       slots: emptySlots(slotCap || 5),
       slotCap: slotCap || 5,
-      key: key,
-      locks: locks,
+      key: keys ? keys[0] : null,
+      keys: keys,
+      locks: null,
+      lockColors: null,
+      sealed: sealed,
       crates: cloneCrates(level.crates),
       dualNest: !!level.dualNest,
+      giftCell: pickGiftCell(level),
+      giftCollected: false,
       reserved: null
     };
+    syncLocks(state);
     revealTops(state.columns);
     return state;
   }
@@ -208,20 +293,32 @@
     return n;
   }
 
-  function tickCounts(state, r, c) {
+  function tickCounts(state, r, c, clearedColor) {
     state.columns.forEach(function (col) {
       col.forEach(function (box) {
-        if (box && box.count > 0) box.count -= 1;
+        if (box && box.count > 0) {
+          if (!box.countColor || !clearedColor || box.countColor === clearedColor) box.count -= 1;
+        }
       });
     });
+    if (state.sealed && state.sealed.length) {
+      var unlockedAny = false;
+      state.sealed.forEach(function (s) {
+        if (s.n > 0) {
+          s.n -= 1;
+          if (s.n <= 0) unlockedAny = true;
+        }
+      });
+      if (unlockedAny) syncLocks(state);
+    }
     if (!state.crates || r == null) return;
     state.crates.forEach(function (crate) {
       if (crate.n > 0 && besideCrate(crate, r, c)) crate.n -= 1;
     });
   }
 
-  function keySurroundClear(state) {
-    var key = state.key;
+  function keySurroundClear(state, key) {
+    key = key || state.key;
     if (!key || key.got) return false;
     if (!state.grid[key.r] || !state.grid[key.r][key.c]) return true;
     var dirs = DIRS;
@@ -235,15 +332,34 @@
   }
 
   function noteClear(state, r, c) {
-    if (!state.key || state.key.got) return;
-    if ((state.key.r === r && state.key.c === c) || keySurroundClear(state)) {
-      state.key.got = true;
-      if (state.locks) state.locks[state.key.col] = false;
+    var list = (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : null);
+    if (!list) return;
+    var changed = false;
+    for (var i = 0; i < list.length; i++) {
+      var k = list[i];
+      if (!k || k.got) continue;
+      if ((k.r === r && k.c === c) || keySurroundClear(state, k)) {
+        k.got = true;
+        changed = true;
+      }
     }
+    if (changed) syncLocks(state);
   }
 
   function columnLocked(state, colIndex) {
     return !!(state.locks && state.locks[colIndex]);
+  }
+
+  function columnLockColor(state, colIndex) {
+    return (state.lockColors && state.lockColors[colIndex]) || null;
+  }
+
+  function columnSealCount(state, colIndex) {
+    if (!state.sealed) return 0;
+    for (var i = 0; i < state.sealed.length; i++) {
+      if (state.sealed[i].col === colIndex && state.sealed[i].n > 0) return state.sealed[i].n;
+    }
+    return 0;
   }
 
   /** 把槽裡的倉鼠能搬的都搬走。搬完的槽清空。每搬走一格，計數蓋箱倒數 1。 */
@@ -258,10 +374,11 @@
         if (!slot || slot.n <= 0) continue;
         var cell = firstExposed(state.grid, slot.c, state.crates, state.reserved);
         if (!cell) continue;
+        var clearedCol = state.grid[cell[0]][cell[1]];
         state.grid[cell[0]][cell[1]] = 0;
         noteClear(state, cell[0], cell[1]);
         slot.n -= 1;
-        tickCounts(state, cell[0], cell[1]);
+        tickCounts(state, cell[0], cell[1], clearedCol);
         moved = true;
         if (slot.n <= 0) state.slots[i] = null;
         break;
@@ -289,10 +406,11 @@
         if (!slot || slot.n <= 0) continue;
         var cell = firstExposed(state.grid, slot.c, state.crates, state.reserved);
         if (!cell) continue;
+        var clearedCol2 = state.grid[cell[0]][cell[1]];
         state.grid[cell[0]][cell[1]] = 0;
         noteClear(state, cell[0], cell[1]);
         slot.n -= 1;
-        tickCounts(state, cell[0], cell[1]);
+        tickCounts(state, cell[0], cell[1], clearedCol2);
         if (slot.n <= 0) state.slots[i] = null;
         moved += 1;
         stepped = true;
@@ -544,7 +662,7 @@
         if (state.grid[r][c] === color && !crateCovering(state.crates, r, c)) {
           state.grid[r][c] = 0;
           noteClear(state, r, c);
-          tickCounts(state, r, c);
+          tickCounts(state, r, c, color);
         }
       }
     }
@@ -632,7 +750,11 @@
     groupReady: groupReady,
     linkMates: linkMates,
     columnLocked: columnLocked,
+    columnLockColor: columnLockColor,
+    columnSealCount: columnSealCount,
+    syncLocks: syncLocks,
     noteClear: noteClear,
-    crateCovering: crateCovering
+    crateCovering: crateCovering,
+    pickGiftCell: pickGiftCell
   };
 });

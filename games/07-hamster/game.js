@@ -160,8 +160,8 @@
           '<div class="ham-nest" id="ham-nest" aria-hidden="true"></div>' +
         '<div class="ham-slots" id="ham-slots"></div>' +
         '</div>' +
-        '<img class="ham-peek ham-peek-left" src="assets/hamster-peek.png" alt="" aria-hidden="true">' +
-        '<img class="ham-peek ham-peek-right" src="assets/hamster-peek.png" alt="" aria-hidden="true">' +
+        '<div class="ham-peek ham-peek-left" aria-hidden="true"><img src="assets/hamster-peek.png" alt="">' + peekHatSvg() + '</div>' +
+        '<div class="ham-peek ham-peek-right" aria-hidden="true"><img src="assets/hamster-peek.png" alt="">' + peekHatSvg() + '</div>' +
         '<div class="ham-cols" id="ham-cols"></div>' +
         '<div class="ham-dock">' +
           '<div class="ham-boost" id="ham-boost"></div>' +
@@ -287,7 +287,7 @@
       } },
       { label: heartText('close') || t('close'), onClick: closeModal }
     ];
-    var hhtml = '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited ? '💖' : '❤️') + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
+    var hhtml = '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + heart3dSvg('gh', unlimited) + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
       '<span class="ham-heart-status">' + status + (unlimited || meta.hearts >= 5 ? '' : '') + '</span></div>' +
       '<p class="ham-heart-rule">' + heartText('heartRule') + '</p></div>';
     modal(out ? heartText('heartsOut') : heartText('heartsTitle'), hhtml, actions);
@@ -303,7 +303,50 @@
     openGameHeartModal(true, fn);
   }
 
+  var pendingGift = null;
+  var giftRerollsLeft = 0;
+  var giftCommitted = false;
+
+  function peekHatSvg() {
+    return '<svg class="ham-peek-hat" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="pkHat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#c81632"/></linearGradient>' +
+        '<linearGradient id="pkGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#e08400"/></linearGradient>' +
+      '</defs>' +
+      '<path d="M32 8 L52 48 Q32 54 12 48 Z" fill="url(#pkHat)" stroke="#fff7df" stroke-width="2.8" stroke-linejoin="round"/>' +
+      '<ellipse cx="32" cy="48" rx="20" ry="5.5" fill="url(#pkGold)" stroke="#9e5200" stroke-width="2"/>' +
+      '<circle cx="32" cy="8" r="6" fill="url(#pkGold)" stroke="#fff" stroke-width="1.8"/>' +
+      '<path d="M32 22 l2.2 4.6 5 .6-3.7 3.4 1 4.9-4.5-2.5-4.5 2.5 1-4.9-3.7-3.4 5-.6z" fill="#fff4a8"/>' +
+      '<circle cx="23" cy="39" r="2.3" fill="#ffe266"/><circle cx="42" cy="37" r="2.3" fill="#ffe266"/>' +
+    '</svg>';
+  }
+
+  function commitPendingGift() {
+    if (!pendingGift || giftCommitted || !window.HamsterSeasonal) return;
+    giftCommitted = true;
+    var res = window.HamsterSeasonal.commitGift(pendingGift.item.id);
+    if (res && !res.isNew && window.Economy && Economy.grantBonus) {
+      Economy.grantBonus(10);
+    }
+    pendingGift = null;
+  }
+
+  function collectGiftTile(r, c) {
+    if (!state || !state.giftCell || state.giftCollected) return;
+    if (state.giftCell.r !== r || state.giftCell.c !== c) return;
+    state.giftCollected = true;
+    try { burstBits(r, c, '#FFD23A'); burstBits(r, c, '#FF5870'); } catch (eB) {}
+    toast(L({
+      'zh-TW': '🎁 發現新年驚喜！過關即可開啟！',
+      'zh-CN': '🎁 发现新年惊喜！通关即可开启！',
+      en: '🎁 New Year Gift found! Clear to open!',
+      ja: '🎁 新年ギフト発見！クリアで開封！',
+      ko: '🎁 새해 선물 발견! 클리어하면 열려요!'
+    }));
+  }
+
   function goHome() {
+    commitPendingGift();
     settleHeartLoss();
     if (heartsApi() && heartsApi().touch) heartsApi().touch();
     playMounted = false;
@@ -408,6 +451,7 @@
     }, 12000);
   }
   function goNextLevel() {
+    commitPendingGift();
     var plan = adPlan();
     var cleared = level().id;
     var called = false;
@@ -782,13 +826,19 @@
           el.setAttribute('data-c', String(was));
           paintTone(el, was, lv.palette);
         }
-        if (state.key && !state.key.got && state.key.r === r && state.key.c === c && cell) {
+        var kCell = cell ? keyAtCell(r, c) : null;
+        if (kCell) {
           el.classList.add('has-key');
-          el.innerHTML = '<i class="ham-key" aria-hidden="true"></i>';
+          el.innerHTML = '<i class="ham-key" style="--key-col:' + (kCell.color || '#F6D848') + '" aria-hidden="true"></i>';
+        }
+        if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
+          el.classList.add('has-gift');
+          el.innerHTML += '<i class="ham-gift-mark" aria-hidden="true">?</i>';
         }
         var crate = Logic.crateCovering && Logic.crateCovering(state.crates, r, c);
         if (crate && cell) {
           el.classList.add('is-crated');
+          if (crate.kind === 'choco') el.classList.add('is-choco');
           if (r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
         }
         board.appendChild(el);
@@ -842,7 +892,12 @@
             var lum = ((tone >> 16) & 255) * 0.3 + ((tone >> 8) & 255) * 0.6 + (tone & 255) * 0.1;
             if (lum < 140) el.classList.add('is-dark-box');
           }
-          el.innerHTML = (locked ? '<span class="ham-padlock" aria-hidden="true"></span>' : '') + (mystery ? '<b>?</b>' : (box.count > 0 ? '<span class="ham-lock" aria-hidden="true"></span><b class="ham-count">' + box.count + '</b>' + chip(box) : chip(box)));
+          var lockCol = locked && Logic.columnLockColor ? Logic.columnLockColor(state, index) : null;
+          var sealN = locked && Logic.columnSealCount ? Logic.columnSealCount(state, index) : 0;
+          var lockHtml = locked ? ('<span class="ham-padlock' + (sealN > 0 ? ' is-seal' : '') + '" style="--lock-col:' + (lockCol || '#F6D848') + '" aria-hidden="true">' + (sealN > 0 ? '<i>' + sealN + '</i>' : '') + '</span>') : '';
+          var cntColHex = (box.countColor && lv.palette && lv.palette[box.countColor]) ? lv.palette[box.countColor] : '';
+          var cntBadge = box.count > 0 ? ('<span class="ham-lock" aria-hidden="true"></span><b class="ham-count"' + (cntColHex ? ' style="background:' + cntColHex + ';color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45)"' : '') + '>' + box.count + '</b>') : '';
+          el.innerHTML = lockHtml + (mystery ? '<b>?</b>' : (cntBadge + chip(box)));
           if (n === 0) {
             el.disabled = won || lost;
             el.setAttribute('aria-label', locked ? t('lockedCol') : box.count > 0 ? t('countedBox') : box.link ? t('pairBox') : t('box'));
@@ -1344,6 +1399,7 @@
       Progress.save('hamster', save);
       writeMeta();
     }
+    if (state.giftCell && !state.giftCollected && state.grid[state.giftCell.r] && state.grid[state.giftCell.r][state.giftCell.c] === color) collectGiftTile(state.giftCell.r, state.giftCell.c);
     Logic.vacuum(state, color);
     usedBoost = true;
     noteFtueBoost('vac');
@@ -1610,13 +1666,19 @@
       el.style.removeProperty('--ham-base');
     }
     if (cell && reserved && reserved[r][c]) el.classList.add('is-reserved');
-    if (state.key && !state.key.got && state.key.r === r && state.key.c === c && cell) {
+    var kCell2 = cell ? keyAtCell(r, c) : null;
+    if (kCell2) {
       el.classList.add('has-key');
-      el.innerHTML = '<i class="ham-key" aria-hidden="true"></i>';
+      el.innerHTML = '<i class="ham-key" style="--key-col:' + (kCell2.color || '#F6D848') + '" aria-hidden="true"></i>';
     } else el.innerHTML = '';
+    if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
+      el.classList.add('has-gift');
+      el.innerHTML += '<i class="ham-gift-mark" aria-hidden="true">?</i>';
+    }
     var crate = Logic.crateCovering && Logic.crateCovering(state.crates, r, c);
     if (crate && cell) {
       el.classList.add('is-crated');
+      if (crate.kind === 'choco') el.classList.add('is-choco');
       if (r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
     }
   }
@@ -1678,18 +1740,28 @@
     paintCarrySlot(index);
     document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
   }
+  function keyAtCell(r, c) {
+    var list = (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : null);
+    if (!list) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && !list[i].got && list[i].r === r && list[i].c === c) return list[i];
+    }
+    return null;
+  }
   function biteCell(flight) {
     var r = flight.r;
     var c = flight.c;
     if (state.grid[r][c]) {
+      var clearedCol = state.grid[r][c];
       state.grid[r][c] = 0;
       if (Logic.countCells(state.grid) === 0 && !won) {
         setTimeout(function () {
           if (!won && state && Logic.countCells(state.grid) === 0) finishCarry();
         }, 700);
       }
+      collectGiftTile(r, c);
       Logic.noteClear(state, r, c);
-      Logic.tickCounts(state, r, c);
+      Logic.tickCounts(state, r, c, clearedCol);
     }
     biteSound();
     if (reserved && reserved[r]) reserved[r][c] = 0;
@@ -2128,16 +2200,25 @@
     var streakNow = (window.Economy && Economy.getState().winStreak) || grant.streak || 0;
     var piggyNow = Math.max(0, Math.min(300, Number(sm.piggy) || 0));
     var piggyBefore = Math.max(0, piggyNow - 15);
+    var walletFreeWord = L({ 'zh-TW': '免費入袋', 'zh-CN': '免费入袋', en: 'Free Wallet', ja: '無料獲得', ko: '무료 지급' });
     var pills = '<div class="ham-win-pills">' +
-      '<span class="ham-win-pill is-coin">' + coinIconSvg() + '<b>+' + totalCoins + '</b> ' + coinWord + '</span>' +
+      '<span class="ham-win-pill is-coin">' + coinIconSvg() + '<span class="ham-coin-txt"><small>' + walletFreeWord + '</small><b>+' + totalCoins + ' ' + coinWord + '</b></span></span>' +
       '<span class="ham-win-pill is-piggy" id="ham-win-piggy"><span class="ham-piggy-face" aria-hidden="true">' + piggySvg() + '</span><span class="ham-piggy-txt"><small>' + piggyWord + '</small><b><span id="ham-piggy-count">' + piggyBefore + '</span><small>/300</small></b><small class="ham-piggy-add">+15 ' + coinWord + '</small></span><i class="ham-piggy-ring" aria-hidden="true"></i></span>';
     pills += '</div>';
+    pendingGift = null;
+    giftCommitted = false;
+    giftRerollsLeft = 3;
+    var giftHtml = '';
+    if (state && state.giftCollected && window.HamsterSeasonal) {
+      pendingGift = window.HamsterSeasonal.rollGift(null);
+      giftHtml = '<div class="ham-win-gift" id="ham-win-gift"></div>';
+    }
     var starRow = '<div class="ham-win-stars" aria-label="' + star + '/3">';
     for (var si = 1; si <= 3; si++) starRow += '<span class="ham-win-star is-socket' + (si <= star ? ' is-earned' : ' is-off') + (si === 2 ? ' is-mid' : '') + '" data-star="' + si + '">' + starSvg(si) + '<i class="ham-star-burst" aria-hidden="true"></i></span>';
     starRow += '</div>';
     var preview = '';
     var adCapped = !!(heartsApi() && heartsApi().adRemaining() <= 0);
-    modal('Level ' + id + ' · ' + clearWord, starRow + preview + pills, [
+    modal('Level ' + id + ' · ' + clearWord, starRow + preview + pills + giftHtml, [
       { label: t('nextLevel'), primary: true, onClick: function () {
         goNextLevel();
       } },
@@ -2161,6 +2242,44 @@
       showCheerMascot();
     } catch (eMascot) {}
     try { runWinCelebration(star, piggyBefore, piggyNow); } catch (eCel) {}
+    function paintWinGiftCard() {
+      var box = document.getElementById('ham-win-gift');
+      if (!box || !pendingGift || !window.HamsterSeasonal) return;
+      var it = pendingGift.item;
+      var isNew = pendingGift.isNew;
+      var itemName = window.HamsterSeasonal.label(it.name);
+      var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
+      var dupBadge = L({ 'zh-TW': '重複收藏 · +10 金幣', 'zh-CN': '重复收藏 · +10 金币', en: 'Duplicate · +10 Coins', ja: '重複 · +10コイン', ko: '중복 · +10 코인' });
+      var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
+      var rerollTxt = L({ 'zh-TW': '🎬 看廣告重抽 +10 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '🎬 看广告重抽 +10 金币 (剩 ' + giftRerollsLeft + '/3)', en: '🎬 Ad Re-roll +10 Coins (' + giftRerollsLeft + '/3)', ja: '🎬 広告で引き直し +10 (残' + giftRerollsLeft + '/3)', ko: '🎬 광고 다시뽑기 +10 (' + giftRerollsLeft + '/3)' });
+      box.innerHTML =
+        '<div class="ham-wg-row">' +
+          '<div class="ham-wg-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
+          '<div class="ham-wg-info">' +
+            '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
+            '<b>' + itemName + '</b>' +
+            (!isNew ? '<small class="ham-wg-ask">' + dupAsk + '</small>' : '') +
+          '</div>' +
+        '</div>' +
+        (giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
+      var btn = document.getElementById('ham-wg-reroll');
+      if (btn) btn.onclick = function () {
+        if (giftRerollsLeft <= 0 || !pendingGift) return;
+        playRewarded({
+          placement: 'gift_reroll',
+          onReward: function () {
+            if (window.Economy && Economy.grantBonus) Economy.grantBonus(10);
+            giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
+            pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
+            paintWinGiftCard();
+            toast(L({ 'zh-TW': '✨ 重抽完成！並獲得 +10 金幣', 'zh-CN': '✨ 重抽完成！并获得 +10 金币', en: '✨ Re-rolled! +10 Coins', ja: '✨ 引き直し完了！+10コイン', ko: '✨ 다시 뽑기 완료! +10 코인' }));
+          },
+          onDismiss: function () { toast(t('doubleMiss')); },
+          onUnavailable: function () { toast(t('noAd')); }
+        });
+      };
+    }
+    paintWinGiftCard();
   }
   function starSvg(i) {
     var g = 'sg' + i;
@@ -2310,9 +2429,9 @@
       { x: '78px', y: '-10px', s: '20px', d: '.26s', c: '#ff6b81' },
       { x: '-2px', y: '42px', s: '18px', d: '.4s', c: '#ff6f88' }
     ];
-    return spots.map(function (spot) {
+    return spots.map(function (spot, idx) {
       return '<i class="ham-win-heart" style="--x:' + spot.x + ';--y:' + spot.y + ';--s:' + spot.s + ';--d:' + spot.d + '" aria-hidden="true">' +
-        '<svg viewBox="0 0 32 30"><path d="M16 27S3 18.4 3 10.6C3 6.2 6.3 3 10.4 3c2.5 0 4.6 1.3 5.6 3.3C17 4.3 19.1 3 21.6 3 25.7 3 29 6.2 29 10.6 29 18.4 16 27 16 27z" fill="' + spot.c + '"/><path d="M10 8.2c1.4-1.6 3.6-1.5 4.4.2" fill="none" stroke="#ffd0d8" stroke-width="1.6" stroke-linecap="round"/></svg></i>';
+        heart3dSvg('wh' + idx, false) + '</i>';
     }).join('');
   }
   function placeCheerMascot(mascot) {
@@ -2436,6 +2555,15 @@
     }
     if (state.slotCap < 6) actions.push({ label: t('rescueSlot') + ' · ' + price().hamsterSlot + ' ' + t('coinUnit'), onClick: function () { rescue('slot'); } });
     actions.push({ label: t('rescueBack') + ' · ' + price().hamsterReturn + ' ' + t('coinUnit'), onClick: function () { rescue('back'); } });
+    actions.push({ label: L({ 'zh-TW': '🔥 連勝救援包 · $1.99', 'zh-CN': '🔥 连胜救援包 · $1.99', en: '🔥 Streak Rescue Pack · $1.99', ja: '🔥 連勝レスキュー · $1.99', ko: '🔥 연승 구조 팩 · $1.99' }), onClick: function () {
+      if (state.slotCap < 6) { state.slotCap = 6; state.slots.push(null); }
+      else { for (var ri = state.slots.length - 1; ri >= 0; ri--) { if (state.slots[ri]) { state.slots[ri] = null; break; } } }
+      ['slot', 'shuffle', 'ret', 'vac'].forEach(function (k) { grantBoost(k, 1); });
+      lost = false;
+      closeModal();
+      render();
+      toast(L({ 'zh-TW': '🔥 救援成功！保留連勝並贈送全道具各 1 顆', 'zh-CN': '🔥 救援成功！保留连胜并赠送全道具各 1 颗', en: '🔥 Rescued! Streak kept + 1 of each booster', ja: '🔥 レスキュー成功！全アイテム各1個獲得', ko: '🔥 구조 성공! 연승 유지 + 전 부스터 각 1개' }));
+    } });
     actions.push({ label: t('replayLevel'), onClick: function () {
       settleHeartLoss();
       guardHeartStart(function () { load(levelIndex); });

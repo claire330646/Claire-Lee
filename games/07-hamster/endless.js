@@ -30,7 +30,11 @@
     ['火鍋', 'stew'], ['白飯', 'rice'], ['義大利麵', 'spaghetti'], ['魚板', 'fishcake'], ['糖果', 'candy'],
     ['巧克力', 'chocolate'], ['牛奶', 'milk'], ['龍蝦', 'lobster'], ['螃蟹', 'crab'], ['烤雞', 'poultry'],
     ['牛排', 'steak'], ['藍莓', 'blueberry'], ['梨子', 'pear'], ['哈密瓜', 'melon'], ['聖代', 'sundae'],
-    ['青蘋果', 'greenApple'], ['洋蔥', 'onion'], ['大蒜', 'garlic'], ['碗粿', 'bowl']
+    ['青蘋果', 'greenApple'], ['洋蔥', 'onion'], ['大蒜', 'garlic'], ['碗粿', 'bowl'],
+    ['黑糖珍珠奶茶', 'bobaDelight'], ['豪華叉燒拉麵', 'ramenDeluxe'], ['握壽司拼盤', 'sushiPlatter'], ['三層婚禮蛋糕', 'weddingCake'],
+    ['法式馬卡龍塔', 'macaronTower'], ['草莓聖代聖杯', 'sundaeParfait'], ['黃金酥脆可頌', 'goldenCroissant'], ['蜂蜜厚鬆餅塔', 'pancakeTower'],
+    ['宇治抹茶生乳捲', 'matchaRoll'], ['糖霜甜甜圈盒', 'donutBox'], ['莓果格紋鬆餅', 'waffleBerry'], ['焦糖布丁派對', 'caramelPudding'],
+    ['英式午茶茶壺', 'royalTeapot'], ['杯子蛋糕城堡', 'cupcakeCastle'], ['綜合水果塔', 'fruitTart'], ['櫻花麻糬點心', 'sakuraMochi']
   ];
 
   var BACKS = ['#FFF8EE', '#FFF3D6', '#F4F7FF', '#F7F1FF', '#F3FFF6'];
@@ -44,10 +48,9 @@
   }
 
   function paceOf(id) {
-    var m = id % 10;
-    if (m === 0) return 'super';
-    if (m === 5) return 'hard';
-    if (m === 1 || m === 2 || m === 3 || m === 6 || m === 7) return 'easy';
+    if (id % 15 === 0) return 'super';
+    if (id % 7 === 0) return 'hard';
+    if (id % 3 === 1) return 'easy';
     return 'normal';
   }
 
@@ -261,11 +264,19 @@
     return Hamster.countCells(state.grid) === 0 ? path : null;
   }
 
+  var KEY_COLORS = ['#ff5e5e', '#3bc4ff', '#f6d848'];
+
   function addKeyLock(Hamster, level) {
     var open = Hamster.exposed(level.grid);
     if (!open.length || !level.solution) return false;
-    for (var n = 0; n < open.length; n++) {
-      var cell = open[(level.id + n) % open.length];
+    var want = level.pace === 'super' ? 2 : 1;
+    var foundKeys = [];
+    var usedCols = {};
+    var usedPos = {};
+    for (var n = 0; n < open.length && foundKeys.length < want; n++) {
+      var cell = open[(level.id + n * 7) % open.length];
+      var posKey = cell[0] + ',' + cell[1];
+      if (usedPos[posKey]) continue;
       var probe = Hamster.fresh({ grid: level.grid, columns: level.columns, solution: level.solution }, 5);
       var takenAt = -1;
       for (var i = 0; i < level.solution.length; i++) {
@@ -275,12 +286,76 @@
       }
       if (takenAt < 0) continue;
       for (var lock = 0; lock < level.columns.length; lock++) {
+        if (usedCols[lock]) continue;
         if (level.solution.slice(0, takenAt + 1).indexOf(lock) >= 0) continue;
-        level.key = { r: cell[0], c: cell[1], col: lock };
-        if (Hamster.replay(level).ok) return true;
+        var cand = { r: cell[0], c: cell[1], col: lock, color: KEY_COLORS[foundKeys.length % KEY_COLORS.length] };
+        var trial = foundKeys.concat([cand]);
+        level.keys = trial;
+        level.key = trial[0];
+        if (Hamster.replay(level).ok) {
+          foundKeys.push(cand);
+          usedCols[lock] = true;
+          usedPos[posKey] = true;
+          break;
+        }
       }
     }
+    if (foundKeys.length) {
+      level.keys = foundKeys;
+      level.key = foundKeys[0];
+      return true;
+    }
     delete level.key;
+    delete level.keys;
+    return false;
+  }
+
+  function addCountdownBox(Hamster, level) {
+    if (!level.solution || level.solution.length < 6) return false;
+    var probe = Hamster.fresh(level, 5);
+    var cleared = 0;
+    var colUsed = [0, 0, 0, 0];
+    for (var s = 0; s < level.solution.length; s++) {
+      var col = level.solution[s];
+      if (s >= Math.floor(level.solution.length * 0.35) && cleared >= 8) {
+        var arr = level.columns[col];
+        var hasV = arr && arr.some(function (b) { return b && b.link === 'v'; });
+        var box = !hasV && arr && arr[colUsed[col]];
+        if (box && !box.hidden && box.link == null && !(box.count > 0)) {
+          box.count = Math.min(14, Math.max(5, Math.floor(cleared * 0.5)));
+          if (Hamster.replay(level).ok) return true;
+          box.count = 0;
+        }
+      }
+      var before = Hamster.countCells(probe.grid);
+      var step = Hamster.tap(probe, col);
+      if (!step.ok) break;
+      cleared += Math.max(0, before - Hamster.countCells(probe.grid));
+      colUsed[col] += 1;
+    }
+    return false;
+  }
+
+  function addSealedCol(Hamster, level) {
+    if (level.id < 300 || !level.solution || level.solution.length < 5) return false;
+    var probe = Hamster.fresh(level, 5);
+    var cleared = 0;
+    var seen = {};
+    for (var s = 0; s < level.solution.length; s++) {
+      var col = level.solution[s];
+      if (!seen[col]) {
+        seen[col] = true;
+        if (s >= 2 && cleared >= 6) {
+          level.sealed = [{ col: col, n: Math.min(18, Math.max(5, Math.floor(cleared * 0.6))) }];
+          if (Hamster.replay(level).ok) return true;
+          delete level.sealed;
+        }
+      }
+      var before = Hamster.countCells(probe.grid);
+      var step = Hamster.tap(probe, col);
+      if (!step.ok) break;
+      cleared += Math.max(0, before - Hamster.countCells(probe.grid));
+    }
     return false;
   }
 
@@ -329,7 +404,14 @@
         endless: true
       };
       hideBack(level.columns, id, pace, rand);
-      if (id >= 98) addBoardCrate(Hamster, level);
+      if (id >= 98) {
+        addBoardCrate(Hamster, level);
+        if (level.crates && level.crates[0] && id % 2 === 1) {
+          level.crates[0].kind = 'choco';
+          level.crates[0].w = Math.min(3, level.grid[0].length - level.crates[0].c - 1);
+          level.crates[0].n = Math.min(20, Math.max(8, level.crates[0].n));
+        }
+      }
       Hamster.revealTops(level.columns);
       var played = Hamster.replay(level);
       if (!played.ok) {
@@ -338,7 +420,11 @@
         level.solution = found;
         level.par = found.length;
       }
-      if (pace === 'hard' || pace === 'super') addKeyLock(Hamster, level);
+      if (pace === 'hard' || pace === 'super') {
+        addKeyLock(Hamster, level);
+        addCountdownBox(Hamster, level);
+      }
+      if (id >= 300 && (pace === 'super' || id % 10 === 0)) addSealedCol(Hamster, level);
       if (!Hamster.replay(level).ok) {
         var again = greedySolve(Hamster, level) || dfsSolve(Hamster, level);
         if (!again) continue;

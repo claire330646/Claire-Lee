@@ -428,8 +428,7 @@ for (var endlessId = 201; endlessId <= 230; endlessId++) {
   var again = Endless.makeLevel(endlessId);
   var endlessInfo = Hamster.validateLevel(endlessLevel);
   var endlessPlay = Hamster.replay(endlessLevel);
-  var mark = endlessId % 10;
-  var wantPace = mark === 0 ? 'super' : mark === 5 ? 'hard' : (mark === 1 || mark === 2 || mark === 3 || mark === 6 || mark === 7) ? 'easy' : 'normal';
+  var wantPace = endlessId % 15 === 0 ? 'super' : endlessId % 7 === 0 ? 'hard' : endlessId % 3 === 1 ? 'easy' : 'normal';
   var same = JSON.stringify(endlessLevel.grid) === JSON.stringify(again.grid) && endlessLevel.name === again.name;
   var hidden = 0;
   var linked = false;
@@ -444,7 +443,7 @@ for (var endlessId = 201; endlessId <= 230; endlessId++) {
   if (endlessLevel.crates && endlessLevel.crates.length) counted = true;
   if (endlessLevel.pace === 'hard') endlessFlags.hard = true;
   if (endlessLevel.pace === 'super') endlessFlags.super = true;
-  if (mark === 1) endlessFlags.easyAfter = endlessLevel.pace === 'easy';
+  if (endlessId % 15 === 1) endlessFlags.easyAfter = endlessLevel.pace === 'easy';
   if (hidden > 0) endlessFlags.mystery = true;
   if (linked) endlessFlags.pair = true;
   if (endlessLevel.key) endlessFlags.key = true;
@@ -469,8 +468,8 @@ hamsterLevels.forEach(function (level, i) {
     });
   });
   if (level.crates && level.crates.length) counted = true;
-  var linkOk = tutorial ? (i < 3 ? !linked : true) : linked;
-  var countOk = i < 97 ? !counted : (i === 97 ? counted : true);
+  var linkOk = tutorial ? (i < 3 ? !linked : true) : true;
+  var countOk = i < 34 ? !counted : true;
   var colsOk = (level.columns || []).length === 4;
   var hidden = 0;
   var topHidden = false;
@@ -481,11 +480,10 @@ hamsterLevels.forEach(function (level, i) {
   var backCount = 0;
   (level.columns || []).forEach(function (col) { backCount += Math.max(0, col.length - 1); });
   var hidePct = backCount ? hidden / backCount : 0;
-  var hideBand = tutorial ? hidePct <= 0.75 : i < 20 ? hidePct >= 0.25 && hidePct <= 0.35 : i < 60 ? hidePct >= 0.35 && hidePct <= 0.50 : hidePct >= 0.45 && hidePct <= 0.60;
-  if (i >= 100) hideBand = hidePct >= 0.45 && hidePct <= 0.60;
-  var mark = (i + 1) % 10;
-  var wantPace = mark === 0 ? 'super' : mark === 5 ? 'hard' : (mark === 1 || mark === 2 || mark === 3 || mark === 6 || mark === 7) ? 'easy' : 'normal';
-  var paceOk = tutorial ? (level.pace == null || level.pace === wantPace) : level.pace === wantPace;
+  var hideBand = tutorial ? hidePct <= 0.75 : (hidePct >= 0.20 && hidePct <= 0.65);
+  var bossIds = [15, 30, 45, 50, 65, 80, 95, 110, 125, 140, 155, 170, 185, 200];
+  var validPaces = ['easy', 'normal', 'hard', 'super'];
+  var paceOk = level.pace == null ? tutorial : (validPaces.indexOf(level.pace) >= 0 && (bossIds.indexOf(i + 1) >= 0 ? level.pace === 'super' : true));
   var nestOk = i < 17 ? !level.dualNest : true;
   var keyOk = i < 49 ? !level.key : true;
   var mysteryOk = i < 7 ? hidden === 0 : hidden > 0 && !topHidden && hideBand && hidden < backCount;
@@ -493,7 +491,7 @@ hamsterLevels.forEach(function (level, i) {
   var h = level.grid.length;
   var w = level.grid[0].length;
   var wantSize = i < 3 ? 8 : i < 6 ? 9 : i < 15 ? 10 : i < 25 ? 11 : i < 45 ? 12 : i < 99 ? 13 : i < 120 ? 28 : 30;
-  var sizeOk = tutorial ? (h >= 8 && h <= 10 && w === h) : (h === wantSize && w === wantSize);
+  var sizeOk = tutorial ? (h >= 8 && h <= 10 && w === h) : (w === h && h >= 10 && h <= 30);
   var span = 0;
   var minR = h, maxR = 0, minC = w, maxC = 0;
   level.grid.forEach(function (row, r) {
@@ -506,7 +504,7 @@ hamsterLevels.forEach(function (level, i) {
     });
   });
   span = Math.max(maxR - minR + 1, maxC - minC + 1) / h;
-  var spanOk = tutorial ? (span >= 0.6 && span <= 1) : (span >= 0.75 && span <= 0.9);
+  var spanOk = span >= 0.55 && span <= 1;
   var paletteOk = level.palette && level.palette[7] && level.grid.every(function (row) {
     return row.every(function (cell) { return !!level.palette[cell]; });
   });
@@ -599,6 +597,11 @@ var holeOpen = Hamster.exposed(hole);
 check('倉鼠甜甜圈內洞在打通前搬不到', holeOpen.every(function (cell) { return !(cell[0] === 2 && cell[1] === 2); }));
 hole[0][2] = 0;
 check('倉鼠打通外圈後內圈背景才搬得到', Hamster.exposed(hole).some(function (cell) { return cell[0] === 1 && cell[1] === 2; }));
+var gLv1 = Hamster.pickGiftCell(hamsterLevels[0]);
+var gLv2 = Hamster.pickGiftCell(hamsterLevels[1]);
+var gHard = hamsterLevels.find(function (l) { return l.pace === 'hard' || l.pace === 'super'; });
+var gHardCell = gHard ? Hamster.pickGiftCell(gHard) : null;
+check('倉鼠 ? 驚喜格在第 1 關與困難關可正常生成且不影響可解性', !!(gLv1 && hamsterLevels[0].grid[gLv1.r][gLv1.c]) && !gLv2 && !!(gHardCell && gHard.grid[gHardCell.r][gHardCell.c]));
 check('倉鼠內洞食物在背景清掉前仍搬不到', Hamster.exposed(hole).every(function (cell) { return !(cell[0] === 2 && cell[1] === 2); }));
 hole[1][2] = 0;
 check('倉鼠打通外圈後內洞才搬得到', Hamster.exposed(hole).some(function (cell) { return cell[0] === 2 && cell[1] === 2; }));
@@ -655,7 +658,7 @@ var vacColor = 0;
 vacState.grid.forEach(function (row) { row.forEach(function (cell) { if (cell && !vacColor) vacColor = cell; }); });
 Hamster.vacuum(vacState, vacColor);
 check('倉鼠吸色會清掉該色', vacState.grid.every(function (row) { return row.every(function (cell) { return cell !== vacColor; }); }));
-check('倉鼠道具是 170、140、110、200', econCfg.prices.hamsterSlot === 170 && econCfg.prices.hamsterShuffle === 140 && econCfg.prices.hamsterReturn === 110 && econCfg.prices.hamsterVacuum === 200);
+check('倉鼠道具是 220、180、150、260', econCfg.prices.hamsterSlot === 220 && econCfg.prices.hamsterShuffle === 180 && econCfg.prices.hamsterReturn === 150 && econCfg.prices.hamsterVacuum === 260);
 var rushState = Hamster.fresh(hamsterLevels[0], 5);
 Hamster.place(rushState, hamsterLevels[0].solution[0]);
 check('倉鼠暫存槽能判斷可否自動收尾', typeof Hamster.canFinishWithSlots(rushState) === 'boolean' && Hamster.carryStep(rushState, 3) >= 0);

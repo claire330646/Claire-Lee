@@ -393,12 +393,14 @@ body.ham-page {
 .ham-box[data-c="7"] { background: linear-gradient(180deg, #fbf3dc, #f2dfb8 60%, #dcc089); }
 .ham-box[data-c="8"] { background: linear-gradient(180deg, #745542, #4d3627 60%, #342319); }
 .ham-box.is-mystery {
-  background-color: #ff4fb0;
+  background-color: #7d8896;
   background-image:
-    linear-gradient(180deg, rgba(255,255,255,.28), transparent 42%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ctext x='2' y='12' font-size='9' fill='rgba(255,255,255,.38)'%3E?%3C/text%3E%3Ctext x='14' y='24' font-size='9' fill='rgba(255,255,255,.28)'%3E?%3C/text%3E%3C/svg%3E");
-  color: #fff;
-  --ham-base: #b0166c;
+    linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,0) 44%, rgba(30,40,56,.18) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ctext x='3' y='12' font-size='9' font-weight='900' fill='rgba(255,255,255,.28)'%3E?%3C/text%3E%3Ctext x='15' y='24' font-size='9' font-weight='900' fill='rgba(255,255,255,.2)'%3E?%3C/text%3E%3C/svg%3E");
+  color: #ffffff;
+  --ham-base: #4c5664;
+  text-shadow: 0 2px 0 rgba(35, 42, 54, .65);
+  box-shadow: inset 0 2.5px 0 rgba(255,255,255,.55), 0 5px 0 #4c5664, 0 7px 12px rgba(24, 30, 40, .28);
 }
 .ham-box.is-mystery b { position: relative; z-index: 1; font-size: 22px; }
 .ham-box.is-counted { box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 0 0 2px #ffe08a, 0 5px 0 var(--ham-base, #c48a55); }
@@ -1707,3 +1709,316 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 .ham-piggy-txt { flex-direction: row; align-items: center; gap: 4px; line-height: 1.1; }
 .ham-piggy-txt b { display: inline-flex; align-items: baseline; }
 .ham-piggy-add { padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,.85); color: #b02662; text-shadow: none; }
+
+
+/* ===== v11: Candy Crush Saga Official UI Palette + 3D Hearts/Stars + Colony Flow Mechanics ===== */
+/* Modal panels: Shimmer Cream #FAF0D3 & Vintage Beige #F7E3BC + Butterscotch #D98121 border */
+.ham-pop, .ham-daily-card {
+  background: linear-gradient(180deg, #FAF0D3 0%, #F7E3BC 100%) !important;
+  border-color: #D98121 !important;
+  color: #5A3318 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .85),
+    0 0 0 4px #FAF0D3,
+    0 0 0 7px #D98121,
+    0 10px 0 #A85B10,
+    0 18px 34px rgba(58, 28, 6, .42) !important;
+}
+
+/* Red Ribbons (Victory, Shop, Hearts): Candy Fashion Red #FF5E5E -> #D3151C, lip #A71013 */
+.ham-pop-ribbon, .ham-daily-ribbon,
+.ham-modal.is-win .ham-pop-ribbon,
+.tone-pink > .ham-pop-ribbon, .ham-pop.tone-pink .ham-pop-ribbon {
+  background: linear-gradient(180deg, #FF5E5E 0%, #EC2A30 52%, #D3151C 100%) !important;
+  border: 3px solid #FAF0D3 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .62),
+    inset 0 -3px 0 rgba(130, 10, 14, .28),
+    0 6px 0 #A71013,
+    0 11px 20px rgba(110, 10, 14, .38) !important;
+}
+.ham-pop-ribbon h2, .ham-daily-ribbon h2,
+.ham-modal.is-win .ham-pop-ribbon h2 {
+  text-shadow: 0 2px 0 #8F0C10, 0 3px 6px rgba(80, 6, 8, .35) !important;
+}
+
+/* Blue Ribbons (Leaderboard, Settings, Pause): Candy Sky Blue #3BC4FF -> #1A7BFF, lip #0F4BB8 */
+.tone-blue > .ham-pop-ribbon, .ham-pop.tone-blue .ham-pop-ribbon {
+  background: linear-gradient(180deg, #3BC4FF 0%, #269BFF 52%, #1A7BFF 100%) !important;
+  border: 3px solid #FAF0D3 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .62),
+    inset 0 -3px 0 rgba(10, 50, 140, .25),
+    0 6px 0 #0F4BB8,
+    0 11px 20px rgba(12, 52, 130, .35) !important;
+}
+
+/* Gold Ribbons (Daily, Piggy, Events): Candy Yellow #F6D848 -> Tulip Gold #EDB23F -> Butterscotch #D98121 */
+.tone-gold > .ham-pop-ribbon, .tone-gold > .ham-daily-ribbon, .ham-pop.tone-gold .ham-pop-ribbon {
+  background: linear-gradient(180deg, #F6D848 0%, #EDB23F 55%, #D98121 100%) !important;
+  border: 3px solid #FAF0D3 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .7),
+    inset 0 -3px 0 rgba(140, 70, 0, .25),
+    0 6px 0 #A85B10,
+    0 11px 20px rgba(120, 60, 0, .35) !important;
+}
+
+/* Green Ribbons: Jelly Emerald Green #4CE038 -> #1FB824, lip #0E7D18 */
+.tone-green > .ham-pop-ribbon, .ham-pop.tone-green .ham-pop-ribbon {
+  background: linear-gradient(180deg, #4CE038 0%, #30CC2B 52%, #1FB824 100%) !important;
+  border: 3px solid #FAF0D3 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .62),
+    0 6px 0 #0E7D18,
+    0 11px 20px rgba(10, 80, 18, .35) !important;
+}
+
+/* Primary Buttons (Play / Next Level / Buy): Jelly Emerald Green */
+.ham-card-btn.is-primary, .ham-play-btn, .ham-win-next {
+  background: linear-gradient(180deg, #4CE038 0%, #2EC929 52%, #1FB824 100%) !important;
+  text-shadow: 0 2px 0 #0E7D18 !important;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .68),
+    inset 0 -3px 0 rgba(10, 90, 20, .26),
+    0 0 0 2.5px #FAF0D3,
+    0 5px 0 #0E7D18,
+    0 9px 16px rgba(0, 0, 0, .26) !important;
+}
+
+/* Secondary / Info Buttons: Candy Sky Blue */
+.ham-card-btn:not(.is-primary):not(.ham-win-ad):not(.is-heart-red),
+.ham-pause-link, .ham-lang-pill:not(.is-on) {
+  background: linear-gradient(180deg, #3BC4FF 0%, #269BFF 52%, #1A7BFF 100%) !important;
+  text-shadow: 0 2px 0 #0F4BB8 !important;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .65),
+    0 0 0 2.5px #FAF0D3,
+    0 5px 0 #0F4BB8,
+    0 9px 16px rgba(0, 0, 0, .24) !important;
+}
+
+/* Gold Action Buttons (Ad x2, Coin Buy): Butterscotch Gold */
+.ham-win-ad, .ham-lang-pill.is-on {
+  background: linear-gradient(180deg, #F6D848 0%, #EDB23F 52%, #D98121 100%) !important;
+  color: #5A3318 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65) !important;
+  box-shadow:
+    inset 0 2.5px 0 rgba(255, 255, 255, .75),
+    0 0 0 2.5px #FAF0D3,
+    0 5px 0 #A85B10,
+    0 9px 16px rgba(0, 0, 0, .24) !important;
+}
+.ham-win-ad .ham-win-ad-label, .ham-win-ad small { color: #5A3318 !important; text-shadow: 0 1px 0 rgba(255,255,255,.6) !important; }
+
+/* Victory Modal: Extra top clearance so Ribbon NEVER overlaps the middle 3D star! */
+.ham-modal.is-win .ham-pop {
+  padding-top: 48px !important;
+}
+.ham-win-stars {
+  margin: 10px 0 6px !important;
+  gap: 8px !important;
+}
+.ham-win-star {
+  width: 64px;
+  height: 64px;
+  display: inline-grid;
+  place-items: center;
+  filter: drop-shadow(0 5px 6px rgba(140, 74, 8, .35));
+}
+.ham-win-star.is-mid {
+  width: 78px;
+  height: 78px;
+  transform: translateY(-6px);
+}
+.ham-win-star svg { width: 100%; height: 100%; overflow: visible; }
+
+/* Victory Piggy Pill: Candy Fashion Red (replacing neon pink) */
+.ham-win-pill.is-coin {
+  color: #5A3318 !important;
+  background: linear-gradient(180deg, #FFF6C8, #F6D848 58%, #EDB23F) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 3px 0 #D98121 !important;
+}
+.ham-win-pill.is-piggy {
+  color: #fff !important;
+  background: linear-gradient(180deg, #FF5E5E 0%, #E02028 60%, #D3151C 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 3px 0 #A71013 !important;
+}
+.ham-piggy-add { color: #A71013 !important; }
+
+/* 3D Glossy Hearts Emblem & Modal Buttons (Candy Fashion Red) */
+.ham-heart-3d-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 3px 4px rgba(140, 12, 16, .32)); }
+.ham-heart-big {
+  padding: 16px;
+  background: radial-gradient(circle at 35% 28%, #FAF0D3 0%, #F7E3BC 58%, #F4C4A8 100%) !important;
+  box-shadow: inset 0 3px 0 #fff, 0 0 0 3px #FAF0D3, 0 0 0 6px #D3151C, 0 7px 0 #A71013, 0 0 24px rgba(255, 94, 94, .55) !important;
+}
+.ham-heart-big b {
+  background: linear-gradient(180deg, #FF5E5E, #D3151C) !important;
+  text-shadow: 0 2px 0 #A71013 !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 0 0 2.5px #FAF0D3, 0 3px 0 #A71013 !important;
+}
+.ham-heart-status {
+  background: linear-gradient(180deg, #F6D848, #EDB23F 58%, #D98121) !important;
+  color: #5A3318 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.65) !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), 0 3px 0 #A85B10 !important;
+}
+/* 3rd button in Hearts modal (Unlimited Hearts): Candy Fashion Red */
+.ham-pop.tone-pink .ham-card-actions .ham-card-btn:nth-child(3),
+.ham-heart-modal ~ .ham-card-actions .ham-card-btn:nth-child(3) {
+  background: linear-gradient(180deg, #FF5E5E 0%, #E02028 52%, #D3151C 100%) !important;
+  text-shadow: 0 2px 0 #A71013 !important;
+  box-shadow: inset 0 2.5px 0 rgba(255,255,255,.62), 0 0 0 2.5px #FAF0D3, 0 5px 0 #A71013, 0 9px 16px rgba(110, 10, 14, .28) !important;
+}
+
+/* 3rd Booster Pad (Undo/Return): Candy Fashion Red instead of neon pink */
+.ham-boost-btn[data-boost="ret"] {
+  background: radial-gradient(circle at 50% 24%, #FFD8D8 0%, #FF7878 42%, #E8272E 78%, #D3151C 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.82), inset 0 -4px 0 rgba(130, 10, 14, .28), 0 0 0 3px #FAF0D3, 0 0 0 5px #D3151C, 0 7px 0 #A71013, 0 11px 18px rgba(110, 10, 14, .32) !important;
+}
+
+/* Colony Flow Mechanics: Multi-color keys/padlocks, Chocolate Bar cover, Sealed Column */
+.ham-key { background: var(--key-col, #F6D848) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7), 0 2px 0 rgba(70,30,10,.45); }
+.ham-padlock { background: var(--lock-col, #F6D848) !important; }
+.ham-padlock.is-seal {
+  width: 24px; height: 22px; display: grid; place-items: center;
+  background: linear-gradient(180deg, #FF5E5E, #D3151C) !important;
+  border-color: #FAF0D3 !important;
+  box-shadow: 0 2px 0 #A71013;
+}
+.ham-padlock.is-seal i { font-style: normal; font-size: 11px; font-weight: 900; color: #fff; line-height: 1; }
+.ham-cell.is-crated.is-choco {
+  background: linear-gradient(135deg, #7A4424 0%, #5A2D12 52%, #3E1C09 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 210, 165, .38), inset 0 -2px 0 rgba(30, 10, 2, .55), 0 0 0 1px #8E5430 !important;
+}
+.ham-cell.is-crated.is-choco .ham-crate-num {
+  color: #FAF0D3;
+  text-shadow: 0 1.5px 0 #2A1004;
+}
+
+
+/* ===== NEW YEAR 2027: SYMMETRIC EDGE-ANCHORED PEEKING HAMSTERS + PARTY HATS, ? GIFT TILE & VICTORY COLLECTIBLE ===== */
+.ham-peek {
+  position: fixed !important;
+  bottom: clamp(86px, 12vh, 138px) !important;
+  width: clamp(92px, 21vw, 190px) !important;
+  height: auto !important;
+  pointer-events: none !important;
+  z-index: 6 !important;
+  overflow: visible !important;
+}
+.ham-peek > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ham-peek-hat {
+  position: absolute;
+  top: -30%;
+  left: 34%;
+  width: 52%;
+  height: auto;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.28));
+  pointer-events: none;
+}
+.ham-peek-left {
+  left: -18px !important;
+  right: auto !important;
+  transform-origin: 50% 60% !important;
+  animation: ham-peek-sym-l 3.2s ease-in-out infinite !important;
+}
+.ham-peek-right {
+  right: -18px !important;
+  left: auto !important;
+  transform-origin: 50% 60% !important;
+  animation: ham-peek-sym-r 3.4s ease-in-out infinite !important;
+}
+@keyframes ham-peek-sym-l {
+  0%, 100% { transform: rotate(18deg) translate(0, 0) scale(1); }
+  50% { transform: rotate(22deg) translate(4px, -3px) scale(1.03); }
+}
+@keyframes ham-peek-sym-r {
+  0%, 100% { transform: scaleX(-1) rotate(18deg) translate(0, 0) scale(1); }
+  50% { transform: scaleX(-1) rotate(22deg) translate(4px, -3px) scale(1.03); }
+}
+
+/* In-Game ? Mystery Gift Cube Emblem (does not obscure cube color!) */
+.ham-cell.has-gift {
+  position: relative;
+  box-shadow: inset 0 0 0 2px #fff6b0, 0 0 10px rgba(255, 210, 58, .92) !important;
+  z-index: 2;
+}
+.ham-gift-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 900;
+  font-size: clamp(11px, 2.8vw, 18px);
+  color: #fffbe0;
+  text-shadow: -1.5px -1.5px 0 #b84e00, 1.5px -1.5px 0 #b84e00, -1.5px 1.5px 0 #b84e00, 1.5px 1.5px 0 #b84e00, 0 0 6px #ffd23a;
+  animation: ham-gift-pulse 1.25s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes ham-gift-pulse {
+  0% { transform: scale(.92); }
+  100% { transform: scale(1.16); }
+}
+
+/* Victory Wallet Coin Clarity + Collectible Card & 3x Ad Re-roll */
+.ham-coin-txt { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+.ham-coin-txt small { font-size: 10px; font-weight: 900; opacity: .85; }
+.ham-win-gift {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf2 0%, #ffefc2 100%);
+  border: 2.5px solid #ffd24a;
+  box-shadow: inset 0 2px 0 #fff, 0 4px 0 #d48c16;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ham-wg-row { display: flex; align-items: center; gap: 10px; text-align: left; }
+.ham-wg-ico {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 35% 30%, #fff 0%, #ffe6a8 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(140, 70, 10, .2);
+  display: grid;
+  place-items: center;
+}
+.ham-wg-ico svg { width: 44px; height: 44px; }
+.ham-wg-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ham-wg-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+}
+.ham-wg-tag.is-new { background: linear-gradient(180deg, #ff586e 0%, #d41836 100%); }
+.ham-wg-tag.is-dup { background: linear-gradient(180deg, #ff9d2e 0%, #d46808 100%); }
+.ham-wg-info b { font-size: 15px; color: #542808; }
+.ham-wg-ask { font-size: 11.5px; font-weight: 800; color: #8c4412; }
+.ham-wg-reroll {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid #fff8df;
+  background: linear-gradient(180deg, #48ccff 0%, #1684e8 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 4px 0 #0c54a8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ham-wg-reroll:active { transform: translateY(2px); box-shadow: 0 2px 0 #0c54a8; }
