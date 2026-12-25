@@ -522,8 +522,51 @@
     for (var i = 0; i < state.slots.length; i++) {
       if (state.slots[i] && state.slots[i].c === color) state.slots[i] = null;
     }
+    dropOrphanBoxes(state, color);
     resolve(state);
     return true;
+  }
+
+  // 大口吸清掉某個顏色後，佇列裡同色的箱子若盤面上已沒有那個顏色，就一起移除，
+  // 免得留下永遠搬不完的孤兒箱。連體箱的同伴會解除連結，不會卡住。
+  function dropOrphanBoxes(state, color) {
+    var left = 0;
+    state.grid.forEach(function (row) { row.forEach(function (cell) { if (cell === color) left += 1; }); });
+    if (left > 0) return;
+    state.columns.forEach(function (col, ci) {
+      for (var n = col.length - 1; n >= 0; n--) {
+        var box = col[n];
+        if (!box) continue;
+        if (box.pair) {
+          var keep = box.pair.filter(function (part) { return part.c !== color; });
+          if (keep.length === box.pair.length) continue;
+          if (keep.length) {
+            col[n] = { c: keep[0].c, n: keep[0].n, hidden: !!box.hidden, count: box.count || 0, link: box.link == null ? null : box.link };
+          } else {
+            col.splice(n, 1);
+          }
+          continue;
+        }
+        if (box.c !== color) continue;
+        if (box.link === 'v') {
+          var mateIndex = n > 0 && col[n - 1] && col[n - 1].link === 'v' ? n - 1 : (col[n + 1] && col[n + 1].link === 'v' ? n + 1 : -1);
+          if (mateIndex >= 0) col[mateIndex].link = null;
+        } else if (box.link != null) {
+          linkMates(box).forEach(function (mate) {
+            var other = state.columns[mate];
+            if (!other) return;
+            other.forEach(function (ob) {
+              if (!ob || ob.link == null || ob.link === 'v') return;
+              var mates = linkMates(ob).filter(function (m) { return m !== ci; });
+              ob.link = mates.length ? (mates.length === 1 && typeof ob.link === 'number' ? mates[0] : mates) : null;
+              if (Array.isArray(ob.link) && ob.link.length === 1) ob.link = ob.link[0];
+            });
+          });
+        }
+        col.splice(n, 1);
+      }
+    });
+    revealTops(state.columns);
   }
 
   return {

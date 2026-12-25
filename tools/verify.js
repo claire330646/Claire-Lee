@@ -491,7 +491,8 @@ hamsterLevels.forEach(function (level, i) {
   var chapter = Math.floor(i / 10) + 1;
   var h = level.grid.length;
   var w = level.grid[0].length;
-  var sizeOk = i < 30 ? h === 26 && w === 26 : i < 120 ? h === 28 && w === 28 : h === 30 && w === 30;
+  var wantSize = i < 3 ? 8 : i < 6 ? 9 : i < 15 ? 10 : i < 25 ? 11 : i < 45 ? 12 : i < 99 ? 13 : i < 120 ? 28 : 30;
+  var sizeOk = h === wantSize && w === wantSize;
   var span = 0;
   var minR = h, maxR = 0, minC = w, maxC = 0;
   level.grid.forEach(function (row, r) {
