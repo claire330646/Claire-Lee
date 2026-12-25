@@ -226,8 +226,15 @@
     if (lang() === 'zh-TW') return 'assets/splash-logo-zh.png';
     return 'assets/splash-logo-en.png';
   }
+  var EXTRA = {
+    'zh-TW': { piggyTitle: '倉鼠存錢筒', piggyDesc: '已存 {n} / 300 金幣', piggyNeed: '存錢筒存到 120 金幣就能敲開', piggyDone: '敲開存錢筒，拿到 {n} 金幣！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '隨機道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成員', you: '你', soundLabel: '音效', vibrateLabel: '震動', langLabel2: '語言', noAdsLabel: '去廣告' },
+    'zh-CN': { piggyTitle: '仓鼠存钱罐', piggyDesc: '已存 {n} / 300 金币', piggyNeed: '存钱罐存到 120 金币就能敲开', piggyDone: '敲开存钱罐，拿到 {n} 金币！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '随机道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成员', you: '你', soundLabel: '音效', vibrateLabel: '震动', langLabel2: '语言', noAdsLabel: '去广告' },
+    en: { piggyTitle: 'Hamster Piggy Bank', piggyDesc: 'Saved {n} / 300 coins', piggyNeed: 'Fill the piggy to 120 coins to break it', piggyDone: 'Piggy broken! You got {n} coins!', rankPts: 'pts', bestValue: 'BEST VALUE', hot: 'HOT', randomBoost: 'Random booster', joinTeam: 'Join', chatTeam: 'Chat', members: '{n} members', you: 'You', soundLabel: 'Sound', vibrateLabel: 'Vibration', langLabel2: 'Language', noAdsLabel: 'No ads' },
+    ja: { piggyTitle: 'ハムスター貯金箱', piggyDesc: '{n} / 300 コイン', piggyNeed: '120コインたまると割れます', piggyDone: '貯金箱を割って {n} コイン獲得！', rankPts: 'pt', bestValue: 'お得', hot: 'HOT', randomBoost: 'ランダムアイテム', joinTeam: '参加', chatTeam: 'チャット', members: '{n} 人', you: 'あなた', soundLabel: '効果音', vibrateLabel: 'バイブ', langLabel2: '言語', noAdsLabel: '広告なし' },
+    ko: { piggyTitle: '햄스터 저금통', piggyDesc: '{n} / 300 코인', piggyNeed: '120코인을 모으면 깰 수 있어요', piggyDone: '저금통을 깨서 {n} 코인 획득!', rankPts: '점', bestValue: '최고 가치', hot: 'HOT', randomBoost: '랜덤 아이템', joinTeam: '가입', chatTeam: '채팅', members: '멤버 {n}명', you: '나', soundLabel: '효과음', vibrateLabel: '진동', langLabel2: '언어', noAdsLabel: '광고 제거' }
+  };
   function t(key, vars) {
-    var text = (COPY[lang()] && COPY[lang()][key]) || COPY['zh-TW'][key] || key;
+    var text = (COPY[lang()] && COPY[lang()][key]) || (EXTRA[lang()] && EXTRA[lang()][key]) || COPY['zh-TW'][key] || EXTRA['zh-TW'][key] || key;
     if (!vars) return text;
     Object.keys(vars).forEach(function (name) { text = text.split('{' + name + '}').join(String(vars[name])); });
     return text;
@@ -411,10 +418,23 @@
       '</svg>';
   }
 
+  function toneFor(title) {
+    var map = [
+      ['tone-pink', ['shopTitle', 'bundleTitle', 'heartsTitle', 'heartsOut', 'heartUnlimitedTitle', 'profile', 'welcomeBack']],
+      ['tone-blue', ['ranksTitle', 'settings', 'albumTitle', 'noadsTitle']],
+      ['tone-gold', ['dailyTitle', 'piggyTitle', 'passTitle', 'raceTitle', 'cupTitle', 'picnicTitle', 'macaronTitle']],
+      ['tone-green', ['squadTitle', 'decorTitle']]
+    ];
+    for (var i = 0; i < map.length; i++) {
+      for (var j = 0; j < map[i][1].length; j++) if (t(map[i][1][j]) === title) return map[i][0];
+    }
+    return 'tone-pink';
+  }
   function modal(title, html, actions) {
     var host = document.getElementById('ham-home-modal');
     host.hidden = false;
-    host.innerHTML = '<div class="ham-pop" role="dialog"><button type="button" class="ham-pop-x" aria-label="' + t('close') + '">×</button><div class="ham-pop-ribbon"><h2>' + title + '</h2></div><div class="ham-home-body">' + html + '</div><div class="ham-home-actions"></div></div>';
+    host.innerHTML = '<div class="ham-pop" role="dialog"><button type="button" class="ham-pop-x" aria-label="' + t('close') + '">×</button><div class="ham-pop-ribbon"><h2>' + title + '</h2></div><div class="ham-pop-scroll"><div class="ham-home-body">' + html + '</div><div class="ham-home-actions"></div></div></div>';
+    host.querySelector('.ham-pop').classList.add(toneFor(title));
     host.querySelector('.ham-pop-x').onclick = closeModal;
     var row = host.querySelector('.ham-home-actions');
     (actions || [{ label: t('close'), primary: true }]).forEach(function (action) {
@@ -451,7 +471,7 @@
     for (var day = 1; day <= 7; day++) {
       var claimed = day <= claimedThrough;
       var today = day === todayDay;
-      var prize = (day === 7 ? '🎁 +' : '+') + rewards[day - 1] + ' ' + t('coins');
+      var prize = (day === 7 ? '🎁 +' : '+') + rewards[day - 1] + ' ' + t('coins') + (day === 7 ? ' · ' + t('randomBoost') : '');
       days +=
         '<button type="button" class="ham-cheese-day' + (day === 7 ? ' is-jackpot' : '') + (claimed ? ' is-done' : '') + (today ? ' is-today' : '') + '" data-day="' + day + '">' +
           '<div class="ham-cheese-card">' +
@@ -471,17 +491,19 @@
       var pct = goal ? Math.round(value / goal * 100) : 0;
       return '<div class="ham-task-card' + (claimed ? ' is-claimed' : '') + '">' +
         '<div class="ham-task-top"><b>' + (task.id === 'watch5' ? t('adTask3') : taskLabel(task)) + '</b><em>+' + reward + ' ' + t('coins') + '</em></div>' +
-        '<div class="ham-task-track"><i style="width:' + pct + '%"></i><span>' + value + '/' + goal + '</span></div>' +
+        '<div class="ham-task-bottom"><div class="ham-task-track"><i style="width:' + pct + '%"></i><span>' + value + '/' + goal + '</span></div>' +
+        (claimed ? '<span class="ham-task-btn is-done">✓ ' + t('claimed') + '</span>' : '<button type="button" class="ham-task-btn' + (task.id === 'watch5' ? ' is-ad' : '') + (value >= goal ? ' is-ready' : '') + '" data-task-claim="' + task.id + '">' + (task.id === 'watch5' && value < goal ? '🎬 ' + t('claim') : t('claim')) + '</button>') +
+        '</div>' +
       '</div>';
     }).join('');
     host.hidden = false;
     host.innerHTML =
-      '<div class="ham-daily-card" role="dialog" aria-labelledby="ham-daily-title">' +
+      '<div class="ham-daily-card tone-gold" role="dialog" aria-labelledby="ham-daily-title">' +
         '<button type="button" class="ham-daily-x" id="ham-daily-x" aria-label="' + t('close') + '">×</button>' +
         '<div class="ham-daily-ribbon"><h2 id="ham-daily-title">' + t('dailyTitle') + '</h2></div>' +
-        '<div class="ham-daily-days">' + days + '</div>' +
+        '<div class="ham-pop-scroll"><div class="ham-daily-days">' + days + '</div>' +
         '<div class="ham-daily-tasks">' + taskHtml + '</div>' +
-        '<button type="button" class="ham-daily-claim" id="ham-daily-claim">' + t('claim') + '</button>' +
+        '<button type="button" class="ham-daily-claim" id="ham-daily-claim">' + t('claim') + '</button></div>' +
       '</div>';
     document.getElementById('ham-daily-x').onclick = closeModal;
     function claimDaily() {
@@ -505,6 +527,7 @@
       openDaily();
     }
     document.getElementById('ham-daily-claim').onclick = claimDaily;
+    host.querySelectorAll('[data-task-claim]').forEach(function (btn) { btn.onclick = claimDaily; });
     host.querySelectorAll('.ham-cheese-day').forEach(function (btn) {
       btn.onclick = function () {
         if (btn.classList.contains('is-today')) claimDaily();
@@ -712,9 +735,9 @@
       : (meta.hearts + '/5' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
     var left = adRemaining();
     var html = '<div class="ham-heart-modal">' +
-      '<p class="ham-heart-status" id="ham-heart-status">' + status + '</p>' +
-      '<p>' + t('heartRule') + '</p>' +
-      '<p class="ham-ad-left">' + (left > 0 ? t('adToday', { n: left }) : t('adCapDone')) + '</p>' +
+      '<div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited ? '💖' : '❤️') + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
+      '<span class="ham-heart-status" id="ham-heart-status">' + status + '</span></div>' +
+      '<p class="ham-heart-rule">' + t('heartRule') + '</p>' +
       '</div>';
     var actions = [
       { label: t('heartRefill') + ' · ' + HEART_REFILL_COST + ' ' + t('coins'), primary: true, onClick: function () {
@@ -758,6 +781,12 @@
       { label: t('close'), onClick: function () { if (opts.onClose) opts.onClose(); else closeModal(); } }
     ];
     modal(opts.out ? t('heartsOut') : t('heartsTitle'), html, actions);
+    var hh = document.querySelector('#ham-home-modal .ham-pop');
+    if (hh) {
+      hh.classList.add('is-hearts');
+      var hb = hh.querySelectorAll('.ham-home-actions button');
+      ['is-hcoin', 'is-had', 'is-hunl', 'is-hclose'].forEach(function (c, i) { if (hb[i]) hb[i].classList.add(c); });
+    }
   }
 
   function guardPlay(startFn) {
@@ -835,8 +864,8 @@
         '</div>' +
         '<div class="ham-start-wrap"><button type="button" class="ham-start" id="ham-start">' + t('start', { n: levelNo }) + '</button></div>' +
         '<nav class="ham-tabs">' +
-          ['shop', 'ranks', 'home', 'squad', 'album'].map(function (id) {
-            return '<button type="button" class="ham-tab' + (tab === id ? ' is-on' : '') + '" data-tab="' + id + '">' + icon(id) + '<div>' + t(id) + '</div></button>';
+          ['shop', 'ranks', 'home', 'squad'].map(function (id) {
+            return '<button type="button" class="ham-tab' + (tab === id ? ' is-on' : '') + (id === 'home' ? ' is-home' : '') + '" data-tab="' + id + '" aria-label="' + t(id) + '">' + icon(id) + (id === 'home' ? '' : '<div>' + t(id) + '</div>') + '</button>';
           }).join('') +
         '</nav>' +
         '<div class="ham-home-modal" id="ham-home-modal" hidden></div>' +
@@ -930,17 +959,37 @@
   }
 
   function openSettings() {
-    modal(t('settings'), '<p>' + lobby.nick + '</p>', [
-      { label: soundOn() ? t('soundOn') : t('soundOff'), onClick: function () { if (root.Feel) Feel.toggle('sound'); openSettings(); } },
-      { label: vibrateOn() ? t('vibrateOn') : t('vibrateOff'), onClick: function () { if (root.Feel) Feel.toggle('vibrate'); if (vibrateOn()) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} openSettings(); } },
-      { label: t('lang'), onClick: function () { if (I18n) I18n.toggle(); renderHome('home'); } },
-      { label: noAdsOn() ? t('noAdsOn') : t('noAdsOff'), onClick: function () {
-        try { localStorage.setItem(noAdsKey(), noAdsOn() ? '0' : '1'); } catch (e) {}
+    function sw(on) { return '<i class="ham-switch' + (on ? ' is-on' : '') + '" aria-hidden="true"><b></b></i>'; }
+    var cur = lang();
+    var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
+    var html = '<div class="ham-set-list">' +
+      '<div class="ham-set-profile"><img src="assets/avatar-hamster.webp" alt=""><b>' + lobby.nick + '</b></div>' +
+      '<button type="button" class="ham-set-row" data-set="sound"><span class="ham-set-ico">🔊</span><b>' + t('soundLabel') + '</b>' + sw(soundOn()) + '</button>' +
+      '<button type="button" class="ham-set-row" data-set="vibrate"><span class="ham-set-ico">📳</span><b>' + t('vibrateLabel') + '</b>' + sw(vibrateOn()) + '</button>' +
+      '<button type="button" class="ham-set-row" data-set="noads"><span class="ham-set-ico">🚫</span><b>' + t('noAdsLabel') + '</b>' + sw(noAdsOn()) + '</button>' +
+      '<div class="ham-set-row is-lang"><span class="ham-set-ico">🌐</span><b>' + t('langLabel2') + '</b><div class="ham-lang-pills">' +
+        langs.map(function (l) { return '<button type="button" class="ham-lang-pill' + (cur === l[0] ? ' is-on' : '') + '" data-lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') +
+      '</div></div>' +
+      '<button type="button" class="ham-set-row is-link" data-set="catalog"><span class="ham-set-ico">🏠</span><b>' + t('catalog') + '</b><em>›</em></button>' +
+      '</div>';
+    modal(t('settings'), html, [{ label: t('close'), primary: true, onClick: closeModal }]);
+    var host = document.getElementById('ham-home-modal');
+    host.querySelectorAll('[data-set]').forEach(function (btn) {
+      btn.onclick = function () {
+        var k = btn.getAttribute('data-set');
+        if (k === 'sound') { if (root.Feel) Feel.toggle('sound'); openSettings(); }
+        else if (k === 'vibrate') { if (root.Feel) Feel.toggle('vibrate'); if (vibrateOn()) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} openSettings(); }
+        else if (k === 'noads') { try { localStorage.setItem(noAdsKey(), noAdsOn() ? '0' : '1'); } catch (e) {} openSettings(); }
+        else if (k === 'catalog') location.href = '../../index.html';
+      };
+    });
+    host.querySelectorAll('[data-lang]').forEach(function (btn) {
+      btn.onclick = function () {
+        if (I18n && I18n.set) I18n.set(btn.getAttribute('data-lang'));
+        renderHome('home');
         openSettings();
-      } },
-      { label: t('catalog'), onClick: function () { location.href = '../../index.html'; } },
-      { label: t('close'), primary: true, onClick: closeModal }
-    ]);
+      };
+    });
   }
 
   function openTab(tab) {
@@ -1009,31 +1058,53 @@
   }
   function openShop() {
     var prices = (root.ECONOMY_CONFIG && ECONOMY_CONFIG.prices) || {};
-    var html = '<p>' + t('coins') + ' ' + eco().coins + '</p>' +
+    var pSlot = prices.hamsterSlot || 170, pShuffle = prices.hamsterShuffle || 140, pRet = prices.hamsterReturn || 110, pVac = prices.hamsterVacuum || 200;
+    var saved = Math.min(300, lobby.piggyCoins || 0);
+    var adsOwned = lobby.adsPackOwned || noAdsOn();
+    var left = adRemaining();
+    function priceOf(desc) { var m = String(desc).match(/\$[\d.]+/); return m ? m[0] : ''; }
+    function cleanDesc(desc) { return String(desc).replace(/^\$[\d.]+\s*·\s*/, ''); }
+    function pack(id, tone, badge, ico, title, desc, price, owned) {
+      return '<div class="ham-pack2 ' + tone + '">' +
+        (badge ? '<span class="ham-pack-badge">' + badge + '</span>' : '') +
+        '<div class="ham-pack-ico" aria-hidden="true">' + ico + '</div>' +
+        '<div class="ham-pack-info"><b>' + title + '</b><p>' + cleanDesc(desc) + '</p></div>' +
+        '<button type="button" class="ham-price-btn" data-pack="' + id + '"' + (owned ? ' disabled' : '') + '>' + (owned ? t('packOwned') : price) + '</button>' +
+      '</div>';
+    }
+    function tool(id, file, name, cost) {
+      return '<div class="ham-tool-card is-' + id + '">' +
+        '<div class="ham-tool-ico"><img src="assets/boosters/' + file + '.png" alt=""></div>' +
+        '<b>' + name + '</b>' +
+        '<button type="button" class="ham-tool-buy" data-tool="' + id + '" data-cost="' + cost + '">🪙 ' + cost + '</button>' +
+        '<button type="button" class="ham-tool-ad" data-tool-ad="' + id + '"' + (left > 0 ? '' : ' disabled') + '>🎬 ' + (left > 0 ? t('adToday', { n: left }) : '0/3') + '</button>' +
+      '</div>';
+    }
+    var html = '<div class="ham-shop">' +
+      '<div class="ham-shop-coins"><span>🪙 ' + t('coins') + '</span><b>' + eco().coins + '</b></div>' +
+      '<div class="ham-piggy-hero">' +
+        '<span class="ham-piggy-spark" aria-hidden="true">✨</span>' +
+        '<div class="ham-piggy-ico" aria-hidden="true">🐷</div>' +
+        '<div class="ham-piggy-info"><b>' + t('piggyTitle') + '</b>' +
+          '<div class="ham-piggy-bar"><i style="width:' + Math.round(saved / 300 * 100) + '%"></i><span>' + saved + ' / 300 ' + t('coins') + '</span></div>' +
+        '</div>' +
+        '<button type="button" class="ham-piggy-break" data-pack="piggy">🔨 $0.99</button>' +
+      '</div>' +
+      pack('starter', 'is-violet', '★ ' + t('bestValue'), '🎁', t('packStart'), t('packStartDesc'), priceOf(t('packStartDesc')) || '$0.99', !!lobby.starterBought) +
+      pack('unlimited', 'is-rose', t('hot'), '💖', t('heartUnlimitedTitle'), t('heartShopDesc'), '$0.99', false) +
+      pack('ads', 'is-sky', '', '🚫', t('packAds'), t('packAdsDesc'), priceOf(t('packAdsDesc')) || '$2.99', adsOwned) +
+      pack('small', 'is-amber', '', '🧺', t('packSmall'), t('packSmallDesc'), priceOf(t('packSmallDesc')) || '$1.99', false) +
+      pack('big', 'is-violet', '★ ' + t('bestValue'), '👑', t('packBig'), t('packBigDesc'), priceOf(t('packBigDesc')) || '$4.99', false) +
+      '<div class="ham-tool-grid">' +
+        tool('slot', 'slot', t('slotName'), pSlot) +
+        tool('shuffle', 'shuffle', t('shuffleName'), pShuffle) +
+        tool('ret', 'pickup', t('pickupName'), pRet) +
+        tool('vac', 'vacuum', t('vacuumName'), pVac) +
+      '</div>' +
+      '<button type="button" class="ham-free-gift" id="ham-free-gift">🎁 ' + t('free') + ' +20 ' + t('coins') + '</button>' +
       '<p class="ham-sim-note">' + t('simNote') + '</p>' +
-      packCard('piggy', t('piggyTitle'), t('piggyDesc', { n: lobby.piggyCoins || 0 }), false) +
-      packCard('unlimited', t('heartUnlimitedTitle'), t('heartShopDesc'), false) +
-      packCard('ads', t('packAds'), t('packAdsDesc'), lobby.adsPackOwned || noAdsOn()) +
-      packCard('starter', t('packStart'), t('packStartDesc'), !!lobby.starterBought) +
-      packCard('small', t('packSmall'), t('packSmallDesc'), false) +
-      packCard('big', t('packBig'), t('packBigDesc'), false) +
-      '<p>' + t('shopLine', { slot: prices.hamsterSlot || 50, shuffle: prices.hamsterShuffle || 40, pickup: prices.hamsterReturn || 30, vacuum: prices.hamsterVacuum || 60 }) + '</p>';
+      '</div>';
     modal(t('shopTitle'), html, [
-      { label: t('free') + ' +20 ' + t('coins'), onClick: function () {
-        if (lobby.freeGiftDay === todayKey()) { modal(t('shopTitle'), '<p>' + t('giftDone') + '</p>'); return; }
-        lobby.freeGiftDay = todayKey();
-        write(lobby);
-        if (root.Economy) Economy.grantBonus(20);
-        openShop();
-      } },
-      { label: t('slotName') + ' · ' + (prices.hamsterSlot || 50) + ' ' + t('coins'), primary: true, onClick: function () { buyTool('slot', prices.hamsterSlot || 50); } },
-      { label: t('shuffleName') + ' · ' + (prices.hamsterShuffle || 40) + ' ' + t('coins'), onClick: function () { buyTool('shuffle', prices.hamsterShuffle || 40); } },
-      { label: t('pickupName') + ' · ' + (prices.hamsterReturn || 30) + ' ' + t('coins'), onClick: function () { buyTool('ret', prices.hamsterReturn || 30); } },
-      { label: t('vacuumName') + ' · ' + (prices.hamsterVacuum || 60) + ' ' + t('coins'), onClick: function () { buyTool('vac', prices.hamsterVacuum || 60); } },
-      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('slotName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('slot'); } },
-      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('shuffleName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('shuffle'); } },
-      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('pickupName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('ret'); } },
-      { label: (adRemaining() > 0 ? t('watchAd') + ' · ' + t('vacuumName') + ' · ' + adLeftLabel() : t('adCapDone')), disabled: adRemaining() <= 0, onClick: function () { watchBoostAd('vac'); } },
       { label: t('close'), onClick: function () { renderHome('home'); } }
     ]);
     document.querySelectorAll('[data-pack]').forEach(function (btn) {
@@ -1042,6 +1113,20 @@
         buySimPack(btn.getAttribute('data-pack'));
       });
     });
+    document.querySelectorAll('[data-tool]').forEach(function (btn) {
+      btn.addEventListener('click', function () { buyTool(btn.getAttribute('data-tool'), +btn.getAttribute('data-cost')); });
+    });
+    document.querySelectorAll('[data-tool-ad]').forEach(function (btn) {
+      btn.addEventListener('click', function () { if (!btn.disabled) watchBoostAd(btn.getAttribute('data-tool-ad')); });
+    });
+    var fg = document.getElementById('ham-free-gift');
+    if (fg) fg.onclick = function () {
+      if (lobby.freeGiftDay === todayKey()) { modal(t('shopTitle'), '<p>' + t('giftDone') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]); return; }
+      lobby.freeGiftDay = todayKey();
+      write(lobby);
+      if (root.Economy) Economy.grantBonus(20);
+      openShop();
+    };
   }
   function addBoost(id, n) {
     var progress = saveProgress();
@@ -1078,18 +1163,45 @@
   function openRanks() {
     var stars = (lobby.seasonPoints || 0) + Object.keys(saveProgress().done || {}).length * 20 + lobby.decor * 10;
     var rows = [
-      ['Mochi', stars + 65],
-      [lobby.nick, stars],
-      ['Butter', Math.max(0, stars - 30)],
-      ['Nori', Math.max(0, stars - 55)]
+      ['Mochi', stars + 65, 12],
+      [lobby.nick, stars, (root.Economy && Economy.getState().winStreak) || 0],
+      ['Butter', Math.max(0, stars - 30), 4],
+      ['Nori', Math.max(0, stars - 55), 2]
     ].sort(function (a, b) { return b[1] - a[1]; });
-    modal(t('ranksTitle'), rows.map(function (row, i) { return '<p>' + (i + 1) + '. ' + row[0] + ' · ' + row[1] + ' ' + t('rankPts') + '</p>'; }).join(''), [
+    var medals = ['👑', '2', '3', '4'];
+    var html = '<div class="ham-rank-list">' + rows.map(function (row, i) {
+      var me = row[0] === lobby.nick;
+      var tier = i === 0 ? ' is-gold' : i === 1 ? ' is-silver' : i === 2 ? ' is-bronze' : '';
+      return '<div class="ham-rank-row' + tier + (me ? ' is-me' : '') + '">' +
+        '<span class="ham-rank-medal">' + medals[i] + '</span>' +
+        '<span class="ham-rank-ava"><img src="assets/avatar-hamster.webp" alt=""></span>' +
+        '<b class="ham-rank-name">' + String(row[0]).replace(/</g, '&lt;') + (me ? ' <small>' + t('you') + '</small>' : '') + '</b>' +
+        (row[2] >= 2 ? '<span class="ham-rank-streak">🔥' + row[2] + '</span>' : '') +
+        '<em class="ham-rank-score">' + row[1] + ' ' + t('rankPts') + '</em>' +
+      '</div>';
+    }).join('') + '</div>';
+    modal(t('ranksTitle'), html, [
       { label: t('close'), primary: true, onClick: function () { renderHome('home'); } }
     ]);
   }
 
   function openSquad() {
-    modal(t('squadTitle'), '<p>' + t('squad') + ' · ♥ ' + lobby.squadHearts + '</p><p>Mochi / Butter / Nori</p>', [
+    var teams = [
+      ['Mochi', '🐹', 24, 'is-pink'],
+      ['Butter', '🥐', 18, 'is-gold'],
+      ['Nori', '🍙', 31, 'is-green']
+    ];
+    var html = '<div class="ham-squad">' +
+      '<div class="ham-squad-hero"><span class="ham-squad-crest">🛡️</span><div><b>' + t('squadTitle') + '</b><span>' + t('members', { n: 12 }) + '</span></div><em class="ham-squad-hearts">♥ ' + lobby.squadHearts + '</em></div>' +
+      teams.map(function (tm) {
+        return '<div class="ham-squad-card ' + tm[3] + '"><span class="ham-squad-badge">' + tm[1] + '</span>' +
+          '<div class="ham-squad-info"><b>' + tm[0] + '</b><span class="ham-squad-count">👥 ' + t('members', { n: tm[2] }) + '</span></div>' +
+          '<button type="button" class="ham-squad-join" data-squad-join>' + t('joinTeam') + '</button>' +
+          '<button type="button" class="ham-squad-chat" data-squad-chat>💬</button>' +
+        '</div>';
+      }).join('') +
+      '</div>';
+    modal(t('squadTitle'), html, [
       { label: t('claim') + ' ♥', primary: true, onClick: function () {
         lobby.squadHearts += 1;
         write(lobby);
@@ -1098,6 +1210,18 @@
       } },
       { label: t('close'), onClick: function () { renderHome('home'); } }
     ]);
+    var host = document.getElementById('ham-home-modal');
+    host.querySelectorAll('[data-squad-join]').forEach(function (btn) {
+      btn.onclick = function () {
+        lobby.squadHearts += 1;
+        write(lobby);
+        if (root.Economy) Economy.grantBonus(8);
+        openSquad();
+      };
+    });
+    host.querySelectorAll('[data-squad-chat]').forEach(function (btn) {
+      btn.onclick = function () { btn.classList.add('is-on'); btn.textContent = '💬 ✓'; };
+    });
   }
 
   function foodPreview(grid, palette) {

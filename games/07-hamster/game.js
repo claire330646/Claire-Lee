@@ -287,7 +287,16 @@
       } },
       { label: heartText('close') || t('close'), onClick: closeModal }
     ];
-    modal(out ? heartText('heartsOut') : heartText('heartsTitle'), '<p>' + status + '</p><p>' + heartText('heartRule') + '</p><p>' + (left > 0 ? heartText('adToday', { n: left }) : heartText('adCapDone')) + '</p>', actions);
+    var hhtml = '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited ? '💖' : '❤️') + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
+      '<span class="ham-heart-status">' + status + (unlimited || meta.hearts >= 5 ? '' : '') + '</span></div>' +
+      '<p class="ham-heart-rule">' + heartText('heartRule') + '</p></div>';
+    modal(out ? heartText('heartsOut') : heartText('heartsTitle'), hhtml, actions);
+    var hp = document.querySelector('#ham-modal .ham-pop');
+    if (hp) {
+      hp.classList.add('is-hearts');
+      var hb = hp.querySelectorAll('.ham-card-actions .ham-card-btn');
+      ['is-hcoin', 'is-had', 'is-hunl', 'is-hclose'].forEach(function (c, i) { if (hb[i]) hb[i].classList.add(c); });
+    }
   }
   function guardHeartStart(fn) {
     if (heartsCanPlay()) { fn(); return; }
@@ -448,10 +457,21 @@
     hideCheerMascot();
     if (playMounted && state) maybeTutorial();
   }
+  function uiLang() { return (I18n && I18n.lang) ? I18n.lang() : 'zh-TW'; }
+  function L(map) { var l = uiLang(); return map[l] || map['zh-TW']; }
+  function gameTone(title) {
+    title = String(title || '');
+    if (/暫停|暂停|Pause|ポーズ|일시/.test(title) || title === t('pause')) return 'tone-blue';
+    if (title === t('loseTitle')) return 'tone-gold';
+    if (/愛心|爱心|Heart|ハート|하트/.test(title)) return 'tone-pink';
+    if (/過關|过关|Clear|クリア|클리어/.test(title)) return 'tone-pink';
+    return 'tone-blue';
+  }
   function modal(title, html, actions) {
     var host = document.getElementById('ham-modal');
     host.hidden = false;
-    host.innerHTML = '<div class="ham-modal-back"></div><div class="ham-pop" role="dialog"><button type="button" class="ham-pop-x" aria-label="' + t('close') + '">×</button><div class="ham-pop-ribbon"><h2></h2></div><div class="ham-card-body"></div><div class="ham-card-actions"></div></div>';
+    host.innerHTML = '<div class="ham-modal-back"></div><div class="ham-pop" role="dialog"><button type="button" class="ham-pop-x" aria-label="' + t('close') + '">×</button><div class="ham-pop-ribbon"><h2></h2></div><div class="ham-pop-scroll"><div class="ham-card-body"></div><div class="ham-card-actions"></div></div></div>';
+    host.querySelector('.ham-pop').classList.add(gameTone(title));
     host.querySelector('h2').textContent = title;
     host.querySelector('.ham-card-body').innerHTML = html;
     host.querySelector('.ham-pop-x').addEventListener('click', closeModal);
@@ -1372,15 +1392,16 @@
     applyVacuumColor(color);
   }
   function speedScale() {
-    if (rushing) return 3;
-    if (speed === 2) return 2;
-    return 1;
+    // v10：整體搬運節奏加快約 15%，大螢幕 iPad 上更俐落（仍維持單列節奏）。
+    if (rushing) return 3 * 1.15;
+    if (speed === 2) return 2 * 1.15;
+    return 1.15;
   }
   function paceMs() {
     var beat = 300;
-    if (rushing) return Math.round(beat / 3);
-    if (speed === 2) return Math.round(beat / 2);
-    return beat;
+    if (rushing) return Math.round(beat / (3 * 1.15));
+    if (speed === 2) return Math.round(beat / (2 * 1.15));
+    return Math.round(beat / 1.15);
   }
   function spawnGap() {
     // 同一格暫存箱每隔約 0.24 秒派出一隻同色倉鼠，排成單列連續搬運（2x 時減半）。
@@ -1837,10 +1858,10 @@
       try { render(); } catch (eRender) {}
       try { showWin(); } catch (eWin) {
         try {
-          modal(t('winTitle', { name: foodName(level().name) }), '<p>' + t('winBody', { name: foodName(level().name), stars: 3, coins: 10 }) + '</p>', [
-            { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } },
-            { label: t('home'), onClick: goHome }
+          modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-stars"><span class="ham-win-star">★</span><span class="ham-win-star is-mid">★</span><span class="ham-win-star">★</span></div>', [
+            { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
           ]);
+          var hw = document.getElementById('ham-modal'); if (hw) hw.classList.add('is-win');
         } catch (eWin2) {}
       }
       return;
@@ -2096,23 +2117,31 @@
     } } catch (eDrop) { drop = ''; }
     var food = '';
     try { food = foodName(level().name); } catch (eFood) { food = ''; }
-    var badges = '<div class="ham-reward-row"><span class="ham-reward-badge"><img src="assets/icons/cheese.png" alt="">' + t('cheeseGot', { n: star }) + '</span>';
-    if (perfect) badges += '<span class="ham-reward-badge">' + t('perfectClear') + '</span><span class="ham-reward-badge">' + t('cleanBonus', { n: bonus }) + '</span>';
-    if (drop) badges += '<span class="ham-reward-badge"><img src="assets/boosters/' + boostFile[drop] + '.png" alt="">' + t('dropBoost', { name: t(drop === 'ret' ? 'takeBack' : drop === 'vac' ? 'vacuum' : drop === 'slot' ? 'slotAdd' : 'shuffle') }) + '</span>';
-    try {
-      if (window.HamsterLobby && window.HamsterLobby.getStreakMeta) {
-        var sm = window.HamsterLobby.getStreakMeta();
-        badges += '<span class="ham-reward-badge">🔥 ×' + sm.mult.toFixed(1) + ' · +' + sm.pts + '</span>';
-        badges += '<span class="ham-reward-badge">🐷 ' + sm.piggy + '/300 ' + heartText('coins') + '</span>';
-      }
-    } catch (eMeta) {}
-    if (heartMins === 15) badges += '<span class="ham-reward-badge">' + heartText('streakHeart15') + '</span>';
-    if (heartMins === 30) badges += '<span class="ham-reward-badge">' + heartText('streakHeart30') + '</span>';
-    badges += '</div>';
+    var lang = (I18n && I18n.lang) ? I18n.lang() : 'zh-TW';
+    var clearWord = lang === 'en' ? 'Clear!' : lang === 'ja' ? 'クリア!' : lang === 'ko' ? '클리어!' : lang === 'zh-CN' ? '通关!' : '過關!';
+    var adWord = lang === 'en' ? '🎬 Watch ad ×2' : lang === 'ja' ? '🎬 広告 ×2' : lang === 'ko' ? '🎬 광고 ×2' : lang === 'zh-CN' ? '🎬 看广告 ×2' : '🎬 看廣告 ×2';
+    var coinWord = t('coinUnit');
+    var sm = { mult: 1, piggy: 0 };
+    try { if (window.HamsterLobby && window.HamsterLobby.getStreakMeta) sm = window.HamsterLobby.getStreakMeta() || sm; } catch (eMeta) {}
+    var streakWord = L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' });
+    var piggyWord = L({ 'zh-TW': '撲滿', 'zh-CN': '存钱罐', en: 'Piggy Bank', ja: '貯金箱', ko: '저금통' });
+    var streakNow = (window.Economy && Economy.getState().winStreak) || grant.streak || 0;
+    var piggyNow = Math.max(0, Math.min(300, Number(sm.piggy) || 0));
+    var piggyBefore = Math.max(0, piggyNow - 15);
+    var pills = '<div class="ham-win-pills">' +
+      '<span class="ham-win-pill is-coin">' + coinIconSvg() + '<b>+' + totalCoins + '</b> ' + coinWord + '</span>' +
+      '<span class="ham-win-pill is-piggy" id="ham-win-piggy"><span class="ham-piggy-face" aria-hidden="true">' + piggySvg() + '</span><span class="ham-piggy-txt"><small>' + piggyWord + '</small><b><span id="ham-piggy-count">' + piggyBefore + '</span><small>/300</small></b><small class="ham-piggy-add">+15 ' + coinWord + '</small></span><i class="ham-piggy-ring" aria-hidden="true"></i></span>';
+    pills += '</div>';
+    var starRow = '<div class="ham-win-stars" aria-label="' + star + '/3">';
+    for (var si = 1; si <= 3; si++) starRow += '<span class="ham-win-star is-socket' + (si <= star ? ' is-earned' : ' is-off') + (si === 2 ? ' is-mid' : '') + '" data-star="' + si + '">' + starSvg(si) + '<i class="ham-star-burst" aria-hidden="true"></i></span>';
+    starRow += '</div>';
     var preview = '';
-    try { preview = '<div class="ham-win">' + foodPreview(level().grid, level().palette) + '</div>'; } catch (ePrev) { preview = ''; }
-    modal(t('winTitle', { name: food }), preview + '<p>' + t('winBody', { name: food, stars: star, coins: totalCoins }) + '</p>' + badges, [
-      { label: t('doubleAd') + adSuffix(), disabled: !!(heartsApi() && heartsApi().adRemaining() <= 0), onClick: function () {
+    var adCapped = !!(heartsApi() && heartsApi().adRemaining() <= 0);
+    modal('Level ' + id + ' · ' + clearWord, starRow + preview + pills, [
+      { label: t('nextLevel'), primary: true, onClick: function () {
+        goNextLevel();
+      } },
+      { label: adWord, html: '<span class="ham-win-ad-label">' + adWord + '</span><small>+' + (totalCoins * 2) + ' ' + coinWord + '</small>', disabled: adCapped, onClick: function () {
         playRewarded({
           placement: 'double',
           onReward: function () {
@@ -2124,17 +2153,153 @@
           onDismiss: function () { toast(t('doubleMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
         });
-      } },
-      { label: t('nextLevel'), primary: true, onClick: function () {
-        goNextLevel();
-      } },
-      { label: t('home'), onClick: goHome }
+      } }
     ]);
     try {
       var host = document.getElementById('ham-modal');
-      if (host) host.classList.add('is-win');
+      if (host) { host.classList.add('is-win'); var xb = host.querySelector('.ham-pop-x'); if (xb) xb.hidden = true; var bs = host.querySelectorAll('.ham-card-btn'); if (bs[0]) bs[0].classList.add('ham-win-next'); if (bs[1]) { bs[1].classList.add('ham-win-ad'); if (adCapped) bs[1].hidden = true; } }
       showCheerMascot();
     } catch (eMascot) {}
+    try { runWinCelebration(star, piggyBefore, piggyNow); } catch (eCel) {}
+  }
+  function starSvg(i) {
+    var g = 'sg' + i;
+    return '<svg viewBox="0 0 64 64" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".38" stop-color="#ffd23a"/><stop offset=".75" stop-color="#ffab12"/><stop offset="1" stop-color="#f07c00"/></linearGradient>' +
+      '<linearGradient id="' + g + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb52e"/><stop offset="1" stop-color="#b85a00"/></linearGradient></defs>' +
+      '<path d="M32 7.5 39.4 23l17 2.2-12.5 11.8 3.2 16.9L32 45.6 16.9 53.9l3.2-16.9L7.6 25.2l17-2.2z" transform="translate(0 3)" fill="url(#' + g + 'b)" stroke="#9a4a00" stroke-width="3.2" stroke-linejoin="round"/>' +
+      '<path d="M32 7.5 39.4 23l17 2.2-12.5 11.8 3.2 16.9L32 45.6 16.9 53.9l3.2-16.9L7.6 25.2l17-2.2z" fill="url(#' + g + ')" stroke="#c46a00" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M32 13.5 36.6 23.6l-3.2 1.4-3.4-6.2z" fill="#fffbe0" opacity=".95"/>' +
+      '<ellipse cx="24" cy="24" rx="4.2" ry="2.4" transform="rotate(-35 24 24)" fill="#fff" opacity=".85"/></svg>';
+  }
+  function piggySvg() {
+    return '<svg viewBox="0 0 48 40" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d6"/><stop offset=".55" stop-color="#ff6fb0"/><stop offset="1" stop-color="#e23f8c"/></linearGradient></defs>' +
+      '<ellipse cx="23" cy="23" rx="18" ry="13" fill="url(#pg)" stroke="#a81f66" stroke-width="2"/>' +
+      '<path d="M38 18c4-1 7 1 7 4s-3 5-7 4z" fill="#ff8cc2" stroke="#a81f66" stroke-width="1.6"/><circle cx="41.5" cy="21" r="1" fill="#a81f66"/><circle cx="43.5" cy="23" r="1" fill="#a81f66"/>' +
+      '<path d="M12 12 15 4l7 6z" fill="#ff8cc2" stroke="#a81f66" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<rect x="16" y="9.5" width="13" height="3" rx="1.5" fill="#7a1448"/>' +
+      '<circle cx="31" cy="19" r="2" fill="#3a0a22"/><circle cx="31.6" cy="18.4" r=".7" fill="#fff"/>' +
+      '<rect x="11" y="33" width="5" height="5" rx="2" fill="#c9307c"/><rect x="29" y="33" width="5" height="5" rx="2" fill="#c9307c"/>' +
+      '<ellipse cx="17" cy="16" rx="5" ry="2.4" transform="rotate(-20 17 16)" fill="#fff" opacity=".6"/></svg>';
+  }
+  function starPopSound(idx) {
+    if (!soundOn()) return;
+    try {
+      var c = audioCtxReady();
+      if (!c) return;
+      var now = c.currentTime;
+      var f = [1046.5, 1318.5, 1568][idx] || 1046.5;
+      [[1, 'sine', 0.16], [2, 'triangle', 0.05], [3.01, 'sine', 0.025]].forEach(function (p) {
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = p[1];
+        o.frequency.setValueAtTime(f * p[0], now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(p[2], now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+        o.connect(g); g.connect(c.destination);
+        o.start(now); o.stop(now + 0.34);
+      });
+    } catch (e) {}
+  }
+  function piggyCoinSound(i) {
+    if (!soundOn()) return;
+    try {
+      var c = audioCtxReady();
+      if (!c) return;
+      var now = c.currentTime;
+      var rise = 1 + i * 0.035;
+      [[2400, 0.11, 0.08], [3600, 0.07, 0.06], [4800, 0.045, 0.045]].forEach(function (p) {
+        var o = c.createOscillator();
+        var g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(p[0] * rise, now);
+        o.frequency.exponentialRampToValueAtTime(p[0] * rise * 1.04, now + p[2]);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(p[1], now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + p[2]);
+        o.connect(g); g.connect(c.destination);
+        o.start(now); o.stop(now + p[2] + 0.01);
+      });
+    } catch (e) {}
+  }
+  function runWinCelebration(star, piggyBefore, piggyNow) {
+    var pop = document.querySelector('.ham-modal.is-win .ham-pop');
+    if (!pop) return;
+    var reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var slots = pop.querySelectorAll('.ham-win-star');
+    var times = [120, 380, 640];
+    slots.forEach(function (el, i) {
+      if (!el.classList.contains('is-earned')) return;
+      if (reduce) { el.classList.add('is-lit'); return; }
+      setTimeout(function () {
+        if (!el.isConnected) return;
+        el.classList.add('is-lit');
+        starPopSound(i);
+      }, times[i]);
+    });
+    var startCoins = reduce ? 0 : 850;
+    setTimeout(function () { flyCoinsToPiggy(pop, piggyBefore, piggyNow, reduce); }, startCoins);
+  }
+  function flyCoinsToPiggy(pop, from, to, reduce) {
+    if (!pop.isConnected) return;
+    var src = pop.querySelector('.ham-win-pill.is-coin');
+    var pig = pop.querySelector('#ham-win-piggy');
+    var counter = pop.querySelector('#ham-piggy-count');
+    if (!pig) return;
+    var n = 6;
+    if (reduce || !src) {
+      if (counter) counter.textContent = to;
+      return;
+    }
+    var pr = pop.getBoundingClientRect();
+    var a = src.getBoundingClientRect();
+    var b = pig.getBoundingClientRect();
+    var face = pig.querySelector('.ham-piggy-face') || pig;
+    var fb = face.getBoundingClientRect();
+    var x0 = a.left + a.width / 2 - pr.left, y0 = a.top + a.height / 2 - pr.top;
+    var x1 = fb.left + fb.width / 2 - pr.left, y1 = fb.top + fb.height * 0.3 - pr.top;
+    for (var i = 0; i < n; i++) (function (i) {
+      var coin = document.createElement('i');
+      coin.className = 'ham-fly-coin';
+      coin.setAttribute('aria-hidden', 'true');
+      coin.innerHTML = coinIconSvg();
+      pop.appendChild(coin);
+      var delay = i * 110;
+      var dur = 620;
+      var cx = (x0 + x1) / 2 + (i % 2 ? 26 : -18);
+      var cy = Math.min(y0, y1) - 70 - i * 4;
+      var t0 = null;
+      function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+      function frame(ts) {
+        if (!coin.isConnected) return;
+        if (t0 == null) t0 = ts;
+        var t = (ts - t0 - delay) / dur;
+        if (t < 0) { requestAnimationFrame(frame); return; }
+        if (t >= 1) {
+          coin.remove();
+          pig.classList.remove('is-hit');
+          void pig.offsetWidth;
+          pig.classList.add('is-hit');
+          piggyCoinSound(i);
+          if (counter) counter.textContent = Math.round(from + (to - from) * (i + 1) / n);
+          return;
+        }
+        var e = ease(t);
+        var x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * cx + e * e * x1;
+        var y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * cy + e * e * y1;
+        var sc = t < .2 ? 0.4 + t * 4 : 1.2 - t * 0.35;
+        coin.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc.toFixed(2) + ') rotate(' + (t * 540).toFixed(0) + 'deg)';
+        coin.style.opacity = t < .1 ? (t * 10).toFixed(2) : '1';
+        requestAnimationFrame(frame);
+      }
+      coin.style.transform = 'translate(' + x0 + 'px,' + y0 + 'px) scale(.3)';
+      coin.style.opacity = '0';
+      requestAnimationFrame(frame);
+      setTimeout(function () { if (coin.isConnected) { coin.remove(); if (counter && i === n - 1) counter.textContent = to; } }, delay + dur + 400);
+    })(i);
+    setTimeout(function () { if (counter) counter.textContent = to; }, (n - 1) * 110 + 620 + 500);
   }
   function winHearts() {
     var spots = [
@@ -2276,28 +2441,62 @@
       guardHeartStart(function () { load(levelIndex); });
     } });
     actions.push({ label: t('home'), onClick: goHome });
-    modal(t('loseTitle'), '<p>' + t('loseBody') + '</p>', actions);
+    var loseHtml = '<div class="ham-lose">' + (curStreak >= 2 ? '<div class="ham-lose-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + curStreak + ' 🔥</div>' : '') + '<p>' + t('loseBody') + '</p></div>';
+    modal(t('loseTitle'), loseHtml, actions);
+    var lp = document.querySelector('#ham-modal .ham-pop');
+    if (lp) {
+      lp.classList.add('is-lose');
+      lp.querySelectorAll('.ham-card-actions .ham-card-btn').forEach(function (b) {
+        var tx = b.textContent || '';
+        if (tx.indexOf('$0.99') >= 0) b.classList.add('is-rescue-pack');
+        else if (/廣告|广告|ad|Ad|広告|광고/.test(tx)) b.classList.add('is-rescue-ad');
+        else if (tx.indexOf(t('coinUnit')) >= 0) b.classList.add('is-rescue-coin');
+      });
+    }
   }
   function openPause() {
     var eco = Economy.getState();
     var sOn = soundOn();
     var vOn = vibrateOn();
-    modal(t('pause'), '<p>' + t('coinsStreak', { coins: eco.coins, streak: eco.winStreak || 0 }) + '</p>', [
-      { label: t('resume'), primary: true, onClick: closeModal },
-      { label: t('restart'), onClick: function () {
-        settleHeartLoss();
-        guardHeartStart(function () { load(levelIndex); });
-      } },
-      { label: t('pickLevel'), onClick: openLevels },
-      { label: t('collection'), onClick: openGallery },
-      { label: sOn ? t('soundOn') : t('soundOff'), onClick: function () { unlockAudio(); if (window.Feel) Feel.toggle('sound'); if (soundOn()) popSound(); openPause(); } },
-      { label: vOn ? t('vibrateOn') : t('vibrateOff'), onClick: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); } },
-      { label: I18n ? I18n.langLabel() : '語言：繁中', onClick: function () { if (I18n) I18n.toggle(); openPause(); } },
-      { label: t('howTo'), onClick: openHelp },
-      { label: t('dailyTasks'), onClick: openTasks },
-      { label: noAdsOn() ? t('noAdsOn') : t('noAdsOff'), onClick: openNoAds },
-      { label: t('home'), onClick: goHome }
+    function sw(on) { return '<i class="ham-switch' + (on ? ' is-on' : '') + '" aria-hidden="true"><b></b></i>'; }
+    var cur = uiLang();
+    var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
+    var body = '<div class="ham-pause-stats"><span class="ham-win-pill is-coin">🪙 ' + eco.coins + '</span><span class="ham-win-pill is-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + (eco.winStreak || 0) + '</span></div>' +
+      '<div class="ham-set-list">' +
+      '<button type="button" class="ham-set-row" data-pause="sound"><span class="ham-set-ico">🔊</span><b>' + L({ 'zh-TW': '音效', 'zh-CN': '音效', en: 'Sound', ja: '効果音', ko: '효과음' }) + '</b>' + sw(sOn) + '</button>' +
+      '<button type="button" class="ham-set-row" data-pause="vibrate"><span class="ham-set-ico">📳</span><b>' + L({ 'zh-TW': '震動', 'zh-CN': '震动', en: 'Vibration', ja: 'バイブ', ko: '진동' }) + '</b>' + sw(vOn) + '</button>' +
+      '<div class="ham-set-row is-lang"><span class="ham-set-ico">🌐</span><div class="ham-lang-pills">' +
+        langs.map(function (l) { return '<button type="button" class="ham-lang-pill' + (cur === l[0] ? ' is-on' : '') + '" data-pause-lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') +
+      '</div></div>' +
+      '<div class="ham-pause-links">' +
+        '<button type="button" class="ham-pause-link" data-pause="restart">↻ ' + t('restart') + '</button>' +
+        '<button type="button" class="ham-pause-link" data-pause="levels">☰ ' + t('pickLevel') + '</button>' +
+        '<button type="button" class="ham-pause-link" data-pause="help">❓ ' + t('howTo') + '</button>' +
+        '<button type="button" class="ham-pause-link" data-pause="tasks">📅 ' + t('dailyTasks') + '</button>' +
+        '<button type="button" class="ham-pause-link" data-pause="noads">🚫 ' + (noAdsOn() ? t('noAdsOn') : t('noAdsOff')) + '</button>' +
+        '<button type="button" class="ham-pause-link" data-pause="home">🏠 ' + t('home') + '</button>' +
+      '</div></div>';
+    modal(t('pause'), body, [
+      { label: '▶ ' + t('resume'), primary: true, onClick: closeModal }
     ]);
+    var host = document.getElementById('ham-modal');
+    host.querySelector('.ham-pop').classList.add('is-pause');
+    var acts = {
+      sound: function () { unlockAudio(); if (window.Feel) Feel.toggle('sound'); if (soundOn()) popSound(); openPause(); },
+      vibrate: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); },
+      restart: function () { settleHeartLoss(); guardHeartStart(function () { load(levelIndex); }); },
+      levels: openLevels,
+      help: openHelp,
+      tasks: openTasks,
+      noads: openNoAds,
+      home: goHome
+    };
+    host.querySelectorAll('[data-pause]').forEach(function (btn) {
+      btn.onclick = function () { var fn = acts[btn.getAttribute('data-pause')]; if (fn) fn(); };
+    });
+    host.querySelectorAll('[data-pause-lang]').forEach(function (btn) {
+      btn.onclick = function () { if (I18n && I18n.set) I18n.set(btn.getAttribute('data-pause-lang')); openPause(); };
+    });
   }
   function openNoAds() {
     var plan = adPlan();
