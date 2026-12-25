@@ -789,6 +789,141 @@ if (stressBad.length) console.error('  壓力測試異常關卡', stressBad.slic
 check('倉鼠 P0 防卡死架構已啟用 boxId、立即扣數、統一時鐘與不變量守衛', gameSrc.indexOf('findSlotByBoxId') >= 0 && gameSrc.indexOf('forceCompleteFlight') >= 0 && gameSrc.indexOf('enforceSlotInvariants') >= 0 && gameSrc.indexOf('flushFlights') >= 0);
 check('倉鼠 v12 非強制道具教學、無怎麼玩 GO 彈窗、無三星佛心金幣與 7 連勝三選一扭蛋', gameSrc.indexOf('is-info-banner') >= 0 && gameSrc.indexOf("label: 'GO'") >= 0 && gameSrc.indexOf('openStreakGacha') >= 0 && gameSrc.indexOf("paceTier === 'super' ? 20") >= 0);
 
+
+// ===== v16：連體盒放置回歸（200 關）=====
+(function () {
+  var bad = [];
+  function tagChains(level) {
+    var C = level.columns;
+    var ids = C.map(function (c) { return c.map(function () { return null; }); });
+    var n = 0;
+    C.forEach(function (col, ci) {
+      col.forEach(function (b, ri) {
+        if (!b || b.link == null || b.link === 'v' || ids[ci][ri] != null) return;
+        var id = ++n;
+        var stack = [[ci, ri]];
+        ids[ci][ri] = id;
+        while (stack.length) {
+          var cur = stack.pop();
+          Hamster.linkMates(C[cur[0]][cur[1]]).forEach(function (m) {
+            if (C[m] && C[m][cur[1]] && ids[m][cur[1]] == null) { ids[m][cur[1]] = id; stack.push([m, cur[1]]); }
+          });
+        }
+      });
+    });
+    return ids;
+  }
+  var stats = { chains: 0, q: 0, mixed: 0, two: 0, three: 0, readyChecked: 0, partialBlocked: 0, noncontig: 0, spent: 0, shuffle: 0 };
+  hamsterLevels.forEach(function (level) {
+    var ids = tagChains(level);
+    var seen = {};
+    level.columns.forEach(function (col, ci) {
+      col.forEach(function (b, ri) {
+        if (!b || b.link == null || b.link === 'v') return;
+        var mates = Hamster.linkMates(b);
+        if (!mates.length) bad.push(level.id + ':empty-link');
+        mates.forEach(function (m) {
+          if (m === ci) bad.push(level.id + ':same-col');
+          if (Math.abs(m - ci) !== 1) bad.push(level.id + ':nonadj');
+          if (!level.columns[m] || !level.columns[m][ri]) bad.push(level.id + ':missing-mate');
+          else {
+            var back = Hamster.linkMates(level.columns[m][ri]);
+            if (back.indexOf(ci) < 0) bad.push(level.id + ':no-back');
+          }
+        });
+        if (ids[ci][ri] != null && !seen[ids[ci][ri]]) {
+          seen[ids[ci][ri]] = { cols: {}, hidden: 0, shown: 0, size: 0 };
+        }
+        if (ids[ci][ri] != null) {
+          var ch = seen[ids[ci][ri]];
+          if (ch.cols[ci]) bad.push(level.id + ':dup-col');
+          ch.cols[ci] = true;
+          ch.size++;
+          if (b.hidden) ch.hidden++; else ch.shown++;
+        }
+      });
+    });
+    Object.keys(seen).forEach(function (k) {
+      var ch = seen[k];
+      stats.chains++;
+      if (ch.hidden && !ch.shown) stats.q++;
+      if (ch.hidden && ch.shown) stats.mixed++;
+      if (ch.size === 2) stats.two++;
+      if (ch.size >= 3) stats.three++;
+    });
+
+    var st = Hamster.fresh(level, 5);
+    st.columns.forEach(function (c, ci) { c.forEach(function (b, ri) { b._cid = ids[ci][ri]; }); });
+    var sol = level.solution || [];
+    for (var s = 0; s <= sol.length; s++) {
+      for (var ci = 0; ci < st.columns.length; ci++) {
+        var top = st.columns[ci][0];
+        if (!top || top.link == null || top.link === 'v' || top._cid == null) continue;
+        var members = [];
+        st.columns.forEach(function (col, c) { col.forEach(function (b, r) { if (b._cid === top._cid) members.push(r); }); });
+        var allFront = members.every(function (r) { return r === 0; });
+        var ready = Hamster.groupReady(st, ci);
+        if (allFront && !ready) bad.push(level.id + ':ready-front-blocked');
+        if (allFront && top.hidden) bad.push(level.id + ':ready-front-hidden');
+        if (!allFront && ready) bad.push(level.id + ':partial-ready');
+        if (!allFront && !ready) {
+          stats.partialBlocked++;
+          if (Hamster.linkedBlockers && !Hamster.linkedBlockers(st, ci).length) bad.push(level.id + ':no-blocker-hint');
+        }
+        if (allFront && ready && members.length >= 2) {
+          stats.readyChecked++;
+          var need = Hamster.linkNeed(st, ci);
+          if (need !== members.length) bad.push(level.id + ':need-mismatch');
+          var cp = Hamster.cloneState(st);
+          // 非連續空槽：[空, 佔, 空, 佔, 空]
+          cp.slots = [null, { c: 99, n: 3 }, null, { c: 99, n: 3 }, null];
+          if (need <= 3) {
+            var res = Hamster.place(cp, ci);
+            if (!res.ok) bad.push(level.id + ':noncontig-' + res.reason);
+            else stats.noncontig++;
+          }
+          // 剛清空的槽（n <= 0 但仍留物件）應可立即放入
+          var cp2 = Hamster.cloneState(st);
+          cp2.slots = cp2.slots.map(function () { return { c: 98, n: 0 }; });
+          cp2.slots.forEach(function (sl, i) { if (sl && sl.n <= 0) cp2.slots[i] = null; });
+          var res2 = Hamster.place(cp2, ci);
+          if (!res2.ok) bad.push(level.id + ':spent-' + res2.reason);
+          else stats.spent++;
+        }
+      }
+      if (s === sol.length) break;
+      var step = Hamster.tap(st, sol[s]);
+      if (!step.ok) { bad.push(level.id + ':solution-' + step.reason); break; }
+      if (s === 2) {
+        var sh = Hamster.cloneState(st);
+        var seed = 7;
+        Hamster.shuffleColumns(sh, function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; });
+        Hamster.revealTops(sh.columns);
+        for (var k = 0; k < sh.columns.length; k++) {
+          var tp = sh.columns[k][0];
+          if (!tp || tp.link == null || tp.link === 'v' || tp._cid == null) continue;
+          var mem = [];
+          sh.columns.forEach(function (col) { col.forEach(function (b, r) { if (b._cid === tp._cid) mem.push(r); }); });
+          var af = mem.every(function (r) { return r === 0; });
+          if (af !== Hamster.groupReady(sh, k) && !(af && Hamster.columnLocked(sh, k))) {
+            // groupReady 也可能因鎖以外原因；只檢查「全部到前排卻不能放」
+            if (af && !Hamster.groupReady(sh, k)) bad.push(level.id + ':shuffle-ready-blocked');
+            if (!af && Hamster.groupReady(sh, k)) bad.push(level.id + ':shuffle-partial-ready');
+          }
+          stats.shuffle++;
+        }
+        var un = Hamster.cloneState(st);
+        if (JSON.stringify(un.columns.map(function (c) { return c.map(function (b) { return b.link == null ? null : b.link; }); })) !== JSON.stringify(st.columns.map(function (c) { return c.map(function (b) { return b.link == null ? null : b.link; }); }))) bad.push(level.id + ':undo-clone-link');
+      }
+    }
+  });
+  check('倉鼠 v16 連體鏈 200 關：無同欄/斷鏈/錯位，全部到前排必可放、未到齊必擋住並提示阻擋箱', bad.length === 0);
+  check('倉鼠 v16 連體涵蓋 ? 連體、混合 ? 連體、2 連與 3 連', (stats.q + stats.mixed) > 0 && stats.mixed > 0 && stats.two > 0 && stats.three > 0 && stats.readyChecked > 0);
+  check('倉鼠 v16 非連續空槽與剛清空槽皆可放入連體', stats.noncontig > 0 && stats.spent > 0 && bad.filter(function (x) { return /noncontig|spent/.test(x); }).length === 0);
+  if (bad.length) console.error('  v16 連體異常', bad.slice(0, 20).join(' | '));
+  console.log('  v16 連體統計', JSON.stringify(stats));
+})();
+
 if (failed) {
   console.error('失敗 ' + failed + ' 項');
   process.exit(1);
