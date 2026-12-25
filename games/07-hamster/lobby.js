@@ -835,7 +835,7 @@
         '</div>' +
         '<div class="ham-start-wrap"><button type="button" class="ham-start" id="ham-start">' + t('start', { n: levelNo }) + '</button></div>' +
         '<nav class="ham-tabs">' +
-          ['shop', 'ranks', 'home', 'squad', 'album'].map(function (id) {
+          ['shop', 'ranks', 'home', 'squad'].map(function (id) {
             return '<button type="button" class="ham-tab' + (tab === id ? ' is-on' : '') + '" data-tab="' + id + '">' + icon(id) + '<div>' + t(id) + '</div></button>';
           }).join('') +
         '</nav>' +
