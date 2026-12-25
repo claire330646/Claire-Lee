@@ -840,24 +840,6 @@
     var progress = saveProgress();
     var levelNo = progress.current || 1;
     var berry = Math.min(3, lobby.berries);
-    var curStreak = Math.min(5, Math.max(0, Number(ecoState.winStreak) || 0));
-    var prevStreak = curStreak;
-    try {
-      var storedPrev = Number(localStorage.getItem('hamster_last_streak_v11'));
-      if (!isNaN(storedPrev)) prevStreak = Math.min(5, Math.max(0, storedPrev));
-    } catch (eSt) {}
-    var didHop = curStreak > prevStreak;
-    var startNode = didHop ? prevStreak : curStreak;
-    var streakNodes = [1, 2, 3, 4, 5].map(function (n) {
-      var cls = 'ham-st-node' + (n <= startNode ? ' is-lit' : '') + (n === 3 || n === 5 ? ' is-mile' : '');
-      var badge = n === 3 ? '🎁' : (n === 5 ? heart3dSvg('st5', true) : n);
-      return '<span class="' + cls + '" data-st="' + n + '">' + badge + '</span>';
-    }).join('');
-    var trackHtml = '<div class="ham-streak-track" id="ham-streak-track" data-from="' + startNode + '" data-to="' + curStreak + '">' +
-      '<span class="ham-st-tag">🔥 ' + t('streak') + '</span>' +
-      '<div class="ham-st-rail"><i class="ham-st-fill" style="width:' + (startNode / 5 * 100) + '%"></i>' + streakNodes +
-      '<span class="ham-st-hopper" id="ham-st-hopper" style="left:' + (startNode <= 0 ? 4 : ((startNode - 0.5) / 5 * 100)) + '%"><img src="assets/avatar-hamster.webp" alt=""></span></div>' +
-      '</div>';
     app.innerHTML =
       '<div class="ham-home" id="ham-home">' +
         '<div class="ham-scene is-ny-night' + (seasonalHas('ny_nightsky') ? ' is-nightsky is-deluxe-aurora' : '') + '" id="ham-scene">' +
@@ -897,16 +879,16 @@
             sideBtn('macaron', t('macaron'), icon('macaron')) +
             sideBtn('race', t('race'), icon('race')) +
             sideBtn('cup', t('cup'), icon('cup')) +
+            sideBtn('daily', t('daily'), icon('daily'), '!') +
           '</div>' +
           '<div class="ham-side is-right">' +
             sideBtn('pass', t('pass'), icon('pass')) +
             sideBtn('noads', t('noads'), icon('noads')) +
-            sideBtn('daily', t('daily'), icon('daily'), '!') +
             sideBtn('bundle', '限時優惠禮包', icon('bundle')) +
             '<button type="button" class="ham-side-btn is-collection" id="ham-decor" data-open="decor" aria-label="' + L({ 'zh-TW': '新年裝扮收藏', 'zh-CN': '新年装扮收藏', en: 'New Year Collection', ja: '新年コレクション', ko: '새해 컬렉션' }) + '">' + collectionLogoSvg() + '<small class="ham-timer ham-col-pill" id="ham-col-badge">' + seasonalOwnedCount() + '/8</small></button>' +
           '</div>' +
         '</div>' +
-        '<div class="ham-start-wrap">' + trackHtml + '<div class="ham-start-row"><button type="button" class="ham-start" id="ham-start">' + t('start', { n: levelNo }) + '</button><button type="button" class="ham-quicksnap-cta" id="ham-quicksnap" aria-label="' + L({ 'zh-TW': '快拍美照與推薦碼', 'zh-CN': '快拍美照与推荐码', en: 'Quick-Snap & Referral', ja: 'スナップ＆招待コード', ko: '스냅샷 및 추천 코드' }) + '">' + cameraLogoSvg() + '</button></div></div>' +
+        '<div class="ham-start-wrap"><div class="ham-start-row"><button type="button" class="ham-start" id="ham-start">' + t('start', { n: levelNo }) + '</button><button type="button" class="ham-quicksnap-cta" id="ham-quicksnap" aria-label="' + L({ 'zh-TW': '快拍美照與推薦碼', 'zh-CN': '快拍美照与推荐码', en: 'Quick-Snap & Referral', ja: 'スナップ＆招待コード', ko: '스냅샷 및 추천 코드' }) + '">' + cameraLogoSvg() + '</button></div></div>' +
         '<nav class="ham-tabs">' +
           ['shop', 'ranks', 'home', 'squad'].map(function (id) {
             return '<button type="button" class="ham-tab' + (tab === id ? ' is-on' : '') + '" data-tab="' + id + '" aria-label="' + t(id) + '">' + icon(id) + '</button>';
@@ -916,22 +898,6 @@
       '</div>';
     bindHome();
     paintTimers();
-    try {
-      localStorage.setItem('hamster_last_streak_v11', String(curStreak));
-      if (didHop) {
-        var hopper = document.getElementById('ham-st-hopper');
-        var fill = document.querySelector('#ham-streak-track .ham-st-fill');
-        setTimeout(function () {
-          if (hopper) {
-            hopper.classList.add('is-hopping');
-            hopper.style.left = ((curStreak - 0.5) / 5 * 100) + '%';
-          }
-          if (fill) fill.style.width = (curStreak / 5 * 100) + '%';
-          var lit = document.querySelector('#ham-streak-track [data-st="' + curStreak + '"]');
-          if (lit) lit.classList.add('is-lit', 'is-burst');
-        }, 260);
-      }
-    } catch (eHop) {}
     if (!checkComeback.done) {
       checkComeback.done = true;
       checkComeback();
@@ -1135,6 +1101,175 @@
       { label: t('close'), onClick: openShop }
     ]);
   }
+
+  /* ===== v17: Rich AAA Sweet Shop bundle artwork (uses the real in-game booster PNGs) ===== */
+  var _artSeq = 0;
+  function artCoin(x, y, r, tilt) {
+    var g = 'ac' + (++_artSeq);
+    return '<g transform="translate(' + x + ' ' + y + ')' + (tilt ? ' rotate(' + tilt + ')' : '') + ' scale(' + (r / 10) + ')">' +
+      '<defs><radialGradient id="' + g + '" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#FFFBD0"/><stop offset=".38" stop-color="#FFE15A"/><stop offset=".75" stop-color="#FFB81C"/><stop offset="1" stop-color="#E88A06"/></radialGradient></defs>' +
+      '<circle cy="1.6" r="10" fill="#9A4E06"/>' +
+      '<circle r="10" fill="url(#' + g + ')" stroke="#9A4E06" stroke-width="1.5"/>' +
+      '<circle r="7" fill="none" stroke="#FFF3A8" stroke-width="1.2" opacity=".95"/>' +
+      '<text y="3.6" text-anchor="middle" font-size="10" font-weight="900" font-family="system-ui,sans-serif" fill="#A8540A">$</text>' +
+      '<ellipse cx="-3.4" cy="-4.6" rx="3.2" ry="1.6" transform="rotate(-28 -3.4 -4.6)" fill="#fff" opacity=".9"/>' +
+    '</g>';
+  }
+  function artStack(x, yBase, n, r) {
+    var out = '';
+    var h = r * 0.62;
+    for (var i = 0; i < n; i++) {
+      var y = yBase - i * h;
+      out += '<g transform="translate(' + x + ' ' + y + ')"><ellipse rx="' + r + '" ry="' + (r * 0.42) + '" fill="#B35E08" stroke="#8A4304" stroke-width="1"/>' +
+        '<rect x="' + (-r) + '" y="' + (-h) + '" width="' + (2 * r) + '" height="' + h + '" fill="#F2A012"/>' +
+        '<ellipse cy="' + (-h) + '" rx="' + r + '" ry="' + (r * 0.42) + '" fill="' + (i === n - 1 ? '#FFD84A' : '#F7B524') + '" stroke="#A8540A" stroke-width="1"/>' +
+        (i === n - 1 ? '<ellipse cx="' + (-r * 0.3) + '" cy="' + (-h - r * 0.08) + '" rx="' + (r * 0.38) + '" ry="' + (r * 0.14) + '" fill="#FFF7C2" opacity=".9"/>' : '') +
+        '</g>';
+    }
+    return out;
+  }
+  function artSpark(x, y, s, col) {
+    return '<path class="ham-art-spark" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" fill="' + (col || '#FFFFFF') + '"/>';
+  }
+  function artGlow(cx, cy, r) {
+    var g = 'ag' + (++_artSeq);
+    return '<defs><radialGradient id="' + g + '"><stop offset="0" stop-color="#FFF4A8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFC93A" stop-opacity=".45"/><stop offset="1" stop-color="#FFB000" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#' + g + ')"/>';
+  }
+  function artBoost(kind, x, y, size, rot, qty) {
+    var file = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' }[kind];
+    var out = '<g transform="translate(' + x + ' ' + y + ') rotate(' + (rot || 0) + ')">' +
+      '<image href="assets/boosters/' + file + '.png" x="' + (-size / 2) + '" y="' + (-size / 2) + '" width="' + size + '" height="' + size + '" preserveAspectRatio="xMidYMid meet"/>';
+    if (qty) {
+      out += '<g transform="translate(' + (size * 0.36) + ' ' + (size * 0.36) + ')"><circle r="' + (size * 0.24) + '" fill="#E8326E" stroke="#fff" stroke-width="1.6"/>' +
+        '<text y="' + (size * 0.1) + '" text-anchor="middle" font-size="' + (size * 0.3) + '" font-weight="900" font-family="system-ui,sans-serif" fill="#fff">×' + qty + '</text></g>';
+    }
+    return out + '</g>';
+  }
+  function artHeart(x, y, size, inf) {
+    var g = 'ah' + (++_artSeq);
+    var p = 'M32 56.5 C29.6 54.4 7 37.8 7 21.8 C7 12.6 13.9 6.5 22.1 6.5 C26.9 6.5 30.4 8.9 32 12.4 C33.6 8.9 37.1 6.5 41.9 6.5 C50.1 6.5 57 12.6 57 21.8 C57 37.8 34.4 54.4 32 56.5 Z';
+    var k = size / 64;
+    return '<g transform="translate(' + (x - size / 2) + ' ' + (y - size / 2) + ') scale(' + k + ')">' +
+      '<defs><radialGradient id="' + g + '" cx="34%" cy="26%" r="68%"><stop offset="0" stop-color="#FF9A9A"/><stop offset=".32" stop-color="#FF5E5E"/><stop offset=".75" stop-color="#D3151C"/><stop offset="1" stop-color="#A71013"/></radialGradient></defs>' +
+      '<path d="' + p + '" transform="translate(0 3.2)" fill="#7B080B" stroke="#7B080B" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="' + p + '" fill="url(#' + g + ')" stroke="#A71013" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M16.5 18.5 C16.5 13.2 21.5 10.6 26.2 12.2 C23.2 13.8 20.6 16.6 19.6 20.8 C18.8 22.2 16.5 21.2 16.5 18.5 Z" fill="#FFFFFF" opacity=".82"/>' +
+      (inf ? '<text x="32" y="38" text-anchor="middle" font-size="26" font-weight="900" font-family="system-ui,sans-serif" fill="#FFF6C8" stroke="#9A0E12" stroke-width="1.2" paint-order="stroke">∞</text>' : '') +
+      '</g>';
+  }
+  function artChest(x, y, s) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
+      '<path d="M-30 2 C-30 -22 30 -22 30 2 Z" fill="#C8742A" stroke="#6E3410" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M-26 -2 C-24 -16 24 -16 26 -2" fill="none" stroke="#F2B060" stroke-width="3" opacity=".7"/>' +
+      '<rect x="-31" y="1" width="62" height="24" rx="4" fill="#B5651F" stroke="#6E3410" stroke-width="2.2"/>' +
+      '<rect x="-31" y="1" width="62" height="6" fill="#FFD24A" stroke="#A8700A" stroke-width="1"/>' +
+      '<rect x="-22" y="-18" width="6" height="42" fill="#FFD24A" stroke="#A8700A" stroke-width="1"/>' +
+      '<rect x="16" y="-18" width="6" height="42" fill="#FFD24A" stroke="#A8700A" stroke-width="1"/>' +
+      '<rect x="-6" y="-2" width="12" height="12" rx="2.5" fill="#FFE680" stroke="#8A5A06" stroke-width="1.6"/>' +
+      '<circle cy="4" r="2" fill="#6E3410"/>' +
+      '</g>';
+  }
+  function shopArtSvg(kind) {
+    var body = '';
+    if (kind === 'piggy') {
+      body = artGlow(50, 50, 48) +
+        '<ellipse cx="50" cy="91" rx="36" ry="5.5" fill="rgba(90,20,40,.28)"/>' +
+        '<ellipse cx="31" cy="82" rx="7" ry="9" fill="#F27BA8" stroke="#B8326A" stroke-width="2"/>' +
+        '<ellipse cx="69" cy="82" rx="7" ry="9" fill="#F27BA8" stroke="#B8326A" stroke-width="2"/>' +
+        '<circle cx="23" cy="40" r="11" fill="#FF9CC4" stroke="#B8326A" stroke-width="2.2"/>' +
+        '<circle cx="23" cy="40" r="6" fill="#F26AA0"/>' +
+        '<circle cx="75" cy="38" r="11" fill="#FF9CC4" stroke="#B8326A" stroke-width="2.2"/>' +
+        '<circle cx="75" cy="38" r="6" fill="#F26AA0"/>' +
+        '<ellipse cx="50" cy="57" rx="35" ry="30" fill="#FF8FBE" stroke="#B8326A" stroke-width="2.6"/>' +
+        '<ellipse cx="50" cy="59" rx="31" ry="26" fill="#FFA6CC" opacity=".55"/>' +
+        '<ellipse cx="35" cy="41" rx="10" ry="5" transform="rotate(-28 35 41)" fill="#fff" opacity=".7"/>' +
+        '<ellipse cx="50" cy="65" rx="13" ry="9.5" fill="#FFC2DC" stroke="#C23A74" stroke-width="2"/>' +
+        '<ellipse cx="45.5" cy="65" rx="2.2" ry="3.2" fill="#B8326A"/><ellipse cx="54.5" cy="65" rx="2.2" ry="3.2" fill="#B8326A"/>' +
+        '<circle cx="33" cy="53" r="3.2" fill="#3A1A22"/><circle cx="67" cy="53" r="3.2" fill="#3A1A22"/>' +
+        '<circle cx="34" cy="52" r="1.1" fill="#fff"/><circle cx="68" cy="52" r="1.1" fill="#fff"/>' +
+        '<ellipse cx="27" cy="61" rx="4.5" ry="2.6" fill="#FF5E9A" opacity=".55"/><ellipse cx="73" cy="61" rx="4.5" ry="2.6" fill="#FF5E9A" opacity=".55"/>' +
+        '<rect x="38" y="27" width="24" height="5.5" rx="2.7" fill="#8E2450" stroke="#6E1A3E" stroke-width="1"/>' +
+        artCoin(50, 20, 11, 0) + artCoin(34, 15, 9.5, -20) + artCoin(66, 14, 9.5, 18) + artCoin(50, 6, 9, 6) +
+        artStack(14, 90, 3, 9) + artStack(86, 90, 3, 9) +
+        artSpark(8, 30, 1.1) + artSpark(92, 30, 1, '#FFF6B0') + artSpark(80, 4, .7);
+    } else if (kind === 'starter') {
+      body = artGlow(50, 52, 50) +
+        artStack(20, 92, 4, 12) + artStack(80, 94, 3, 11) +
+        artCoin(50, 90, 11, 0) + artCoin(36, 80, 9, -14) + artCoin(64, 80, 9, 12) +
+        artBoost('vac', 50, 62, 34, 0, 2) +
+        artBoost('slot', 20, 32, 38, -14, 2) + artBoost('ret', 80, 32, 38, 14, 2) +
+        artBoost('shuffle', 50, 24, 42, 3, 2) +
+        artSpark(6, 62, 1) + artSpark(94, 64, .9, '#FFF6B0') + artSpark(76, 6, .8);
+    } else if (kind === 'trial') {
+      body = artGlow(50, 50, 48) +
+        artBoost('vac', 28, 30, 42, -12, 1) + artBoost('shuffle', 72, 30, 42, 12, 1) +
+        artBoost('slot', 28, 72, 42, -6, 1) + artBoost('ret', 72, 72, 42, 8, 1) +
+        artSpark(50, 50, 1.3, '#FFF6B0') + artSpark(8, 8, .8) + artSpark(92, 92, .8);
+    } else if (kind === 'unlimited') {
+      var rg = 'ahr' + (++_artSeq);
+      body = '<defs><radialGradient id="' + rg + '"><stop offset="0" stop-color="#FFF1B8" stop-opacity=".95"/><stop offset=".5" stop-color="#FF8FB8" stop-opacity=".5"/><stop offset="1" stop-color="#FF5E8A" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle cx="50" cy="52" r="48" fill="url(#' + rg + ')"/>' +
+        '<g stroke="#FFE27A" stroke-width="3" stroke-linecap="round" opacity=".8">' +
+        [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { var t = a * Math.PI / 180; return '<line x1="' + (50 + Math.cos(t) * 32).toFixed(1) + '" y1="' + (52 + Math.sin(t) * 32).toFixed(1) + '" x2="' + (50 + Math.cos(t) * 47).toFixed(1) + '" y2="' + (52 + Math.sin(t) * 47).toFixed(1) + '"/>'; }).join('') + '</g>' +
+        artHeart(50, 52, 72, true) +
+        artHeart(15, 80, 22, false) + artHeart(87, 78, 20, false) + artHeart(85, 18, 15, false) +
+        artSpark(13, 20, 1.1) + artSpark(92, 46, .8, '#FFF6B0');
+    } else if (kind === 'ads') {
+      body = artGlow(50, 50, 48) +
+        '<path d="M22 50 C6 44 4 30 8 22 C16 30 22 36 30 40 Z" fill="#FFE27A" stroke="#C98A10" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M78 50 C94 44 96 30 92 22 C84 30 78 36 70 40 Z" fill="#FFE27A" stroke="#C98A10" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M40 22 L46 8 L54 8 L60 22" fill="none" stroke="#E8EEF8" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<rect x="14" y="24" width="72" height="54" rx="12" fill="#2B3A67" />' +
+        '<rect x="14" y="21" width="72" height="54" rx="12" fill="#F4F7FF" stroke="#3A4A80" stroke-width="2.6"/>' +
+        '<rect x="20" y="27" width="60" height="40" rx="8" fill="#5FB8FF"/>' +
+        '<rect x="20" y="27" width="60" height="16" rx="8" fill="#9AD8FF" opacity=".8"/>' +
+        '<text x="50" y="55" text-anchor="middle" font-size="20" font-weight="900" font-family="system-ui,sans-serif" fill="#fff" stroke="#1E4FA8" stroke-width="1" paint-order="stroke">AD</text>' +
+        '<circle cx="50" cy="48" r="25" fill="none" stroke="#FF3B4E" stroke-width="6"/>' +
+        '<line x1="33" y1="31" x2="67" y2="65" stroke="#FF3B4E" stroke-width="6" stroke-linecap="round"/>' +
+        '<rect x="42" y="76" width="16" height="8" fill="#C9D3EA"/><rect x="32" y="83" width="36" height="6" rx="3" fill="#8C9BC4"/>' +
+        artSpark(10, 70, 1) + artSpark(90, 72, .9, '#FFF6B0') + artSpark(84, 10, .8);
+    } else if (kind === 'speed2x') {
+      body = artGlow(52, 50, 48) +
+        '<g stroke="#B8FFD8" stroke-width="4" stroke-linecap="round" opacity=".9"><line x1="4" y1="34" x2="22" y2="34"/><line x1="2" y1="50" x2="18" y2="50"/><line x1="6" y1="66" x2="24" y2="66"/></g>' +
+        '<circle cx="54" cy="52" r="34" fill="#0E7D4A"/>' +
+        '<circle cx="54" cy="49" r="34" fill="#2ED47A" stroke="#0B6B3E" stroke-width="2.6"/>' +
+        '<circle cx="54" cy="49" r="27" fill="#1FB866" stroke="#FFE27A" stroke-width="3.4"/>' +
+        '<ellipse cx="42" cy="32" rx="10" ry="5" transform="rotate(-28 42 32)" fill="#fff" opacity=".55"/>' +
+        '<path d="M30 36 L44 49 L30 62 Z" fill="#FFF6C8" stroke="#C98A10" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<path d="M44 36 L58 49 L44 62 Z" fill="#FFE27A" stroke="#C98A10" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<text x="72" y="57" text-anchor="middle" font-size="22" font-weight="900" font-family="system-ui,sans-serif" fill="#FFF6C8" stroke="#0B5A32" stroke-width="1.4" paint-order="stroke">2×</text>' +
+        '<path d="M80 6 L66 30 L76 30 L68 48 L90 22 L79 22 L88 6 Z" fill="#FFE14A" stroke="#C98A10" stroke-width="1.6" stroke-linejoin="round"/>' +
+        artSpark(14, 16, 1) + artSpark(92, 70, .9, '#FFF6B0');
+    } else if (kind === 'small') {
+      body = artGlow(50, 52, 48) +
+        artStack(22, 94, 4, 13) + artCoin(46, 88, 11, -8) + artCoin(66, 91, 10, 12) + artCoin(84, 86, 9, -6) +
+        artBoost('slot', 22, 34, 40, -14, 1) + artBoost('shuffle', 52, 26, 42, 2, 1) + artBoost('ret', 80, 38, 40, 14, 1) +
+        artSpark(6, 64, 1) + artSpark(92, 14, .9, '#FFF6B0') + artSpark(94, 70, .7);
+    } else if (kind === 'big') {
+      body = artGlow(50, 54, 52) +
+        artChest(50, 74, 1.2) +
+        artStack(13, 95, 5, 10) + artStack(87, 95, 5, 10) +
+        artCoin(38, 66, 9, -14) + artCoin(62, 66, 9, 12) + artCoin(50, 62, 10, 0) +
+        '<path d="M36 12 L40 3 L47 9 L50 0 L53 9 L60 3 L64 12 Z" fill="#FFD84A" stroke="#B5760A" stroke-width="1.6" stroke-linejoin="round"/>' +
+        artBoost('slot', 18, 32, 36, -16, 3) + artBoost('shuffle', 41, 24, 38, -4, 3) +
+        artBoost('ret', 63, 24, 38, 6, 3) + artBoost('vac', 84, 34, 36, 16, 3) +
+        artSpark(4, 14, 1) + artSpark(96, 12, 1, '#FFF6B0');
+    } else if (kind === 'deal') {
+      body = artGlow(120, 70, 90) +
+        '<path d="M60 30 L70 8 L80 30 Z" fill="#FF6FA8" stroke="#C2306E" stroke-width="2"/><path d="M170 28 L182 6 L190 30 Z" fill="#7ED0FF" stroke="#2A78C8" stroke-width="2"/><path d="M118 22 L126 2 L136 22 Z" fill="#FFE27A" stroke="#C98A10" stroke-width="2"/>' +
+        artChest(124, 92, 1.5) +
+        artStack(40, 122, 5, 15) + artStack(200, 124, 4, 14) +
+        artCoin(96, 80, 13, -14) + artCoin(150, 78, 13, 12) + artCoin(122, 72, 14, 0) + artCoin(70, 96, 11, 18) + artCoin(176, 98, 11, -18) +
+        artBoost('slot', 62, 44, 46, -16) + artBoost('shuffle', 104, 34, 48, -4) +
+        artBoost('ret', 146, 34, 48, 6) + artBoost('vac', 186, 46, 46, 16) +
+        artHeart(124, 112, 46, true) +
+        artSpark(18, 40, 1.6) + artSpark(222, 36, 1.5, '#FFF6B0') + artSpark(30, 110, 1.1) + artSpark(214, 112, 1.2) + artSpark(150, 8, 1);
+    }
+    var vb = kind === 'deal' ? '0 0 240 140' : '0 0 100 100';
+    return '<svg class="ham-art-svg is-' + kind + '" viewBox="' + vb + '" aria-hidden="true">' + body + '</svg>';
+  }
+
   function openShop() {
     var prices = (root.ECONOMY_CONFIG && ECONOMY_CONFIG.prices) || {};
     var pSlot = prices.hamsterSlot || 220, pShuffle = prices.hamsterShuffle || 180, pRet = prices.hamsterReturn || 150, pVac = prices.hamsterVacuum || 260;
@@ -1146,7 +1281,7 @@
     function pack(id, tone, badge, ico, title, desc, price, owned) {
       return '<div class="ham-pack2 ' + tone + '">' +
         (badge ? '<span class="ham-pack-badge">' + badge + '</span>' : '') +
-        '<div class="ham-pack-ico" aria-hidden="true">' + ico + '</div>' +
+        '<div class="ham-pack-ico ham-art" aria-hidden="true">' + ico + '</div>' +
         '<div class="ham-pack-info"><b>' + title + '</b><p>' + cleanDesc(desc) + '</p></div>' +
         '<button type="button" class="ham-price-btn" data-pack="' + id + '"' + (owned ? ' disabled' : '') + '>' + (owned ? t('packOwned') : price) + '</button>' +
       '</div>';
@@ -1163,19 +1298,19 @@
       '<div class="ham-shop-coins"><span>' + goldCoinSvg(20) + ' ' + t('coins') + '</span><b>' + eco().coins + '</b></div>' +
       '<div class="ham-piggy-hero">' +
         '<span class="ham-piggy-spark" aria-hidden="true">✨</span>' +
-        '<div class="ham-piggy-ico" aria-hidden="true">🐷</div>' +
+        '<div class="ham-piggy-ico ham-art" aria-hidden="true">' + shopArtSvg('piggy') + '</div>' +
         '<div class="ham-piggy-info"><b>' + t('piggyTitle') + '</b>' +
           '<div class="ham-piggy-bar"><i style="width:' + Math.round(saved / 300 * 100) + '%"></i><span>' + saved + ' / 300 ' + t('coins') + '</span></div>' +
         '</div>' +
         '<button type="button" class="ham-piggy-break" data-pack="piggy">🔨 $0.99</button>' +
       '</div>' +
-      pack('starter', 'is-green', '★ ' + t('bestValue'), '🎁', t('packStart'), t('packStartDesc'), priceOf(t('packStartDesc')) || '$1.99', !!lobby.starterBought) +
-      pack('trial', 'is-amber', 'NEW', '🧰', L({ 'zh-TW': '道具體驗包', 'zh-CN': '道具体验包', en: 'Booster Trial Pack', ja: 'アイテムお試しパック', ko: '부스터 체험 팩' }), L({ 'zh-TW': '4 種道具各 1 顆，隨時補貨。', 'zh-CN': '4 种道具各 1 颗，随时补货。', en: '1 of each of the 4 boosters.', ja: '4種アイテム各1個。', ko: '4종 부스터 각 1개.' }), '$0.99', false) +
-      pack('unlimited', 'is-red', t('hot'), heart3dSvg('shop', true), t('heartUnlimitedTitle'), t('heartShopDesc'), '$0.99', false) +
-      pack('ads', 'is-sky', '', '🚫', t('packAds'), t('packAdsDesc'), priceOf(t('packAdsDesc')) || '$3.99', adsOwned) +
-      pack('speed2x', 'is-amber', '▶▶', '⚡', L({ 'zh-TW': '永久 2× 加速', 'zh-CN': '永久 2× 加速', en: 'Permanent 2× Speed', ja: '永久 2× スピード', ko: '영구 2× 가속' }), '', '$1.99', (function(){ try { return localStorage.getItem('puzzle10:hamster-speed2x-perm') === '1'; } catch (e) { return false; } })()) +
-      pack('small', 'is-amber', '', '🧺', t('packSmall'), t('packSmallDesc'), priceOf(t('packSmallDesc')) || '$4.99', false) +
-      pack('big', 'is-violet', '★ ' + t('bestValue'), '👑', t('packBig'), t('packBigDesc'), priceOf(t('packBigDesc')) || '$9.99', false) +
+      pack('starter', 'is-green', '★ ' + t('bestValue'), shopArtSvg('starter'), t('packStart'), t('packStartDesc'), priceOf(t('packStartDesc')) || '$1.99', !!lobby.starterBought) +
+      pack('trial', 'is-amber', 'NEW', shopArtSvg('trial'), L({ 'zh-TW': '道具體驗包', 'zh-CN': '道具体验包', en: 'Booster Trial Pack', ja: 'アイテムお試しパック', ko: '부스터 체험 팩' }), L({ 'zh-TW': '4 種道具各 1 顆，隨時補貨。', 'zh-CN': '4 种道具各 1 颗，随时补货。', en: '1 of each of the 4 boosters.', ja: '4種アイテム各1個。', ko: '4종 부스터 각 1개.' }), '$0.99', false) +
+      pack('unlimited', 'is-red', t('hot'), shopArtSvg('unlimited'), t('heartUnlimitedTitle'), t('heartShopDesc'), '$0.99', false) +
+      pack('ads', 'is-sky', '', shopArtSvg('ads'), t('packAds'), t('packAdsDesc'), priceOf(t('packAdsDesc')) || '$3.99', adsOwned) +
+      pack('speed2x', 'is-amber', '▶▶', shopArtSvg('speed2x'), L({ 'zh-TW': '永久 2× 加速', 'zh-CN': '永久 2× 加速', en: 'Permanent 2× Speed', ja: '永久 2× スピード', ko: '영구 2× 가속' }), '', '$1.99', (function(){ try { return localStorage.getItem('puzzle10:hamster-speed2x-perm') === '1'; } catch (e) { return false; } })()) +
+      pack('small', 'is-amber', '', shopArtSvg('small'), t('packSmall'), t('packSmallDesc'), priceOf(t('packSmallDesc')) || '$4.99', false) +
+      pack('big', 'is-violet', '★ ' + t('bestValue'), shopArtSvg('big'), t('packBig'), t('packBigDesc'), priceOf(t('packBigDesc')) || '$9.99', false) +
       '<div class="ham-tool-grid">' +
         tool('slot', 'slot', t('slotName'), pSlot) +
         tool('shuffle', 'shuffle', t('shuffleName'), pShuffle) +
@@ -1416,7 +1551,7 @@
         '<div class="ham-deal">' +
           '<div class="ham-deal-top"><span class="ham-deal-badge">今日 7 折</span><span class="ham-deal-timer">今日剩餘 <b id="ham-deal-timer">' + hms(left) + '</b></span></div>' +
           '<div class="ham-deal-card">' +
-            '<div class="ham-deal-ico" aria-hidden="true">' + deal.ico + '</div>' +
+            '<div class="ham-deal-ico ham-art" aria-hidden="true">' + shopArtSvg('deal') + '</div>' +
             '<div class="ham-deal-name">' + deal.name + '</div>' +
             '<div class="ham-deal-rewards">' + rewards + '</div>' +
             '<div class="ham-deal-price"><s>' + deal.orig + '</s><b>' + deal.price + '</b></div>' +
@@ -2475,11 +2610,65 @@
       ctx.stroke();
 
       // Bigger bold ad headline & reward copy
-      ctx.fillStyle = '#7c2d12';
-      ctx.font = '900 20px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('🐹 ' + (lobby.nick || '小倉鼠') + ' 邀你一起玩！', 38, fy + 31);
+      // v17: localized game name in chunky official-logo typography + localized invite
+      (function () {
+        var lg = lang();
+        var parts = (lg === 'zh-TW') ? ['倉鼠', '美食家'] : (lg === 'zh-CN') ? ['仓鼠', '美食家'] : ['HAMSTER', ' FLOW'];
+        var tail = { 'zh-TW': ' 邀請你一起玩！', 'zh-CN': ' 邀请你一起玩！', en: ' invites you to play!', ja: ' 一緒に遊ぼう！', ko: ' 함께 플레이해요!' }[lg] || ' 邀請你一起玩！';
+        var maxRight = W - 222;
+        var size = 24;
+        var fontFam = '"Arial Rounded MT Bold", "Nunito", "PingFang TC", "Hiragino Maru Gothic ProN", "Yuanti SC", system-ui, sans-serif';
+        function widths() {
+          ctx.font = '900 ' + size + 'px ' + fontFam;
+          var a = ctx.measureText(parts[0]).width, b = ctx.measureText(parts[1]).width;
+          ctx.font = '900 ' + Math.round(size * 0.82) + 'px ' + fontFam;
+          return [a, b, ctx.measureText(tail).width];
+        }
+        var w = widths();
+        while (38 + w[0] + w[1] + w[2] > maxRight && size > 14) { size -= 1; w = widths(); }
+        var baseY = fy + 32;
+        var x = 38;
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.lineJoin = 'round';
+        ctx.font = '900 ' + size + 'px ' + fontFam;
+        var grads = [
+          ['#F08CFF', '#C44BF0', '#8A22C8'],
+          ['#FFF07A', '#FFD21F', '#F5A800']
+        ];
+        for (var pi = 0; pi < 2; pi++) {
+          var txt = parts[pi];
+          var top = baseY - size * 0.82, bot = baseY + size * 0.12;
+          // 3D depth
+          ctx.fillStyle = '#4A1478';
+          ctx.fillText(txt, x, baseY + 3);
+          // outer purple outline
+          ctx.strokeStyle = '#5B1A8E';
+          ctx.lineWidth = size * 0.30;
+          ctx.strokeText(txt, x, baseY);
+          // white outline
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = size * 0.17;
+          ctx.strokeText(txt, x, baseY);
+          var g = ctx.createLinearGradient(0, top, 0, bot);
+          g.addColorStop(0, grads[pi][0]); g.addColorStop(0.5, grads[pi][1]); g.addColorStop(1, grads[pi][2]);
+          ctx.fillStyle = g;
+          ctx.fillText(txt, x, baseY);
+          ctx.fillStyle = 'rgba(255,255,255,.55)';
+          ctx.font = '900 ' + size + 'px ' + fontFam;
+          x += w[pi];
+        }
+        x += 4;
+        ctx.font = '900 ' + Math.round(size * 0.82) + 'px ' + fontFam;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.strokeText(tail, x, baseY);
+        ctx.fillStyle = '#7c2d12';
+        ctx.fillText(tail, x, baseY);
+        ctx.restore();
+      })();
 
+      ctx.textAlign = 'left'; // v17: earlier repaint leaves textAlign 'right', which pushed this line off the left edge
       ctx.fillStyle = '#c2410c';
       ctx.font = '800 16px system-ui, -apple-system, sans-serif';
       ctx.fillText('輸入推薦碼過第 5 關 → 雙方各領 100 金幣＋道具！', 38, fy + 57);
@@ -2587,7 +2776,7 @@
     logoImg.onload = repaint; logoImg.onerror = repaint;
     bgImg.src = 'assets/home-meadow.webp';
     heroImg.src = 'assets/hamster-hero.png';
-    logoImg.src = logoSrc();
+    logoImg.src = 'assets/splash-logo-en.png'; // v17: postcard always uses the English Hamster Flow logo
     paintScene(null, null, null);
   }
 

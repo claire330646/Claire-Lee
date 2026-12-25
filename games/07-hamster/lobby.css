@@ -3036,3 +3036,32 @@ html, body {
 .ham-deal-price s { font-size: 20px; font-weight: 900; color: #9A7A5A; }
 .ham-deal-price b { font-size: 34px; font-weight: 900; color: #E8326E; text-shadow: 0 2px 0 #fff; }
 .ham-pop.is-deal .ham-card-btn.is-primary { min-height: 60px; font-size: 22px; }
+
+/* ===== v17: Rich oversized Sweet Shop & Daily Deal bundle artwork ===== */
+.ham-shop .ham-pack2 { grid-template-columns: 86px minmax(0, 1fr) auto !important; min-height: 96px; padding: 12px 10px !important; }
+.ham-shop .ham-piggy-hero { grid-template-columns: 90px minmax(0, 1fr) auto !important; min-height: 100px; }
+.ham-shop .ham-pack-ico.ham-art,
+.ham-shop .ham-piggy-ico.ham-art {
+  width: 86px !important; height: 86px !important;
+  background: none !important; box-shadow: none !important; border-radius: 0 !important;
+  overflow: visible !important; display: block !important; position: relative;
+}
+.ham-shop .ham-piggy-ico.ham-art { width: 90px !important; height: 90px !important; }
+.ham-art-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 4px 3px rgba(60, 24, 4, .28)); }
+.ham-art-spark { transform-box: fill-box; transform-origin: center; animation: hamArtSpark 1.6s ease-in-out infinite; }
+.ham-art-svg .ham-art-spark:nth-of-type(2n) { animation-delay: -.8s; }
+@keyframes hamArtSpark { 0%, 100% { opacity: .55; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.2); } }
+.ham-deal-ico.ham-art { font-size: 0 !important; width: 100%; height: 150px; display: block; filter: none; }
+.ham-deal-ico.ham-art .ham-art-svg { width: 100%; height: 150px; }
+@media (max-width: 480px) {
+  .ham-shop .ham-pack2 { grid-template-columns: 80px minmax(0, 1fr) auto !important; padding: 10px 8px !important; gap: 6px !important; }
+  .ham-shop .ham-piggy-hero { grid-template-columns: 82px minmax(0, 1fr) auto !important; padding: 10px 8px !important; gap: 6px !important; }
+  .ham-shop .ham-pack-ico.ham-art { width: 80px !important; height: 80px !important; }
+  .ham-shop .ham-piggy-ico.ham-art { width: 82px !important; height: 82px !important; }
+}
+
+
+/* v17: keep the 4 booster tool cards inside the shop modal on narrow iPhones */
+.ham-shop .ham-tool-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.ham-shop .ham-tool-card { min-width: 0 !important; }
+.ham-shop .ham-tool-buy, .ham-shop .ham-tool-ad { max-width: 100% !important; box-sizing: border-box !important; }
