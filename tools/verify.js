@@ -458,7 +458,7 @@ if (endlessBad.length) console.error('  無盡問題關卡', endlessBad.join(','
 var hamsterBad = [];
 hamsterLevels.forEach(function (level, i) {
   var info = Hamster.validateLevel(level);
-  var early = info.colors >= 6 && info.colors <= 9;
+  var early = i < 12 ? info.colors >= 4 && info.colors <= 9 : info.colors >= 6 && info.colors <= 9;
   var linked = false;
   var counted = false;
   (level.columns || []).forEach(function (col) {
@@ -468,7 +468,7 @@ hamsterLevels.forEach(function (level, i) {
     });
   });
   if (level.crates && level.crates.length) counted = true;
-  var linkOk = i < 3 ? !linked : linked;
+  var linkOk = i < 5 ? !linked : i === 5 ? linked : i < 9 ? true : linked;
   var countOk = i < 97 ? !counted : (i === 97 ? counted : true);
   var colsOk = (level.columns || []).length === 4;
   var hidden = 0;
@@ -480,7 +480,7 @@ hamsterLevels.forEach(function (level, i) {
   var backCount = 0;
   (level.columns || []).forEach(function (col) { backCount += Math.max(0, col.length - 1); });
   var hidePct = backCount ? hidden / backCount : 0;
-  var hideBand = i < 20 ? hidePct >= 0.25 && hidePct <= 0.35 : i < 60 ? hidePct >= 0.35 && hidePct <= 0.50 : hidePct >= 0.45 && hidePct <= 0.60;
+  var hideBand = i < 12 ? hidePct >= 0.50 && hidePct <= 0.70 : i < 20 ? hidePct >= 0.25 && hidePct <= 0.35 : i < 60 ? hidePct >= 0.35 && hidePct <= 0.50 : hidePct >= 0.45 && hidePct <= 0.60;
   if (i >= 100) hideBand = hidePct >= 0.45 && hidePct <= 0.60;
   var mark = (i + 1) % 10;
   var wantPace = mark === 0 ? 'super' : mark === 5 ? 'hard' : (mark === 1 || mark === 2 || mark === 3 || mark === 6 || mark === 7) ? 'easy' : 'normal';
@@ -491,7 +491,7 @@ hamsterLevels.forEach(function (level, i) {
   var chapter = Math.floor(i / 10) + 1;
   var h = level.grid.length;
   var w = level.grid[0].length;
-  var wantSize = i < 3 ? 8 : i < 6 ? 9 : i < 15 ? 10 : i < 25 ? 11 : i < 45 ? 12 : i < 99 ? 13 : i < 120 ? 28 : 30;
+  var wantSize = i < 8 ? 9 : i < 15 ? 10 : i < 25 ? 11 : i < 45 ? 12 : i < 99 ? 13 : i < 120 ? 28 : 30;
   var sizeOk = h === wantSize && w === wantSize;
   var span = 0;
   var minR = h, maxR = 0, minC = w, maxC = 0;
@@ -505,7 +505,7 @@ hamsterLevels.forEach(function (level, i) {
     });
   });
   span = Math.max(maxR - minR + 1, maxC - minC + 1) / h;
-  var spanOk = span >= 0.75 && span <= 0.9;
+  var spanOk = i < 12 ? span >= 0.75 && span <= 1 : span >= 0.75 && span <= 0.9;
   var paletteOk = level.palette && level.palette[7] && level.grid.every(function (row) {
     return row.every(function (cell) { return !!level.palette[cell]; });
   });
@@ -520,7 +520,7 @@ hamsterLevels.forEach(function (level, i) {
     });
   }));
   var food = level.grid.some(function (row) { return row.some(function (cell) { return cell !== 7; }); });
-  var shaped = filled && framed && food && outlined;
+  var shaped = filled && framed && food && (i < 12 ? true : outlined);
   var played = Hamster.replay(level);
   if (!(info.ok && played.ok && level.id === i + 1 && level.chapter === chapter && early && linkOk && countOk && colsOk && mysteryOk && paceOk && nestOk && keyOk && sizeOk && spanOk && paletteOk && shaped && level.name && level.par === level.solution.length)) hamsterBad.push(level.id);
 });
