@@ -247,6 +247,7 @@
     return {
       nick: lang() === 'en' ? 'Chef Ham' : lang() === 'zh-CN' ? '主厨仓鼠' : lang() === 'ja' ? 'シェフハム' : lang() === 'ko' ? '셰프 햄' : '主廚倉鼠',
       avatar: 0,
+      avatarId: 1,
       stars: 3,
       decor: 0,
       berries: 0,
@@ -275,12 +276,48 @@
         if (data[key] != null) base[key] = data[key];
       });
       if (!base.eventEnds || base.eventEnds < Date.now()) base.eventEnds = Date.now() + 1000 * 60 * 60 * 20;
+      base.avatarId = normAvatarId(base.avatarId);
       return base;
     } catch (e) { return base; }
   }
   function write(data) {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
   }
+
+  /* ===== v19: 6 隻真實花紋主廚倉鼠（黃金鼠 / 布丁鼠 / 三線紫倉 / 銀狐 / 老公公 / 乳牛花斑） ===== */
+  var BREED_NAMES = {
+    1: { 'zh-TW': '黃金鼠', 'zh-CN': '黄金鼠', en: 'Golden', ja: 'ゴールデン', ko: '골든' },
+    2: { 'zh-TW': '布丁鼠', 'zh-CN': '布丁鼠', en: 'Pudding', ja: 'プディング', ko: '푸딩' },
+    3: { 'zh-TW': '三線紫倉', 'zh-CN': '三线紫仓', en: 'Sapphire', ja: 'サファイア', ko: '사파이어' },
+    4: { 'zh-TW': '銀狐', 'zh-CN': '银狐', en: 'Silver Fox', ja: 'パール', ko: '펄' },
+    5: { 'zh-TW': '老公公', 'zh-CN': '老公公', en: 'Robo', ja: 'ロボロフスキー', ko: '로보로브스키' },
+    6: { 'zh-TW': '乳牛花斑', 'zh-CN': '乳牛花斑', en: 'Panda', ja: 'パンダ', ko: '팬더' }
+  };
+  function normAvatarId(v) {
+    var n = Math.round(Number(v));
+    return (n >= 1 && n <= 6) ? n : 1;
+  }
+  function avatarInfo(id) {
+    var n = (id == null) ? normAvatarId(lobby && lobby.avatarId) : normAvatarId(id);
+    return {
+      id: n,
+      avatarSrc: 'assets/avatar-hamster-' + n + '.webp',
+      heroSrc: 'assets/hero-hamster-' + n + '.webp',
+      name: BREED_NAMES[n][lang()] || BREED_NAMES[n]['zh-TW']
+    };
+  }
+  function breedName(id) { return avatarInfo(id).name; }
+  function myAvatarSrc() { return avatarInfo().avatarSrc; }
+  function myHeroSrc() { return avatarInfo().heroSrc; }
+  /* 對手 / 隊友：依名字固定分配 1..6 號花紋，排行榜與小隊看起來繽紛又穩定 */
+  function botAvatarSrc(name, salt) {
+    var str = String(name == null ? '' : name) + '#' + (salt || 0);
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return 'assets/avatar-hamster-' + ((h % 6) + 1) + '.webp';
+  }
+  function rowAvatarSrc(isMe, name, salt) { return isMe ? myAvatarSrc() : botAvatarSrc(name, salt); }
+
   var lobby = read();
 
   function eco() { return root.Economy ? Economy.getState() : { coins: 0, winStreak: 0, streakCharms: 0 }; }
@@ -938,7 +975,7 @@
               '<span class="ham-actor-shadow" aria-hidden="true"></span>' +
               '<div class="ham-actor-flip" id="ham-actor-flip">' +
                 '<div class="ham-actor-body" id="ham-actor-body">' +
-                  '<img class="ham-hero-img" src="assets/hamster-hero.png" alt="">' +
+                  '<img class="ham-hero-img" src="' + myHeroSrc() + '" alt="">' +
                   '<div class="ham-wear-layer" id="ham-wear-layer">' + renderHamsterWearHtml() + '</div>' +
                 '</div>' +
               '</div>' +
@@ -947,7 +984,7 @@
           '</div>' +
         '</div>' +
         '<div class="ham-home-top">' +
-          '<button type="button" class="ham-avatar" id="ham-profile" aria-label="' + t('profile') + '"><img src="assets/avatar-hamster.webp" alt=""></button>' +
+          '<button type="button" class="ham-avatar" id="ham-profile" aria-label="' + t('profile') + '"><img src="' + myAvatarSrc() + '" alt=""></button>' +
           '<div class="ham-status-row">' +
             '<button type="button" class="ham-coin" id="ham-coin-btn">' + icon('coin') + '<b id="ham-coin-n">' + ecoState.coins + '</b><span class="ham-plus" id="ham-coin-plus" aria-hidden="true">+</span></button>' +
             '<button type="button" class="ham-heart-pill" id="ham-heart-btn" aria-label="' + t('heartsTitle') + '"><span>' + heartPillHtml(loadHearts()) + '</span></button>' +
@@ -972,10 +1009,11 @@
             '<button type="button" class="ham-side-btn is-collection" id="ham-decor" data-open="decor" aria-label="' + L({ 'zh-TW': '新年裝扮收藏', 'zh-CN': '新年装扮收藏', en: 'New Year Collection', ja: '新年コレクション', ko: '새해 컬렉션' }) + '">' + collectionLogoSvg() + '<small class="ham-timer ham-col-pill" id="ham-col-badge">' + seasonalOwnedCount() + '/8</small></button>' +
           '</div>' +
         '</div>' +
-        '<div class="ham-start-wrap"><div class="ham-start-row"><button type="button" class="ham-start" id="ham-start">' + t('start', { n: levelNo }) + '</button><button type="button" class="ham-quicksnap-cta" id="ham-quicksnap" aria-label="' + L({ 'zh-TW': '快拍美照與推薦碼', 'zh-CN': '快拍美照与推荐码', en: 'Quick-Snap & Referral', ja: 'スナップ＆招待コード', ko: '스냅샷 및 추천 코드' }) + '">' + cameraLogoSvg() + '</button></div></div>' +
+        '<div class="ham-start-wrap"><div class="ham-start-row"><button type="button" class="ham-start" id="ham-start">' + t('start', { n: levelNo }) + '</button></div></div>' +
         '<nav class="ham-tabs">' +
-          ['shop', 'ranks', 'home', 'squad'].map(function (id) {
-            return '<button type="button" class="ham-tab' + (tab === id ? ' is-on' : '') + '" data-tab="' + id + '" aria-label="' + t(id) + '">' + icon(id) + '</button>';
+          ['shop', 'ranks', 'camera', 'squad'].map(function (id) {
+            var label = id === 'camera' ? L({ 'zh-TW': '快拍美照與推薦碼', 'zh-CN': '快拍美照与推荐码', en: 'Quick-Snap & Referral', ja: 'スナップ＆招待コード', ko: '스냅샷 및 추천 코드' }) : t(id);
+            return '<button type="button" class="ham-tab' + (id === 'camera' ? ' is-camera' : '') + (tab === id ? ' is-on' : '') + '" data-tab="' + id + '" aria-label="' + label + '">' + (id === 'camera' ? cameraLogoSvg() : icon(id)) + '</button>';
           }).join('') +
         '</nav>' +
         '<div class="ham-home-modal" id="ham-home-modal" hidden></div>' +
@@ -1028,8 +1066,6 @@
       renderHome('home');
     };
     document.getElementById('ham-decor').onclick = function () { openCollectionModal(); };
-    var snapBtn = document.getElementById('ham-quicksnap');
-    if (snapBtn) snapBtn.onclick = function () { openQuickSnapModal(); };
     initHomeLiveEffects();
     syncOfflineUi();
     document.querySelectorAll('[data-open]').forEach(function (btn) {
@@ -1037,7 +1073,11 @@
       btn.onclick = function () { openFeature(btn.getAttribute('data-open')); };
     });
     document.querySelectorAll('[data-tab]').forEach(function (btn) {
-      btn.onclick = function () { openTab(btn.getAttribute('data-tab')); };
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-tab');
+        if (id === 'camera') { openQuickSnapModal(false); return; }
+        openTab(id);
+      };
     });
   }
 
@@ -1053,8 +1093,17 @@
   }
 
   function openProfile() {
-    var html = '<p>' + t('nick') + '</p><input id="ham-nick" maxlength="12" value="' + lobby.nick.replace(/"/g, '') + '"><div class="ham-avatars">';
-    for (var i = 0; i < 6; i++) html += '<button type="button" class="ham-pick' + (lobby.avatar === i ? ' is-on' : '') + '" data-avatar="' + i + '">' + hamsterSvg(i) + '</button>';
+    var cur = normAvatarId(lobby.avatarId);
+    var html = '<div class="ham-prof-head"><span class="ham-prof-ava"><img src="' + myAvatarSrc() + '" alt=""></span>' +
+      '<div class="ham-prof-nick"><label for="ham-nick">' + t('nick') + '</label><input id="ham-nick" maxlength="12" value="' + lobby.nick.replace(/"/g, '') + '"></div></div>' +
+      '<div class="ham-breed-title">' + L({ 'zh-TW': '選擇你的主廚倉鼠', 'zh-CN': '选择你的主厨仓鼠', en: 'Pick your chef hamster', ja: 'シェフハムスターを選ぼう', ko: '셰프 햄스터를 골라요' }) + '</div>' +
+      '<div class="ham-breed-grid" role="radiogroup">';
+    for (var i = 1; i <= 6; i++) {
+      var on = cur === i;
+      html += '<button type="button" class="ham-breed is-b' + i + (on ? ' is-on' : '') + '" data-breed="' + i + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + breedName(i) + '">' +
+        '<span class="ham-breed-pic"><img src="assets/avatar-hamster-' + i + '.webp" alt="">' + (on ? '<i class="ham-breed-check" aria-hidden="true">✓</i>' : '') + '</span>' +
+        '<b class="ham-breed-name">' + breedName(i) + '</b></button>';
+    }
     html += '</div>';
     modal(t('profile'), html, [
       { label: t('save'), primary: true, onClick: function () {
@@ -1065,10 +1114,15 @@
       } },
       { label: t('close'), onClick: closeModal }
     ]);
-    document.querySelectorAll('[data-avatar]').forEach(function (btn) {
+    var pop = document.querySelector('#ham-home-modal .ham-pop');
+    if (pop) pop.classList.add('is-profile19');
+    document.querySelectorAll('[data-breed]').forEach(function (btn) {
       btn.onclick = function () {
-        lobby.avatar = +btn.getAttribute('data-avatar');
+        var input = document.getElementById('ham-nick');
+        if (input && input.value.trim()) lobby.nick = input.value.trim();
+        lobby.avatarId = normAvatarId(btn.getAttribute('data-breed'));
         write(lobby);
+        renderHome('home');
         openProfile();
       };
     });
@@ -1079,7 +1133,7 @@
     var cur = lang();
     var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
     var html = '<div class="ham-set-list">' +
-      '<div class="ham-set-profile"><img src="assets/avatar-hamster.webp" alt=""><b>' + lobby.nick + '</b></div>' +
+      '<div class="ham-set-profile"><img src="' + myAvatarSrc() + '" alt=""><b>' + lobby.nick + '</b></div>' +
       '<button type="button" class="ham-set-row" data-set="sound"><span class="ham-set-ico">🔊</span><b>' + t('soundLabel') + '</b>' + sw(soundOn()) + '</button>' +
       '<button type="button" class="ham-set-row" data-set="vibrate"><span class="ham-set-ico">📳</span><b>' + t('vibrateLabel') + '</b>' + sw(vibrateOn()) + '</button>' +
       '<button type="button" class="ham-set-row" data-set="noads"><span class="ham-set-ico">🚫</span><b>' + t('noAdsLabel') + '</b>' + sw(noAdsOn()) + '</button>' +
@@ -1493,7 +1547,7 @@
       var tier = i === 0 ? ' is-gold' : i === 1 ? ' is-silver' : i === 2 ? ' is-bronze' : '';
       return '<div class="ham-rank-row' + tier + (me ? ' is-me' : '') + '">' +
         '<span class="ham-rank-medal">' + medals[i] + '</span>' +
-        '<span class="ham-rank-ava"><img src="assets/avatar-hamster.webp" alt=""></span>' +
+        '<span class="ham-rank-ava"><img src="' + rowAvatarSrc(me, row[0], i) + '" alt=""></span>' +
         '<b class="ham-rank-name">' + String(row[0]).replace(/</g, '&lt;') + (me ? ' <small>' + t('you') + '</small>' : '') + '</b>' +
         (row[2] >= 2 ? '<span class="ham-rank-streak">🔥' + row[2] + '</span>' : '') +
         '<em class="ham-rank-score">' + row[1] + ' ' + t('rankPts') + '</em>' +
@@ -1579,7 +1633,7 @@
         '<div class="ham-sq-feed">' + reqs.map(function (mi) {
           var done = !!helped[mi];
           return '<div class="ham-sq-row' + (done ? ' is-done' : '') + '">' +
-            '<span class="ham-sq-ava"><img src="assets/avatar-hamster.webp" alt="" style="background:' + BOT_TINTS[mi % BOT_TINTS.length] + '"></span>' +
+            '<span class="ham-sq-ava"><img src="' + botAvatarSrc(mates[mi], mi) + '" alt="" style="background:' + BOT_TINTS[mi % BOT_TINTS.length] + '"></span>' +
             '<div class="ham-sq-row-txt"><b>' + mates[mi] + '</b><span>需要愛心！' + heart3dSvg('sqr' + mi, false) + '</span></div>' +
             (done ? '<span class="ham-sq-sent">✓ 已送出</span>' : '<button type="button" class="ham-sq-btn is-pink" data-sq-help="' + mi + '"' + (helpCount >= 5 ? ' disabled' : '') + '>' + heart3dSvg('sqh' + mi, false) + ' 送愛心 <small>+3 ' + goldCoinSvg(14) + '</small></button>') +
           '</div>';
@@ -1849,7 +1903,7 @@
         ? '<span class="ham-pod-prize">' + heart3dSvg('pod' + rk, true) + '<b>' + (rk === 1 ? '3h' : rk === 2 ? '2h' : '1h') + '</b></span><span class="ham-pod-prize">' + goldCoinSvg(18) + '<b>' + RACE_REWARDS[rk].coins + '</b></span>'
         : '<span class="ham-pod-chest">' + '<svg viewBox="0 0 70 56" aria-hidden="true">' + artChest(35, 30, rk === 1 ? 0.95 : 0.8) + '</svg></span><span class="ham-pod-prize">' + goldCoinSvg(18) + '<b>' + (rk === 1 ? 100 : rk === 2 ? 60 : 30) + '</b></span>';
       return '<div class="ham-pod is-r' + rk + (r.me ? ' is-me' : '') + '">' +
-        '<div class="ham-pod-ava"><img src="assets/avatar-hamster.webp" alt="" style="background:' + r.tint + '">' + (rk === 1 ? '<i class="ham-pod-crown">👑</i>' : '') + '</div>' +
+        '<div class="ham-pod-ava"><img src="' + rowAvatarSrc(r.me, r.name, rk) + '" alt="" style="background:' + r.tint + '">' + (rk === 1 ? '<i class="ham-pod-crown">👑</i>' : '') + '</div>' +
         (isRace ? croissantBoatSvg(rk) : cheeseTrophySvg(rk)) +
         '<b class="ham-pod-name">' + esc(r.me ? '你' : r.name) + '</b>' +
         '<span class="ham-pod-score">' + (isRace ? '🏁 ' : '⭐ ') + r.score + '</span>' +
@@ -1872,7 +1926,7 @@
       var medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : String(r.rank);
       return '<div class="ham-tour-row' + (r.rank <= 3 ? ' is-top' + r.rank : '') + (r.me ? ' is-me' : '') + '">' +
         '<span class="ham-tour-rank">' + medal + '</span>' +
-        '<span class="ham-tour-ava"><img src="assets/avatar-hamster.webp" alt="" style="background:' + r.tint + '"></span>' +
+        '<span class="ham-tour-ava"><img src="' + rowAvatarSrc(r.me, r.name, r.rank) + '" alt="" style="background:' + r.tint + '"></span>' +
         '<b class="ham-tour-name">' + esc(r.name) + (r.me ? ' <small>你</small>' : '') + '</b>' +
         '<em class="ham-tour-score">' + (isRace ? '🏁 ' + r.score + ' 關' : '⭐ ' + r.score) + '</em>' +
       '</div>';
@@ -2084,7 +2138,7 @@
           (n === 7 ? '<span class="ham-mmap-gift" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="20" width="36" height="24" rx="4" fill="#FF4F8B" stroke="#fff" stroke-width="2"/><rect x="4" y="14" width="40" height="9" rx="3" fill="#FF7FB0" stroke="#fff" stroke-width="2"/><rect x="21" y="14" width="6" height="30" fill="#FFE066"/><path d="M24 14 C18 4, 8 8, 14 14 Z" fill="#FFE066" stroke="#F2B705" stroke-width="1.5"/><path d="M24 14 C30 4, 40 8, 34 14 Z" fill="#FFE066" stroke="#F2B705" stroke-width="1.5"/><circle cx="38" cy="8" r="2" fill="#fff"/></svg></span>' : '') +
         '</div>';
       }
-      var pin = '<div class="ham-mmap-pin" style="left:' + pts[pos].x + '%;top:' + pts[pos].y + '%" aria-hidden="true"><img src="assets/avatar-hamster.webp" alt=""></div>';
+      var pin = '<div class="ham-mmap-pin" style="left:' + pts[pos].x + '%;top:' + pts[pos].y + '%" aria-hidden="true"><img src="' + myAvatarSrc() + '" alt=""></div>';
       var startPad = '<div class="ham-mmap-start' + (pos === 0 ? ' is-here' : '') + '" style="left:' + pts[0].x + '%;top:' + pts[0].y + '%" aria-hidden="true"></div>';
       var macHtml =
         '<div class="ham-mac-wrap ham-mmap-wrap">' +
@@ -2906,7 +2960,9 @@
       ctx.ellipse(hx, hy + 72, 64, 18, 0, 0, Math.PI * 2);
       ctx.fill();
       if (heroImg && heroImg.naturalWidth) {
-        ctx.drawImage(heroImg, hx - hs / 2, hy - hs / 2, hs, hs);
+        // v19: keep the selected chef hamster's true aspect ratio (no squashing)
+        var hdh = hs * 1.08, hdw = hdh * heroImg.naturalWidth / heroImg.naturalHeight;
+        ctx.drawImage(heroImg, hx - hdw / 2, hy + hs / 2 - hdh, hdw, hdh);
       }
       // Draw equipped wearables badges on hamster
       if (seasonalHas('ny_hat')) {
@@ -3147,7 +3203,7 @@
     heroImg.onload = repaint; heroImg.onerror = repaint;
     logoImg.onload = repaint; logoImg.onerror = repaint;
     bgImg.src = 'assets/home-meadow.webp';
-    heroImg.src = 'assets/hamster-hero.png';
+    heroImg.src = myHeroSrc();
     logoImg.src = 'assets/splash-logo-en.png'; // v17: postcard always uses the English Hamster Flow logo
     paintScene(null, null, null);
   }
@@ -3269,8 +3325,11 @@
     label: L
   };
 
+  root.HamsterAvatar = function (id) { lobby = read(); return avatarInfo(id); };
+  root.HamsterAvatar.breeds = function () { return [1, 2, 3, 4, 5, 6].map(function (n) { return avatarInfo(n); }); };
   root.HamsterLobby = {
     boot: boot,
+    avatar: function (id) { lobby = read(); return avatarInfo(id); },
     openQuickSnap: openQuickSnapModal,
     showHome: function () { renderHome('home'); },
     noteClear: noteClear,

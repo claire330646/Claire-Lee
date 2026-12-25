@@ -3071,3 +3071,7 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   .ham-peek-left { left: 16px !important; }
   .ham-peek-right { right: 16px !important; }
 }
+
+
+/* v19: 勝利畫面改用玩家選擇的主廚倉鼠全身立繪 */
+.ham-win-mascot img { width: 176px; }

@@ -3213,7 +3213,7 @@
       mascot.setAttribute('aria-hidden', 'true');
       mascot.innerHTML =
         '<div class="ham-mascot-body">' +
-          '<img src="assets/hamster-win-cheeks.png" alt="">' +
+          '<img src="' + ((window.HamsterAvatar && window.HamsterAvatar().heroSrc) || 'assets/hamster-win-cheeks.png') + '" alt="">' +
           '<i class="ham-cheek is-left"></i>' +
           '<i class="ham-cheek is-right"></i>' +
         '</div>' +
