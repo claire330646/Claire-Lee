@@ -2003,3 +2003,384 @@
   .ham-deco-banner { top: 188px; font-size: 24px; padding: 9px 28px; }
   .ham-start { min-height: 88px !important; font-size: 36px !important; border-width: 5px !important; }
 }
+
+/* ===== v12: Crisp 3D Gold Coin SVG, Lush Fairy Lights, Offline Locks, Quick-Snap & Referral ===== */
+.ham-gold-coin-svg {
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(146, 64, 14, 0.35));
+}
+.ham-side-btn.is-snap {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.ham-side-btn.is-snap .ham-cam-logo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.32));
+  transition: transform .16s ease;
+}
+.ham-side-btn.is-snap:active .ham-cam-logo {
+  transform: scale(0.92);
+}
+
+/* Lush multi-drape Roof Fairy Lights twinkle */
+.ham-deco-lights .ham-fairy-bulb {
+  animation: hamFairyTwinkle 2.4s ease-in-out infinite;
+}
+.ham-deco-lights .ham-fairy-bulb.d-1 { animation-delay: .45s; }
+.ham-deco-lights .ham-fairy-bulb.d-2 { animation-delay: .9s; }
+.ham-deco-lights .ham-fairy-bulb.d-3 { animation-delay: 1.35s; }
+.ham-deco-lights .ham-fairy-bulb.d-4 { animation-delay: 1.8s; }
+.ham-deco-lights .ham-fairy-halo {
+  filter: blur(2.5px);
+}
+@keyframes hamFairyTwinkle {
+  0%, 100% { opacity: 0.78; filter: brightness(0.95) drop-shadow(0 0 4px rgba(255, 224, 90, 0.65)); }
+  50% { opacity: 1; filter: brightness(1.32) drop-shadow(0 0 10px rgba(255, 232, 120, 0.95)); }
+}
+
+/* Offline Locked visual treatment */
+.is-offline-locked {
+  filter: grayscale(0.88) brightness(0.9) !important;
+  opacity: 0.68 !important;
+  position: relative;
+}
+.ham-offline-card {
+  text-align: center;
+  padding: 6px 4px;
+}
+.ham-offline-ico {
+  font-size: 42px;
+  margin-bottom: 8px;
+}
+.ham-offline-perk {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* Quick-Snap Postcard + Mutual Referral Modal */
+.ham-snap-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ham-snap-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+  border: 3px solid #ffffff;
+  background: #1e293b;
+}
+.ham-snap-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ham-snap-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #15803d, 0 6px 14px rgba(22, 163, 74, 0.35);
+  cursor: pointer;
+}
+.ham-snap-share:active { transform: translateY(2px); box-shadow: 0 2px 0 #15803d; }
+.ham-snap-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+  text-align: center;
+  font-weight: 700;
+}
+.ham-ref-box {
+  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  border: 2px solid #fbbf24;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ham-ref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  color: #78350f;
+}
+.ham-ref-mile {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fde68a;
+  color: #92400e;
+}
+.ham-ref-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #92400e;
+  line-height: 1.45;
+}
+.ham-ref-my {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 8px 10px;
+  border: 1.5px solid #fcd34d;
+}
+.ham-ref-my span { font-size: 12.5px; color: #78350f; font-weight: 700; }
+.ham-ref-my code {
+  flex: 1;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #b45309;
+}
+.ham-ref-copy {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ham-ref-redeem {
+  display: flex;
+  gap: 8px;
+}
+.ham-ref-redeem input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1.5px solid #f59e0b;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #ffffff;
+  color: #451a03;
+}
+.ham-ref-go {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #fb923c, #ea580c);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 13.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ham-ref-go:disabled { opacity: 0.6; cursor: default; }
+.ham-squad-ref-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid #fbbf24;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffbeb, #fef3c7);
+  color: #92400e;
+  font-weight: 900;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: center;
+}
+
+/* Prominent Quick-Snap 3D Camera CTA right beside Level X Play button */
+.ham-start-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.5vw, 18px);
+  width: 100%;
+}
+.ham-quicksnap-cta {
+  flex: 0 0 auto;
+  width: clamp(58px, 14.5vw, 74px);
+  height: clamp(58px, 14.5vw, 74px);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 12px rgba(146, 64, 14, 0.42));
+  transition: transform .16s ease;
+}
+.ham-quicksnap-cta .ham-cam-logo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ham-quicksnap-cta:active { transform: scale(0.92); }
+@media (min-width: 700px) {
+  .ham-quicksnap-cta { width: 76px; height: 76px; }
+}
+
+/* Default New Year Starry Night Home Scene (cozy twilight-indigo sky + warm glowing cottage + vibrant hamster!) */
+.ham-scene.is-ny-night .ham-scene-img {
+  filter: brightness(0.76) saturate(1.16) contrast(1.06);
+}
+.ham-ny-night-default {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(2px 2px at 14% 11%, #fffbe0 70%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 26% 18%, #ffe680 70%, transparent 100%),
+    radial-gradient(2px 2px at 41% 9%, #ffffff 70%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 58% 15%, #fff8d0 70%, transparent 100%),
+    radial-gradient(2px 2px at 73% 10%, #bae6fd 70%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 86% 19%, #ffe680 70%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 20% 28%, #ffffff 70%, transparent 100%),
+    radial-gradient(2px 2px at 65% 26%, #fffbe0 70%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 90% 30%, #ffffff 70%, transparent 100%),
+    linear-gradient(180deg, rgba(10, 18, 62, 0.84) 0%, rgba(22, 30, 88, 0.66) 36%, rgba(36, 40, 96, 0.28) 62%, rgba(16, 22, 42, 0.08) 100%);
+}
+/* Warm cozy golden window/lantern light radiating from the Bakery Cottage */
+.ham-ny-night-default .ham-cottage-glow {
+  position: absolute;
+  right: 8%;
+  top: 40%;
+  width: 52%;
+  height: 36%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 206, 92, 0.42) 0%, rgba(255, 168, 52, 0.16) 52%, transparent 78%);
+  mix-blend-mode: screen;
+}
+/* Keep the golden hero hamster bright, warm & vibrant against the starry night! */
+.ham-scene.is-ny-night .home-hamster-actor {
+  z-index: 4;
+  filter: drop-shadow(0 0 14px rgba(255, 224, 130, 0.42));
+}
+.ham-scene.is-ny-night .ham-hero-img {
+  filter: brightness(1.06) saturate(1.08);
+}
+
+/* Deluxe Aurora & Golden Crescent Moon upgrade when ny_nightsky collectible is equipped */
+.ham-scene.is-deluxe-aurora .ham-ny-nightsky {
+  opacity: 1 !important;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ham-scene.is-deluxe-aurora .ham-aurora-ribbon {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 34%;
+  filter: blur(22px);
+  opacity: 0.56;
+  animation: hamAuroraWave 9s ease-in-out infinite alternate;
+}
+.ham-scene.is-deluxe-aurora .ham-aurora-ribbon.r1 {
+  top: 4%;
+  background: linear-gradient(100deg, transparent 10%, rgba(45, 212, 191, 0.55) 35%, rgba(168, 85, 247, 0.52) 65%, rgba(251, 191, 36, 0.35) 85%, transparent 100%);
+}
+.ham-scene.is-deluxe-aurora .ham-aurora-ribbon.r2 {
+  top: 16%;
+  animation-delay: -4s;
+  background: linear-gradient(85deg, transparent 12%, rgba(244, 114, 182, 0.38) 38%, rgba(56, 189, 248, 0.45) 68%, transparent 95%);
+}
+.ham-scene.is-deluxe-aurora .ham-gold-moon {
+  position: absolute;
+  right: 19%;
+  top: 14%;
+  width: clamp(34px, 8vw, 54px);
+  height: clamp(34px, 8vw, 54px);
+  border-radius: 50%;
+  box-shadow: inset -10px -4px 0 0 #FFE680, 0 0 24px rgba(255, 224, 102, 0.72);
+  transform: rotate(-18deg);
+}
+.ham-scene.is-deluxe-aurora .ham-meteor {
+  position: absolute;
+  width: 68px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fffdf0, transparent);
+  opacity: 0;
+  animation: hamMeteor 5.5s ease-in infinite;
+}
+.ham-scene.is-deluxe-aurora .ham-meteor.m1 { top: 13%; left: 18%; transform: rotate(24deg); animation-delay: 1s; }
+.ham-scene.is-deluxe-aurora .ham-meteor.m2 { top: 20%; left: 62%; transform: rotate(28deg); animation-delay: 3.6s; }
+@keyframes hamAuroraWave {
+  0% { transform: translateX(-4%) skewY(-3deg); }
+  100% { transform: translateX(4%) skewY(3deg); }
+}
+@keyframes hamMeteor {
+  0%, 82% { opacity: 0; transform: translate(0, 0) rotate(24deg); }
+  88% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(110px, 48px) rotate(24deg); }
+}
+
+/* BIG 3D Sculpted Metallic GOLD 2027 floating majestically in the sky above the Bakery Cottage */
+.ham-deco-banner.is-gold-2027 {
+  position: absolute;
+  left: 50%;
+  top: clamp(128px, 18.5vh, 178px);
+  transform: translateX(-50%);
+  width: clamp(200px, 56vw, 330px);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  z-index: 4;
+  pointer-events: none;
+  animation: hamGold2027Float 3.4s ease-in-out infinite;
+}
+@media (min-width: 700px) {
+  .ham-deco-banner.is-gold-2027 {
+    top: clamp(148px, 17.5vh, 210px);
+    width: clamp(280px, 38vw, 380px);
+  }
+}
+.ham-gold-2027-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ham-g27-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hamStarPulse 2.1s ease-in-out infinite;
+}
+.ham-g27-star.s2 { animation-delay: .4s; }
+.ham-g27-star.s3 { animation-delay: .8s; }
+.ham-g27-star.s4 { animation-delay: 1.2s; }
+.ham-g27-star.s5 { animation-delay: 1.6s; }
+@keyframes hamGold2027Float {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50% { transform: translateX(-50%) translateY(-7px); }
+}
+@keyframes hamStarPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1.25); }
+}

@@ -153,28 +153,77 @@
   function addBoardCrate(Hamster, level) {
     var h = level.grid.length;
     var w = level.grid[0].length;
-    var spots = [];
-    for (var r = 2; r < h - 3; r++) {
-      for (var c = 2; c < w - 3; c++) {
-        var food = true;
-        for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 2; cc++) {
-          var cell = level.grid[r + rr][c + cc];
-          if (!cell || cell === 7 || cell === 9) food = false;
+    var probe = Hamster.fresh({ grid: level.grid, columns: level.columns, solution: level.solution }, 5);
+    var firstClearAt = [];
+    for (var r = 0; r < h; r++) {
+      var row = [];
+      for (var c = 0; c < w; c++) row.push(999999);
+      firstClearAt.push(row);
+    }
+    var totalCleared = 0;
+    for (var s = 0; s < level.solution.length; s++) {
+      var beforeGrid = probe.grid.map(function (rw) { return rw.slice(); });
+      var tap = Hamster.tap(probe, level.solution[s]);
+      if (!tap.ok) break;
+      var stepCleared = 0;
+      for (var rr = 0; rr < h; rr++) {
+        for (var cc = 0; cc < w; cc++) {
+          if (beforeGrid[rr][cc] && !probe.grid[rr][cc]) {
+            stepCleared += 1;
+            if (firstClearAt[rr][cc] === 999999) firstClearAt[rr][cc] = totalCleared;
+          }
         }
-        if (food) spots.push([r, c]);
+      }
+      totalCleared += stepCleared;
+    }
+    var cands = [];
+    var ch = h >= 22 ? 3 : 2;
+    var cw = w >= 22 ? 3 : 2;
+    for (var r0 = 2; r0 <= h - ch - 2; r0 += 2) {
+      for (var c0 = 2; c0 <= w - cw - 2; c0 += 2) {
+        var minAt = 999999;
+        var hasFood = false;
+        for (var dr = 0; dr < ch; dr++) {
+          for (var dc = 0; dc < cw; dc++) {
+            var v = level.grid[r0 + dr][c0 + dc];
+            if (v !== 7 && v !== 9) hasFood = true;
+            if (firstClearAt[r0 + dr][c0 + dc] < minAt) minAt = firstClearAt[r0 + dr][c0 + dc];
+          }
+        }
+        if (hasFood && minAt >= 15 && minAt < totalCleared - 8) {
+          cands.push({ r: r0, c: c0, h: ch, w: cw, minAt: minAt });
+        }
       }
     }
-    for (var i = 0; i < spots.length; i++) {
-      var spot = spots[(level.id + i) % spots.length];
-      level.crates = [{ r: spot[0], c: spot[1], h: 2, w: 2, n: 4 }];
-      if (Hamster.replay(level).ok) return true;
-      var found = greedySolve(Hamster, level) || dfsSolve(Hamster, level);
-      if (found) {
-        level.solution = found;
-        level.par = found.length;
-        return true;
+    if (!cands.length) return false;
+    cands.sort(function (a, b) { return b.minAt - a.minAt; });
+    var targets = [120, 100, 25, 15];
+    var colors = [1, 2, 3, 4];
+    var wantCount = level.pace === 'super' ? 4 : level.pace === 'hard' ? 4 : 3;
+    var chosen = [];
+    for (var ti = 0; ti < wantCount; ti++) {
+      var wantN = targets[ti % targets.length];
+      var best = null;
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cand = cands[ci];
+        var overlap = chosen.some(function (ex) {
+          return !(cand.r + cand.h + 1 <= ex.r || ex.r + ex.h + 1 <= cand.r || cand.c + cand.w + 1 <= ex.c || ex.c + ex.w + 1 <= cand.c);
+        });
+        if (overlap || cand.minAt < 16) continue;
+        var safeN = Math.min(wantN, Math.max(12, cand.minAt - 4));
+        if (!best || Math.abs(safeN - wantN) < Math.abs(best.n - wantN)) {
+          best = { r: cand.r, c: cand.c, h: cand.h, w: cand.w, n: safeN, kind: 'crate', global: true, color: colors[chosen.length % colors.length] };
+        }
+      }
+      if (best) {
+        var trial = chosen.concat([best]);
+        var prev = level.crates;
+        level.crates = trial;
+        if (Hamster.replay(level).ok) chosen = trial;
+        else level.crates = prev;
       }
     }
+    if (chosen.length) { level.crates = chosen; return true; }
     delete level.crates;
     return false;
   }
@@ -360,10 +409,10 @@
   }
 
   function boxCap(id, pace) {
-    if (pace === 'easy') return 40;
-    if (pace === 'hard') return 45;
-    if (pace === 'super') return 45;
-    return 36;
+    if (pace === 'easy') return 30;
+    if (pace === 'hard') return 34;
+    if (pace === 'super') return 36;
+    return 32;
   }
 
   function makeLevel(id) {
@@ -406,11 +455,6 @@
       hideBack(level.columns, id, pace, rand);
       if (id >= 98) {
         addBoardCrate(Hamster, level);
-        if (level.crates && level.crates[0] && id % 2 === 1) {
-          level.crates[0].kind = 'choco';
-          level.crates[0].w = Math.min(3, level.grid[0].length - level.crates[0].c - 1);
-          level.crates[0].n = Math.min(20, Math.max(8, level.crates[0].n));
-        }
       }
       Hamster.revealTops(level.columns);
       var played = Hamster.replay(level);
