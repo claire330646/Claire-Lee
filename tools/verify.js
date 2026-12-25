@@ -201,7 +201,8 @@ var sign = econ2.doCheckin();
 check('首次簽到 +10', sign.ok && sign.streak === 1 && sign.coins === 10 && econ2.doCheckin().ok === false);
 econ2.notePlay('platform');
 econ2.notePlay('balls');
-check('兩款遊戲的任務可領且不能領兩次', econ2.claimTask('play2').ok === true && econ2.claimTask('play2').ok === false);
+for (var w5 = 0; w5 < 5; w5++) econ2.noteRewarded('hamster-slot');
+check('觀看 5 次廣告任務可領 50 金幣且不能領兩次', econ2.claimTask('watch5').ok === true && econ2.claimTask('watch5').ok === false);
 check('翻倍只在 completed', econ2.grantDouble(12, false).extra === 0 && econ2.grantDouble(12, true).extra === 12);
 check('章節寶箱是 40 星幣、滿 30 星', econCfg.chapterChest.coins === 40 && econCfg.chapterChest.fullStars === 30 && econCfg.chapterChest.chapterSize === 10);
 check('下一關倒數 3 秒', econCfg.nextCountdownSeconds === 3);
@@ -567,7 +568,7 @@ if (keyLevel) {
 }
 check('倉鼠困難關與超難關有標示', gameSrc.indexOf('hardLevel') >= 0 && gameSrc.indexOf('superLevel') >= 0 && gameSrc.indexOf('ham-banner') >= 0);
 check('倉鼠箱堆直向排出後面幾顆', gameSrc.indexOf('is-front') >= 0 && gameSrc.indexOf('is-wait') >= 0 && gameSrc.indexOf('Math.min(col.length') >= 0 && gameSrc.indexOf('ham-more') < 0);
-check('倉鼠道具依關卡解鎖', gameSrc.indexOf('unlockAt') >= 0 && gameSrc.indexOf('slot: 3') >= 0 && gameSrc.indexOf('vac: 16') >= 0);
+check('倉鼠道具第 1 關全解鎖且初始各送 2 個', gameSrc.indexOf('slot: 2, shuffle: 2, ret: 2, vac: 2') >= 0 && gameSrc.indexOf('boostOpen() { return true; }') >= 0);
 var I18n = require('../shared/i18n.js');
 check('預設語言是繁中', I18n.lang() === 'zh-TW' && I18n.t('levelPill', { n: 1, name: '草莓' }) === '第 1 關');
 I18n.set('en');

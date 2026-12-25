@@ -261,7 +261,9 @@
       coinsStreak: '星幣 {coins} · 連勝 {streak}',
       hamsterTitle: '倉鼠美食家｜益智小遊戲合集',
       tutorialTap: '點發光的前排箱子，看小倉鼠去搬同色方塊！',
-      tutorialSlots: '再點一個箱子，看倉鼠大軍搬完這一輪。',
+      tutorialSlots: '再點一個箱子，看同色小倉鼠一起從容搬運！',
+      tutorialBoost: '每種道具一開始都送你 2 個！現在點發光道具試用看看！',
+      coinUnit: '金幣',
       skipTutorial: '跳過教學',
       unlockTitle: '新道具解鎖！',
       unlockGift: '免費獲得 1 顆',
@@ -277,7 +279,8 @@
       dropBoost: '掉落道具：{name}',
       cheeseGot: '{n} 塊起司',
       taskClear3: '通過 3 關',
-      taskPlay2: '遊玩 2 款遊戲',
+      taskPlay2: '觀看 5 次廣告',
+      taskWatch5: '觀看 5 次廣告',
       taskWatch1: '看完 1 次廣告',
       prizeC10: '10 星幣',
       prizeC20: '20 星幣',
@@ -465,7 +468,9 @@
       coinsStreak: 'Coins {coins} · streak {streak}',
       hamsterTitle: 'Hamster Flow | Puzzle Collection',
       tutorialTap: 'Tap the glowing front box and watch hamsters carry matching tiles!',
-      tutorialSlots: 'Tap one more box and watch the hamster crew finish this round.',
+      tutorialSlots: 'Tap one more box and watch your hamsters carry smoothly together!',
+      tutorialBoost: 'You start with 2 of each booster! Tap the glowing booster to try it!',
+      coinUnit: 'Coins',
       skipTutorial: 'Skip',
       unlockTitle: 'New booster unlocked!',
       unlockGift: 'You got 1 free booster',
@@ -481,7 +486,8 @@
       dropBoost: 'Booster drop: {name}',
       cheeseGot: '{n} cheese',
       taskClear3: 'Clear 3 levels',
-      taskPlay2: 'Play 2 games',
+      taskPlay2: 'Watch 5 ads',
+      taskWatch5: 'Watch 5 ads',
       taskWatch1: 'Finish 1 ad',
       prizeC10: '10 coins',
       prizeC20: '20 coins',
@@ -584,8 +590,12 @@
   STR['zh-CN'].hamsterTitle = '仓鼠美食家｜益智小游戏合集';
   STR['zh-CN'].levelPill = '第 {n} 关';
   STR['zh-CN'].skipTutorial = '跳过教学';
+  STR['zh-CN'].tutorialSlots = '再点一个箱子，看同色小仓鼠一起从容搬运！';
+  STR['zh-CN'].tutorialBoost = '每种道具一开始都送你 2 个！现在点发光道具试用看看！';
+  STR['zh-CN'].coinUnit = '金币';
   STR['zh-CN'].taskClear3 = '通过 3 关';
-  STR['zh-CN'].taskPlay2 = '游玩 2 款游戏';
+  STR['zh-CN'].taskPlay2 = '观看 5 次广告';
+  STR['zh-CN'].taskWatch5 = '观看 5 次广告';
   STR['zh-CN'].taskWatch1 = '看完 1 次广告';
   STR['zh-CN'].langJa = '语言：日本語';
   STR['zh-CN'].langKo = '语言：한국어';
@@ -764,14 +774,17 @@
       "coinsStreak": "コイン {coins} · 連勝 {streak}",
       "hamsterTitle": "ハムスターフロー｜パズルコレクション",
       "tutorialTap": "光っている手前の箱をタップして、ハムスターが同じ色を運ぶのを見よう！",
-      "tutorialSlots": "もう1つ箱をタップして、ハムスターたちが運び終わるのを見よう。",
+      "tutorialSlots": "もう1つ箱をタップして、ハムスターたちが運ぶのを見よう！",
+    "tutorialBoost": "最初から全アイテム2個プレゼント！光っているアイテムを試してみよう！",
+    "coinUnit": "コイン",
       "skipTutorial": "スキップ",
       "unlockTitle": "新しいブースター解放！",
       "unlockGift": "ブースターを1個プレゼント",
       "buyBoost": "ブースターを買う",
       "adBoost": "広告を見て無料でもらう",
       "streakBoost": "連勝ボーナス：開始ブースター +1",
-      "taskClear3": "3ステージクリア",
+      "taskWatch5": "広告を5回見る",
+    "taskClear3": "3ステージクリア",
       "taskPlay2": "ゲームを2本プレイ",
       "taskWatch1": "広告を1回見終わる",
       "prizeC10": "10コイン",
@@ -968,7 +981,9 @@
       "coinsStreak": "코인 {coins} · 연승 {streak}",
       "hamsterTitle": "햄스터 플로우｜퍼즐 컬렉션",
       "tutorialTap": "빛나는 앞줄 상자를 눌러 햄스터가 같은 색을 옮기는 걸 보세요!",
-      "tutorialSlots": "상자 하나를 더 눌러 햄스터들이 이번 판을 옮기는 걸 보세요.",
+      "tutorialSlots": "상자 하나를 더 눌러 햄스터들이 함께 옮기는 걸 보세요!",
+    "tutorialBoost": "처음부터 모든 아이템 2개 증정! 빛나는 아이템을 눌러 써보세요!",
+    "coinUnit": "코인",
       "skipTutorial": "건너뛰기",
       "unlockTitle": "새 부스터 해금!",
       "unlockGift": "부스터 1개를 무료로 받았어요",
@@ -1493,6 +1508,7 @@
   function taskDesc(task) {
     if (!task) return '';
     if (task.id === 'clear3') return t('taskClear3');
+    if (task.id === 'watch5') return t('taskWatch5');
     if (task.id === 'play2') return t('taskPlay2');
     if (task.id === 'watch1') return t('taskWatch1');
     return task.desc;

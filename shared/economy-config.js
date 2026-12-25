@@ -132,7 +132,7 @@
 
     tasks: [
       { id: 'clear3', desc: '通過 3 關', goal: 3, type: 'clears', reward: 30 },
-      { id: 'play2', desc: '遊玩 2 款遊戲', goal: 2, type: 'games', reward: 30 },
+      { id: 'watch5', desc: '觀看 5 次廣告', goal: 5, type: 'ads', reward: 50 },
       { id: 'watch1', desc: '看完 1 次廣告', goal: 1, type: 'ads', reward: 20 }
     ],
 
