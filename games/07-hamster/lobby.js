@@ -17,7 +17,7 @@
       start: 'Level {n}', startEn: 'Level {n}',
       decorate: '佈置', stars: '起司點數',
       shop: '商店', ranks: '排行', home: '首頁', squad: '小隊', album: '圖鑑',
-      settings: '設定', soundOn: '音效開', soundOff: '音效關', lang: '繁中',
+      settings: '設定', soundOn: '音效：開', soundOff: '音效：關', vibrateOn: '震動：開', vibrateOff: '震動：關', lang: '繁中',
       noAdsOn: '去廣告：開', noAdsOff: '去廣告：關', catalog: '回遊戲合集',
       profile: '主廚檔案', nick: '暱稱', save: '儲存',
       macaron: '馬卡龍', picnic: '野餐', race: '可頌賽', cup: '起司盃',
@@ -49,7 +49,7 @@
       start: 'Level {n}', startEn: 'Level {n}',
       decorate: '布置', stars: '芝士点数',
       shop: '商店', ranks: '排行', home: '首页', squad: '小队', album: '图鉴',
-      settings: '设置', soundOn: '音效开', soundOff: '音效关', lang: '简中',
+      settings: '设置', soundOn: '音效：开', soundOff: '音效：关', vibrateOn: '震动：开', vibrateOff: '震动：关', lang: '简中',
       noAdsOn: '去广告：开', noAdsOff: '去广告：关', catalog: '回游戏合集',
       profile: '主厨档案', nick: '昵称', save: '保存',
       macaron: '马卡龙', picnic: '野餐', race: '可颂赛', cup: '芝士杯',
@@ -81,7 +81,7 @@
       start: 'Level {n}', startEn: 'Level {n}',
       decorate: 'Decor', stars: 'Cheese points',
       shop: 'Shop', ranks: 'Ranks', home: 'Home', squad: 'Squad', album: 'Album',
-      settings: 'Settings', soundOn: 'Sound on', soundOff: 'Sound off', lang: 'EN',
+      settings: 'Settings', soundOn: 'Sound: on', soundOff: 'Sound: off', vibrateOn: 'Vibrate: on', vibrateOff: 'Vibrate: off', lang: 'EN',
       noAdsOn: 'No ads: on', noAdsOff: 'No ads: off', catalog: 'All games',
       profile: 'Chef profile', nick: 'Nickname', save: 'Save',
       macaron: 'Macaron', picnic: 'Picnic', race: 'Race', cup: 'Cup',
@@ -113,7 +113,7 @@
       start: 'Level {n}', startEn: 'Level {n}',
       decorate: '模様替え', stars: 'チーズポイント',
       shop: 'ショップ', ranks: 'ランキング', home: 'ホーム', squad: 'チーム', album: '図鑑',
-      settings: '設定', soundOn: '効果音オン', soundOff: '効果音オフ', lang: '日本語',
+      settings: '設定', soundOn: '効果音：オン', soundOff: '効果音：オフ', vibrateOn: 'バイブ：オン', vibrateOff: 'バイブ：オフ', lang: '日本語',
       noAdsOn: '広告オフ：オン', noAdsOff: '広告オフ：オフ', catalog: 'ゲーム一覧へ',
       profile: 'シェフプロフィール', nick: 'ニックネーム', save: '保存',
       macaron: 'マカロン', picnic: 'ピクニック', race: 'レース', cup: 'カップ',
@@ -145,7 +145,7 @@
       start: 'Level {n}', startEn: 'Level {n}',
       decorate: '꾸미기', stars: '치즈 포인트',
       shop: '상점', ranks: '랭킹', home: '홈', squad: '팀', album: '도감',
-      settings: '설정', soundOn: '효과음 켜짐', soundOff: '효과음 꺼짐', lang: '한국어',
+      settings: '설정', soundOn: '효과음: 켜짐', soundOff: '효과음: 꺼짐', vibrateOn: '진동: 켜짐', vibrateOff: '진동: 꺼짐', lang: '한국어',
       noAdsOn: '광고 제거: 켜짐', noAdsOff: '광고 제거: 꺼짐', catalog: '전체 게임',
       profile: '셰프 프로필', nick: '닉네임', save: '저장',
       macaron: '마카롱', picnic: '피크닉', race: '레이스', cup: '컵',
@@ -258,6 +258,7 @@
   function noAdsKey() { return root.ECONOMY_CONFIG && ECONOMY_CONFIG.hamsterAds ? ECONOMY_CONFIG.hamsterAds.noAdsKey : 'puzzle10:hamster-noads'; }
   function noAdsOn() { try { return localStorage.getItem(noAdsKey()) === '1'; } catch (e) { return false; } }
   function soundOn() { return !root.Feel || Feel.read().sound; }
+  function vibrateOn() { return !root.Feel || Feel.read().vibrate; }
 
   function leftText(ms) {
     var sec = Math.max(0, Math.floor(ms / 1000));
@@ -573,6 +574,7 @@
   function openSettings() {
     modal(t('settings'), '<p>' + lobby.nick + '</p>', [
       { label: soundOn() ? t('soundOn') : t('soundOff'), onClick: function () { if (root.Feel) Feel.toggle('sound'); openSettings(); } },
+      { label: vibrateOn() ? t('vibrateOn') : t('vibrateOff'), onClick: function () { if (root.Feel) Feel.toggle('vibrate'); if (vibrateOn()) try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} openSettings(); } },
       { label: t('lang'), onClick: function () { if (I18n) I18n.toggle(); renderHome('home'); } },
       { label: noAdsOn() ? t('noAdsOn') : t('noAdsOff'), onClick: function () {
         try { localStorage.setItem(noAdsKey(), noAdsOn() ? '0' : '1'); } catch (e) {}

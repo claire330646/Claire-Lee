@@ -742,7 +742,7 @@
     save.tutorialDone = true;
     save.tutorialStep = 4;
     if (ftue && ftue.kind !== 'lv1') markBoostTut(ftue.boost);
-    if (!ftue || ftue.kind === 'lv1') markBoostTut('slot');
+    if (!ftue || ftue.kind === 'lv1') { markBoostTut('slot'); markBoostTut('shuffle'); }
     ftue = null;
     ftuePause = false;
     clearTimeout(ftueTimer);
@@ -773,10 +773,9 @@
   }
   function pickProgressiveFtue() {
     var id = level().id;
-    if (id === 1 || won || lost) return null;
-    if (id === 2 && boostCount('shuffle') > 0 && !boostTutDone('shuffle')) return { kind: 'shuffle', boost: 'shuffle', step: 1 };
-    if (id === 3 && boostCount('ret') > 0 && !boostTutDone('ret') && state.slots.some(function (slot) { return !!slot; })) return { kind: 'ret', boost: 'ret', step: 1 };
-    if (id === 4 && boostCount('vac') > 0 && !boostTutDone('vac')) return { kind: 'vac', boost: 'vac', step: 1 };
+    if (id !== 2 || won || lost) return null;
+    if (boostCount('ret') > 0 && !boostTutDone('ret') && state.slots.some(function (slot) { return !!slot; })) return { kind: 'ret', boost: 'ret', step: 1 };
+    if ((boostTutDone('ret') || boostCount('ret') <= 0) && boostCount('vac') > 0 && !boostTutDone('vac')) return { kind: 'vac', boost: 'vac', step: 2 };
     return null;
   }
   function ftueBoxTarget() {
@@ -803,12 +802,12 @@
     if (won || lost) { ftue = null; hideTutorial(); return; }
     if (lv1TutorialWanted()) {
       if (!ftue || ftue.kind !== 'lv1') ftue = { kind: 'lv1', boost: 'slot', step: 1 };
-      ftue.step = tutorialTaps >= 2 ? 3 : tutorialTaps >= 1 ? 2 : 1;
-      if (ftue.step === 3 && (boostCount('slot') <= 0 || state.slotCap >= 6)) {
-        // 沒有 +1 槽可用或已經是 6 格：不要卡住玩家，直接結束教學。
-        finishTutorial();
-        return;
-      }
+      if (tutorialTaps < 1) ftue.step = 1;
+      else if (tutorialTaps < 2) ftue.step = 2;
+      else if (!boostTutDone('slot') && boostCount('slot') > 0 && state.slotCap < 6) ftue.step = 3;
+      else if (!boostTutDone('shuffle') && boostCount('shuffle') > 0 && state.columns.some(function (col) { return col.length > 1; })) ftue.step = 4;
+      else { finishTutorial(); return; }
+      ftue.boost = ftue.step === 4 ? 'shuffle' : 'slot';
     } else {
       if (ftue && ftue.kind === 'lv1') ftue = null;
       if (ftue && ftue.kind !== 'lv1' && (level().id !== ftue.level || boostTutDone(ftue.boost))) ftue = null;
@@ -826,7 +825,7 @@
     save.tutorialStep = ftue.step;
     host.hidden = false;
     var msg;
-    if (ftue.kind === 'lv1') msg = ftue.step === 1 ? t('tutorialTap') : ftue.step === 2 ? t('tutorialSlots') : t('tutorialBoost');
+    if (ftue.kind === 'lv1') msg = ftue.step === 1 ? t('tutorialTap') : ftue.step === 2 ? t('tutorialSlots') : ftue.step === 3 ? t('tutorialBoost') : t('tutShuffle');
     else if (ftue.kind === 'shuffle') msg = t('tutShuffle');
     else if (ftue.kind === 'ret') msg = t('tutReturn');
     else msg = vacPicking ? t('tutVacPick') : t('tutVacuum');
@@ -863,7 +862,7 @@
     if (ftue.kind === 'lv1' && ftue.step < 3) target = ftueBoxTarget();
     else if (ftue.kind === 'vac' && vacPicking) target = document.getElementById('ham-board');
     else {
-      boostId = ftue.kind === 'lv1' ? 'slot' : ftue.boost;
+      boostId = ftue.kind === 'lv1' ? (ftue.step === 4 ? 'shuffle' : 'slot') : ftue.boost;
       target = document.querySelector('.ham-boost-btn[data-boost="' + boostId + '"]');
     }
     ftueTarget = target;
@@ -954,13 +953,20 @@
   }
   function noteFtueBoost(id) {
     if (!ftue) return;
+    if (ftue.kind === 'lv1' && ftue.step === 4 && id === 'shuffle') {
+      markBoostTut('shuffle');
+      finishTutorial();
+      return;
+    }
     if (ftue.kind === 'lv1' && ftue.step === 3 && id === 'slot') {
-      ftue = null;
-      tutorialSkipped = true;
-      save.tutorialDone = true;
-      save.tutorialStep = 4;
       markBoostTut('slot');
-      hideTutorial();
+      if (boostCount('shuffle') > 0 && state.columns.some(function (col) { return col.length > 1; })) {
+        ftue.step = 4;
+        ftue.boost = 'shuffle';
+        beginFtueWatch(650);
+      } else {
+        finishTutorial();
+      }
       setTimeout(function () { toast(t('tutSlotDone')); }, 250);
       return;
     }
@@ -1190,7 +1196,7 @@
     Logic.vacuum(state, color);
     usedBoost = true;
     noteFtueBoost('vac');
-    if (Logic.countCells(state.grid) === 0) { won = true; render(); showWin(); return; }
+    if (Logic.countCells(state.grid) === 0) { for (var si2 = 0; si2 < state.slots.length; si2++) state.slots[si2] = null; won = true; render(); showWin(); return; }
     lost = Logic.clogged(state);
     render();
     if (lost) showLose();
@@ -1655,9 +1661,18 @@
     carryRaf = 0;
     reserved = null;
     flights = [];
+    slotFlying = [];
+    slotSpawnAt = [];
     var nest = document.getElementById('ham-nest');
     if (nest) nest.classList.remove('is-run');
-    if (Logic.countCells(state.grid) === 0) { pendingBoost = null; won = true; render(); showWin(); return; }
+    if (Logic.countCells(state.grid) === 0) {
+      for (var si = 0; si < state.slots.length; si++) state.slots[si] = null;
+      pendingBoost = null;
+      won = true;
+      render();
+      showWin();
+      return;
+    }
     lost = Logic.clogged(state);
     render();
     if (pendingBoost && !lost) { runPendingBoost(); return; }
@@ -1686,6 +1701,17 @@
     return false;
   }
   function soundOn() { return !window.Feel || Feel.read().sound; }
+  function vibrateOn() { return !window.Feel || Feel.read().vibrate; }
+  function unlockAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+  document.addEventListener('touchstart', unlockAudio, { passive: true });
   function buzz() {
     if (window.Feel && !Feel.read().vibrate) return;
     try { navigator.vibrate?.(8); } catch (e) {}
@@ -1755,6 +1781,8 @@
       beginFtueWatch(tutorialTaps === 1 ? 900 : 750);
     }
     if (window.Feel) Feel.tap();
+    popSound();
+    buzz();
     rushing = false;
     maybeRush();
     render();
@@ -1909,13 +1937,15 @@
   }
   function openPause() {
     var eco = Economy.getState();
-    var soundOn = window.Feel ? Feel.read().sound : true;
+    var sOn = soundOn();
+    var vOn = vibrateOn();
     modal(t('pause'), '<p>' + t('coinsStreak', { coins: eco.coins, streak: eco.winStreak || 0 }) + '</p>', [
       { label: t('resume'), primary: true, onClick: closeModal },
       { label: t('restart'), onClick: function () { load(levelIndex); } },
       { label: t('pickLevel'), onClick: openLevels },
       { label: t('collection'), onClick: openGallery },
-      { label: soundOn ? t('soundOn') : t('soundOff'), onClick: function () { if (window.Feel) Feel.toggle('sound'); openPause(); } },
+      { label: sOn ? t('soundOn') : t('soundOff'), onClick: function () { unlockAudio(); if (window.Feel) Feel.toggle('sound'); if (soundOn()) popSound(); openPause(); } },
+      { label: vOn ? t('vibrateOn') : t('vibrateOff'), onClick: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); } },
       { label: I18n ? I18n.langLabel() : '語言：繁中', onClick: function () { if (I18n) I18n.toggle(); openPause(); } },
       { label: t('howTo'), onClick: openHelp },
       { label: t('dailyTasks'), onClick: openTasks },
