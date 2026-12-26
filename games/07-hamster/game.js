@@ -345,7 +345,7 @@
   var giftCommitted = false;
 
   function peekHatSvg() {
-    return '<img class="ham-peek-hat" src="assets/items/hw_god_hat.png?v=25.2" alt="" draggable="false">';
+    return '<img class="ham-peek-hat is-gold-ingot" src="assets/items/hw_ingot_crown.webp?v=25.3" alt="" draggable="false">';
   }
 
   function commitPendingGift() {
@@ -495,7 +495,190 @@
       renderDemoBanner();
     }, 12000);
   }
+  
+  /* ===== v25.3: EVERY-30-LEVELS BONUS CROISSANT COIN-CATCH MINI-GAME (max 100 coins + optional Ad x2) ===== */
+  var bonusActive = false;
+  function openBonusCoinCatch(levelNum, onDone) {
+    if (bonusActive) return;
+    bonusActive = true;
+    var old = document.getElementById('ham-bonus-ov');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'ham-bonus-ov';
+    ov.className = 'ham-bonus-ov';
+    var titleTxt = (root.I18n && I18n.lang && I18n.lang() === 'en') ? 'Bonus Coin Rain!' : '金幣雨獎勵關！';
+    var hintTxt = (root.I18n && I18n.lang && I18n.lang() === 'en') ? 'Drag basket to catch croissant coins!' : '左右拖曳小倉鼠接可頌金幣！';
+    ov.innerHTML =
+      '<div class="ham-bonus-stage">' +
+        '<div class="ham-bonus-hud">' +
+          '<span class="ham-bonus-title">' + titleTxt + '</span>' +
+          '<span class="ham-bonus-score"><img src="assets/items/ui_coin_gold.webp?v=25.3" width="24" height="24" alt=""><b id="ham-bonus-cnt">0</b> / 100</span>' +
+          '<span class="ham-bonus-time" id="ham-bonus-time">18s</span>' +
+        '</div>' +
+        '<canvas class="ham-bonus-cv" id="ham-bonus-cv"></canvas>' +
+        '<div class="ham-bonus-hint">' + hintTxt + '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var cv = document.getElementById('ham-bonus-cv');
+    var cntEl = document.getElementById('ham-bonus-cnt');
+    var timeEl = document.getElementById('ham-bonus-time');
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    function resize() {
+      cv.width = Math.max(300, Math.floor(cv.clientWidth * dpr));
+      cv.height = Math.max(420, Math.floor(cv.clientHeight * dpr));
+    }
+    resize();
+
+    var coinImg = new Image();
+    coinImg.src = 'assets/items/ui_coin_gold.webp?v=25.3';
+    var hamImg = new Image();
+    hamImg.src = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3';
+
+    var playerX = 0.5;
+    var caught = 0;
+    var spawned = 0;
+    var MAX_COINS = 100;
+    var coins = [];
+    var duration = 18000;
+    var startAt = performance.now();
+    var lastSpawn = startAt;
+    var ended = false;
+
+    function setPointerX(clientX) {
+      var r = cv.getBoundingClientRect();
+      playerX = Math.max(0.10, Math.min(0.90, (clientX - r.left) / Math.max(1, r.width)));
+    }
+    cv.addEventListener('pointerdown', function (e) { setPointerX(e.clientX); });
+    cv.addEventListener('pointermove', function (e) { if (e.buttons || e.pointerType === 'touch') setPointerX(e.clientX); });
+    cv.addEventListener('touchmove', function (e) { if (e.touches && e.touches[0]) { e.preventDefault(); setPointerX(e.touches[0].clientX); } }, { passive: false });
+
+    function finishBonus() {
+      if (ended) return;
+      ended = true;
+      var stage = ov.querySelector('.ham-bonus-stage');
+      var claimLabel = (root.I18n && I18n.lang && I18n.lang() === 'en') ? 'Claim' : '領取';
+      var adLabel = (root.I18n && I18n.lang && I18n.lang() === 'en') ? 'Watch Ad ×2' : '看廣告翻倍 ×2';
+      stage.innerHTML =
+        '<div class="ham-bonus-result">' +
+          '<img class="ham-bonus-res-ham" src="' + hamImg.src + '" alt="">' +
+          '<h2>' + titleTxt + '</h2>' +
+          '<div class="ham-bonus-res-amt"><img src="assets/items/ui_coin_gold.webp?v=25.3" width="46" height="46" alt=""><b>+' + caught + '</b></div>' +
+          '<div class="ham-bonus-res-acts">' +
+            '<button type="button" class="ham-bonus-btn is-claim" id="ham-bonus-claim">' + claimLabel + ' +' + caught + '</button>' +
+            '<button type="button" class="ham-bonus-btn is-adx2" id="ham-bonus-adx2">' + adLabel + ' (+' + (caught * 2) + ')</button>' +
+          '</div>' +
+        '</div>';
+      function settle(mult) {
+        var total = caught * mult;
+        if (total > 0 && root.Economy && Economy.grantBonus) Economy.grantBonus(total);
+        ov.remove();
+        bonusActive = false;
+        if (typeof onDone === 'function') onDone(total);
+      }
+      document.getElementById('ham-bonus-claim').onclick = function () { settle(1); };
+      document.getElementById('ham-bonus-adx2').onclick = function () {
+        if (root.Ads && Ads.showRewarded) {
+          Ads.showRewarded({ placement: 'bonus-coin-x2', onReward: function () { settle(2); } });
+        } else { settle(2); }
+      };
+    }
+
+    function tick(now) {
+      if (ended || !document.getElementById('ham-bonus-cv')) return;
+      if (document.hidden) { requestAnimationFrame(tick); return; }
+      var elapsed = now - startAt;
+      var rem = Math.max(0, Math.ceil((duration - elapsed) / 1000));
+      if (timeEl) timeEl.textContent = rem + 's';
+
+      // Spawn 100 croissant coins over ~15.5 seconds (tuned so average player catches ~30-50)
+      if (spawned < MAX_COINS && now - lastSpawn >= 152) {
+        lastSpawn = now;
+        spawned += 1;
+        coins.push({
+          x: 0.08 + Math.random() * 0.84,
+          y: -0.05,
+          vy: 0.0062 + Math.random() * 0.0046,
+          r: 18 * dpr,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.12
+        });
+      }
+
+      var W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      // Warm sunny meadow gradient
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#38BDF8');
+      g.addColorStop(0.68, '#BAE6FD');
+      g.addColorStop(0.72, '#86EFAC');
+      g.addColorStop(1, '#22C55E');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      var px = playerX * W;
+      var py = H * 0.84;
+      var catchW = Math.max(76 * dpr, W * 0.17);
+
+      // Draw coins & check collisions
+      for (var i = coins.length - 1; i >= 0; i--) {
+        var c = coins[i];
+        c.y += c.vy;
+        c.rot += c.vr;
+        var cx = c.x * W, cy = c.y * H;
+        if (Math.abs(cy - (py - 12 * dpr)) < 32 * dpr && Math.abs(cx - px) < catchW * 0.58) {
+          caught = Math.min(MAX_COINS, caught + 1);
+          if (cntEl) cntEl.textContent = String(caught);
+          if (root.Feel && Feel.coin) Feel.coin();
+          coins.splice(i, 1);
+          continue;
+        }
+        if (c.y > 1.08) { coins.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(c.rot);
+        if (coinImg.complete && coinImg.naturalWidth) {
+          ctx.drawImage(coinImg, -c.r, -c.r, c.r * 2, c.r * 2);
+        } else {
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw cute hamster + woven basket at bottom
+      var hw = 92 * dpr;
+      if (hamImg.complete && hamImg.naturalWidth) {
+        ctx.drawImage(hamImg, px - hw / 2, py - hw * 0.62, hw, hw);
+      }
+      // Woven basket right in front of hamster
+      var bw = catchW * 0.92, bh = 30 * dpr;
+      ctx.fillStyle = '#D97706';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 3 * dpr;
+      ctx.beginPath();
+      ctx.roundRect(px - bw / 2, py - bh * 0.3, bw, bh, 10 * dpr);
+      ctx.fill();
+      ctx.stroke();
+
+      if (elapsed >= duration || (spawned >= MAX_COINS && coins.length === 0)) {
+        finishBonus();
+        return;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   function goNextLevel() {
+    var justCleared = level() ? level().id : 0;
+    if (justCleared > 0 && justCleared % 30 === 0 && !root.__hamBonusClearedMap?.[justCleared]) {
+      root.__hamBonusClearedMap = root.__hamBonusClearedMap || {};
+      root.__hamBonusClearedMap[justCleared] = true;
+      openBonusCoinCatch(justCleared, function () { goNextLevel(); });
+      return;
+    }
     commitPendingGift();
     var plan = adPlan();
     var cleared = level().id;
@@ -557,25 +740,25 @@
     var s = sz || 20;
     var w = 'width="' + s + '" height="' + s + '" class="ham-gsvg is-' + kind + '" aria-hidden="true"';
     if (kind === 'heart') {
-      return '<img src="assets/items/ui_heart_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_heart_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
-      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.png?v=25.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
+      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
     }
     if (kind === 'coin') {
-      return '<img src="assets/items/ui_coin_gold.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_coin_gold.webp?v=25.3" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'gift') {
-      return '<img src="assets/items/ui_gift_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_gift_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'flame') {
-      return '<img src="assets/items/ui_flame_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_flame_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'crown') {
-      return '<img src="assets/items/ui_crown_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_crown_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'star' || kind === 'sparkle') {
-      return '<img src="assets/items/ui_star_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_star_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'home') {
       return '<img src="assets/icons/house.png?v=25.2" ' + w + ' alt="" draggable="false">';
@@ -1467,22 +1650,26 @@
     host.classList.toggle('is-watch', watch);
     host.classList.toggle('is-info-tip', isBoosterInfo);
     if (isBoosterInfo) {
+      var dressSrc = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3';
       host.innerHTML =
-        '<div class="ham-coach-card is-info-banner is-ham-speech">' +
-          '<p>' + msg + '</p>' +
+        '<div class="ham-coach-card is-info-banner is-ham-speech is-v253-tut" role="dialog" aria-label="Tutorial">' +
           '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">×</button>' +
-          hamSpeechHeadSvg() +
+          '<img class="ham-tut-ham" src="' + dressSrc + '" alt="" aria-hidden="true">' +
+          '<div class="ham-tut-body"><p>' + msg + '</p></div>' +
         '</div>';
       host.setAttribute('data-ftue', ftue.kind + '-' + ftue.step + '-info');
       var dis = document.getElementById('ham-tip-dismiss');
-      if (dis) dis.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (ftue && ftue.boost) markBoostTut(ftue.boost);
-        ftue = null;
-        hideTutorial();
-        maybeTutorial();
-      });
+      if (dis) {
+        var dismissNow = function (e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (ftue && ftue.boost) markBoostTut(ftue.boost);
+          else if (ftue && ftue.kind === 'lv1') finishTutorial();
+          ftue = null;
+          hideTutorial();
+        };
+        dis.addEventListener('pointerdown', dismissNow);
+        dis.addEventListener('click', dismissNow);
+      }
       ftueTarget = null;
       return;
     }
@@ -3920,6 +4107,7 @@
     grantBoost: grantBoost,
     openStreakGacha: openStreakGacha,
     showMechIntro: showMechIntro,
+    openBonusCoinCatch: openBonusCoinCatch,
     triggerWinForTest: function (withGift) { won = true; if (withGift && state) state.giftCollected = true; showWin(); }
   };
   var screen = '';
@@ -3927,3 +4115,5 @@
   if (screen === 'play' || !window.HamsterLobby) window.HamsterPlay.start(levelIndex);
   else window.HamsterLobby.boot(screen);
 })();
+
+;(function(){ try { if (new URLSearchParams(location.search).get('bonus') === '1') { setTimeout(function(){ if (window.__hamsterTest && window.__hamsterTest.openBonusCoinCatch) window.__hamsterTest.openBonusCoinCatch(30); }, 700); } } catch(e){} })();

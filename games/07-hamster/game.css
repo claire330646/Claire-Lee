@@ -2226,3 +2226,150 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 .ham-boost-btn img[src*="shuffle.png"] { width: 120% !important; height: 120% !important; transform: translate(-3px, -5px) rotate(12deg) !important; }
 .ham-boost-btn img[src*="pickup.png"] { width: 122% !important; height: 122% !important; transform: translate(-5px, -6px) rotate(132deg) !important; }
 .ham-boost-btn img[src*="vacuum.png"] { width: 120% !important; height: 120% !important; transform: translate(-3px, -5px) rotate(-14deg) !important; }
+
+/* ===== v25.3 GAMEPLAY BOOSTER DOCK (NO WHITE BG, CENTERED INSIDE BOX), PEEKING GOLD INGOT, WIDE CLICKABLE TUTORIAL & BONUS COIN-CATCH ===== */
+.ham-boost-btn {
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+}
+.ham-boost-btn .ham-boost-ico, .ham-boost-btn .ham-boost-circle, .ham-boost-btn::before {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ham-boost-btn img {
+  position: relative !important;
+  width: 78% !important;
+  height: 78% !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  object-fit: contain !important;
+  transform: none !important;
+  margin: auto !important;
+  display: block !important;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.28)) !important;
+}
+.ham-boost-count, .ham-boost-badge {
+  right: 3px !important;
+  bottom: 3px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  font-size: 11px !important;
+  line-height: 18px !important;
+  padding: 0 4px !important;
+  z-index: 4 !important;
+}
+
+/* Peeking gameplay hamsters: plump 3D golden ingot perched neatly between both ears */
+.ham-peek-hat.is-gold-ingot {
+  width: 34px !important;
+  height: 34px !important;
+  top: -16px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 5px rgba(180, 83, 9, 0.45)) !important;
+}
+
+/* Wide, readable Tutorial Popup with 44x44 top-right clickable X! */
+.ham-coach.is-info-tip {
+  pointer-events: auto !important;
+  z-index: 1200 !important;
+}
+.ham-coach-card.is-v253-tut {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: min(92vw, 440px) !important;
+  max-width: 92vw !important;
+  padding: 14px 48px 14px 14px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #FFFDF7, #FEF3C7) !important;
+  border: 3px solid #F59E0B !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.28) !important;
+  pointer-events: auto !important;
+  box-sizing: border-box !important;
+}
+.ham-coach-card.is-v253-tut .ham-tut-ham {
+  width: 68px !important;
+  height: 68px !important;
+  flex: 0 0 68px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ham-coach-card.is-v253-tut .ham-tut-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: left !important;
+}
+.ham-coach-card.is-v253-tut .ham-tut-body p {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+  font-weight: 800 !important;
+  color: #5C2D0C !important;
+  white-space: normal !important;
+  word-break: keep-all !important;
+}
+.ham-coach-card.is-v253-tut .ham-tip-dismiss {
+  position: absolute !important;
+  top: 6px !important;
+  right: 6px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 50% !important;
+  border: 2.5px solid #FFF !important;
+  background: linear-gradient(180deg, #FF6B6B, #DC2626) !important;
+  color: #FFF !important;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  z-index: 9999 !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.25) !important;
+}
+
+/* Every-30-Levels Bonus Coin-Catch Mini-Game */
+.ham-bonus-ov {
+  position: fixed; inset: 0; z-index: 2500;
+  background: rgba(15, 23, 42, 0.78);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.ham-bonus-stage {
+  width: min(94vw, 440px); height: min(86vh, 680px);
+  border-radius: 26px; overflow: hidden;
+  background: #FFFDF7; border: 3px solid #FBBF24;
+  display: flex; flex-direction: column;
+  box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+}
+.ham-bonus-hud {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px; background: linear-gradient(180deg, #FEF08A, #F59E0B);
+  color: #78350F; font-weight: 900; font-size: 15px;
+}
+.ham-bonus-score { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.85); padding: 4px 10px; border-radius: 999px; }
+.ham-bonus-time { background: #DC2626; color: #FFF; padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+.ham-bonus-cv { flex: 1 1 auto; width: 100%; height: 100%; display: block; touch-action: none; }
+.ham-bonus-hint { padding: 8px 12px; text-align: center; font-size: 13px; font-weight: 800; color: #78350F; background: #FEF3C7; }
+.ham-bonus-result {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+  background: linear-gradient(180deg, #FFFDF5, #FEF3C7);
+}
+.ham-bonus-res-ham { width: 136px; height: 136px; object-fit: contain; }
+.ham-bonus-res-amt { display: inline-flex; align-items: center; gap: 10px; font-family: 'Fredoka', sans-serif; font-size: 38px; font-weight: 900; color: #B45309; }
+.ham-bonus-res-acts { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; }
+.ham-bonus-btn { padding: 12px 18px; border-radius: 16px; border: 0; font-weight: 900; font-size: 16px; color: #FFF; cursor: pointer; }
+.ham-bonus-btn.is-claim { background: linear-gradient(180deg, #4ADE80, #16A34A); box-shadow: 0 4px 0 #15803D; }
+.ham-bonus-btn.is-adx2 { background: linear-gradient(180deg, #FBBF24, #D97706); box-shadow: 0 4px 0 #92400E; }

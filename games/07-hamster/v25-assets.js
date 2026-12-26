@@ -12,28 +12,28 @@
     var s = sz || 20;
     var a = 'width="' + s + '" height="' + s + '" class="ham-v25-ico is-' + kind + '" aria-hidden="true"';
     if (kind === 'heart') {
-      return '<img src="assets/items/ui_heart_3d.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_heart_3d.webp?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
-      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.png?v=25.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
+      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
     }
     if (kind === 'coin') {
-      return '<img src="assets/items/ui_coin_gold.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_coin_gold.webp?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'crown') {
-      return '<img src="assets/items/ui_crown_3d.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_crown_3d.webp?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'gift') {
-      return '<img src="assets/items/ui_gift_3d.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_gift_3d.webp?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'flame') {
-      return '<img src="assets/items/ui_flame_3d.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_flame_3d.webp?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'star') {
-      return '<img src="assets/items/ui_star_3d.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_star_3d.webp?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'home') {
-      return '<img src="assets/icons/house.png?v=25.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/icons/house.png?v=25.3" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'medal1' || kind === 'medal2' || kind === 'medal3') {
       var mc = kind === 'medal1' ? ['#FFF394', '#F59E0B', '#92400E', '1'] : kind === 'medal2' ? ['#F8FAFC', '#94A3B8', '#334155', '2'] : ['#FED7AA', '#D97706', '#7C2D12', '3'];
@@ -161,14 +161,24 @@
 
   /* ---------- 4. 2027 Lunar New Year (Happy New Year) Complete Catalog ---------- */
   var LNY_ITEMS = [
-    { id: 'lny_couplets', slot: 'home', rarity: 'common', weight: 22, name: { 'zh-TW': '紅金福字春聯', 'zh-CN': '红金福字春联', en: 'Red-Gold Spring Couplets', ja: '紅金福の春聯', ko: '홍금 복 춘련' } },
-    { id: 'lny_lights', slot: 'home', rarity: 'common', weight: 22, name: { 'zh-TW': '新春璀璨暖光燈串', 'zh-CN': '新春璀璨暖光灯串', en: 'Festive Warm Fairy Lights', ja: '新春あったかライト', ko: '새해 따스한 전구' } },
-    { id: 'lny_blossom', slot: 'home', rarity: 'common', weight: 20, name: { 'zh-TW': '五瓣桃花古錢年花盆', 'zh-CN': '桃花喜气年花盆', en: 'Lucky Peach Blossom Pot', ja: '桃の花お祝い鉢', ko: '복숭아꽃 복 화분' } },
-    { id: 'lny_lanterns', slot: 'home', rarity: 'rare', weight: 12, name: { 'zh-TW': '紅金宮燈大燈籠', 'zh-CN': '红金宫灯大灯笼', en: 'Red-Gold Palace Lanterns', ja: '紅金の宮廷ランタン', ko: '홍금 궁중 등불' } },
-    { id: 'lny_jp_fan', slot: 'hamster', rarity: 'rare', weight: 10, name: { 'zh-TW': '和風櫻花金邊小摺扇', 'zh-CN': '和风樱花金边小折扇', en: 'Sakura Gold Folding Fan', ja: '桜ゴールド扇子', ko: '벚꽃 골드 접부채' } },
-    { id: 'lny_lion_hat', slot: 'hamster', rarity: 'rare', weight: 8, name: { 'zh-TW': '舞獅金元寶萌頭套', 'zh-CN': '舞狮萌萌小头套', en: 'Cute Mini Lion Dance Hat', ja: 'ミニ獅子舞かぶりもの', ko: '귀여운 미니 사자탈' } },
-    { id: 'lny_kr_pouch', slot: 'home', rarity: 'legendary', weight: 3, name: { 'zh-TW': '韓式福氣錦囊', 'zh-CN': '韩式福气锦囊', en: 'Lucky Silk Pouch', ja: '開運シルク巾着', ko: '복주머니' } },
-    { id: 'lny_banner2027', slot: 'home', rarity: 'legendary', weight: 3, name: { 'zh-TW': '2027 招財橫幅', 'zh-CN': '2027 招财横幅', en: '2027 Lucky Banner', ja: '2027 開運バナー', ko: '2027 행운 배너' } }
+    // Cottage, Sky & Lawn (5)
+    { id: 'lny_couplets', slot: 'home', rarity: 'common', weight: 10, name: { 'zh-TW': '紅金福字春聯', 'zh-CN': '红金福字春联', en: 'Red-Gold Spring Couplets', ja: '紅金福の春聯', ko: '홍금 복 춘련' } },
+    { id: 'lny_lights', slot: 'home', rarity: 'common', weight: 10, name: { 'zh-TW': '屋簷暖光串燈', 'zh-CN': '屋檐暖光串灯', en: 'Eaves Warm Fairy Lights', ja: '屋根あったかライト', ko: '처마 따스한 전구' } },
+    { id: 'lny_blossom', slot: 'home', rarity: 'common', weight: 9, name: { 'zh-TW': '桃花年花盆', 'zh-CN': '桃花年花盆', en: 'Lucky Peach Blossom Pot', ja: '桃の花お祝い鉢', ko: '복숭아꽃 복 화분' } },
+    { id: 'lny_mahjong_lamp', slot: 'home', rarity: 'rare', weight: 7, name: { 'zh-TW': '發財麻將燈箱', 'zh-CN': '发财麻将灯箱', en: 'Lucky Mahjong Lamp', ja: '開運麻雀ライト', ko: '행운 마작 램프' } },
+    { id: 'lny_banner2027', slot: 'home', rarity: 'legendary', weight: 5, name: { 'zh-TW': '2027 金字元寶', 'zh-CN': '2027 金字元宝', en: '2027 Gold Ingots', ja: '2027 金の元宝', ko: '2027 황금 원보' } },
+    // Handheld & Headwear (4)
+    { id: 'lny_red_envelope', slot: 'hamster', rarity: 'common', weight: 9, name: { 'zh-TW': '燙金福字紅包', 'zh-CN': '烫金福字红包', en: 'Gold Fu Red Envelope', ja: '金箔「福」お年玉袋', ko: '금박 복 세뱃돈 봉투' } },
+    { id: 'lny_jp_fan', slot: 'hamster', rarity: 'rare', weight: 7, name: { 'zh-TW': '和風櫻花小摺扇', 'zh-CN': '和风樱花小折扇', en: 'Sakura Gold Folding Fan', ja: '桜ゴールド扇子', ko: '벚꽃 골드 접부채' } },
+    { id: 'lny_kr_pouch', slot: 'hamster', rarity: 'rare', weight: 7, name: { 'zh-TW': '韓式福氣錦囊', 'zh-CN': '韩式福气锦囊', en: 'Lucky Silk Pouch', ja: '開運シルク巾着', ko: '복주머니' } },
+    { id: 'lny_lion_hat', slot: 'hamster', rarity: 'rare', weight: 7, name: { 'zh-TW': '舞獅金元寶萌頭套', 'zh-CN': '舞狮金元宝萌头套', en: 'Cute Mini Lion Hat', ja: 'ミニ獅子舞かぶりもの', ko: '미니 사자탈 모자' } },
+    // Festive Outfits (6)
+    { id: 'of_sheep_onesie', slot: 'outfit', rarity: 'legendary', weight: 5, name: { 'zh-TW': '2027 羊咩咩連身裝', 'zh-CN': '2027 羊咩咩连身装', en: '2027 Fluffy Lamb Onesie', ja: '2027 もこもこひつじ装', ko: '2027 복슬복슬 양 잠옷' } },
+    { id: 'of_pink_ny_cape', slot: 'outfit', rarity: 'legendary', weight: 5, name: { 'zh-TW': '粉紅花紋毛毛披風', 'zh-CN': '粉红花纹毛毛披风', en: 'Pink Floral Fur Cape', ja: 'ピンク花柄ファーマント', ko: '핑크 꽃무늬 털 망토' } },
+    { id: 'of_kr_male_hanbok', slot: 'outfit', rarity: 'rare', weight: 6, name: { 'zh-TW': '男生經典三色韓服', 'zh-CN': '男生经典三色韩服', en: 'Classic Male Hanbok', ja: '伝統三色・男韓服', ko: '전통 삼색 남자 한복' } },
+    { id: 'of_hanbok_pastel', slot: 'outfit', rarity: 'rare', weight: 6, name: { 'zh-TW': '女生優雅韓服', 'zh-CN': '女生优雅韩服', en: 'Pastel Female Hanbok', ja: 'パステル女韓服', ko: '파스텔 여자 한복' } },
+    { id: 'of_jp_male_kimono', slot: 'outfit', rarity: 'rare', weight: 6, name: { 'zh-TW': '男生日式羽織和服', 'zh-CN': '男生日式羽织和服', en: 'Male Haori Kimono', ja: '男の羽織袴', ko: '남자 하오리 기모노' } },
+    { id: 'of_jp_female_kimono', slot: 'outfit', rarity: 'rare', weight: 6, name: { 'zh-TW': '女生櫻花振袖和服', 'zh-CN': '女生樱花振袖和服', en: 'Sakura Furisode Kimono', ja: '桜の振袖着物', ko: '벚꽃 후리소데 기모노' } }
   ];
 
   var WARDROBE_HEADWEAR = [
@@ -185,16 +195,21 @@
   ];
 
   var WARDROBE_OUTFITS = [
+    { id: 'of_sheep_onesie', cat: 'outfit', lnyEvent: true, price: 460, name: { 'zh-TW': '羊咩咩連身裝', 'zh-CN': '羊咩咩连身装', en: 'Fluffy Lamb Onesie', ja: 'もこもこひつじ着ぐるみ', ko: '복슬복슬 양 잠옷' } },
+    { id: 'of_pink_ny_cape', cat: 'outfit', lnyEvent: true, price: 420, name: { 'zh-TW': '粉紅花紋毛毛披風', 'zh-CN': '粉红花纹毛毛披风', en: 'Pink Floral Fur Cape', ja: 'ピンク花柄ファーマント', ko: '핑크 꽃무늬 털 망토' } },
+    { id: 'of_kr_male_hanbok', cat: 'outfit', lnyEvent: true, price: 480, name: { 'zh-TW': '經典三色男韓服', 'zh-CN': '经典三色男韩服', en: 'Classic Male Hanbok', ja: '伝統三色・男韓服', ko: '전통 삼색 남자 한복' } },
+    { id: 'of_hanbok_pastel', cat: 'outfit', lnyEvent: true, price: 480, name: { 'zh-TW': '粉嫩女韓服禮服', 'zh-CN': '粉嫩女韩服礼服', en: 'Pastel Female Hanbok', ja: 'パステル女韓服', ko: '파스텔 여자 한복' } },
+    { id: 'of_jp_male_kimono', cat: 'outfit', lnyEvent: true, price: 520, name: { 'zh-TW': '男生日式羽織和服', 'zh-CN': '男生日式羽织和服', en: 'Male Haori Kimono', ja: '男の羽織袴', ko: '남자 하오리 기모노' } },
+    { id: 'of_jp_female_kimono', cat: 'outfit', lnyEvent: true, price: 520, name: { 'zh-TW': '女生櫻花振袖和服', 'zh-CN': '女生樱花振袖和服', en: 'Sakura Furisode Kimono', ja: '桜の振袖着物', ko: '벚꽃 후리소데 기모노' } },
+    { id: 'lny_cape', cat: 'outfit', price: 0, adUnlock: 3, name: { 'zh-TW': '毛領唐裝小披風', 'zh-CN': '毛领唐装小披风', en: 'Fur-Trim Tang Cape', ja: '白ファー唐装マント', ko: '털깃 당나라 망토' } },
+    { id: 'of_tang_suit', cat: 'outfit', price: 500, name: { 'zh-TW': '繡花紅錦小唐裝', 'zh-CN': '绣花红锦小唐装', en: 'Embroidered Tang Jacket', ja: '刺繍入り紅錦チャイナ服', ko: '자수 홍금 당장' } },
+    { id: 'of_prince_tang', cat: 'outfit', price: 520, name: { 'zh-TW': '少爺紅金馬褂', 'zh-CN': '少爷红金马褂', en: 'Young Lord Red Vest', ja: '若様紅金ベスト', ko: '도련님 홍금 마괘' } },
     { id: 'of_stripe_apron', cat: 'outfit', price: 250, name: { 'zh-TW': '條紋小圍裙', 'zh-CN': '条纹小围裙', en: 'Striped Bakery Apron', ja: 'ストライプエプロン', ko: '스트라이프 앞치마' } },
     { id: 'of_street_hoodie', cat: 'outfit', price: 280, name: { 'zh-TW': '酷炫街頭小帽T', 'zh-CN': '酷炫街头小帽T', en: 'Cool Street Hoodie', ja: 'クールストリートパーカー', ko: '쿨 스트릿 후드티' } },
     { id: 'of_caramel_overalls', cat: 'outfit', price: 300, name: { 'zh-TW': '焦糖格子吊帶褲', 'zh-CN': '焦糖格子吊带裤', en: 'Caramel Plaid Overalls', ja: 'キャラメルオーバーオール', ko: '카라멜 체크 멜빵바지' } },
     { id: 'of_tuxedo_bowtie', cat: 'outfit', price: 360, name: { 'zh-TW': '帥氣小西裝領結', 'zh-CN': '帅气小西装领结', en: 'Dapper Mini Tuxedo', ja: 'ハンサムミニタキシード', ko: '멋쟁이 미니 턱시도' } },
-    { id: 'of_berry_dress', cat: 'outfit', price: 380, name: { 'zh-TW': '草莓奶昔蓬蓬裙', 'zh-CN': '草莓奶昔蓬蓬裙', en: 'Strawberry Puff Dress', ja: 'いちごパフドレス', ko: '딸기 쉐이크 퍼프드레스' } },
-    { id: 'lny_cape', cat: 'outfit', price: 0, adUnlock: 3, name: { 'zh-TW': '毛領唐裝小披風', 'zh-CN': '毛领唐装小披风', en: 'Fur-Trim Tang Cape', ja: '白ファー唐装マント', ko: '털깃 당나라 망토' } },
-    { id: 'of_hanbok_pastel', cat: 'outfit', price: 480, name: { 'zh-TW': '韓服彩緞小禮服', 'zh-CN': '韩服彩缎小礼服', en: 'Pastel Seollal Hanbok', ja: 'パステル韓服ドレス', ko: '파스텔 설날 한복' } },
-    { id: 'of_tang_suit', cat: 'outfit', price: 500, name: { 'zh-TW': '繡花紅錦小唐裝', 'zh-CN': '绣花红锦小唐装', en: 'Embroidered Tang Jacket', ja: '刺繍入り紅錦チャイナ服', ko: '자수 홍금 당장' } },
-    { id: 'of_prince_tang', cat: 'outfit', price: 520, name: { 'zh-TW': '少爺紅金馬褂', 'zh-CN': '少爷红金马褂', en: 'Young Lord Red Vest', ja: '若様紅金ベスト', ko: '도련님 홍금 마괘' } },
-    { id: 'of_gold_gala', cat: 'outfit', price: 1000, name: { 'zh-TW': '金絲福祿禮服', 'zh-CN': '金丝福禄礼服', en: 'Royal Gold Gala Suit', ja: '金糸ロイヤルドレス', ko: '금실 복록 예복' } }
+    { id: 'of_daisy_dress', cat: 'outfit', price: 380, name: { 'zh-TW': '鵝黃小雛菊洋裝', 'zh-CN': '鹅黄小雏菊洋装', en: 'Yellow Daisy Dress', ja: '黄色いデイジーワンピース', ko: '노란 데이지 원피스' } },
+    { id: 'of_berry_dress', cat: 'outfit', price: 380, name: { 'zh-TW': '草莓奶昔蓬蓬裙', 'zh-CN': '草莓奶昔蓬蓬裙', en: 'Strawberry Puff Dress', ja: 'いちごパフドレス', ko: '딸기 쉐이크 퍼프드레스' } }
   ];
 
   var HOME_DECOR = [
@@ -684,8 +699,35 @@
 
 
   
-  /* ---------- 9. v25.2 Real Glossy 3D Transparent PNGs for ALL 36+ Items ---------- */
-  var ITEM_PNG_MAP = {
+  /* ---------- 9. v25.3 Candy-3D Transparent WebP Assets, Integrated Dressed Hamsters & Glossy Gold UI ---------- */
+  var DRESSED_SPRITE_MAP = {
+    '': 'hamster_base',
+    of_sheep_onesie: 'of_sheep_onesie',
+    of_pink_ny_cape: 'of_pink_ny_cape',
+    of_kr_male_hanbok: 'of_kr_male_hanbok',
+    of_gold_gala: 'of_kr_male_hanbok',
+    of_hanbok_pastel: 'of_hanbok_pastel',
+    of_jp_male_kimono: 'of_jp_male_kimono',
+    of_jp_female_kimono: 'of_jp_female_kimono',
+    lny_cape: 'lny_cape',
+    of_tang_suit: 'of_tang_suit',
+    of_prince_tang: 'of_prince_tang',
+    of_stripe_apron: 'of_stripe_apron',
+    of_street_hoodie: 'of_street_hoodie',
+    of_caramel_overalls: 'of_caramel_overalls',
+    of_tuxedo_bowtie: 'of_tuxedo_bowtie',
+    of_daisy_dress: 'of_daisy_dress',
+    of_berry_dress: 'of_berry_dress'
+  };
+  function dressedSrc(outfitId) {
+    var fn = DRESSED_SPRITE_MAP[outfitId || ''] || 'hamster_base';
+    return 'assets/dressed/' + fn + '.webp?v=25.3';
+  }
+  function hasDressedSprite(outfitId) {
+    return !!(outfitId && DRESSED_SPRITE_MAP[outfitId]);
+  }
+
+  var ITEM_WEBP_MAP = {
     lny_couplets: 'lny_couplets',
     lny_lights: 'lny_lights',
     ny_lights: 'lny_lights',
@@ -696,7 +738,10 @@
     lny_kr_pouch: 'lny_kr_pouch',
     lny_banner2027: 'lny_banner2027',
     lny_ingot_cart: 'lny_ingot_cart',
-    lny_cape: 'lny_cape',
+    lny_fu_envelope: 'lny_fu_envelope',
+    lny_red_envelope: 'lny_fu_envelope',
+    lny_mahjong_lamp: 'hd_star_lamp',
+    lny_ground_firework: 'lny_ground_firework',
     hw_berry_beret: 'hw_berry_beret',
     hw_daisy_crown: 'hw_daisy_crown',
     hw_cool_cap: 'hw_cool_cap',
@@ -707,33 +752,53 @@
     hw_god_hat: 'hw_god_hat',
     hw_jokduri: 'hw_jokduri',
     hw_ingot_crown: 'hw_ingot_crown',
-    of_stripe_apron: 'of_stripe_apron',
-    of_street_hoodie: 'of_street_hoodie',
-    of_caramel_overalls: 'of_caramel_overalls',
-    of_tuxedo_bowtie: 'of_tuxedo_bowtie',
-    of_berry_dress: 'of_berry_dress',
-    of_hanbok_pastel: 'of_hanbok_pastel',
-    of_tang_suit: 'of_tang_suit',
-    of_prince_tang: 'of_prince_tang',
-    of_gold_gala: 'of_gold_gala',
     hd_peach_bed: 'hd_peach_bed',
     hd_kumquat_pots: 'hd_kumquat_pots',
-    hd_firecracker_curtain: 'hd_firecracker_curtain',
     hd_star_lamp: 'hd_star_lamp',
     hd_ingot_fountain: 'hd_ingot_fountain',
     hd_daruma_doll: 'hd_daruma_doll',
     hd_lion_buddy: 'hd_lion_buddy'
   };
   function itemImgSrc(id) {
-    var fn = ITEM_PNG_MAP[id] || id;
-    return 'assets/items/' + fn + '.png?v=25.2';
+    if (DRESSED_SPRITE_MAP[id]) return dressedSrc(id);
+    var fn = ITEM_WEBP_MAP[id] || id;
+    return 'assets/items/' + fn + '.webp?v=25.3';
   }
   itemSvg = function (id) {
-    return '<img class="ham-item-3d-png" src="' + itemImgSrc(id) + '" alt="" draggable="false">';
+    return '<img class="ham-item-3d-png" src="' + itemImgSrc(id) + '" alt="" loading="lazy" decoding="async" draggable="false">';
   };
+
+  function goldInfinitySvg(sz) {
+    var s = sz || 22;
+    return '<svg class="ham-gold-inf-svg" viewBox="0 0 48 26" width="' + s + '" height="' + Math.round(s * 26 / 48) + '" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="gInfFace" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#FFFBE0"/>' +
+          '<stop offset="32%" stop-color="#FFE066"/>' +
+          '<stop offset="68%" stop-color="#F59E0B"/>' +
+          '<stop offset="100%" stop-color="#B45309"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="gInfRim" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#92400E"/>' +
+          '<stop offset="100%" stop-color="#451A03"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="url(#gInfRim)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 1.6)"/>' +
+      '<path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="url(#gInfFace)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M12.5 7.4 C8.8 7.4 6.6 9.6 6.6 12.6 M35.5 7.4 C39.2 7.4 41.4 9.6 41.4 12.6" fill="none" stroke="#FFFDF5" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>' +
+    '</svg>';
+  }
+
+  function cute2027Html() {
+    return '<span class="ham-cute-2027" aria-label="2027"><i class="d1">2</i><i class="d2">0</i><i class="d3">2</i><i class="d4">7</i></span>';
+  }
 
   root.HamsterV25 = {
     itemImgSrc: itemImgSrc,
+    dressedSrc: dressedSrc,
+    hasDressedSprite: hasDressedSprite,
+    goldInfinitySvg: goldInfinitySvg,
+    cute2027Html: cute2027Html,
     ico: ico,
     chest3dSvg: chest3dSvg,
     macaronHeroSvg: macaronHeroSvg,
