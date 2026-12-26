@@ -1,0 +1,814 @@
+/* ===== pass.js (v25.4.0): Candy Crush Dual-Track Pass ($4.99), Deluxe 3D Card-Flip Gacha, Universal Gift Delivery, Offline Claim & Rule Help ===== */
+(function (root) {
+  'use strict';
+
+  var STORAGE_KEY = 'hamster_pass_v1';
+  var META_KEY = 'puzzle10:hamster-meta';
+  var PTS_PER_TIER = 20;
+  var TOTAL_TIERS = 15;
+  var SEASON_DAYS = 30;
+
+  var BOOSTERS = [
+    { key: 'slot',    img: 'assets/boosters/slot.png' },
+    { key: 'shuffle', img: 'assets/boosters/shuffle.png' },
+    { key: 'ret',     img: 'assets/boosters/pickup.png' },
+    { key: 'vac',     img: 'assets/boosters/vacuum.png' }
+  ];
+
+  /* Exact user-approved anti-inflation 15-tier Dual-Track Economy:
+     Free Track: Coins strictly +10 / +30 / +50 (260 total), Chests strictly x1 random booster (4 total), Inf Hearts strictly 30m (1.5h total)
+     Gold Track ($4.99): Coins strictly +50 / +100 / +150 (850 total), Chests strictly x3 random boosters (12 total), Inf Hearts strictly 1.5h (4.5h total) */
+  var TIERS = [
+    { tier: 1,  free: { kind: 'coin',  amt: 10, label: '+10' },  gold: { kind: 'coin',  amt: 50,  label: '+50'  } },
+    { tier: 2,  free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 3,  free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 4,  free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 5,  free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
+    { tier: 6,  free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 7,  free: { kind: 'coin',  amt: 10, label: '+10' },  gold: { kind: 'coin',  amt: 50,  label: '+50'  } },
+    { tier: 8,  free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 9,  free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 10, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 11, free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
+    { tier: 12, free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 13, free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 14, free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
+    { tier: 15, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3', grand: true } }
+  ];
+
+  function lang() {
+    return (root.I18n && root.I18n.lang) ? root.I18n.lang() : 'zh-TW';
+  }
+  function L(map) {
+    var l = lang();
+    return (map && (map[l] || map['zh-TW'] || map.en)) || '';
+  }
+
+  function todayKey() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    var day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+
+  function currentSeasonId() {
+    var d = new Date();
+    var m = d.getMonth() + 1;
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m;
+  }
+
+  function defaultState() {
+    return {
+      seasonId: currentSeasonId(),
+      points: 0,
+      goldUnlocked: false,
+      lastCheckIn: '',
+      claimedFree: {},
+      claimedGold: {},
+      pendingOffline: null
+    };
+  }
+
+  function readState() {
+    var st = defaultState();
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        st.seasonId = raw.seasonId || st.seasonId;
+        st.points = Math.max(0, Number(raw.points) || 0);
+        st.goldUnlocked = !!raw.goldUnlocked;
+        st.lastCheckIn = typeof raw.lastCheckIn === 'string' ? raw.lastCheckIn : '';
+        st.claimedFree = (raw.claimedFree && typeof raw.claimedFree === 'object') ? Object.assign({}, raw.claimedFree) : {};
+        st.claimedGold = (raw.claimedGold && typeof raw.claimedGold === 'object') ? Object.assign({}, raw.claimedGold) : {};
+        st.pendingOffline = raw.pendingOffline || null;
+      }
+    } catch (e) {}
+
+    /* Season rollover protection: preserve ALL unclaimed reached rewards (especially paid Gold Pass!) into pendingOffline */
+    var nowSeason = currentSeasonId();
+    if (st.seasonId !== nowSeason) {
+      var reached = Math.min(TOTAL_TIERS, Math.floor(st.points / PTS_PER_TIER));
+      var missed = [];
+      for (var i = 0; i < reached; i++) {
+        var row = TIERS[i];
+        if (!st.claimedFree[row.tier]) missed.push(row.free);
+        if (st.goldUnlocked && !st.claimedGold[row.tier]) missed.push(row.gold);
+      }
+      if (missed.length > 0) {
+        st.pendingOffline = mergeOfflineRewards((st.pendingOffline || []).concat(missed));
+      }
+      st.seasonId = nowSeason;
+      st.points = 0;
+      st.goldUnlocked = false;
+      st.lastCheckIn = '';
+      st.claimedFree = {};
+      st.claimedGold = {};
+      writeState(st);
+    }
+    return st;
+  }
+
+  function writeState(st) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function mergeOfflineRewards(list) {
+    var coins = 0, hearts = 0, boosters = 0;
+    (list || []).forEach(function (r) {
+      if (!r) return;
+      if (r.kind === 'coin') coins += Number(r.amt) || 0;
+      else if (r.kind === 'heart') hearts += Number(r.amt) || 0;
+      else if (r.kind === 'chest' || r.kind === 'boost') boosters += Number(r.amt) || 1;
+    });
+    var out = [];
+    if (coins > 0) out.push({ kind: 'coin', amt: coins, label: '+' + coins });
+    if (hearts > 0) out.push({ kind: 'heart', amt: hearts, label: hearts >= 60 ? (Math.round(hearts / 6) / 10) + 'h' : hearts + 'm' });
+    if (boosters > 0) out.push({ kind: 'chest', amt: boosters, label: '×' + boosters });
+    return out;
+  }
+
+  function reachedTier(st) {
+    return Math.min(TOTAL_TIERS, Math.floor((st.points || 0) / PTS_PER_TIER));
+  }
+
+  function hasGoldPass() {
+    return !!readState().goldUnlocked;
+  }
+
+  function canCheckInToday(st) {
+    return st.lastCheckIn !== todayKey();
+  }
+
+  function getBadgeCount() {
+    var st = readState();
+    var count = canCheckInToday(st) ? 1 : 0;
+    var reached = reachedTier(st);
+    for (var i = 0; i < reached; i++) {
+      var t = TIERS[i].tier;
+      if (!st.claimedFree[t]) count++;
+      if (st.goldUnlocked && !st.claimedGold[t]) count++;
+    }
+    return count;
+  }
+
+  function playChime(freq, dur) {
+    try {
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return;
+      if (!root.__hpassAudio) root.__hpassAudio = new AC();
+      var ctx = root.__hpassAudio;
+      if (ctx.state === 'suspended') ctx.resume();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq || 587.33, ctx.currentTime);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 0.24));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (dur || 0.24));
+    } catch (e) {}
+  }
+
+  function grantCoins(amt) {
+    if (amt <= 0) return;
+    if (root.Economy && root.Economy.grantBonus) {
+      root.Economy.grantBonus(amt);
+    }
+    syncHud();
+  }
+
+  function grantUnlimitedHearts(minutes) {
+    if (minutes <= 0) return;
+    if (root.HamsterLobby && root.HamsterLobby.hearts && root.HamsterLobby.hearts.grantUnlimited) {
+      root.HamsterLobby.hearts.grantUnlimited(minutes);
+    } else {
+      try {
+        var m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+        var base = Math.max(Date.now(), Number(m.unlimitedHeartsUntil) || 0);
+        m.unlimitedHeartsUntil = base + minutes * 60 * 1000;
+        localStorage.setItem(META_KEY, JSON.stringify(m));
+      } catch (e) {}
+    }
+    syncHud();
+  }
+
+  function grantBoosterKey(key, qty) {
+    try {
+      var m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+      m.boostInv = m.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 };
+      m.boostInv[key] = (Number(m.boostInv[key]) || 0) + (qty || 1);
+      localStorage.setItem(META_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  function pickRandomBoosters(count) {
+    var picks = [];
+    for (var i = 0; i < count; i++) {
+      var b = BOOSTERS[Math.floor(Math.random() * BOOSTERS.length)];
+      picks.push(b);
+    }
+    return picks;
+  }
+
+  function syncHud() {
+    try {
+      var coinEl = document.getElementById('ham-coin-n');
+      if (coinEl && root.Economy) coinEl.textContent = String(root.Economy.getState().coins);
+      if (root.HamsterLobby && root.HamsterLobby.refreshPassUi) root.HamsterLobby.refreshPassUi();
+      var badge = document.getElementById('ham-pass-badge');
+      if (badge) {
+        var n = getBadgeCount();
+        badge.textContent = n > 0 ? String(n) : '';
+        badge.hidden = n <= 0;
+      }
+      var ava = document.getElementById('ham-profile');
+      if (ava) ava.classList.toggle('is-gold-pass', hasGoldPass());
+    } catch (e) {}
+  }
+
+  function heroHamsterSrc() {
+    try {
+      var raw = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}');
+      var id = Math.max(1, Math.min(6, Number(raw.avatarId) || 1));
+      return 'assets/hero-hamster-' + id + '.webp?v=25.4.0';
+    } catch (e) {
+      return 'assets/hero-hamster-1.webp?v=25.4.0';
+    }
+  }
+
+  function rewardIconHtml(r) {
+    if (r.kind === 'coin') {
+      return '<div class="hpass-ico-wrap"><img src="assets/items/ui_coin_gold.webp?v=25.4.0" alt="" draggable="false"></div>';
+    }
+    if (r.kind === 'heart') {
+      return '<div class="hpass-ico-wrap"><span class="hpass-inf-heart"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt="" draggable="false"><b>∞</b></span></div>';
+    }
+    if (r.kind === 'chest') {
+      return '<div class="hpass-ico-wrap is-chest"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>';
+    }
+    if (r.img) {
+      return '<div class="hpass-ico-wrap"><img src="' + r.img + '" alt="" draggable="false"></div>';
+    }
+    return '<div class="hpass-ico-wrap"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false"></div>';
+  }
+
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5L10 17.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var LOCK_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="#FEF08A"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#FEF08A" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+  /* ===== 1. Deluxe 3D Golden Card-Flip Gacha (x1 Free or x3 Gold) ===== */
+  function openChestDraw(opts) {
+    opts = opts || {};
+    var count = opts.count === 3 ? 3 : 1;
+    var existing = document.getElementById('hpass-draw-overlay');
+    if (existing) existing.remove();
+
+    var prizes = pickRandomBoosters(3);
+    var flippedCount = 0;
+    var wonBoosters = [];
+    var allDone = false;
+
+    var title = opts.title || (count === 3
+      ? L({ 'zh-TW': '黃金寶盒三連抽', 'zh-CN': '黄金宝盒三连抽', en: 'Golden Chest ×3 Draw', ja: '黄金宝箱 3連ガチャ', ko: '황금 보물함 3연 뽑기' })
+      : L({ 'zh-TW': '幸運寶盒翻牌抽獎', 'zh-CN': '幸运宝盒翻牌抽奖', en: 'Lucky Chest Card Flip', ja: 'ラッキー宝箱カードめくり', ko: '행운 보물함 카드 뽑기' }));
+    var subTxt = count === 3
+      ? L({ 'zh-TW': '點擊金色卡牌翻開 3 顆隨機道具！', 'zh-CN': '点击金色卡牌翻开 3 颗随机道具！', en: 'Tap the golden cards to reveal 3 boosters!', ja: '黄金カードをタップして3個ゲット！', ko: '황금 카드를 눌러 부스터 3개를 받으세요!' })
+      : L({ 'zh-TW': '任選一張金色卡牌翻開道具！', 'zh-CN': '任选一张金色卡牌翻开道具！', en: 'Pick any golden card to reveal your booster!', ja: '好きなカードを1枚選んでめくろう！', ko: '원하는 황금 카드 1장을 골라보세요!' });
+
+    var ov = document.createElement('div');
+    ov.id = 'hpass-draw-overlay';
+    ov.className = 'hpass-draw-overlay';
+    ov.innerHTML =
+      '<div class="hpass-draw-card" role="dialog" aria-modal="true">' +
+        '<h3 class="hpass-draw-title">' + title + '</h3>' +
+        '<p class="hpass-draw-sub" id="hpass-draw-sub">' + subTxt + '</p>' +
+        '<div class="hpass-cards-stage" id="hpass-cards-stage">' +
+          prizes.map(function (b, idx) {
+            return '<div class="hpass-flip-slot is-fan-' + idx + '" data-card-idx="' + idx + '">' +
+              '<span class="hpass-flip-burst" aria-hidden="true"></span>' +
+              '<div class="hpass-flip-inner">' +
+                '<div class="hpass-card-face hpass-card-back">' +
+                  '<img src="' + (count === 3 ? 'assets/icons/chest_gold_brown_3d.webp?v=25.4.0' : 'assets/items/ui_coin_gold.webp?v=25.4.0') + '" alt="" draggable="false">' +
+                '</div>' +
+                '<div class="hpass-card-face hpass-card-front">' +
+                  '<img src="' + b.img + '" alt="" draggable="false">' +
+                  '<span class="hpass-qty">×1</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="hpass-draw-btn ' + (count === 3 ? 'is-gold' : '') + '" id="hpass-draw-btn">' +
+          (count === 3
+            ? L({ 'zh-TW': '一鍵全翻！', 'zh-CN': '一键全翻！', en: 'Flip All 3!', ja: 'まとめてめくる！', ko: '한 번에 열기!' })
+            : L({ 'zh-TW': '幫我翻牌！', 'zh-CN': '帮我翻牌！', en: 'Flip Card!', ja: 'カードをめくる！', ko: '카드 열기!' })) +
+        '</button>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+
+    var slots = Array.prototype.slice.call(ov.querySelectorAll('[data-card-idx]'));
+    var btn = document.getElementById('hpass-draw-btn');
+
+    function finishReveal() {
+      allDone = true;
+      wonBoosters.forEach(function (b) { grantBoosterKey(b.key, 1); });
+      btn.classList.remove('is-gold');
+      btn.textContent = L({ 'zh-TW': '收下！', 'zh-CN': '收下！', en: 'Collect!', ja: '受け取る！', ko: '받기!' });
+      var sub = document.getElementById('hpass-draw-sub');
+      if (sub) sub.textContent = L({ 'zh-TW': '恭喜抽中強力道具！', 'zh-CN': '恭喜抽中强力道具！', en: 'Awesome booster won!', ja: 'アイテムをゲット！', ko: '멋진 부스터를 얻었어요!' });
+    }
+
+    function flipSlot(slot, idx, delay) {
+      if (slot.classList.contains('is-flipped') || slot.classList.contains('is-dim')) return;
+      if (count === 1 && flippedCount >= 1) return;
+      flippedCount++;
+      wonBoosters.push(prizes[idx]);
+      setTimeout(function () {
+        slot.classList.add('is-wiggle');
+        playChime(523.25 + idx * 110, 0.22);
+        setTimeout(function () {
+          slot.classList.remove('is-wiggle');
+          slot.classList.add('is-flipped');
+          playChime(783.99 + idx * 90, 0.28);
+          if (count === 1) {
+            slots.forEach(function (s, i) { if (i !== idx) s.classList.add('is-dim'); });
+            finishReveal();
+          } else if (flippedCount >= 3 && !allDone) {
+            finishReveal();
+          }
+        }, 180);
+      }, delay || 0);
+    }
+
+    slots.forEach(function (slot, idx) {
+      slot.onclick = function () {
+        if (allDone) return;
+        flipSlot(slot, idx, 0);
+      };
+    });
+
+    btn.onclick = function () {
+      if (allDone) {
+        ov.remove();
+        syncHud();
+        if (typeof opts.onDone === 'function') opts.onDone(wonBoosters);
+        return;
+      }
+      if (count === 1) {
+        flipSlot(slots[1], 1, 0);
+      } else {
+        var d = 0;
+        slots.forEach(function (s, idx) {
+          if (!s.classList.contains('is-flipped')) {
+            flipSlot(s, idx, d);
+            d += 220;
+          }
+        });
+      }
+    };
+  }
+
+  /* ===== 2. Universal 3D Hamster Gift-Pack Delivery & Unboxing ===== */
+  function showGiftDelivery(opts) {
+    opts = opts || {};
+    var existing = document.getElementById('hpass-gift-overlay');
+    if (existing) existing.remove();
+
+    var title = opts.title || L({ 'zh-TW': '小倉鼠送來大禮包！', 'zh-CN': '小仓鼠送来大礼包！', en: 'Hamster Gift Delivery!', ja: 'ハムスターからの贈り物！', ko: '햄스터 선물 도착!' });
+    var items = Array.isArray(opts.items) && opts.items.length ? opts.items : [
+      { kind: 'coin', amt: 150, label: '+150' },
+      { kind: 'heart', amt: 90, label: '1.5h' },
+      { kind: 'chest', amt: 3, label: '×3' }
+    ];
+    var opened = false;
+
+    var ov = document.createElement('div');
+    ov.id = 'hpass-gift-overlay';
+    ov.className = 'hpass-gift-overlay';
+    ov.innerHTML =
+      '<div class="hpass-gift-card" role="dialog" aria-modal="true">' +
+        '<h3 class="hpass-draw-title">' + title + '</h3>' +
+        '<div id="hpass-gift-body">' +
+          '<div class="hpass-gift-stage">' +
+            '<span class="hpass-gift-rays" aria-hidden="true"></span>' +
+            '<img class="hpass-gift-ham" src="' + heroHamsterSrc() + '" alt="" draggable="false">' +
+            '<img class="hpass-gift-box" id="hpass-gift-box" src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false">' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="hpass-buy-btn" id="hpass-gift-btn">' +
+          L({ 'zh-TW': '點我打開禮包！', 'zh-CN': '点我打开礼包！', en: 'Tap to Open Gift!', ja: 'タップして開封！', ko: '눌러서 선물 열기!' }) +
+        '</button>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+
+    function openNow() {
+      if (opened) {
+        ov.remove();
+        if (typeof opts.onCollect === 'function') opts.onCollect(items);
+        syncHud();
+        return;
+      }
+      opened = true;
+      playChime(587.33, 0.2);
+      setTimeout(function () { playChime(880, 0.3); }, 120);
+      var body = document.getElementById('hpass-gift-body');
+      if (body) {
+        body.innerHTML = '<div class="hpass-loot-grid">' + items.map(function (it) {
+          return '<div class="hpass-loot-item">' + rewardIconHtml(it) + '<span class="hpass-qty">' + (it.label || '') + '</span></div>';
+        }).join('') + '</div>';
+      }
+      var btn = document.getElementById('hpass-gift-btn');
+      if (btn) {
+        btn.textContent = L({ 'zh-TW': '開心收下', 'zh-CN': '开心收下', en: 'Collect!', ja: '受け取る！', ko: '기쁘게 받기!' });
+      }
+    }
+
+    document.getElementById('hpass-gift-btn').onclick = openNow;
+    var boxEl = document.getElementById('hpass-gift-box');
+    if (boxEl) boxEl.onclick = openNow;
+  }
+
+  /* ===== 3. Dedicated Offline Reward Compensation Modal (離線獎勵補發) ===== */
+  function openOfflineClaimModal(items, isPreview) {
+    var existing = document.getElementById('hpass-offline-overlay');
+    if (existing) existing.remove();
+
+    var list = (items && items.length) ? items : [
+      { kind: 'coin', amt: 250, label: '+250' },
+      { kind: 'heart', amt: 90, label: '1.5h' },
+      { kind: 'chest', amt: 3, label: '×3' }
+    ];
+
+    var ov = document.createElement('div');
+    ov.id = 'hpass-offline-overlay';
+    ov.className = 'hpass-offline-overlay';
+    ov.innerHTML =
+      '<div class="hpass-gift-card" role="dialog" aria-modal="true">' +
+        '<button type="button" class="hpass-x" id="hpass-off-x" aria-label="close">✕</button>' +
+        '<h3 class="hpass-draw-title">' + L({ 'zh-TW': '離線獎勵補發', 'zh-CN': '离线奖励补发', en: 'Offline Rewards Restored', ja: 'オフライン報酬の補填', ko: '오프라인 보상 지급' }) + '</h3>' +
+        '<p class="hpass-draw-sub">' + L({ 'zh-TW': '已為你完整保留未領取的達標獎勵', 'zh-CN': '已为你完整保留未领取的达标奖励', en: 'Your unclaimed milestone rewards are safely saved', ja: '未受取の達成報酬をしっかり保管しました', ko: '받지 못한 달성 보상을 안전하게 보관했어요' }) + '</p>' +
+        '<div class="hpass-loot-grid">' +
+          list.map(function (it) {
+            return '<div class="hpass-loot-item">' + rewardIconHtml(it) + '<span class="hpass-qty">' + it.label + '</span></div>';
+          }).join('') +
+        '</div>' +
+        '<button type="button" class="hpass-buy-btn" id="hpass-off-claim">' +
+          L({ 'zh-TW': '一鍵全部領取', 'zh-CN': '一键全部领取', en: 'Claim All Rewards', ja: 'まとめて受け取る', ko: '모두 받기' }) +
+        '</button>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+
+    function closeOff() { ov.remove(); }
+    document.getElementById('hpass-off-x').onclick = closeOff;
+    document.getElementById('hpass-off-claim').onclick = function () {
+      playChime(659.25, 0.25);
+      list.forEach(function (it) {
+        if (it.kind === 'coin') grantCoins(it.amt || 0);
+        else if (it.kind === 'heart') grantUnlimitedHearts(it.amt || 0);
+        else if (it.kind === 'chest') {
+          pickRandomBoosters(it.amt || 1).forEach(function (b) { grantBoosterKey(b.key, 1); });
+        }
+      });
+      if (!isPreview) {
+        var st = readState();
+        st.pendingOffline = null;
+        writeState(st);
+      }
+      closeOff();
+      syncHud();
+    };
+  }
+
+  /* ===== 4. Rule & Scoring Help Modal (6 Competitions/Events + Cute 3D Hamster) ===== */
+  var HELP_TOPICS = {
+    pass: {
+      title: { 'zh-TW': '黃金可頌通行證說明', 'zh-CN': '黄金可颂通行证说明', en: 'Golden Croissant Pass Guide', ja: '黄金クロワッサンパス説明', ko: '황금 크루아상 패스 안내' },
+      bullets: [
+        { 'zh-TW': '每天點擊「今日簽到」獲得 20 積分，直接前進 1 階。', 'zh-CN': '每天点击「今日签到」获得 20 积分，直接前进 1 阶。', en: 'Tap Daily Check-in for +20 pts (1 full tier every day).', ja: '毎日のチェックインで20pt獲得、1段階アップ。', ko: '매일 출석 체크로 20점(1단계)을 바로 올려요.' },
+        { 'zh-TW': '每成功過 1 關可獲得 10 積分，集滿 20 積分升 1 階。', 'zh-CN': '每成功过 1 关可获得 10 积分，集满 20 积分升 1 阶。', en: 'Clear any level for +10 pts. Every 20 pts unlocks 1 tier.', ja: '1ステージクリアで10pt獲得。20ptごとに報酬解放。', ko: '스테이지 1회 클리어 시 10점, 20점마다 1단계 상승.' },
+        { 'zh-TW': '解鎖 $4.99 黃金軌可同時領取左右雙軌，並享愛心上限 8 顆與補發保障。', 'zh-CN': '解锁 $4.99 黄金轨可同时领取左右双轨，并享爱心上限 8 颗与补发保障。', en: 'Unlock Gold Pass ($4.99) to claim both tracks, get 8 max hearts & offline protection.', ja: '$4.99の黄金パスで両方の報酬・最大ハート8・オフライン補填を解放。', ko: '$4.99 황금 패스로 양쪽 보상, 최대 하트 8개, 오프라인 보장을 받아요.' }
+      ]
+    },
+    ranks: {
+      title: { 'zh-TW': '起司月度排行說明', 'zh-CN': '起司月度排行说明', en: 'Monthly Cheese Ranks Guide', ja: '月間チーズランキング説明', ko: '월간 치즈 랭킹 안내' },
+      bullets: [
+        { 'zh-TW': '過關即可累積起司積分，連勝越高單關加分越多。', 'zh-CN': '过关即可累积起司积分，连胜越高单关加分越多。', en: 'Clear levels to earn cheese points. Higher win streaks give bigger bonuses.', ja: 'クリアでポイント獲得。連勝するほどボーナスアップ。', ko: '클리어할 때마다 치즈 점수가 쌓이고 연승할수록 보너스가 커져요.' },
+        { 'zh-TW': '每月 1 號重置賽季，月底前 3 名免費獲得商城大禮包。', 'zh-CN': '每月 1 号重置赛季，月底前 3 名免费获得商城大礼包。', en: 'Resets on the 1st of each month. Top 3 receive free shop gift packs.', ja: '毎月1日リセット。月末トップ3に豪華ギフト進呈。', ko: '매월 1일 초기화되며 월말 상위 3명에게 무료 선물을 드려요.' },
+        { 'zh-TW': '點上方禮物小按鈕可直接查看前 3 名大獎內容。', 'zh-CN': '点上方礼物小按钮可直接查看前 3 名大奖内容。', en: 'Tap the gift icon above to jump straight to the Top 3 prizes.', ja: '上のギフトボタンでトップ3賞品をすぐ確認できます。', ko: '위 선물 버튼을 누르면 상위 3위 보상으로 바로 이동해요.' }
+      ]
+    },
+    cup: {
+      title: { 'zh-TW': '起司星星錦標賽說明', 'zh-CN': '起司星星锦标赛说明', en: 'Cheese Star Cup Guide', ja: 'チーズスター杯説明', ko: '치즈 스타 대회 안내' },
+      bullets: [
+        { 'zh-TW': '每通關 1 關可獲得 1 顆起司星星，累積星星衝刺名次。', 'zh-CN': '每通关 1 关可获得 1 颗起司星星，累积星星冲刺名次。', en: 'Earn 1 Cheese Star per level cleared to climb the cup rankings.', ja: '1クリアでチーズスター1個獲得、順位を競おう。', ko: '1스테이지 클리어마다 치즈 별 1개를 모아 순위를 올려요.' },
+        { 'zh-TW': '活動結束時前 3 名登上頒獎台，免費領取金幣、道具與無限愛心。', 'zh-CN': '活动结束时前 3 名登上领奖台，免费领取金币、道具与无限爱心。', en: 'Finish in the Top 3 when the timer ends to win coins, boosters & unlimited hearts.', ja: '終了時にトップ3入賞でコイン・道具・無限ハート獲得。', ko: '종료 시 상위 3위에 들면 코인, 부스터, 무한 하트를 받아요.' }
+      ]
+    },
+    race: {
+      title: { 'zh-TW': '可頌漂流賽說明', 'zh-CN': '可颂漂流赛说明', en: 'Croissant Drift Race Guide', ja: 'クロワッサンレース説明', ko: '크루아상 레이스 안내' },
+      bullets: [
+        { 'zh-TW': '與對手同場競速，率先闖過指定關卡數即可衝過終點線。', 'zh-CN': '与对手同场竞速，率先闯过指定关卡数即可冲过终点线。', en: 'Race against rivals and be the first to clear the target number of levels.', ja: 'ライバルと競争し、目標クリア数に一番乗りを目指そう。', ko: '라이벌과 경쟁해 목표 스테이지를 가장 먼저 완주해 보세요.' },
+        { 'zh-TW': '前 3 名可獲得豐富金幣、道具與無限愛心大獎。', 'zh-CN': '前 3 名可获得丰富金币、道具与无限爱心大奖。', en: 'Top 3 finishers win coins, boosters & unlimited hearts.', ja: 'トップ3にはコイン・道具・無限ハートを贈呈。', ko: '상위 3명에게 코인, 부스터, 무한 하트 보상이 지급돼요.' }
+      ]
+    },
+    macaron: {
+      title: { 'zh-TW': '馬卡龍連勝說明', 'zh-CN': '马卡龙连胜说明', en: 'Macaron Win Streak Guide', ja: 'マカロン連勝説明', ko: '마카롱 연승 안내' },
+      bullets: [
+        { 'zh-TW': '連續過關不斷線，每升一階開局免費獲得更多強力開場加成。', 'zh-CN': '连续过关不断线，每升一阶开局免费获得更多强力开场加成。', en: 'Win levels in a row to unlock stronger free starting bonuses.', ja: '連続クリアでスタート時の無料ボーナスが豪華になります。', ko: '연속으로 클리어할수록 시작 시 무료 보너스가 강해져요.' },
+        { 'zh-TW': '若不小心失敗，可使用保留連勝功能保住最高馬卡龍塔。', 'zh-CN': '若不小心失败，可使用保留连胜功能保住最高马卡龙塔。', en: 'If a level fails, you can protect your streak to keep your macaron tower.', ja: '失敗しても連勝キープでマカロンタワーを守れます。', ko: '실패해도 연승 유지 기능으로 마카롱 타워를 지킬 수 있어요.' }
+      ]
+    },
+    squad: {
+      title: { 'zh-TW': '烘焙小隊說明', 'zh-CN': '烘焙小队说明', en: 'Baking Squad Guide', ja: 'ベーキング隊説明', ko: '베이킹 팀 안내' },
+      bullets: [
+        { 'zh-TW': '加入或建立小隊，隊友之間可以每天免費互送愛心。', 'zh-CN': '加入或建立小队，队友之间可以每天免费互送爱心。', en: 'Join or create a squad to send and receive free hearts every day.', ja: 'チームに入って仲間と毎日無料でハートを贈り合おう。', ko: '팀에 가입해 팀원들과 매일 무료로 하트를 주고받아요.' },
+        { 'zh-TW': '全隊一起闖關累積星星，達標即可共同開啟協力大寶箱。', 'zh-CN': '全队一起闯关累积星星，达标即可共同开启协力大宝箱。', en: 'Clear levels together to fill the team star bar and open the co-op chest.', ja: 'みんなで星を集めて協力宝箱を開けよう。', ko: '함께 별을 모아 협동 보물함을 열어 보세요.' }
+      ]
+    }
+  };
+
+  function openHelpModal(topicKey) {
+    var existing = document.getElementById('hpass-help-overlay');
+    if (existing) existing.remove();
+    var info = HELP_TOPICS[topicKey] || HELP_TOPICS.pass;
+
+    var ov = document.createElement('div');
+    ov.id = 'hpass-help-overlay';
+    ov.className = 'hpass-help-overlay';
+    ov.innerHTML =
+      '<div class="hpass-help-card" role="dialog" aria-modal="true">' +
+        '<button type="button" class="hpass-x" id="hpass-help-x" aria-label="close">✕</button>' +
+        '<h3 class="hpass-help-title">' + L(info.title) + '</h3>' +
+        '<ul class="hpass-help-list">' +
+          info.bullets.map(function (b) { return '<li>' + L(b) + '</li>'; }).join('') +
+        '</ul>' +
+        '<img class="hpass-help-ham" src="' + heroHamsterSrc() + '" alt="" draggable="false">' +
+        '<button type="button" class="hpass-buy-btn" id="hpass-help-ok">' +
+          L({ 'zh-TW': '我知道了', 'zh-CN': '我知道了', en: 'Got It!', ja: 'わかった！', ko: '알겠어요!' }) +
+        '</button>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+    function closeH() { ov.remove(); }
+    document.getElementById('hpass-help-x').onclick = closeH;
+    document.getElementById('hpass-help-ok').onclick = closeH;
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) closeH(); });
+  }
+
+  /* ===== 5. Anti-Accidental-Purchase Confirmation Modal ($4.99) ===== */
+  function openConfirmGoldPass(onUnlocked) {
+    var existing = document.getElementById('hpass-confirm-overlay');
+    if (existing) existing.remove();
+
+    var ov = document.createElement('div');
+    ov.id = 'hpass-confirm-overlay';
+    ov.className = 'hpass-confirm-overlay';
+    ov.innerHTML =
+      '<div class="hpass-confirm-card" role="dialog" aria-modal="true">' +
+        '<button type="button" class="hpass-x" id="hpass-cf-x" aria-label="close">✕</button>' +
+        '<div class="hpass-confirm-inner">' +
+          '<h3 class="hpass-confirm-title">' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Croissant Pass', ja: '黄金クロワッサンパス', ko: '황금 크루아상 패스' }) + '</h3>' +
+          '<div class="hpass-confirm-hero"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>' +
+          '<div class="hpass-price-stage"><span class="hpass-price-num">$4.99</span></div>' +
+          '<div class="hpass-perks">' +
+            '<div class="hpass-perk"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '愛心上限升級為 8 顆', 'zh-CN': '爱心上限升级为 8 颗', en: 'Max Hearts upgraded to 8', ja: '最大ハート上限 8 にアップ', ko: '최대 하트 8개로 업그레이드' }) + '</span></div>' +
+            '<div class="hpass-perk"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '專屬黃金主廚頭像框', 'zh-CN': '专属黄金主厨头像框', en: 'Exclusive Golden Chef Frame', ja: '限定ゴールドシェフ枠', ko: '전용 황금 셰프 프레임' }) + '</span></div>' +
+            '<div class="hpass-perk"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '立即補領全部已達階梯黃金獎品', 'zh-CN': '立即补领全部已达阶梯黄金奖品', en: 'Instant retroactive Gold track rewards', ja: '達成済みの黄金報酬をすぐ受取', ko: '달성한 모든 황금 보상 즉시 수령' }) + '</span></div>' +
+          '</div>' +
+          '<button type="button" class="hpass-buy-btn" id="hpass-cf-buy">' +
+            L({ 'zh-TW': '$4.99 確認解鎖（模擬）', 'zh-CN': '$4.99 确认解锁（模拟）', en: '$4.99 Confirm Unlock (Sim)', ja: '$4.99 解放する（模擬）', ko: '$4.99 잠금 해제 (모의)' }) +
+          '</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+    document.getElementById('hpass-cf-x').onclick = function () { ov.remove(); };
+    document.getElementById('hpass-cf-buy').onclick = function () {
+      var st = readState();
+      st.goldUnlocked = true;
+      writeState(st);
+      if (root.HamsterLobby && root.HamsterLobby.hearts && root.HamsterLobby.hearts.refillFull) {
+        root.HamsterLobby.hearts.refillFull();
+      }
+      playChime(659.25, 0.2);
+      setTimeout(function () { playChime(987.77, 0.3); }, 110);
+      ov.remove();
+      syncHud();
+      if (typeof onUnlocked === 'function') onUnlocked();
+    };
+  }
+
+  /* ===== 6. Main Dual-Track Pass Modal ===== */
+  function openPassModal() {
+    var existing = document.getElementById('hpass-overlay');
+    if (existing) existing.remove();
+
+    var st = readState();
+    var tier = reachedTier(st);
+    var into = st.points % PTS_PER_TIER;
+    var pct = tier >= TOTAL_TIERS ? 100 : Math.round((into / PTS_PER_TIER) * 100);
+    var canCheck = canCheckInToday(st);
+
+    var claimWord = L({ 'zh-TW': '領取', 'zh-CN': '领取', en: 'Claim', ja: '受取', ko: '받기' });
+
+    function renderTile(row, isGold) {
+      var r = isGold ? row.gold : row.free;
+      var reached = tier >= row.tier;
+      var claimed = isGold ? !!st.claimedGold[row.tier] : !!st.claimedFree[row.tier];
+      var lockedGold = isGold && !st.goldUnlocked;
+      var claimable = reached && !claimed && !lockedGold;
+
+      var cls = 'hpass-tile' + (isGold ? ' is-gold' : '') + (claimable ? ' is-claimable' : '') + (claimed ? ' is-claimed' : '') + (lockedGold ? ' is-locked-gold' : '');
+      var badgeHtml = '';
+      if (claimed) badgeHtml = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
+      else if (claimable) badgeHtml = '<span class="hpass-claim-pill">' + claimWord + '</span>';
+      else if (lockedGold) badgeHtml = '<span class="hpass-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>';
+
+      return '<div class="' + cls + '" data-track="' + (isGold ? 'gold' : 'free') + '" data-tier="' + row.tier + '">' +
+        badgeHtml +
+        rewardIconHtml(r) +
+        '<span class="hpass-qty">' + r.label + '</span>' +
+      '</div>';
+    }
+
+    var rowsHtml = TIERS.map(function (row) {
+      var reached = tier >= row.tier;
+      return '<div class="hpass-row' + (reached ? ' is-reached' : '') + '">' +
+        renderTile(row, false) +
+        '<div class="hpass-spine"><span class="hpass-num">' + row.tier + '</span></div>' +
+        renderTile(row, true) +
+      '</div>';
+    }).join('');
+
+    var ov = document.createElement('div');
+    ov.id = 'hpass-overlay';
+    ov.className = 'hpass-overlay';
+    ov.innerHTML =
+      '<div class="hpass-modal" role="dialog" aria-modal="true" aria-label="Golden Croissant Pass">' +
+        '<button type="button" class="hpass-help-btn" id="hpass-help-btn" aria-label="Help">?</button>' +
+        '<button type="button" class="hpass-x" id="hpass-close-x" aria-label="Close">✕</button>' +
+        '<div class="hpass-head">' +
+          '<span class="hpass-head-rays" aria-hidden="true"></span>' +
+          '<div class="hpass-title-row">' +
+            '<img class="hpass-head-chest" src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false">' +
+            '<div class="hpass-ribbon"><h2>' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Pass', ja: '黄金パス', ko: '황금 패스' }) + '</h2></div>' +
+          '</div>' +
+          '<div class="hpass-prog-wrap">' +
+            '<span class="hpass-tier-pill">Lv.' + tier + '</span>' +
+            '<div class="hpass-bar-box">' +
+              '<div class="hpass-bar-fill" style="width:' + pct + '%"></div>' +
+              '<span class="hpass-bar-txt">' + (tier >= TOTAL_TIERS ? 'MAX' : (into + ' / ' + PTS_PER_TIER)) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hpass-actions">' +
+            '<button type="button" class="hpass-checkin-btn ' + (canCheck ? 'is-pulse' : 'is-done') + '" id="hpass-checkin-btn"' + (canCheck ? '' : ' disabled') + '>' +
+              (canCheck
+                ? L({ 'zh-TW': '今日簽到 +20', 'zh-CN': '今日签到 +20', en: 'Check-In +20', ja: '毎日サイン +20', ko: '출석 체크 +20' })
+                : L({ 'zh-TW': '今日已簽到', 'zh-CN': '今日已签到', en: 'Checked In', ja: '本日受取済', ko: '출석 완료' })) +
+            '</button>' +
+            (st.goldUnlocked
+              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + L({ 'zh-TW': '黃金軌已開啟', 'zh-CN': '黄金轨已开启', en: 'Gold Active', ja: '黄金解放済', ko: '황금 활성' }) + '</span>'
+              : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金 $4.99', 'zh-CN': '解锁黄金 $4.99', en: 'Gold $4.99', ja: '黄金 $4.99', ko: '황금 $4.99' }) + '</button>') +
+          '</div>' +
+        '</div>' +
+        '<div class="hpass-col-heads">' +
+          '<span class="hpass-col-tag is-free">' + L({ 'zh-TW': '免費軌', 'zh-CN': '免费轨', en: 'FREE', ja: '無料', ko: '무료' }) + '</span>' +
+          '<span class="hpass-col-mid">' + L({ 'zh-TW': '階梯', 'zh-CN': '阶梯', en: 'TIER', ja: '段階', ko: '단계' }) + '</span>' +
+          '<span class="hpass-col-tag is-gold">' + L({ 'zh-TW': '黃金軌', 'zh-CN': '黄金轨', en: 'GOLD', ja: '黄金', ko: '황금' }) + '</span>' +
+        '</div>' +
+        '<div class="hpass-body" id="hpass-body">' + rowsHtml + '</div>' +
+      '</div>';
+
+    document.body.appendChild(ov);
+
+    document.getElementById('hpass-close-x').onclick = function () { ov.remove(); syncHud(); };
+    document.getElementById('hpass-help-btn').onclick = function () { openHelpModal('pass'); };
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) { ov.remove(); syncHud(); } });
+
+    var checkBtn = document.getElementById('hpass-checkin-btn');
+    if (checkBtn && canCheck) {
+      checkBtn.onclick = function () {
+        var cur = readState();
+        if (!canCheckInToday(cur)) return;
+        cur.lastCheckIn = todayKey();
+        cur.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (cur.points || 0) + PTS_PER_TIER);
+        writeState(cur);
+        playChime(659.25, 0.24);
+        syncHud();
+        openPassModal();
+      };
+    }
+
+    var unlockBtn = document.getElementById('hpass-unlock-btn');
+    if (unlockBtn) {
+      unlockBtn.onclick = function () {
+        openConfirmGoldPass(function () { openPassModal(); });
+      };
+    }
+
+    ov.querySelectorAll('.hpass-tile').forEach(function (tile) {
+      tile.onclick = function () {
+        var track = tile.getAttribute('data-track');
+        var tierNo = Number(tile.getAttribute('data-tier'));
+        var cur = readState();
+        var row = TIERS[tierNo - 1];
+        if (!row) return;
+        if (track === 'gold' && !cur.goldUnlocked) {
+          openConfirmGoldPass(function () { openPassModal(); });
+          return;
+        }
+        if (reachedTier(cur) < tierNo) return;
+        var map = track === 'gold' ? cur.claimedGold : cur.claimedFree;
+        if (map[tierNo]) return;
+
+        var reward = track === 'gold' ? row.gold : row.free;
+        map[tierNo] = true;
+        writeState(cur);
+
+        if (reward.kind === 'coin') {
+          grantCoins(reward.amt);
+          playChime(783.99, 0.22);
+          openPassModal();
+        } else if (reward.kind === 'heart') {
+          grantUnlimitedHearts(reward.amt);
+          playChime(783.99, 0.22);
+          openPassModal();
+        } else if (reward.kind === 'chest') {
+          if (reward.grand) {
+            showGiftDelivery({
+              title: L({ 'zh-TW': '黃金通行證終極大禮包！', 'zh-CN': '黄金通行证终极大礼包！', en: 'Golden Pass Grand Finale!', ja: '黄金パス豪華大ギフト！', ko: '황금 패스 최종 대선물!' }),
+              items: [{ kind: 'chest', amt: 3, label: '×3' }],
+              onCollect: function () {
+                openChestDraw({ count: 3, onDone: function () { openPassModal(); } });
+              }
+            });
+          } else {
+            openChestDraw({ count: reward.amt, onDone: function () { openPassModal(); } });
+          }
+        }
+      };
+    });
+  }
+
+  function onLevelWin() {
+    var st = readState();
+    st.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (st.points || 0) + 10);
+    writeState(st);
+    syncHud();
+  }
+
+  function checkAutoOfflineClaim() {
+    var st = readState();
+    if (st.pendingOffline && st.pendingOffline.length > 0) {
+      setTimeout(function () {
+        var cur = readState();
+        if (cur.pendingOffline && cur.pendingOffline.length > 0) {
+          openOfflineClaimModal(cur.pendingOffline, false);
+        }
+      }, 900);
+    }
+  }
+
+  root.HamsterPass = {
+    open: openPassModal,
+    hasGoldPass: hasGoldPass,
+    getBadgeCount: getBadgeCount,
+    onLevelWin: onLevelWin,
+    openChestDraw: openChestDraw,
+    showGiftDelivery: showGiftDelivery,
+    previewGiftDelivery: function () {
+      showGiftDelivery({
+        title: L({ 'zh-TW': '起司月度排行第 1 名大禮包！', 'zh-CN': '起司月度排行第 1 名大礼包！', en: 'Monthly Ranks #1 Gift Pack!', ja: '月間ランキング1位ギフト！', ko: '월간 랭킹 1위 선물!' }),
+        items: [
+          { kind: 'coin', amt: 150, label: '+150' },
+          { kind: 'heart', amt: 90, label: '1.5h' },
+          { kind: 'chest', amt: 3, label: '×3' }
+        ]
+      });
+    },
+    previewOfflineClaim: function () {
+      openOfflineClaimModal([
+        { kind: 'coin', amt: 250, label: '+250' },
+        { kind: 'heart', amt: 90, label: '1.5h' },
+        { kind: 'chest', amt: 3, label: '×3' }
+      ], true);
+    },
+    openHelpModal: openHelpModal,
+    readState: readState,
+    TIERS: TIERS
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      syncHud();
+      checkAutoOfflineClaim();
+    });
+  } else {
+    syncHud();
+    checkAutoOfflineClaim();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

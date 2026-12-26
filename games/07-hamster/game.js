@@ -275,7 +275,7 @@
   function playRewarded(opts) {
     opts = opts || {};
     var api = heartsApi();
-    if (api && api.adRemaining() <= 0) {
+    if (opts.placement !== 'double' && opts.placement !== 'keep-streak' && api && api.adRemaining() <= 0) {
       toast(heartText('adCapDone'));
       if (opts.onCapped) opts.onCapped();
       else if (opts.onUnavailable) opts.onUnavailable();
@@ -728,8 +728,11 @@
   }
   function closeModal() {
     var host = document.getElementById('ham-modal');
-    host.hidden = true;
-    host.classList.remove('is-win');
+    if (host) {
+      host.hidden = true;
+      host.classList.remove('is-win', 'is-failed');
+      host.innerHTML = '';
+    }
     hideCheerMascot();
     if (playMounted && state) maybeTutorial();
   }
@@ -1278,34 +1281,15 @@
             }
           }
         }
-        if (openStreak >= 5 && Logic.exposed) {
-          // Auto-clear up to 12 reachable outer-edge tiles while decrementing matching box (n > 1) proportionally
-          for (var step = 0; step < 12; step++) {
-            var expCells = Logic.exposed(state.grid, state.crates);
-            if (!expCells || !expCells.length) break;
-            var picked = null;
-            var pickedBox = null;
-            for (var ei = 0; ei < expCells.length && !picked; ei++) {
-              var er = expCells[ei][0], ec = expCells[ei][1];
-              var eColor = state.grid[er][ec];
-              if (!eColor) continue;
-              // Find shallowest box of matching color with n > 1 so no box disappears or breaks links
-              for (var br = 0; br < 12 && !pickedBox; br++) {
-                for (var bc = 0; bc < state.columns.length; bc++) {
-                  var candBox = state.columns[bc][br];
-                  if (candBox && candBox.c === eColor && candBox.n > 1) {
-                    picked = [er, ec, eColor];
-                    pickedBox = candBox;
-                    break;
-                  }
-                }
-              }
+        if (openStreak >= 5 && state && state.columns) {
+          // v25.4.0: Preserve 100% full rectangular board (never erase Row 0 cells!); reveal extra hidden '?' boxes instead!
+          var revLimit = openStreak >= 7 ? 3 : 2;
+          var revDone = 0;
+          for (var rr5 = 0; rr5 < 12 && revDone < revLimit; rr5++) {
+            for (var cc5 = 0; cc5 < state.columns.length && revDone < revLimit; cc5++) {
+              var bx5 = state.columns[cc5][rr5];
+              if (bx5 && bx5.hidden) { bx5.hidden = false; didReveal = true; revDone++; }
             }
-            if (!picked || !pickedBox) break;
-            state.grid[picked[0]][picked[1]] = 0;
-            pickedBox.n -= 1;
-            if (Logic.tickCounts) Logic.tickCounts(state, picked[0], picked[1], picked[2]);
-            clearedCount += 1;
           }
         }
         if (openStreak >= 7 && (didReveal || clearedCount > 0)) {
@@ -3061,6 +3045,7 @@
     Progress.save('hamster', save);
     writeMeta();
     try { if (window.HamsterLobby) window.HamsterLobby.noteClear(1); } catch (eClear) {}
+    try { if (window.HamsterPass && window.HamsterPass.onLevelWin) window.HamsterPass.onLevelWin(); } catch (ePass) {}
     var grant = { pay: { coins: 0 }, streak: (window.Economy && Economy.getState().winStreak) || 0 };
     try {
       var beforeCoins = Economy.getState().coins;
@@ -3159,7 +3144,7 @@
       { label: t('nextLevel'), primary: true, onClick: function () {
         goNextLevel();
       } },
-      { label: adWord, html: adBtnLabel, disabled: adCapped && !isOff, onClick: function (ev) {
+      { label: adWord, html: adBtnLabel, disabled: false, onClick: function (ev) {
         if (doubleClaimed) return;
         if (window.HamsterOffline && window.HamsterOffline.isOffline()) {
           toast(window.HamsterOffline.lockText());
@@ -3227,7 +3212,7 @@
         if (bs[1]) {
           bs[1].classList.add('ham-win-ad');
           if (isOff) bs[1].classList.add('is-offline-locked');
-          else if (adCapped) bs[1].hidden = true;
+          /* v25.4.0: keep 2x ad button always visible on every level win */
         }
       }
       showCheerMascot();
@@ -4015,9 +4000,15 @@
             settled = true;
             if (window.Economy && Economy.noteRewarded) Economy.noteRewarded('rescue');
             noteVoluntaryReward();
+            busyAnim = false;
+            won = false;
+            lost = false;
+            rushing = false;
+            pendingBoost = null;
+            stopCarry();
             closeModal();
-            toast(L({ 'zh-TW': '連勝保住了！重新挑戰本關！', 'zh-CN': '连胜保住了！重新挑战本关！', en: 'Streak saved! Restarting level!', ja: '連勝キープ！ステージ再挑戦！', ko: '연승 유지 완료! 다시 시작합니다!' }));
             load(levelIndex);
+            toast(L({ 'zh-TW': '連勝保住了！重新挑戰本關！', 'zh-CN': '连胜保住了！重新挑战本关！', en: 'Streak saved! Restarting level!', ja: '連勝キープ！ステージ再挑戦！', ko: '연승 유지 완료! 다시 시작합니다!' }));
           },
           onDismiss: function () { toast(t('continueMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
@@ -4030,6 +4021,13 @@
     };
     document.getElementById('ham-fail-retry').onclick = function () {
       settleOnce();
+      busyAnim = false;
+      won = false;
+      lost = false;
+      rushing = false;
+      pendingBoost = null;
+      stopCarry();
+      closeModal();
       guardHeartStart(function () { load(levelIndex); });
     };
   }
