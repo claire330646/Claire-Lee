@@ -3075,3 +3075,6 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 
 /* v19: 勝利畫面改用玩家選擇的主廚倉鼠全身立繪 */
 .ham-win-mascot img { width: 176px; }
+/* v21: redundant bottom close removed; center remaining single action */
+.ham-card-actions[hidden], .ham-card-actions:empty { display: none !important; }
+.ham-card-actions.is-single { justify-content: center !important; }
