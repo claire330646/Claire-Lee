@@ -550,6 +550,10 @@ body.ham-page {
   padding: 0;
   flex: 0 0 auto;
   width: 100%;
+  contain: layout paint;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 .ham-demo-ad {
   display: flex;
@@ -567,6 +571,10 @@ body.ham-page {
   cursor: pointer;
   overflow: hidden;
   font-family: inherit;
+  contain: layout paint;
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 .ham-demo-ad-icon {
   flex: 0 0 54px;

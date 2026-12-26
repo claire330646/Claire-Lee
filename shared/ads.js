@@ -131,26 +131,26 @@
         '.ham-ad-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-weight:900}',
         '.ham-ad-top b{background:#ffe08a;color:#6a3a08;border-radius:999px;padding:3px 8px;font-size:12px}',
         '.ham-ad-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}',
-        '.ham-ad-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe08a,#ff8a28)}',
+        '.ham-ad-track i{display:block;height:100%;width:100%;transform-origin:left center;transform:scaleX(0);transition:transform 0.1s linear;background:linear-gradient(90deg,#ffe08a,#ff8a28)}',
         '.ham-ad-stage{position:relative;flex:1;margin:8px 12px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#ffe7c2,#f6c98a)}',
         '.ham-ad-cap{position:absolute;left:10px;right:10px;bottom:12px;margin:0;text-align:center;font-weight:900;color:#5a3208;text-shadow:0 1px 0 #fff}',
-        '.ham-ad-run{position:absolute;left:18%;bottom:78px;width:108px;height:108px;object-fit:cover;object-position:center 28%;border-radius:50%;box-shadow:0 6px 0 rgba(120,60,20,.18);animation:ham-ad-bounce .55s ease-in-out infinite}',
+        '.ham-ad-run{position:absolute;left:18%;bottom:78px;width:108px;height:108px;object-fit:cover;object-position:center 28%;border-radius:50%;box-shadow:0 6px 0 rgba(120,60,20,.18);animation:ham-ad-bounce 1.4s ease-in-out infinite}',
         '.ham-ad-fall{position:absolute;width:36px;animation:ham-ad-fall 1.4s linear infinite}',
         '.ham-ad-grid{position:absolute;left:50%;top:42%;width:168px;height:168px;margin:-84px 0 0 -84px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}',
-        '.ham-ad-grid i{border-radius:6px;animation:ham-ad-pop .7s ease infinite}',
-        '.ham-ad-combo{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:34px;font-weight:900;color:#ff3b5c;text-shadow:0 3px 0 #fff,0 0 12px #ffe08a;animation:ham-ad-combo .6s ease infinite}',
-        '.ham-ad-win{position:absolute;left:50%;bottom:54px;width:150px;margin-left:-75px;animation:ham-ad-wiggle .8s ease-in-out infinite}',
+        '.ham-ad-grid i{border-radius:6px;animation:ham-ad-pop 1.4s ease infinite}',
+        '.ham-ad-combo{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:34px;font-weight:900;color:#ff3b5c;text-shadow:0 3px 0 #fff,0 0 12px #ffe08a;animation:ham-ad-combo 1.4s ease infinite}',
+        '.ham-ad-win{position:absolute;left:50%;bottom:54px;width:150px;margin-left:-75px;animation:ham-ad-wiggle 1.6s ease-in-out infinite}',
         '.ham-ad-logo{position:absolute;left:50%;top:16px;width:min(72%,240px);transform:translateX(-50%)}',
         '.ham-ad-heart{position:absolute;width:18px;height:18px;animation:ham-ad-heart 1.6s ease-in-out infinite}',
-        '.ham-ad-actions{display:flex;justify-content:center;gap:8px;padding:0 12px 16px}',
+        '.ham-ad-actions{display:flex;justify-content:center;align-items:center;gap:8px;min-height:60px;padding:0 12px 16px;box-sizing:border-box}',
         '.ham-ad-actions button{min-height:44px;border:0;border-radius:16px;padding:8px 16px;font-weight:900;background:linear-gradient(180deg,#fff6d8,#ffb703);color:#5a3208}',
         '.ham-ad-actions button:disabled{opacity:.55}',
         '.ham-ad-scene{display:none}.ham-ad-scene.is-on{display:block}',
-        '@keyframes ham-ad-bounce{50%{transform:translate(46px,-16px) scale(1.04,.96)}}',
+        '@keyframes ham-ad-bounce{50%{transform:translate(18px,-8px) scale(1.02,.98)}}',
         '@keyframes ham-ad-fall{from{transform:translateY(-40px)}to{transform:translateY(280px)}}',
-        '@keyframes ham-ad-pop{50%{transform:scale(1.12);filter:brightness(1.25)}}',
+        '@keyframes ham-ad-pop{50%{transform:scale(1.06);opacity:0.85}}',
         '@keyframes ham-ad-combo{50%{transform:translateX(-50%) scale(1.08)}}',
-        '@keyframes ham-ad-wiggle{50%{transform:rotate(4deg) scale(1.05,.95)}}',
+        '@keyframes ham-ad-wiggle{50%{transform:rotate(2deg) scale(1.05,.95)}}',
         '@keyframes ham-ad-heart{50%{transform:translateY(-16px)}}',
         '@media (prefers-reduced-motion:reduce){.ham-ad-run,.ham-ad-fall,.ham-ad-grid i,.ham-ad-combo,.ham-ad-win,.ham-ad-heart{animation:none}}'
       ].join('');
@@ -173,7 +173,7 @@
           '<div class="ham-ad-scene" data-act="2"><div class="ham-ad-combo">COMBO!</div><div class="ham-ad-grid">' + cells + '</div><p class="ham-ad-cap">' + copy.a2 + '</p></div>' +
           '<div class="ham-ad-scene" data-act="3"><img class="ham-ad-logo" src="' + logoForAd() + '" alt=""><img class="ham-ad-win" src="assets/hamster-win-cheeks.png" alt=""><i class="ham-ad-heart" style="left:18%;top:46%;background:#ff6b81;border-radius:50% 50% 0 50%;transform:rotate(-45deg)"></i><i class="ham-ad-heart" style="left:74%;top:42%;background:#ff8fa3;border-radius:50% 50% 0 50%;transform:rotate(-45deg);animation-delay:.3s"></i><i class="ham-ad-heart" style="left:46%;top:28%;background:#ff4f6d;border-radius:50% 50% 0 50%;transform:rotate(-45deg);animation-delay:.15s"></i><p class="ham-ad-cap">' + copy.a3 + '</p></div>' +
         '</div>' +
-        '<div class="ham-ad-actions"><button type="button" id="ham-ad-skip" hidden>' + copy.skip + '</button><button type="button" id="ham-ad-claim" disabled>' + (kind === 'reward' ? copy.wait : copy.skip) + '</button></div>';
+        '<div class="ham-ad-actions"><button type="button" id="ham-ad-skip" hidden>' + copy.skip + '</button><button type="button" id="ham-ad-claim"' + (kind === 'reward' ? ' disabled>' + copy.wait : ' hidden>' + copy.skip) + '</button></div>';
       document.body.appendChild(host);
       var started = Date.now();
       var done = false;
@@ -194,14 +194,14 @@
         if (done) return;
         var elapsed = (Date.now() - started) / 1000;
         var left = Math.max(0, 15 - elapsed);
-        bar.style.width = Math.min(100, elapsed / 15 * 100) + '%';
+        bar.style.transform = 'scaleX(' + Math.min(1, elapsed / 15).toFixed(4) + ')';
         leftEl.textContent = String(Math.ceil(left));
         showAct(elapsed < 5 ? 1 : elapsed < 10 ? 2 : 3);
         if (kind !== 'reward' && elapsed >= 5) skip.hidden = false;
         if (elapsed >= 15) {
           clearInterval(timer);
           leftEl.textContent = '0';
-          bar.style.width = '100%';
+          bar.style.transform = 'scaleX(1)';
           if (kind === 'reward') {
             claim.disabled = false;
             claim.textContent = copy.claim;
