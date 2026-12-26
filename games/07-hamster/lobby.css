@@ -7577,7 +7577,8 @@ img[src*="chest_gold_brown_3d"] {
 .ham-ads-cta {
   width: 100%;
   min-height: 48px;
-  font-size: 22px !important;
+  font-size: 28px !important;
+  font-weight: 900 !important;
   margin-top: 4px;
 }
 
@@ -7611,119 +7612,405 @@ img[src*="chest_gold_brown_3d"] {
   letter-spacing: -0.01em !important;
 }
 
-/* Solid dark type, larger, no black outline */
-.ham-rank-medal,
-.ham-rank-row .ham-rank-medal,
-.ham-rank-row.is-gold .ham-rank-medal,
-.is-silver .ham-rank-medal,
-.is-bronze .ham-rank-medal,
-.ham-tour-rank,
-.ham-tour-row.is-top1 .ham-tour-rank,
-.ham-tour-row.is-top2 .ham-tour-rank,
-.ham-tour-row.is-top3 .ham-tour-rank,
+/* ===== v25.3.3 purchase preview confirmation ===== */
+.ham-buy-preview {
+  position: fixed; inset: 0; z-index: 21000;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(40, 20, 8, 0.38);
+  padding: 12px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+.ham-buy-card {
+  position: relative;
+  width: min(94vw, 420px);
+  background: linear-gradient(180deg, #FFFDF6, #FFEFC4);
+  border: 4px solid #F6C453;
+  border-radius: 28px;
+  box-shadow: 0 8px 0 #C47A12, 0 18px 36px rgba(60, 28, 4, 0.35);
+  padding: 22px 18px 18px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.ham-buy-x {
+  position: absolute; top: -14px; right: -10px;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 3px solid #fff;
+  background: linear-gradient(180deg, #FF6B6B, #DC2626);
+  color: #fff; font-size: 24px; font-weight: 900; line-height: 1;
+  box-shadow: 0 3px 0 #8f1212;
+}
+.ham-buy-art { height: 168px; display: grid; place-items: center; margin: 4px 0 6px; }
+.ham-buy-art img, .ham-buy-art svg { width: 156px !important; height: 156px !important; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(120, 60, 0, 0.28)); }
+.ham-buy-name { font-size: 24px; font-weight: 900; color: #4a2408; line-height: 1.2; }
+.ham-buy-price { margin-top: 6px; font-size: 26px; font-weight: 900; color: #7a3b00; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.ham-buy-price img, .ham-buy-price svg { width: 30px !important; height: 30px !important; }
+.ham-buy-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.ham-buy-acts:has(> :only-child) { grid-template-columns: 1fr; }
+.ham-buy-btn {
+  min-height: 58px; border-radius: 18px; border: 3px solid #fff;
+  font-size: 20px; font-weight: 900; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap;
+}
+.ham-buy-btn.is-buy { background: linear-gradient(180deg, #6BE07A, #1FAF45); box-shadow: 0 5px 0 #0E7A2C; }
+.ham-buy-btn.is-gift { background: linear-gradient(180deg, #FF8FBF, #E23B7E); box-shadow: 0 5px 0 #9E1C52; }
+.ham-buy-btn-price { display: inline-flex; align-items: center; gap: 3px; }
+.ham-buy-btn-price img { width: 24px !important; height: 24px !important; }
+.ham-ward-ov.is-try-hand { position: absolute; right: -6%; bottom: 12%; width: 46%; height: 46%; z-index: 5; }
+.ham-ward-ov.is-try-hand img, .ham-ward-ov.is-try-hand svg { width: 100%; height: 100%; object-fit: contain; }
+
+/* ===== v25.3.3 live camera viewfinder ===== */
+body.is-viewfinder .ham-home-top,
+body.is-viewfinder .ham-side,
+body.is-viewfinder .ham-tabs,
+body.is-viewfinder .ham-start,
+body.is-viewfinder .ham-start-wrap,
+body.is-viewfinder .ham-start,
+body.is-viewfinder .ham-start-wrap,
+body.is-viewfinder .ham-home-start,
+body.is-viewfinder .ham-berry-claim,
+body.is-viewfinder #ad-home,
+body.is-viewfinder .ad-slot,
+body.is-viewfinder .ham-event,
+body.is-viewfinder .ham-speech-bubble,
+body.is-viewfinder .ham-greet-bubble {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.is-viewfinder .home-hamster-actor { pointer-events: auto !important; touch-action: none; cursor: grab; z-index: 30 !important; }
+.ham-viewfinder { position: fixed; inset: 0; z-index: 15000; pointer-events: none; }
+.ham-vf-corner { position: absolute; width: 46px; height: 46px; border: 4px solid rgba(255,255,255,.92); filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.ham-vf-corner.is-tl { top: calc(18px + env(safe-area-inset-top, 0px)); left: 18px; border-right: 0; border-bottom: 0; border-radius: 12px 0 0 0; }
+.ham-vf-corner.is-tr { top: calc(18px + env(safe-area-inset-top, 0px)); right: 18px; border-left: 0; border-bottom: 0; border-radius: 0 12px 0 0; }
+.ham-vf-corner.is-bl { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 18px; border-right: 0; border-top: 0; border-radius: 0 0 0 12px; }
+.ham-vf-corner.is-br { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); right: 18px; border-left: 0; border-top: 0; border-radius: 0 0 12px 0; }
+.ham-vf-x {
+  pointer-events: auto; position: absolute; top: calc(26px + env(safe-area-inset-top, 0px)); right: 28px;
+  width: 48px; height: 48px; border-radius: 50%; border: 3px solid #fff;
+  background: linear-gradient(180deg, #FF6B6B, #DC2626); color: #fff; font-size: 24px; font-weight: 900;
+  box-shadow: 0 4px 0 #8f1212;
+}
+.ham-vf-shutter {
+  pointer-events: auto; position: absolute; left: 50%; bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: 96px; height: 96px; border-radius: 50%;
+  border: 6px solid #fff; background: radial-gradient(circle at 35% 30%, #FFFDF6, #FFE2A8 70%, #F6B94A);
+  box-shadow: 0 7px 0 #C47A12, 0 12px 22px rgba(0,0,0,.28);
+  display: grid; place-items: center; padding: 0;
+}
+.ham-vf-shutter span, .ham-vf-shutter svg { width: 58px; height: 58px; display: block; }
+.ham-vf-shutter:active { transform: translateX(-50%) translateY(4px); box-shadow: 0 3px 0 #C47A12; }
+.ham-vf-album {
+  pointer-events: auto; position: absolute; right: 22px; bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  width: 68px; height: 78px; border-radius: 16px; border: 3px solid #fff; background: #fff8ea;
+  box-shadow: 0 4px 0 #C47A12; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  overflow: hidden;
+}
+.ham-vf-album img { width: 52px; height: 46px; object-fit: cover; border-radius: 10px; }
+.ham-vf-alb-empty { width: 52px; height: 46px; border-radius: 10px; background: linear-gradient(180deg, #FFE7B0, #F6C453); }
+.ham-vf-album b { font-size: 14px; font-weight: 900; color: #5a2c08; }
+.ham-vf-flip {
+  pointer-events: auto; position: absolute; left: 22px; bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  min-height: 46px; padding: 0 16px; border-radius: 999px; border: 3px solid #fff;
+  background: linear-gradient(180deg, #7DD3FC, #2563EB); color: #fff; font-size: 17px; font-weight: 900;
+  box-shadow: 0 4px 0 #1E3A8A; white-space: nowrap;
+}
+.ham-vf-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.ham-vf-flash.is-on { animation: hamVfFlash .26s ease-out; }
+@keyframes hamVfFlash { 0% { opacity: 0; } 25% { opacity: .96; } 100% { opacity: 0; } }
+.ham-photo-result {
+  position: fixed; inset: 0; z-index: 21000; display: grid; place-items: center;
+  background: rgba(20, 10, 4, .62); padding: 14px;
+}
+.ham-photo-card {
+  position: relative; width: min(92vw, 400px); background: #fffdf8; border-radius: 18px;
+  padding: 12px 12px 14px; box-shadow: 0 16px 40px rgba(0,0,0,.4);
+}
+.ham-photo-img { width: 100%; max-height: 68vh; object-fit: contain; border-radius: 8px; display: block; background: #fff; }
+.ham-photo-acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+.ham-photo-btn { min-height: 52px; border-radius: 16px; border: 3px solid #fff; color: #fff; font-size: 18px; font-weight: 900; white-space: nowrap; }
+.ham-photo-btn.is-share { background: linear-gradient(180deg, #5CE07E, #1DB954); box-shadow: 0 4px 0 #107834; }
+.ham-photo-btn.is-save { background: linear-gradient(180deg, #FFD166, #F59E0B); box-shadow: 0 4px 0 #B86A00; color: #4a2408; }
+.ham-photo-btn.is-again { background: linear-gradient(180deg, #7DD3FC, #2563EB); box-shadow: 0 4px 0 #1E3A8A; }
+
+/* ===== v25.3.3 frameless infinite heart + clean podium rewards ===== */
+.ham-inf-heart { position: relative; display: inline-grid; place-items: center; vertical-align: middle; background: none !important; border: 0 !important; box-shadow: none !important; flex: 0 0 auto; }
+.ham-inf-heart img { width: 100% !important; height: 100% !important; object-fit: contain; display: block; background: none !important; border: 0 !important; box-shadow: none !important; }
+.ham-inf-heart b { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: #fff; font-weight: 900; font-size: 0.62em; line-height: 1; text-shadow: 0 1px 2px rgba(120, 0, 24, .55); pointer-events: none; }
+.ham-inf-heart { font-size: 34px; }
+.ham-claim.is-heart20 .ham-claim-inf { display: none !important; }
+.ham-heart-pill .ham-inf-heart { width: 30px !important; height: 30px !important; }
+
+.ham-race-croissant { position: relative; display: block; width: 78px; height: 58px; margin-top: -6px; }
+.ham-pod.is-r1 .ham-race-croissant { width: 96px; height: 70px; }
+.ham-race-croissant img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(120, 60, 0, .28)); }
+.ham-race-croissant b {
+  position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+  font-size: 28px; font-weight: 900; color: #4a2208 !important;
+  -webkit-text-stroke: 0 !important; text-shadow: 0 1px 0 rgba(255,255,255,.75) !important;
+  line-height: 1;
+}
+.ham-pod.is-r1 .ham-race-croissant b { font-size: 34px; }
+
+.ham-pod-rewards,
+.ham-pod-rewards.is-grid3,
+.ham-pod-rewards.is-grid4 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 4px 6px !important;
+  width: 100% !important;
+  margin-top: 4px !important;
+  padding: 2px 0 !important;
+  grid-template-columns: none !important;
+}
+.ham-pod-prize,
+.ham-tour.is-race .ham-pod-prize,
+.ham-tour.is-cup .ham-pod-prize {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+}
+.ham-pod-prize img, .ham-pod-prize svg,
+.ham-pod-prize .ham-inf-heart,
+.ham-pod-prize.is-b img.ham-sq-boost,
+.ham-tour.is-cup .ham-pod-prize img,
+.ham-tour.is-cup .ham-pod-prize svg {
+  width: 30px !important; height: 30px !important; object-fit: contain;
+}
 .ham-pod-prize b,
-.ham-tour.is-cup .ham-pod-prize b,
 .ham-tour.is-race .ham-pod-prize b,
-.ham-pod-score,
-.ham-deal-price b,
-.ham-pop.is-deal .ham-deal-price b,
-.ham-noads-tprice,
-.ham-sq-corner b,
-.ham-sq-corner.is-r4 b,
-.ham-loot-qty {
-  color: #24140a !important;
+.ham-tour.is-cup .ham-pod-prize b {
+  color: #3b1d08 !important;
+  font-size: 16px !important;
   font-weight: 900 !important;
   -webkit-text-stroke: 0 !important;
   text-shadow: none !important;
-  paint-order: normal;
+  line-height: 1.05;
 }
-.ham-rank-medal,
-.ham-rank-row .ham-rank-medal {
-  font-size: 20px !important;
+.ham-pod-block { display: flex !important; align-items: center; justify-content: center; }
+.ham-pod.is-r1 .ham-pod-block { height: 46px !important; }
+.ham-pod.is-r2 .ham-pod-block { height: 38px !important; }
+.ham-pod.is-r3 .ham-pod-block { height: 32px !important; }
+.ham-pod-block em { font-size: 22px !important; width: 34px !important; height: 34px !important; }
+
+/* referral polish */
+.ham-fr-lead { font-size: 20px !important; font-weight: 900 !important; }
+.ham-inv-mile b { font-size: 22px !important; font-weight: 900 !important; color: #4a2208 !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.ham-inv-mile em { font-size: 24px !important; font-weight: 900 !important; color: #c2410c !important; -webkit-text-stroke: 0 !important; text-shadow: none !important; }
+.ham-gc-fr-btn, .ham-fr-act { font-size: 20px !important; min-height: 56px !important; }
+.ham-gc-fr-btn::before, .ham-gc-fr-btn::after { content: none !important; display: none !important; }
+.ham-fr-pill { font-size: 16px !important; padding: 7px 10px !important; }
+.ham-inv-pack-strip img { width: 60px !important; height: 60px !important; }
+.ham-inv-mile.is-m3 .ham-inv-mile-ico { filter: drop-shadow(0 0 10px rgba(255, 206, 64, .9)); }
+
+/* win tile captions removed */
+.ham-win-tile-cap { display: none !important; }
+
+/* ===== v25.3.3 GLOBAL: modal frames never clip the red close button ===== */
+.ham-home-modal .ham-pop,
+.ham-home-modal .ham-pop.is-mega,
+.ham-home-modal .ham-pop.is-noads,
+.ham-home-modal .ham-pop.is-deal,
+.ham-modal .ham-pop,
+.ham-daily-card,
+.ham-c8-card,
+.ham-buy-card,
+.ham-gift-save-card {
+  overflow: visible !important;
 }
-.ham-tour-rank {
-  font-size: 18px !important;
-  color: #24140a !important;
+.ham-home-modal .ham-pop-x,
+.ham-modal .ham-pop-x,
+.ham-daily-x,
+.ham-c8-x,
+.ham-alb-lb-x,
+.ham-rate25-x,
+.ham-event-launch-x,
+.ham-gift-save-x,
+.ham-buy-x {
+  z-index: 40 !important;
+  clip-path: none !important;
 }
-.ham-tour-rank svg,
-.ham-tour-rank svg text {
+
+/* ===== v25.3.3 Candy Crush promo styling: 限時優惠 ===== */
+.ham-deal-hero3d .ham-deal-glow { overflow: visible; }
+.ham-deal-hero3d::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 64, .55) 0deg 9deg, rgba(255, 236, 150, 0) 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.75) 38%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.75) 38%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  animation: ham-deal-rays 18s linear infinite;
+}
+@keyframes ham-deal-rays { to { transform: rotate(360deg); } }
+.ham-deal-badge {
+  transform: rotate(-8deg);
+  border-radius: 14px !important;
+  padding: 7px 16px !important;
+  font-size: 22px !important;
+  background: linear-gradient(180deg, #FF8FB0 0%, #FF3D73 45%, #E0124F 100%) !important;
+  border: 3px solid #FFF6D6;
+  box-shadow: 0 4px 0 #9E0B38, 0 6px 14px rgba(160, 20, 60, .35), inset 0 2px 0 rgba(255,255,255,.65) !important;
+  clip-path: polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%);
+  animation: none !important;
+}
+.ham-deal-price { align-items: center !important; gap: 14px !important; margin-top: 10px !important; }
+.ham-deal-price s {
+  position: relative;
+  font-size: 24px !important;
+  font-weight: 900 !important;
+  color: #8A5A32 !important;
+  text-decoration: none !important;
   -webkit-text-stroke: 0 !important;
+}
+.ham-deal-price s::after {
+  content: "";
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 3px;
+  background: #F0183C;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7);
+  transform: rotate(-14deg);
+}
+.ham-pop.is-deal .ham-deal-price b,
+.ham-deal-price b {
+  font-size: 52px !important;
+  line-height: 1.05 !important;
+  font-weight: 900 !important;
+  letter-spacing: .5px;
+  color: #FFC21A !important;
+  background: linear-gradient(180deg, #FFF6B0 0%, #FFE14A 28%, #FFC21A 58%, #FF9F0A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2px #B85A00 !important;
   text-shadow: none !important;
+  filter: drop-shadow(0 3px 0 #9A4600) drop-shadow(0 5px 0 #7A3400) drop-shadow(0 7px 6px rgba(120, 60, 0, .35));
+  paint-order: stroke fill;
 }
-.ham-pod-prize b,
-.ham-tour.is-cup .ham-pod-prize b,
-.ham-tour.is-race .ham-pod-prize b {
-  font-size: 16px !important;
+
+/* ===== v25.3.3 home hamster: pet burst, waddle-hop, blink & expressions ===== */
+.ham-face-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.ham-face-layer i { position: absolute; display: block; }
+.ham-lid {
+  width: 11.5%; height: 9.5%;
+  top: 22.6%;
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 50% 30%, #F9CF8E, #F2B96E 70%, #E8A85C);
+  transform: scaleY(0);
+  transform-origin: 50% 0%;
+  opacity: 0;
+  will-change: transform, opacity;
 }
-.ham-deal-price b,
-.ham-pop.is-deal .ham-deal-price b {
-  font-size: 40px !important;
-  color: #24140a !important;
+.ham-lid.is-l { left: 32.6%; }
+.ham-lid.is-r { left: 55.6%; }
+.ham-lid::after {
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: 6%; height: 18%;
+  border-radius: 0 0 50% 50%; border-bottom: 2px solid #5A3216;
 }
-.ham-noads-tprice {
-  font-size: 28px !important;
-  color: #24140a !important;
+.ham-face-layer.is-blink .ham-lid { animation: ham-lid-blink .24s ease-in-out 1; }
+@keyframes ham-lid-blink {
+  0% { transform: scaleY(0); opacity: 0; }
+  40%, 60% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0); opacity: 0; }
 }
-.ham-sq-corner b {
-  font-size: 18px !important;
-  color: #24140a !important;
+.ham-eye-spark {
+  width: 4.2%; height: 4.2%; top: 24.2%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 2px rgba(255,255,255,.9);
+  opacity: 0;
+  transform: scale(.4);
 }
-.ham-sq-corner.is-r4 b {
-  font-size: 14px !important;
-  color: #12324a !important;
+.ham-eye-spark.is-l { left: 38.6%; }
+.ham-eye-spark.is-r { left: 61.6%; }
+.ham-face-layer.is-curious .ham-eye-spark { animation: ham-eye-curious .9s ease-in-out 1; }
+@keyframes ham-eye-curious {
+  0% { opacity: 0; transform: scale(.4); }
+  35% { opacity: 1; transform: scale(1.7); }
+  70% { opacity: .9; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(.6); }
 }
-.ham-sq-corner.is-r1 b,
-.ham-sq-corner.is-r2 b,
-.ham-sq-corner.is-r3 b {
-  display: none !important;
+.ham-happy-eye {
+  width: 12%; height: 7%;
+  top: 24.4%;
+  border-top: 3.5px solid #3B2110;
+  border-radius: 50% 50% 0 0;
+  opacity: 0;
+  transform: scale(.8);
+  background: radial-gradient(ellipse at 50% 0%, #F4BE78 0 60%, transparent 62%);
 }
-.ham-side-btn span {
-  font-size: 15px !important;
-  color: #24140a !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
-  background: rgba(255, 248, 230, 0.94);
-  border-radius: 999px;
-  padding: 1px 6px 2px;
-  margin-top: -8px !important;
-  box-shadow: 0 1px 0 rgba(90, 50, 10, 0.18);
+.ham-happy-eye.is-l { left: 32.4%; }
+.ham-happy-eye.is-r { left: 55.4%; }
+.ham-face-layer.is-happy .ham-happy-eye { opacity: 1; transform: scale(1); transition: opacity .12s, transform .18s; }
+.ham-face-layer.is-happy .ham-lid { opacity: 0; }
+.ham-blush {
+  width: 13%; height: 6.5%; top: 33.5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 110, 150, .85), rgba(255, 126, 182, 0) 72%);
+  opacity: 0;
 }
-.ham-start {
-  text-shadow: none !important;
-  -webkit-text-stroke: 0 !important;
+.ham-blush.is-l { left: 22%; }
+.ham-blush.is-r { left: 65%; }
+.ham-face-layer.is-happy .ham-blush { animation: ham-blush-pop 1.3s ease-out 1; }
+@keyframes ham-blush-pop { 0% { opacity: 0; transform: scale(.6); } 25% { opacity: 1; transform: scale(1.15); } 75% { opacity: .9; } 100% { opacity: 0; } }
+
+.ham-actor-body.is-happy { animation: ham-happy-squish .9s cubic-bezier(.22, 1.4, .36, 1) 1 !important; }
+@keyframes ham-happy-squish {
+  0% { transform: scale(1.1, .86) translateY(3px) rotate(0); }
+  30% { transform: scale(.93, 1.1) translateY(-16px) rotate(-4deg); }
+  50% { transform: scale(1.04, .96) translateY(0) rotate(4deg); }
+  68% { transform: scale(.98, 1.03) translateY(-6px) rotate(-3deg); }
+  100% { transform: scale(1, 1) translateY(0) rotate(0); }
 }
-.ham-event.is-acorn30 .ham-event-track b {
-  color: #fff !important;
-  font-size: 16px !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
+.ham-actor-body.is-happy .ham-hero-img { animation: ham-ear-wiggle .45s ease-in-out 2; transform-origin: 50% 20%; }
+@keyframes ham-ear-wiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-2.2deg) scale(1.01, 1); } 70% { transform: rotate(2.2deg); } }
+
+.ham-actor-body.is-walk { animation: ham-waddle-hop .52s ease-in-out infinite !important; }
+@keyframes ham-waddle-hop {
+  0%, 100% { transform: translateY(0) rotate(-3.5deg) scale(1.02, .98); }
+  25% { transform: translateY(-4px) rotate(0deg) scale(.99, 1.02); }
+  50% { transform: translateY(0) rotate(3.5deg) scale(1.02, .98); }
+  75% { transform: translateY(-4px) rotate(0deg) scale(.99, 1.02); }
 }
-.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf,
-.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min,
-.ham-claim.is-heart20 .ham-claim-inf,
-.ham-claim.is-heart20 .ham-claim-min {
-  color: #24140a !important;
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
-  background: rgba(255, 248, 230, 0.94);
-  border-radius: 999px;
-  padding: 0 4px;
+.ham-actor-flip { transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+
+.ham-pet-particle { width: 26px; animation: ham-pet-rise 1.6s ease-out forwards !important; }
+.ham-pet-particle svg { width: 100%; height: auto; display: block; }
+.ham-pet-particle.is-star { animation-name: ham-pet-twinkle !important; }
+@keyframes ham-pet-rise {
+  0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+  18% { opacity: 1; transform: translate(calc(var(--sway, 8px) * .6), -22px) scale(1.12); }
+  55% { transform: translate(calc(var(--sway, 8px) * -0.5), -58px) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sway, 8px), -104px) scale(.85); }
 }
-.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf,
-.ham-claim.is-heart20 .ham-claim-inf {
-  font-size: 16px !important;
+@keyframes ham-pet-twinkle {
+  0% { transform: translate(0, 0) scale(.3) rotate(0); opacity: 0; }
+  20% { opacity: 1; transform: translate(calc(var(--sway, 8px) * .5), -20px) scale(1.2) rotate(20deg); }
+  60% { opacity: .95; transform: translate(calc(var(--sway, 8px) * -.4), -60px) scale(.9) rotate(-15deg); }
+  100% { opacity: 0; transform: translate(var(--sway, 8px), -100px) scale(1.05) rotate(30deg); }
 }
-.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min,
-.ham-claim.is-heart20 .ham-claim-min {
-  font-size: 13px !important;
+@media (prefers-reduced-motion: reduce) {
+  .ham-face-layer.is-blink .ham-lid, .ham-actor-body.is-walk { animation-duration: .6s !important; }
 }
-.ham-tour-pill b,
-.ham-tour-pill {
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
-}
-.ham-price-btn,
-.ham-piggy-break {
-  -webkit-text-stroke: 0 !important;
-  text-shadow: none !important;
-}
+

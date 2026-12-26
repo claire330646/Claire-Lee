@@ -807,7 +807,7 @@
   }
   function hamSpeechHeadSvg() {
     return '<span class="ham-speech-head" aria-hidden="true">' +
-      '<img src="assets/avatar-hamster-1.webp" alt="">' +
+      '<img src="assets/dressed/hamster_base.webp?v=25.3.3" alt="">' +
     '</span>';
   }
 
@@ -927,21 +927,28 @@
     var body = hex || '#e8a15a';
     var belly = hex ? shade(hex, 52) : '#fff1d2';
     var ear = hex ? shade(hex, -12) : '#e8a15a';
-    return '<svg class="ham-pet" viewBox="0 0 40 36" aria-hidden="true">' +
-      '<ellipse cx="20" cy="22" rx="14" ry="11" fill="' + body + '"/>' +
-      '<ellipse cx="20" cy="25" rx="9" ry="7" fill="' + belly + '"/>' +
-      '<circle cx="10" cy="11" r="6.2" fill="' + ear + '"/>' +
-      '<circle cx="30" cy="11" r="6.2" fill="' + ear + '"/>' +
-      '<circle cx="10" cy="11.4" r="3.2" fill="#ff9fbe"/>' +
-      '<circle cx="30" cy="11.4" r="3.2" fill="#ff9fbe"/>' +
-      '<circle cx="15.2" cy="20.2" r="2.5" fill="#2a1a12"/>' +
-      '<circle cx="24.8" cy="20.2" r="2.5" fill="#2a1a12"/>' +
-      '<circle cx="16" cy="19.3" r="0.8" fill="#fff"/>' +
-      '<circle cx="25.6" cy="19.3" r="0.8" fill="#fff"/>' +
-      '<ellipse cx="11.2" cy="24.2" rx="2.3" ry="1.4" fill="#ff8fb0"/>' +
-      '<ellipse cx="28.8" cy="24.2" rx="2.3" ry="1.4" fill="#ff8fb0"/>' +
-      '<ellipse cx="20" cy="24.2" rx="1.8" ry="1.3" fill="#ff6d88"/>' +
-      '<path d="M16.2 27.4c1.6 1.8 5.8 1.8 7.4 0" fill="none" stroke="#4a2c16" stroke-width="1.4" stroke-linecap="round"/>' +
+    var cheek = hex ? shade(hex, 26) : '#f6c58a';
+    var line = shade(hex || '#e8a15a', -40);
+    // v25.3.3: big round puffed cheek pouches + rosy blush, readable on phones.
+    return '<svg class="ham-pet" viewBox="0 0 44 38" aria-hidden="true">' +
+      '<ellipse cx="22" cy="22" rx="13" ry="11" fill="' + body + '"/>' +
+      '<ellipse cx="22" cy="26" rx="7.5" ry="6" fill="' + belly + '"/>' +
+      '<circle cx="11" cy="10" r="5.8" fill="' + ear + '"/>' +
+      '<circle cx="33" cy="10" r="5.8" fill="' + ear + '"/>' +
+      '<circle cx="11" cy="10.4" r="3" fill="#ff9fbe"/>' +
+      '<circle cx="33" cy="10.4" r="3" fill="#ff9fbe"/>' +
+      '<circle class="ham-pet-cheek is-l" cx="9.6" cy="25.2" r="8.2" fill="' + cheek + '" stroke="' + line + '" stroke-width="1.1"/>' +
+      '<circle class="ham-pet-cheek is-r" cx="34.4" cy="25.2" r="8.2" fill="' + cheek + '" stroke="' + line + '" stroke-width="1.1"/>' +
+      '<ellipse cx="7.2" cy="22.4" rx="2.4" ry="1.6" fill="#ffffff" opacity=".55"/>' +
+      '<ellipse cx="32" cy="22.4" rx="2.4" ry="1.6" fill="#ffffff" opacity=".55"/>' +
+      '<ellipse cx="10.4" cy="27.6" rx="3.6" ry="2.4" fill="#ff7fa6" opacity=".85"/>' +
+      '<ellipse cx="33.6" cy="27.6" rx="3.6" ry="2.4" fill="#ff7fa6" opacity=".85"/>' +
+      '<circle cx="17.4" cy="18.6" r="2.6" fill="#2a1a12"/>' +
+      '<circle cx="26.6" cy="18.6" r="2.6" fill="#2a1a12"/>' +
+      '<circle cx="18.3" cy="17.7" r="0.9" fill="#fff"/>' +
+      '<circle cx="27.5" cy="17.7" r="0.9" fill="#fff"/>' +
+      '<ellipse cx="22" cy="23.4" rx="2.2" ry="1.6" fill="#ff6d88"/>' +
+      '<path d="M18.4 26.6c1.6 2 5.6 2 7.2 0" fill="none" stroke="#4a2c16" stroke-width="1.4" stroke-linecap="round"/>' +
       '</svg>';
   }
   function chip(box, forceHidden) {
@@ -1533,6 +1540,8 @@
   var ftuePause = false;
   var ftueTimer = null;
   var ftueTarget = null;
+  var infoTipTimer = null;
+  var infoTipKey = null;
   function modalOpen() {
     var m = document.getElementById('ham-modal');
     return !!(m && !m.hidden);
@@ -1657,8 +1666,28 @@
           '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">×</button>' +
           '<img class="ham-tut-ham" src="' + dressSrc + '" alt="" aria-hidden="true">' +
           '<div class="ham-tut-body"><p>' + msg + '</p></div>' +
-        '</div>';
+        '</div>' +
+        '<button type="button" class="ham-skip-tutor" id="ham-skip-tutor">' + t('skipTutorial') + '</button>';
       host.setAttribute('data-ftue', ftue.kind + '-' + ftue.step + '-info');
+      var skipInfo = document.getElementById('ham-skip-tutor');
+      if (skipInfo) skipInfo.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        clearTimeout(infoTipTimer);
+        finishTutorial();
+      });
+      var tipKey = ftue.kind + '-' + ftue.step;
+      if (infoTipKey !== tipKey) {
+      infoTipKey = tipKey;
+      clearTimeout(infoTipTimer);
+      infoTipTimer = setTimeout(function () {
+        infoTipKey = null;
+        var h = document.getElementById('ham-coach');
+        if (h && !h.hidden && h.classList.contains('is-info-tip')) {
+          if (ftue && ftue.kind === 'lv1') finishTutorial();
+          else { if (ftue && ftue.boost) markBoostTut(ftue.boost); ftue = null; hideTutorial(); }
+        }
+      }, 6000);
+      }
       var dis = document.getElementById('ham-tip-dismiss');
       if (dis) {
         var dismissNow = function (e) {
@@ -2455,7 +2484,7 @@
     el.innerHTML = petSvg(hex);
     var board = document.getElementById('ham-board');
     var cellPx = board ? board.getBoundingClientRect().width / state.grid[0].length : 12;
-    var size = Math.max(18, Math.min(24, cellPx * 1.55));
+    var size = Math.max(26, Math.min(34, cellPx * 2.1));
     el.style.width = size + 'px';
     el.style.height = Math.round(size * 0.88) + 'px';
     host.appendChild(el);
