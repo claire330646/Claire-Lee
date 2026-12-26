@@ -5050,15 +5050,29 @@
       ctx.fillStyle = '#FFE9B8';
       ctx.fillRect(winX, winY, winW, winH);
     }
+    if (opts.decorImgs && opts.decorImgs.length) {
+      opts.decorImgs.forEach(function (d) {
+        if (d && d.img) ctx.drawImage(d.img, winX + d.x * winW - d.w / 2, winY + d.y * winH - d.h / 2, d.w, d.h);
+      });
+    }
+    var isDual = opts.mode === 'ingame';
+    var cx = isDual ? (W / 2 - 92) : (W / 2);
+    if (isDual && opts.friendImg) {
+      var fw = 220, fh = 220;
+      ctx.drawImage(opts.friendImg, W / 2 + 92 - fw / 2, winY + winH - fh - 16, fw, fh);
+    }
     if (opts.heroImg) {
-      var hw = 300, hh = 300;
-      ctx.drawImage(opts.heroImg, W / 2 - hw / 2, winY + winH - hh - 16, hw, hh);
-    }
-    if (opts.hatImg) {
-      ctx.drawImage(opts.hatImg, W / 2 - 82, winY + winH - 340, 164, 164);
-    }
-    if (opts.outfitImg) {
-      ctx.drawImage(opts.outfitImg, W / 2 - 110, winY + winH - 200, 220, 180);
+      var hw = isDual ? 236 : 264, hh = isDual ? 236 : 264;
+      var hy = winY + winH - hh - 12;
+      ctx.drawImage(opts.heroImg, cx - hw / 2, hy, hw, hh);
+      if (opts.outfitImg) {
+        var ow = Math.round(hw * 0.80), oh = Math.round(hh * 0.52);
+        ctx.drawImage(opts.outfitImg, cx - ow / 2, hy + hh - oh - 4, ow, oh);
+      }
+      if (opts.hatImg) {
+        var hatW = Math.round(hw * 0.48), hatH = Math.round(hh * 0.42);
+        ctx.drawImage(opts.hatImg, cx - hatW / 2, hy - Math.round(hatH * 0.58), hatW, hatH);
+      }
     }
     ctx.restore();
     ctx.strokeStyle = fc.gold; ctx.lineWidth = 6;
@@ -5149,11 +5163,13 @@
     var w = readWardrobe();
     var headId = w.headwear || (seasonalHas('lny_lion_hat') ? 'lny_lion_hat' : '');
     var outfitId = w.outfit || (seasonalHas('lny_cape') ? 'lny_cape' : '');
-    var imgs = { bgImg: null, heroImg: null, hatImg: null, outfitImg: null };
+    var imgs = { bgImg: null, heroImg: null, friendImg: null, hatImg: null, outfitImg: null, decorImgs: [] };
 
     function redraw() {
       renderGreetingCardCanvas(canvas, {
-        bgImg: imgs.bgImg, heroImg: imgs.heroImg, hatImg: imgs.hatImg, outfitImg: imgs.outfitImg,
+        bgImg: imgs.bgImg, heroImg: imgs.heroImg, friendImg: imgs.friendImg,
+        hatImg: imgs.hatImg, outfitImg: imgs.outfitImg, decorImgs: imgs.decorImgs,
+        mode: mode,
         message: msgEl ? msgEl.value : defaultMsg,
         nick: lobby.nick,
         code: code
@@ -5165,10 +5181,28 @@
       im.onload = function () { imgs[key] = im; redraw(); };
       im.src = src;
     }
-    loadImg('assets/splash-lny-2027.webp?v=25.2', 'bgImg');
+    // Live snapshot of the player's actual Home cottage & currently equipped yard decor!
+    loadImg('assets/home-meadow.webp?v=25.2', 'bgImg');
     loadImg(myHeroSrc(), 'heroImg');
+    loadImg('assets/avatar-hamster-2.webp?v=25.2', 'friendImg');
     if (headId && V25().itemImgSrc) loadImg(V25().itemImgSrc(headId), 'hatImg');
     if (outfitId && V25().itemImgSrc) loadImg(V25().itemImgSrc(outfitId), 'outfitImg');
+    var yardLayout = [
+      { id: 'hd_star_lamp', x: 0.16, y: 0.62, w: 96, h: 102 },
+      { id: 'hd_kumquat_pots', x: 0.64, y: 0.50, w: 100, h: 100 },
+      { id: 'hd_ingot_fountain', x: 0.84, y: 0.64, w: 146, h: 146 },
+      { id: 'hd_daruma_doll', x: 0.28, y: 0.74, w: 84, h: 84 },
+      { id: 'hd_lion_buddy', x: 0.14, y: 0.84, w: 106, h: 106 },
+      { id: 'lny_ingot_cart', x: 0.86, y: 0.85, w: 98, h: 88 }
+    ];
+    yardLayout.forEach(function (slot) {
+      var active = (w.decor && w.decor[slot.id]) || seasonalHas(slot.id);
+      if (active && V25().itemImgSrc) {
+        var di = new Image();
+        di.onload = function () { imgs.decorImgs.push({ img: di, x: slot.x, y: slot.y, w: slot.w, h: slot.h }); redraw(); };
+        di.src = V25().itemImgSrc(slot.id);
+      }
+    });
     redraw();
 
     if (msgEl) msgEl.oninput = redraw;
@@ -5182,7 +5216,7 @@
       btn.onclick = function () {
         mode = btn.getAttribute('data-gc-mode');
         document.querySelectorAll('[data-gc-mode]').forEach(function (b) { b.classList.toggle('is-on', b === btn); });
-        var row = document.getElementById('ham-gc-ingame-row');
+        redraw(); var row = document.getElementById('ham-gc-ingame-row');
         if (row) row.hidden = (mode !== 'ingame');
         var sb = document.getElementById('ham-gc-send');
         if (sb) sb.textContent = mode === 'ingame'

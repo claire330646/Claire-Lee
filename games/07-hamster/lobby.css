@@ -6041,7 +6041,85 @@ html, body {
   .ham-lny-slot.is-fountain { left: 72% !important; top: 55% !important; width: 124px !important; height: 124px !important; }
 }
 
-/* v25.2f: keep Level start clear of the collection rail, and keep garden taps reachable */
+
+/* === v25.2.1 FINAL FIT & GROUNDED YARD POLISH === */
+.ham-wear-hat.is-v25-wear {
+  top: -25% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 46% !important;
+  height: 38% !important;
+  z-index: 5 !important;
+}
+.ham-wear-outfit.is-v25-wear {
+  bottom: 0% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 84% !important;
+  height: 55% !important;
+  z-index: 3 !important;
+}
+.ham-lny-slot.is-star-lamp {
+  left: 19% !important;
+  top: 55.5% !important;
+  width: 64px !important;
+  height: 68px !important;
+  z-index: 4 !important;
+  filter: drop-shadow(0 8px 6px rgba(20, 35, 10, 0.45)) !important;
+}
+.ham-lny-slot.is-peach-bed {
+  left: 34% !important;
+  top: 53% !important;
+  width: 58px !important;
+  height: 48px !important;
+  z-index: 3 !important;
+}
+.ham-lny-slot.is-kumquat {
+  left: 57% !important;
+  top: 49.5% !important;
+  width: 68px !important;
+  height: 68px !important;
+  z-index: 3 !important;
+}
+.ham-lny-slot.is-fountain {
+  left: 79% !important;
+  top: 54.5% !important;
+  width: 96px !important;
+  height: 96px !important;
+  z-index: 4 !important;
+}
+.ham-lny-slot.is-daruma {
+  left: 33% !important;
+  top: 61% !important;
+  width: 58px !important;
+  height: 58px !important;
+  z-index: 5 !important;
+}
+.ham-lny-slot.is-lion-buddy {
+  left: 17% !important;
+  top: 66% !important;
+  width: 72px !important;
+  height: 72px !important;
+  z-index: 5 !important;
+}
+.ham-lny-slot.is-ingot-cart {
+  left: 81% !important;
+  top: 65.5% !important;
+  width: 66px !important;
+  height: 60px !important;
+  z-index: 5 !important;
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .ham-lny-slot.is-star-lamp { left: 21% !important; top: 55.5% !important; width: 90px !important; height: 94px !important; }
+  .ham-lny-slot.is-peach-bed { left: 35% !important; top: 53% !important; width: 82px !important; height: 68px !important; }
+  .ham-lny-slot.is-kumquat { left: 57% !important; top: 49.5% !important; width: 94px !important; height: 94px !important; }
+  .ham-lny-slot.is-fountain { left: 78% !important; top: 54% !important; width: 132px !important; height: 132px !important; }
+  .ham-lny-slot.is-daruma { left: 34% !important; top: 61% !important; width: 80px !important; height: 80px !important; }
+  .ham-lny-slot.is-lion-buddy { left: 19% !important; top: 66% !important; width: 98px !important; height: 98px !important; }
+  .ham-lny-slot.is-ingot-cart { left: 79% !important; top: 65.5% !important; width: 92px !important; height: 82px !important; }
+}
+
+/* v25.2f: keep Level start clear of the collection rail */
 .ham-start-wrap,
 .ham-start-row {
   pointer-events: none !important;
@@ -6057,10 +6135,6 @@ html, body {
 #ham-decor {
   z-index: 30 !important;
   pointer-events: auto !important;
-}
-.ham-lny-slot.is-couplets {
-  left: 73% !important;
-  z-index: 8 !important;
 }
 @media (min-width: 1024px) {
   .ham-start,
