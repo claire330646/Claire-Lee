@@ -568,9 +568,17 @@
     host.querySelector('.ham-pop').classList.add(gameTone(title));
     host.querySelector('h2').textContent = title;
     host.querySelector('.ham-card-body').innerHTML = html;
-    host.querySelector('.ham-pop-x').addEventListener('click', closeModal);
+    var xBtn = host.querySelector('.ham-pop-x');
+    xBtn.addEventListener('click', closeModal);
     var row = host.querySelector('.ham-card-actions');
-    (actions || []).forEach(function (action) {
+    var closeWords = [t('close'), '關閉', '关闭', 'Close', '閉じる', '닫기'];
+    try { if (window.HamsterLobby && HamsterLobby.hearts && HamsterLobby.hearts.text) closeWords.push(HamsterLobby.hearts.text('close')); } catch (eCw) {}
+    var list = (actions || []).filter(function (action) {
+      return !(action && !action.html && closeWords.indexOf(String(action.label || '').trim()) >= 0);
+    });
+    row.classList.toggle('is-single', list.length === 1);
+    row.hidden = list.length === 0;
+    list.forEach(function (action) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ham-card-btn' + (action.primary ? ' is-primary' : '');
