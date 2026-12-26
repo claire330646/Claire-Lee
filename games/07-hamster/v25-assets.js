@@ -182,12 +182,12 @@
   ];
 
   var WARDROBE_HEADWEAR = [
-    { id: 'hw_berry_beret', cat: 'headwear', price: 150, name: { 'zh-TW': '草莓奶油貝雷帽', 'zh-CN': '草莓奶油贝雷帽', en: 'Strawberry Cream Beret', ja: 'いちごベレー帽', ko: '딸기 크림 베레모' } },
-    { id: 'hw_daisy_crown', cat: 'headwear', price: 200, name: { 'zh-TW': '小雛菊花環', 'zh-CN': '小雏菊花环', en: 'Daisy Flower Crown', ja: 'デイジー花かんむり', ko: '데이지 화관' } },
-    { id: 'hw_cool_cap', cat: 'headwear', price: 220, name: { 'zh-TW': '潮牌反戴棒球帽', 'zh-CN': '潮牌反戴棒球帽', en: 'Cool Backwards Cap', ja: 'ストリート後ろ被りキャップ', ko: '스트릿 거꾸로 볼캡' } },
-    { id: 'hw_croissant_band', cat: 'headwear', price: 250, name: { 'zh-TW': '奶油可頌髮箍', 'zh-CN': '奶油可颂发箍', en: 'Croissant Headband', ja: 'クロワッサンカチューシャ', ko: '크루아상 머리띠' } },
-    { id: 'hw_bow_chef', cat: 'headwear', price: 300, name: { 'zh-TW': '蝴蝶結烘焙帽', 'zh-CN': '蝴蝶结烘焙帽', en: 'Ribbon Chef Hat', ja: 'リボンシェフ帽', ko: '리본 셰프 모자' } },
-    { id: 'hw_top_hat', cat: 'headwear', price: 320, name: { 'zh-TW': '紳士小禮帽', 'zh-CN': '绅士小礼帽', en: 'Dapper Mini Top Hat', ja: '紳士のミニシルクハット', ko: '신사 미니 실크햇' } },
+    { id: 'hw_berry_beret', cat: 'headwear', price: 350, name: { 'zh-TW': '草莓奶油貝雷帽', 'zh-CN': '草莓奶油贝雷帽', en: 'Strawberry Cream Beret', ja: 'いちごベレー帽', ko: '딸기 크림 베레모' } },
+    { id: 'hw_daisy_crown', cat: 'headwear', price: 350, name: { 'zh-TW': '小雛菊花環', 'zh-CN': '小雏菊花环', en: 'Daisy Flower Crown', ja: 'デイジー花かんむり', ko: '데이지 화관' } },
+    { id: 'hw_cool_cap', cat: 'headwear', price: 350, name: { 'zh-TW': '潮牌反戴棒球帽', 'zh-CN': '潮牌反戴棒球帽', en: 'Cool Backwards Cap', ja: 'ストリート後ろ被りキャップ', ko: '스트릿 거꾸로 볼캡' } },
+    { id: 'hw_croissant_band', cat: 'headwear', price: 350, name: { 'zh-TW': '奶油可頌髮箍', 'zh-CN': '奶油可颂发箍', en: 'Croissant Headband', ja: 'クロワッサンカチューシャ', ko: '크루아상 머리띠' } },
+    { id: 'hw_bow_chef', cat: 'headwear', price: 350, name: { 'zh-TW': '蝴蝶結烘焙帽', 'zh-CN': '蝴蝶结烘焙帽', en: 'Ribbon Chef Hat', ja: 'リボンシェフ帽', ko: '리본 셰프 모자' } },
+    { id: 'hw_top_hat', cat: 'headwear', price: 350, name: { 'zh-TW': '紳士小禮帽', 'zh-CN': '绅士小礼帽', en: 'Dapper Mini Top Hat', ja: '紳士のミニシルクハット', ko: '신사 미니 실크햇' } },
     { id: 'hw_peach_ribbon', cat: 'headwear', price: 380, name: { 'zh-TW': '桃花紅結髮飾', 'zh-CN': '桃花红结发饰', en: 'Peach Blossom Knot', ja: '桃花リボン飾り', ko: '복숭아꽃 홍매듭' } },
     { id: 'hw_god_hat', cat: 'headwear', price: 450, name: { 'zh-TW': '財神金翅小帽', 'zh-CN': '财神金翅小帽', en: 'Fortune God Hat', ja: '福の神ゴールド帽', ko: '재물신 황금 모자' } },
     { id: 'hw_jokduri', cat: 'headwear', price: 420, name: { 'zh-TW': '寶石小花冠', 'zh-CN': '宝石小花冠', en: 'Jeweled Tiara', ja: '宝石ティアラ', ko: '보석 티아라' } },
@@ -197,7 +197,7 @@
 
 
   var WARDROBE_HANDHELD = [
-    { id: 'lny_red_envelope', cat: 'handheld', price: 180, name: { 'zh-TW': '燙金福字紅包', 'zh-CN': '烫金福字红包', en: 'Gold Fu Red Envelope', ja: '金箔「福」お年玉袋', ko: '금박 복 세뱃돈 봉투' } },
+    { id: 'lny_red_envelope', cat: 'handheld', price: 350, name: { 'zh-TW': '燙金福字紅包', 'zh-CN': '烫金福字红包', en: 'Gold Fu Red Envelope', ja: '金箔「福」お年玉袋', ko: '금박 복 세뱃돈 봉투' } },
     { id: 'lny_jp_fan', cat: 'handheld', price: 350, name: { 'zh-TW': '和風櫻花小摺扇', 'zh-CN': '和风樱花小折扇', en: 'Sakura Gold Folding Fan', ja: '桜ゴールド扇子', ko: '벚꽃 골드 접부채' } },
     { id: 'lny_kr_pouch', cat: 'handheld', price: 350, name: { 'zh-TW': '韓式福氣錦囊', 'zh-CN': '韩式福气锦囊', en: 'Lucky Silk Pouch', ja: '開運シルク巾着', ko: '복주머니' } }
   ];
@@ -212,18 +212,18 @@
     { id: 'lny_cape', cat: 'outfit', price: 0, adUnlock: 3, name: { 'zh-TW': '毛領唐裝小披風', 'zh-CN': '毛领唐装小披风', en: 'Fur-Trim Tang Cape', ja: '白ファー唐装マント', ko: '털깃 당나라 망토' } },
     { id: 'of_tang_suit', cat: 'outfit', price: 520, name: { 'zh-TW': '繡花紅錦小唐裝', 'zh-CN': '绣花红锦小唐装', en: 'Embroidered Tang Jacket', ja: '刺繍入り紅錦チャイナ服', ko: '자수 홍금 당장' } },
     { id: 'of_prince_tang', cat: 'outfit', price: 520, name: { 'zh-TW': '少爺紅金馬褂', 'zh-CN': '少爷红金马褂', en: 'Young Lord Red Vest', ja: '若様紅金ベスト', ko: '도련님 홍금 마괘' } },
-    { id: 'of_stripe_apron', cat: 'outfit', price: 250, name: { 'zh-TW': '條紋小圍裙', 'zh-CN': '条纹小围裙', en: 'Striped Bakery Apron', ja: 'ストライプエプロン', ko: '스트라이프 앞치마' } },
-    { id: 'of_street_hoodie', cat: 'outfit', price: 280, name: { 'zh-TW': '酷炫街頭小帽T', 'zh-CN': '酷炫街头小帽T', en: 'Cool Street Hoodie', ja: 'クールストリートパーカー', ko: '쿨 스트릿 후드티' } },
-    { id: 'of_caramel_overalls', cat: 'outfit', price: 300, name: { 'zh-TW': '焦糖格子吊帶褲', 'zh-CN': '焦糖格子吊带裤', en: 'Caramel Plaid Overalls', ja: 'キャラメルオーバーオール', ko: '카라멜 체크 멜빵바지' } },
+    { id: 'of_stripe_apron', cat: 'outfit', price: 350, name: { 'zh-TW': '條紋小圍裙', 'zh-CN': '条纹小围裙', en: 'Striped Bakery Apron', ja: 'ストライプエプロン', ko: '스트라이프 앞치마' } },
+    { id: 'of_street_hoodie', cat: 'outfit', price: 350, name: { 'zh-TW': '酷炫街頭小帽T', 'zh-CN': '酷炫街头小帽T', en: 'Cool Street Hoodie', ja: 'クールストリートパーカー', ko: '쿨 스트릿 후드티' } },
+    { id: 'of_caramel_overalls', cat: 'outfit', price: 350, name: { 'zh-TW': '焦糖格子吊帶褲', 'zh-CN': '焦糖格子吊带裤', en: 'Caramel Plaid Overalls', ja: 'キャラメルオーバーオール', ko: '카라멜 체크 멜빵바지' } },
     { id: 'of_tuxedo_bowtie', cat: 'outfit', price: 350, name: { 'zh-TW': '帥氣小西裝領結', 'zh-CN': '帅气小西装领结', en: 'Dapper Mini Tuxedo', ja: 'ハンサムミニタキシード', ko: '멋쟁이 미니 턱시도' } },
     { id: 'of_daisy_dress', cat: 'outfit', price: 350, name: { 'zh-TW': '鵝黃小雛菊洋裝', 'zh-CN': '鹅黄小雏菊洋装', en: 'Yellow Daisy Dress', ja: '黄色いデイジーワンピース', ko: '노란 데이지 원피스' } },
     { id: 'of_berry_dress', cat: 'outfit', price: 350, name: { 'zh-TW': '草莓奶昔蓬蓬裙', 'zh-CN': '草莓奶昔蓬蓬裙', en: 'Strawberry Puff Dress', ja: 'いちごパフドレス', ko: '딸기 쉐이크 퍼프드레스' } }
   ];
 
   var HOME_DECOR = [
-    { id: 'hd_peach_bed', slot: 'yard', price: 250, name: { 'zh-TW': '粉嫩桃花小花壇', 'zh-CN': '粉嫩桃花小花坛', en: 'Peach Blossom Flowerbed', ja: '桃の花ちいさな花壇', ko: '분홍 복숭아 꽃밭' } },
-    { id: 'hd_kumquat_pots', slot: 'yard', price: 320, name: { 'zh-TW': '開運金桔盆栽', 'zh-CN': '开运金桔盆栽', en: 'Lucky Kumquat Pots', ja: '開運きんかん鉢植え', ko: '행운 금귤 화분' } },
-    { id: 'lny_couplets', slot: 'house', price: 180, name: { 'zh-TW': '紅金福字春聯', 'zh-CN': '红金福字春联', en: 'Red-Gold Spring Couplets', ja: '紅金福の春聯', ko: '홍금 복 춘련' } },
+    { id: 'hd_peach_bed', slot: 'yard', price: 350, name: { 'zh-TW': '粉嫩桃花小花壇', 'zh-CN': '粉嫩桃花小花坛', en: 'Peach Blossom Flowerbed', ja: '桃の花ちいさな花壇', ko: '분홍 복숭아 꽃밭' } },
+    { id: 'hd_kumquat_pots', slot: 'yard', price: 350, name: { 'zh-TW': '開運金桔盆栽', 'zh-CN': '开运金桔盆栽', en: 'Lucky Kumquat Pots', ja: '開運きんかん鉢植え', ko: '행운 금귤 화분' } },
+    { id: 'lny_couplets', slot: 'house', price: 350, name: { 'zh-TW': '紅金福字春聯', 'zh-CN': '红金福字春联', en: 'Red-Gold Spring Couplets', ja: '紅金福の春聯', ko: '홍금 복 춘련' } },
     { id: 'lny_mahjong_lamp', slot: 'yard', price: 888, name: { 'zh-TW': '麻將發財小燈箱', 'zh-CN': '麻将发财小灯箱', en: 'Lucky Tile Lamp', ja: '開運麻雀ライト', ko: '행운 마작 램프' } },
     { id: 'hd_ingot_fountain', slot: 'yard', price: 666, name: { 'zh-TW': '遇水則發噴泉', 'zh-CN': '遇水则发喷泉', en: 'Lucky Water Fountain', ja: '金運の噴水', ko: '행운 분수' } },
     { id: 'lny_ingot_cart', slot: 'yard', price: 420, name: { 'zh-TW': '金元寶招財車', 'zh-CN': '金元宝招财车', en: 'Gold Ingot Coin Cart', ja: '金元宝古銭ワゴン', ko: '금원보 엽전 수레' } },
