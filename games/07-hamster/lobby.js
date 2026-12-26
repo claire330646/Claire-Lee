@@ -2397,7 +2397,7 @@
 
   /* ===== v18: 30-player tournaments (可頌漂流賽 24h · 起司星星錦標賽) ===== */
   var RACE_MS = 24 * 3600 * 1000;
-  var RACE_REWARDS = { 1: { mins: 180, coins: 50, slot: 1 }, 2: { mins: 120, coins: 30, slot: 1 }, 3: { mins: 60, coins: 15, slot: 1 } };
+  var RACE_REWARDS = { 1: { mins: 90, coins: 50, slot: 1 }, 2: { mins: 60, coins: 30, slot: 1 }, 3: { mins: 30, coins: 15, slot: 1 } };
   function seededRand(seed) {
     var s = (seed >>> 0) || 1;
     return function () {
@@ -2519,7 +2519,7 @@
     var podium = '<div class="ham-podium' + (isRace ? ' is-race' : ' is-cup') + '">' + top.map(function (r, idx) {
       var rk = order[idx];
       var prize = isRace
-        ? '<span class="ham-pod-prize">' + heart3dSvg('pod' + rk, true) + '<b>' + (rk === 1 ? '3h' : rk === 2 ? '2h' : '1h') + '</b></span><span class="ham-pod-prize">' + squadBoostImg('slot') + '<b>×1</b></span><span class="ham-pod-prize">' + goldCoinSvg(18) + '<b>' + RACE_REWARDS[rk].coins + '</b></span>'
+        ? '<span class="ham-pod-prize">' + heart3dSvg('pod' + rk, true) + '<b>' + (rk === 1 ? '1.5h' : rk === 2 ? '1h' : '30m') + '</b></span><span class="ham-pod-prize">' + squadBoostImg('slot') + '<b>×1</b></span><span class="ham-pod-prize">' + goldCoinSvg(18) + '<b>' + RACE_REWARDS[rk].coins + '</b></span>'
         : '<span class="ham-pod-prize">' + heart3dSvg('cuph' + rk, true) + '<b>' + (rk === 1 ? '30m' : rk === 2 ? '20m' : '10m') + '</b></span><span class="ham-pod-prize">' + squadBoostImg(rk === 1 ? 'vac' : 'slot') + '<b>×1</b></span><span class="ham-pod-prize">' + goldCoinSvg(16) + '<b>' + (rk === 1 ? 100 : rk === 2 ? 60 : 30) + '</b></span>';
       return '<div class="ham-pod is-r' + rk + (r.me ? ' is-me' : '') + '">' +
         '<div class="ham-pod-ava"><img src="' + rowAvatarSrc(r.me, r.name, rk) + '" alt="" style="background:' + r.tint + '">' + (rk === 1 ? '<i class="ham-pod-crown">👑</i>' : '') + '</div>' +
