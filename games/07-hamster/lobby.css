@@ -8014,3 +8014,102 @@ body.is-viewfinder .home-hamster-actor { pointer-events: auto !important; touch-
   .ham-face-layer.is-blink .ham-lid, .ham-actor-body.is-walk { animation-duration: .6s !important; }
 }
 
+
+/* ===== v25.3.3 quantity numbers: bold chocolate brown, icon on top, number below ===== */
+.ham-loot-card,
+.ham-loot-grid.is-compact .ham-loot-card,
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-card,
+.ham-deal-rewards .ham-loot-card,
+.ham-pop.is-noads .ham-loot-grid .ham-loot-card {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+}
+.ham-loot-card .ham-loot-ico { order: 1 !important; }
+.ham-loot-card .ham-loot-qty,
+.ham-loot-grid.is-compact .ham-loot-qty,
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-qty,
+.ham-deal-rewards .ham-loot-qty,
+.ham-pop.is-noads .ham-loot-grid .ham-loot-qty,
+.ham-draw-qty,
+.ham-dl-prize b,
+.ham-win-tile-val {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  order: 2 !important;
+  display: block !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  color: #5A2D0C !important;
+  font-family: 'Fredoka', 'Nunito', 'Noto Sans TC', sans-serif !important;
+  font-weight: 900 !important;
+  font-size: 18px !important;
+  line-height: 1.05 !important;
+  letter-spacing: 0 !important;
+  text-align: center !important;
+  -webkit-text-stroke: 0.45px #5A2D0C !important;
+  text-shadow: 0 1px 0 rgba(90, 45, 12, 0.18) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+.ham-deal-rewards .ham-loot-qty,
+.ham-pop.is-noads .ham-loot-grid .ham-loot-qty {
+  font-size: 20px !important;
+}
+
+/* ===== v25.3.3 radiant sunburst behind deal price ===== */
+.ham-deal-price {
+  position: relative !important;
+  isolation: isolate;
+  overflow: visible !important;
+}
+.ham-deal-price b {
+  position: relative !important;
+  z-index: 2 !important;
+}
+.ham-deal-price::before {
+  content: "";
+  position: absolute;
+  left: 62%;
+  top: 50%;
+  width: 250px;
+  height: 250px;
+  margin: -125px 0 0 -125px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle, rgba(255, 252, 230, 0.95) 0%, rgba(255, 214, 80, 0.9) 28%, rgba(255, 196, 48, 0.28) 52%, rgba(255, 196, 48, 0) 72%),
+    repeating-conic-gradient(from 0deg, rgba(255, 196, 32, 0.95) 0deg 8deg, rgba(255, 244, 190, 0) 8deg 20deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.85) 42%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,0.85) 42%, transparent 72%);
+  animation: ham-price-sunburst 7s linear infinite, ham-price-glow-pulse 2.4s ease-in-out infinite;
+}
+.ham-deal-price::after {
+  content: "";
+  position: absolute;
+  left: 62%;
+  top: 50%;
+  width: 150px;
+  height: 86px;
+  margin: -43px 0 0 -75px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(ellipse, rgba(255, 250, 214, 0.88) 0%, rgba(255, 220, 90, 0.45) 46%, rgba(255, 200, 60, 0) 74%);
+  animation: ham-price-glow-pulse 2.4s ease-in-out infinite;
+}
+@keyframes ham-price-sunburst { to { transform: rotate(360deg); } }
+@keyframes ham-price-glow-pulse {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 1; }
+}
+
+/* keep price sunburst behind reward cards so quantities stay crisp */
+.ham-deal-rewards { position: relative; z-index: 3; }
+.ham-deal-name { position: relative; z-index: 3; }
+.ham-deal-price { z-index: 1; }

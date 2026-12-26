@@ -4247,7 +4247,7 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 
 /* v25.3.3 speech bubble sits above the booster row, bottom-right */
 #ham-toast {
-  bottom: calc(150px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(196px + env(safe-area-inset-bottom, 0px)) !important;
   right: 8px !important;
 }
 #ham-toast .ham-speech-txt {
