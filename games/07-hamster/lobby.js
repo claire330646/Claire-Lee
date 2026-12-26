@@ -4034,7 +4034,7 @@
     if (root.__hamRunwayRaf) { cancelAnimationFrame(root.__hamRunwayRaf); root.__hamRunwayRaf = 0; }
     if (actor && mover && flip && body) {
       var spots = buildGardenRunway(actor);
-      if (!spots.length) spots = [{ x: 0, y: 0 }, { x: -12, y: -6 }, { x: 12, y: 8 }];
+      if (spots.length < 2) spots = [{ x: 0, y: 0 }, { x: -12, y: -6 }, { x: 12, y: 8 }];
       var si = 0;
       var x = 0, y = 0;
       var tx = spots[1].x, ty = spots[1].y;
