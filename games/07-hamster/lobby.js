@@ -827,11 +827,11 @@
     var host = document.getElementById('ham-home-modal');
     var dl = readDailyLadder();
     var rows = [
-      { idx: 0, free: true,  kind: 'coin',  amt: 50,  label: '50' },
-      { idx: 1, free: false, kind: 'coin',  amt: 100, label: '100' },
-      { idx: 2, free: false, kind: 'coin',  amt: 150, label: '150' },
-      { idx: 3, free: false, kind: 'boost', amt: 3,   label: '×3' },
-      { idx: 4, free: false, kind: 'coin',  amt: 200, label: '200' }
+      { idx: 0, free: true,  kind: 'coin',  amt: 10, label: '+10' },
+      { idx: 1, free: false, kind: 'coin',  amt: 20, label: '+20' },
+      { idx: 2, free: false, kind: 'heart', amt: 15, label: '15m' },
+      { idx: 3, free: false, kind: 'boost', amt: 1,  label: '×1'  },
+      { idx: 4, free: false, kind: 'coin',  amt: 30, label: '+30' }
     ];
     var claimTxt = L({ 'zh-TW': '領取', 'zh-CN': '领取', en: 'Claim', ja: '受取', ko: '받기' });
     var freeTag = L({ 'zh-TW': '每日免費', 'zh-CN': '每日免费', en: 'DAILY FREE', ja: '毎日無料', ko: '매일 무료' });
@@ -855,7 +855,9 @@
       var active = dl.step === r.idx;
       var locked = dl.step < r.idx;
       var art = r.kind === 'boost'
-        ? '<span class="ham-dl-chest-glow is-3d"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></span>'
+        ? '<span class="ham-dl-chest-glow is-3d"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></span>'
+        : r.kind === 'heart'
+        ? infHeartHtml(50)
         : goldCoinSvg(50);
       return '<div class="ham-dl-step' + (done ? ' is-done' : '') + (active ? ' is-active' : '') + (locked ? ' is-locked' : '') + '">' +
         '<div class="ham-dl-rail"><span class="ham-dl-dot">' + (active ? vIco('star', 14) : (done ? '✓' : '')) + '</span></div>' +
@@ -893,25 +895,38 @@
         var r = rows[idx];
         if (!r || readDailyLadder().step !== idx) return;
         function grantStep() {
-          if (r.kind === 'coin' && root.Economy) Economy.grantBonus(r.amt);
-          else if (r.kind === 'boost') {
+          var cur = readDailyLadder();
+          cur.step = idx + 1;
+          writeDailyLadder(cur);
+          if (r.kind === 'coin' && root.Economy) {
+            Economy.grantBonus(r.amt);
+            var coinEl = document.getElementById('ham-coin-n');
+            if (coinEl) coinEl.textContent = String(Economy.getState().coins);
+            showLobbyToast('+' + r.amt + ' ' + t('coins'));
+            openDaily(true);
+            return;
+          }
+          if (r.kind === 'heart') {
+            grantUnlimitedMinutes(r.amt || 15);
+            paintHeartPill();
+            showLobbyToast('+' + (r.amt || 15) + 'm ∞');
+            openDaily(true);
+            return;
+          }
+          if (r.kind === 'boost') {
+            if (root.HamsterPass && root.HamsterPass.openChestDraw) {
+              root.HamsterPass.openChestDraw({ count: 1, onDone: function () { openDaily(true); } });
+              return;
+            }
             try {
               var mk = 'puzzle10:hamster-meta';
               var m = JSON.parse(localStorage.getItem(mk) || '{}');
               m.boostInv = m.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 };
               m.boostInv.slot = (m.boostInv.slot || 0) + 1;
-              m.boostInv.shuffle = (m.boostInv.shuffle || 0) + 1;
-              m.boostInv.vac = (m.boostInv.vac || 0) + 1;
               localStorage.setItem(mk, JSON.stringify(m));
             } catch (e) {}
+            openDaily(true);
           }
-          var cur = readDailyLadder();
-          cur.step = idx + 1;
-          writeDailyLadder(cur);
-          var coinEl = document.getElementById('ham-coin-n');
-          if (coinEl && root.Economy) coinEl.textContent = String(Economy.getState().coins);
-          showLobbyToast(r.kind === 'coin' ? ('+' + r.amt + ' ' + t('coins')) : '+3 Boosters!');
-          openDaily(true);
         }
         if (r.free) { grantStep(); return; }
         if (root.Ads && Ads.showRewarded) {
@@ -1074,6 +1089,7 @@
 
 
   var HEARTS_MAX = 7;
+  function getHeartsMax() { return (root.HamsterPass && root.HamsterPass.hasGoldPass && root.HamsterPass.hasGoldPass()) ? 8 : 7; }
   var HEART_REGEN_MS = 5 * 60 * 1000;
   var AD_DAILY_CAP = 3;
   var HEART_REFILL_COST = 100;
@@ -1092,14 +1108,15 @@
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
   function syncHearts(meta, now) {
+    var hMax = getHeartsMax();
     meta = meta || {};
     now = now || Date.now();
-    if (meta.hearts == null || !isFinite(Number(meta.hearts))) meta.hearts = HEARTS_MAX;
-    meta.hearts = Math.max(0, Math.min(HEARTS_MAX, Math.floor(Number(meta.hearts))));
+    if (meta.hearts == null || !isFinite(Number(meta.hearts))) meta.hearts = hMax;
+    meta.hearts = Math.max(0, Math.min(hMax, Math.floor(Number(meta.hearts))));
     if (!meta.lastHeartAt || !isFinite(Number(meta.lastHeartAt))) meta.lastHeartAt = now;
     meta.unlimitedHeartsUntil = Math.max(0, Number(meta.unlimitedHeartsUntil) || 0);
-    if (meta.hearts >= HEARTS_MAX) {
-      meta.hearts = HEARTS_MAX;
+    if (meta.hearts >= hMax) {
+      meta.hearts = hMax;
       meta.lastHeartAt = now;
       return meta;
     }
@@ -1107,9 +1124,9 @@
     if (elapsed < 0) { meta.lastHeartAt = now; return meta; }
     var gained = Math.floor(elapsed / HEART_REGEN_MS);
     if (gained > 0) {
-      meta.hearts = Math.min(HEARTS_MAX, meta.hearts + gained);
+      meta.hearts = Math.min(hMax, meta.hearts + gained);
       meta.lastHeartAt += gained * HEART_REGEN_MS;
-      if (meta.hearts >= HEARTS_MAX) meta.lastHeartAt = now;
+      if (meta.hearts >= hMax) meta.lastHeartAt = now;
     }
     return meta;
   }
@@ -1141,23 +1158,26 @@
     return meta;
   }
   function addHearts(n) {
+    var hMax = getHeartsMax();
     var meta = loadHearts();
-    meta.hearts = Math.min(HEARTS_MAX, (meta.hearts || 0) + (n || 1));
-    if (meta.hearts >= HEARTS_MAX) meta.lastHeartAt = Date.now();
+    meta.hearts = Math.min(hMax, (meta.hearts || 0) + (n || 1));
+    if (meta.hearts >= hMax) meta.lastHeartAt = Date.now();
     writeMetaRaw(meta);
     return meta;
   }
   function fillHearts() {
+    var hMax = getHeartsMax();
     var meta = loadHearts();
-    meta.hearts = HEARTS_MAX;
+    meta.hearts = hMax;
     meta.lastHeartAt = Date.now();
     writeMetaRaw(meta);
     return meta;
   }
   function deductHeart() {
+    var hMax = getHeartsMax();
     var meta = loadHearts();
     if (hasUnlimitedHearts(meta)) return meta;
-    if (meta.hearts >= HEARTS_MAX) meta.lastHeartAt = Date.now();
+    if (meta.hearts >= hMax) meta.lastHeartAt = Date.now();
     meta.hearts = Math.max(0, meta.hearts - 1);
     writeMetaRaw(meta);
     return meta;
@@ -1212,15 +1232,17 @@
       var gInf = (V25() && V25().goldInfinitySvg) ? V25().goldInfinitySvg(22) : '<b class="ham-gold-inf-txt">∞</b>';
       return infHeartHtml(30) + '<span class="ham-inf-wrap"><em class="is-inf-gold">' + tStr + '</em></span>';
     }
-    if (meta.hearts >= HEARTS_MAX) return heart3dSvg('pill', false) + '<em>' + meta.hearts + '/' + HEARTS_MAX + '</em>';
-    return heart3dSvg('pill', false) + '<em>' + meta.hearts + '/' + HEARTS_MAX + ' · ' + mmss(nextHeartMs(meta)) + '</em>';
+    var hMax = getHeartsMax();
+    if (meta.hearts >= hMax) return heart3dSvg('pill', false) + '<em>' + meta.hearts + '/' + hMax + '</em>';
+    return heart3dSvg('pill', false) + '<em>' + meta.hearts + '/' + hMax + ' · ' + mmss(nextHeartMs(meta)) + '</em>';
   }
   function infHeartPillHtml(meta) { return heartPillHtml(meta); }
   function heartPillText(meta) {
     meta = meta || loadHearts();
     if (hasUnlimitedHearts(meta)) return '∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now());
-    if (meta.hearts >= HEARTS_MAX) return '' + meta.hearts + '/' + HEARTS_MAX;
-    return '' + meta.hearts + '/' + HEARTS_MAX + ' · ' + mmss(nextHeartMs(meta));
+    var hMax = getHeartsMax();
+    if (meta.hearts >= hMax) return '' + meta.hearts + '/' + hMax;
+    return '' + meta.hearts + '/' + hMax + ' · ' + mmss(nextHeartMs(meta));
   }
   function streakUnlimitedMinutes(streak) {
     // v15: 連勝不給愛心，只給抽獎
@@ -1296,7 +1318,7 @@
     var unlimited = hasUnlimitedHearts(meta);
     var status = unlimited
       ? ('∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()))
-      : (meta.hearts + '/7' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
+      : (meta.hearts + '/' + getHeartsMax() + (meta.hearts < getHeartsMax() ? ' · ' + mmss(nextHeartMs(meta)) : ''));
     var left = adRemaining();
     var html = renderDailyFreeHeartCardHtml() + '<div class="ham-heart-modal">' +
       '<div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + heart3dSvg('hero', unlimited) + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
@@ -1443,7 +1465,7 @@
           '</div>' +
         '</div>' +
         '<div class="ham-home-top">' +
-          '<button type="button" class="ham-avatar" id="ham-profile" aria-label="' + t('profile') + '">' + renderLivePlayerAvatarHtml() + '</button>' +
+          '<button type="button" class="ham-avatar' + (root.HamsterPass && root.HamsterPass.hasGoldPass && root.HamsterPass.hasGoldPass() ? ' is-gold-pass' : '') + '" id="ham-profile" aria-label="' + t('profile') + '">' + renderLivePlayerAvatarHtml() + '</button>' +
           '<div class="ham-status-row">' +
             '<button type="button" class="ham-coin" id="ham-coin-btn">' + icon('coin') + '<b id="ham-coin-n">' + ecoState.coins + '</b><span class="ham-plus" id="ham-coin-plus" aria-hidden="true">+</span></button>' +
             '<button type="button" class="ham-heart-pill" id="ham-heart-btn" aria-label="' + t('heartsTitle') + '"><span>' + heartPillHtml(loadHearts()) + '</span></button>' +
@@ -1458,6 +1480,10 @@
         '</div>' +
         '<div class="ham-stage">' +
           '<div class="ham-side is-left">' +
+            '<button type="button" class="ham-side-btn is-pass" id="ham-pass-btn" aria-label="' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Pass', ja: '黄金パス', ko: '황금 패스' }) + '">' +
+              '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false">' +
+              '<em id="ham-pass-badge"' + ((root.HamsterPass && root.HamsterPass.getBadgeCount && root.HamsterPass.getBadgeCount() > 0) ? '' : ' hidden') + '>' + ((root.HamsterPass && root.HamsterPass.getBadgeCount) ? (root.HamsterPass.getBadgeCount() || '') : '') + '</em>' +
+            '</button>' +
             sideBtn('macaron', t('macaron'), icon('macaron')) +
             sideBtn('race', t('race'), icon('race')) +
             sideBtn('cup', t('cup'), icon('cup')) +
@@ -1502,7 +1528,7 @@
       var meta = loadHearts();
       status.textContent = hasUnlimitedHearts(meta)
         ? ('∞ ' + mmss(meta.unlimitedHeartsUntil - Date.now()))
-        : (meta.hearts + '/7' + (meta.hearts < HEARTS_MAX ? ' · ' + mmss(nextHeartMs(meta)) : ''));
+        : (meta.hearts + '/' + getHeartsMax() + (meta.hearts < getHeartsMax() ? ' · ' + mmss(nextHeartMs(meta)) : ''));
     }
   }
 
@@ -1531,6 +1557,8 @@
       showLobbyToast(L({ 'zh-TW': '集滿 30 局！獲得 20 分鐘無限愛心！', 'zh-CN': '集满 30 局！获得 20 分钟无限爱心！', en: '30/30 Rounds! +20m Unlimited Hearts!', ja: '30ラウンド達成！20分無限ハート獲得！', ko: '30판 달성! 20분 무한 하트 획득!' }));
       renderHome('home');
     };
+    var passBtn = document.getElementById('ham-pass-btn');
+    if (passBtn) passBtn.onclick = function () { if (root.HamsterPass && root.HamsterPass.open) root.HamsterPass.open(); };
     document.getElementById('ham-decor').onclick = function () { openCollectionModal(); };
     document.querySelectorAll('[data-open]').forEach(function (btn) {
       if (btn.id === 'ham-decor') return;
@@ -1695,6 +1723,43 @@
         setLargeText(!largeTextOn());
       };
       pop.appendChild(btn);
+    }
+    // v25.4.0: Glossy round ? help button on competition/event modals + Reward Jump Button on Monthly Ranks
+    var oldHelp = pop.querySelector('.ham-help-pill'); if (oldHelp) oldHelp.remove();
+    var oldJump = pop.querySelector('.ham-jump-prize-pill'); if (oldJump) oldJump.remove();
+    var tStr = String(title || '');
+    var helpTopic = '';
+    if (/月度排行|Monthly|月間|월간/.test(tStr)) helpTopic = 'ranks';
+    else if (/錦標賽|锦标赛|Cup|Star Cup|スター杯|스타 대회/.test(tStr)) helpTopic = 'cup';
+    else if (/漂流賽|漂流赛|Drift|Race|レース|레이스/.test(tStr)) helpTopic = 'race';
+    else if (/馬卡龍|马卡龙|Macaron|マカロン|마카롱/.test(tStr)) helpTopic = 'macaron';
+    else if (/烘焙小隊|烘焙小队|Squad|ベーキング隊|베이킹 팀/.test(tStr)) helpTopic = 'squad';
+    if (helpTopic && root.HamsterPass && root.HamsterPass.openHelpModal) {
+      var hBtn = document.createElement('button');
+      hBtn.type = 'button';
+      hBtn.className = 'ham-help-pill';
+      hBtn.textContent = '?';
+      hBtn.setAttribute('aria-label', 'Help');
+      hBtn.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); root.HamsterPass.openHelpModal(helpTopic); };
+      pop.appendChild(hBtn);
+      if (helpTopic === 'ranks') {
+        var jBtn = document.createElement('button');
+        jBtn.type = 'button';
+        jBtn.className = 'ham-jump-prize-pill';
+        jBtn.setAttribute('aria-label', L({ 'zh-TW': '查看獎勵', 'zh-CN': '查看奖励', en: 'View Prizes', ja: '報酬を見る', ko: '보상 보기' }));
+        jBtn.innerHTML = '<img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false">';
+        jBtn.onclick = function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var target = host.querySelector('#ham-month-guide');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            target.classList.remove('is-jump-highlight');
+            void target.offsetWidth;
+            target.classList.add('is-jump-highlight');
+          }
+        };
+        pop.appendChild(jBtn);
+      }
     }
     if (largeTextOn()) scaleModalText(host, true);
   }
@@ -2526,11 +2591,11 @@
       return L({ 'zh-TW': '第 ' + n + ' 名', 'zh-CN': '第 ' + n + ' 名', en: '#' + n, ja: n + ' 位', ko: n + '위' });
     };
     var rule = L({
-      'zh-TW': '每月 1 號重置賽季，月底結算進入前 3 名立即免費獲得對應商城禮包！（模擬）',
-      'zh-CN': '每月 1 号重置赛季，月底结算进入前 3 名立即免费获得对应商城礼包！（模拟）',
-      en: 'The season resets on the 1st of each month. Finish in the Top 3 at month end to instantly receive the matching shop bundle for free! (simulated)',
-      ja: '毎月1日にシーズンをリセット。月末にトップ3に入ると、対応するショップパックをすぐ無料でゲット！（模擬）',
-      ko: '매월 1일에 시즌이 초기화돼요. 월말 결산 때 상위 3위에 들면 해당 상점 묶음을 바로 무료로 받아요! (모의)'
+      'zh-TW': '每月 1 號重置賽季，月底結算！',
+      'zh-CN': '每月 1 号重置赛季，月底结算！',
+      en: 'Resets on the 1st, settles at month end!',
+      ja: '毎月1日リセット、月末結算！',
+      ko: '매월 1일 초기화, 월말 결산!'
     });
     return '<section class="ham-month-guide" id="ham-month-guide">' +
       '<div class="ham-month-guide-title">' + title + '</div>' +
@@ -3648,6 +3713,13 @@
     }
     ev.counts[itemId] = (ev.counts[itemId] || 0) + 1;
     writeSeasonal(data);
+    // v25.4.0: Cross-sync LNY gift into Wardrobe & Home Decor so it ALWAYS shows Owned & equips immediately!
+    try {
+      var wwSync = readWardrobe();
+      if (wwSync.owned.indexOf(itemId) < 0) { wwSync.owned.push(itemId); writeWardrobe(wwSync); }
+      var hdSync = readHomeDecor();
+      if (hdSync.owned.indexOf(itemId) < 0) { hdSync.owned.push(itemId); writeHomeDecor(hdSync); }
+    } catch (eSync) {}
     if (justCompleted8) setTimeout(function () { showCollectionCongratsModal(false); }, 320);
     return { isNew: isNew, count: ev.counts[itemId], dupeCoins: dupeCoins, pityDupes: ev.pityDupes, justCompleted8: justCompleted8 };
   }
@@ -4099,6 +4171,8 @@
             if (ww.adCape >= 3) {
               if (ww.owned.indexOf(id) < 0) ww.owned.push(id);
               ww.outfit = id;
+              markSeasonalOwned(id);
+              markSeasonalEquipped(id, true);
             }
             writeWardrobe(ww);
             wardTryOn = null;
@@ -4620,10 +4694,16 @@
       var m = t && t !== 'none' ? t.match(/matrix\(([^)]+)\)/) : null;
       if (m) {
         var p = m[1].split(',').map(Number);
-        rot += Math.atan2(p[1], p[0]);
-        sx *= Math.hypot(p[0], p[1]) || 1;
+        var det = p[0] * p[3] - p[1] * p[2];
+        var a0 = p[0], b0 = p[1];
+        if (det < 0) {
+          flipX = !flipX;
+          a0 = -a0;
+          b0 = -b0;
+        }
+        rot += Math.atan2(b0, a0);
+        sx *= Math.hypot(a0, b0) || 1;
         sy *= Math.hypot(p[2], p[3]) || 1;
-        if ((p[0] * p[3] - p[1] * p[2]) < 0) flipX = !flipX;
       }
       node = node.parentElement;
     }
@@ -6994,6 +7074,13 @@
     openInviteFriends: openInviteFriendsModal,
     openNoAds: function () { openFeature('noads'); },
     openFeature: openFeature,
+    refreshPassUi: function () {
+      paintHeartPill();
+      var ava = document.getElementById('ham-profile');
+      if (ava && root.HamsterPass && root.HamsterPass.hasGoldPass) {
+        ava.classList.toggle('is-gold-pass', !!root.HamsterPass.hasGoldPass());
+      }
+    },
     showSplash: showSplash,
     openRateModal: openRateModal,
     maybeShowEventLaunch: maybeShowEventLaunch,
@@ -7039,6 +7126,30 @@
       pillText: heartPillText
     }
   };
+  // v25.4.0: Auto-migrate any previously claimed 2027 LNY gifts across seasonal / wardrobe / homeDecor
+  try {
+    (function syncAllLnyOwnership() {
+      var sData = readSeasonal();
+      var ev = sData.events.newyear2027;
+      var w = readWardrobe();
+      var hd = readHomeDecor();
+      var changedS = false, changedW = false, changedH = false;
+      if ((Number(w.adCape) || 0) >= 3 && w.owned.indexOf('lny_cape') < 0) { w.owned.push('lny_cape'); changedW = true; }
+      if (w.owned.indexOf('lny_cape') >= 0 && ev.owned.indexOf('lny_cape') < 0) { ev.owned.push('lny_cape'); changedS = true; }
+      ev.owned.forEach(function (id) {
+        if (w.owned.indexOf(id) < 0) { w.owned.push(id); changedW = true; }
+        if (hd.owned.indexOf(id) < 0) { hd.owned.push(id); changedH = true; }
+      });
+      w.owned.forEach(function (id) {
+        if ((id.indexOf('lny_') === 0 || id === 'of_pink_ny_cape' || id === 'of_sheep_onesie' || id === 'of_hanbok_pastel' || id === 'of_kr_male_hanbok' || id === 'of_jp_male_kimono' || id === 'of_jp_female_kimono') && ev.owned.indexOf(id) < 0) {
+          ev.owned.push(id); changedS = true;
+        }
+      });
+      if (changedS) writeSeasonal(sData);
+      if (changedW) writeWardrobe(w);
+      if (changedH) writeHomeDecor(hd);
+    })();
+  } catch (eMig) {}
   if (I18n) I18n.onChange(function () {
     if (document.getElementById('ham-home')) renderHome('home');
   });

@@ -8113,3 +8113,144 @@ body.is-viewfinder .home-hamster-actor { pointer-events: auto !important; touch-
 .ham-deal-rewards { position: relative; z-index: 3; }
 .ham-deal-name { position: relative; z-index: 3; }
 .ham-deal-price { z-index: 1; }
+
+
+/* ===== v25.4.0: Perfect-Circle Red X, CTA Above Sunburst, White Podium Numbers, Help/Jump Pills & Pass Rail ===== */
+.ham-pop-x,
+.ham-daily-x,
+.ham-buy-x,
+.ham-event-launch-x,
+.ham-rate25-x,
+.ham-gift-x,
+.ham-col-x,
+.ham-modal .ham-pop-x,
+#ham-home-modal .ham-pop-x,
+#ham-home-modal .ham-daily-x {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  line-height: 1 !important;
+}
+
+/* Keep green CTA buttons cleanly ON TOP of golden sunburst rays */
+.ham-deal-btn,
+.ham-deal-cta,
+.ham-deal-card button,
+.ham-price-btn {
+  position: relative !important;
+  z-index: 8 !important;
+}
+.ham-deal-card,
+.ham-deal-stage {
+  overflow: hidden !important;
+}
+
+/* ALL illustrated-background event/tournament podium reward numbers: Pure White + Strong Dark Shadow */
+.ham-pod-prize b,
+.ham-tour.is-cup .ham-pod-prize b,
+.ham-podium.is-cup .ham-pod-prize b,
+.ham-tour.is-race .ham-pod-prize b,
+.ham-podium.is-race .ham-pod-prize b {
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 2px 4px rgba(0, 18, 42, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
+}
+
+/* Daily Rewards: Big 3D icon on top + bold #5A2D0C quantity directly below */
+.ham-dl-prize.is-big-pop {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+.ham-dl-prize b {
+  color: #5A2D0C !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  margin-top: 2px !important;
+}
+
+/* Glossy Round ? Help Button & Monthly Ranks Reward Jump Button */
+.ham-help-pill,
+.ham-jump-prize-pill {
+  position: absolute !important;
+  top: -14px !important;
+  z-index: 30 !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  border: 3px solid #FFFDF5 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  cursor: pointer !important;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.ham-help-pill {
+  left: -10px !important;
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 60%, #1D4ED8 100%) !important;
+  color: #FFFFFF !important;
+  font-size: 21px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 4px 0 #1E3A8A, 0 6px 12px rgba(0, 0, 0, 0.28) !important;
+}
+.ham-jump-prize-pill {
+  left: 38px !important;
+  background: linear-gradient(180deg, #FDE047 0%, #F59E0B 62%, #D97706 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), 0 4px 0 #92400E, 0 6px 12px rgba(0, 0, 0, 0.28) !important;
+}
+.ham-jump-prize-pill img {
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: contain !important;
+  pointer-events: none !important;
+}
+.ham-help-pill:active,
+.ham-jump-prize-pill:active {
+  transform: scale(0.92) translateY(2px) !important;
+}
+
+/* Monthly Ranks smooth highlight pulse & crisp 1-line footer */
+.ham-month-guide.is-jump-highlight {
+  animation: ham-month-pulse 1.1s ease-in-out 2 !important;
+}
+@keyframes ham-month-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.85); }
+}
+.ham-month-rule {
+  margin: 12px 0 4px !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+}
+
+/* Pass Home Screen Button on Left Rail — compact clean spacing for 5 items on iPhone & iPad */
+.ham-side.is-left {
+  gap: 6px !important;
+}
+.ham-side-btn.is-pass > img {
+  filter: drop-shadow(0 4px 0 rgba(120, 53, 15, 0.32)) drop-shadow(0 0 10px rgba(255, 214, 70, 0.85)) !important;
+}
+@media (min-width: 600px) {
+  .ham-side.is-left {
+    gap: 10px !important;
+  }
+}
