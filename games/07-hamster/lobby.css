@@ -2448,7 +2448,7 @@ html, body {
   50% { transform: translateY(-3.5px) rotate(-3deg) scale(1.06); }
 }
 .ham-side-btn::after {
-  content: '✦';
+  content: '';
   position: absolute;
   top: -8px;
   right: -7px;
@@ -5608,4 +5608,435 @@ html, body {
   .ham-lny-slot.is-lion-buddy { left: 47% !important; }
   .ham-lny-slot.is-peach-bed { left: 46% !important; }
   .ham-lny-slot.is-daruma { left: 49% !important; }
+}
+
+
+/* ===== v25.2: Splash 2027 LNY Full-Bleed Art + HUD Rail Clickability Fix (t818u) + Realistic Garden Proportions & Cozy Micro-Animations + Greeting Card UI + Desktop Frame ===== */
+.ham-splash {
+  background: #1a1030 url("assets/splash-lny-2027.webp?v=25.2") center top / cover no-repeat !important;
+  background-position: center top !important;
+  justify-content: space-between !important;
+  padding: calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom)) !important;
+}
+.ham-ny-splash-ribbon { display: none !important; }
+.ham-logo { margin-top: 4px !important; margin-bottom: auto !important; }
+.ham-load { margin-top: auto !important; margin-bottom: 10px !important; width: min(82vw, 310px) !important; z-index: 6 !important; }
+
+/* CRITICAL FIX (t818u): Left & right HUD rails ALWAYS sit cleanly above scene/garden/hamster layers and NEVER lose clicks! */
+.ham-home-top { z-index: 22 !important; }
+.ham-event { z-index: 22 !important; }
+.ham-stage {
+  position: relative !important;
+  z-index: 24 !important;
+  pointer-events: none !important;
+}
+.ham-side {
+  pointer-events: auto !important;
+  z-index: 26 !important;
+}
+.ham-side-btn {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  z-index: 27 !important;
+}
+.ham-start-wrap { z-index: 24 !important; }
+.ham-tabs { z-index: 25 !important; }
+.ham-home-modal { z-index: 60 !important; }
+
+/* Real 3D PNGs inside Cards & HUD */
+.ham-item-3d-png {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 6px rgba(48, 20, 6, 0.26));
+}
+.ham-gold-coin-svg, .ham-heart-3d-svg, .ham-v25-ico {
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.ham-v25-hinf {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+.ham-v25-hinf img { width: 100%; height: 100%; object-fit: contain; }
+.ham-v25-hinf b {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFDF5;
+  text-shadow: 0 1px 2px #7F0924;
+  line-height: 1;
+}
+.ham-col-ico.is-popout {
+  width: 84px !important;
+  height: 84px !important;
+}
+.ham-col-ico.is-popout img {
+  width: 82px !important;
+  height: 82px !important;
+}
+
+/* Home Garden Interactive Decor: Realistic Natural Proportions + Cozy Slow Staggered GPU Micro-Animations */
+.ham-ny-deco-layer {
+  pointer-events: none !important;
+  z-index: 3 !important;
+}
+.ham-lny-slot.is-tap-decor {
+  pointer-events: auto !important;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow: visible !important;
+}
+
+/* True natural relative sizes & clear non-overlapping yard layout (iPhone 390x844) */
+.ham-lny-slot.is-fountain {
+  left: 69% !important;
+  top: 56.5% !important;
+  width: 92px !important;
+  height: 92px !important;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.ham-lny-slot.is-star-lamp {
+  left: 26% !important;
+  top: 47% !important;
+  width: 64px !important;
+  height: 68px !important;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.ham-lny-slot.is-kumquat {
+  left: 77% !important;
+  top: 47.5% !important;
+  width: 68px !important;
+  height: 68px !important;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.ham-lny-slot.is-lion-buddy {
+  left: 27% !important;
+  top: 58.5% !important;
+  width: 72px !important;
+  height: 72px !important;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+.ham-lny-slot.is-daruma {
+  left: 38% !important;
+  top: 66.5% !important;
+  width: 58px !important;
+  height: 58px !important;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+.ham-lny-slot.is-peach-bed {
+  left: 25% !important;
+  top: 69% !important;
+  width: 64px !important;
+  height: 54px !important;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.ham-lny-slot.is-blossom {
+  left: 41% !important;
+  top: 48.5% !important;
+  width: 56px !important;
+  height: 56px !important;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.ham-lny-slot.is-ingot-cart {
+  left: 73% !important;
+  top: 68.5% !important;
+  width: 66px !important;
+  height: 60px !important;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+.ham-lny-slot.is-kr-pouch {
+  left: 60% !important;
+  top: 66% !important;
+  width: 46px !important;
+  height: 46px !important;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+
+@media (min-width: 700px) and (max-width: 1023px) {
+  .ham-lny-slot.is-fountain { width: 132px !important; height: 132px !important; left: 68% !important; top: 55% !important; }
+  .ham-lny-slot.is-star-lamp { width: 92px !important; height: 96px !important; left: 28% !important; top: 47% !important; }
+  .ham-lny-slot.is-kumquat { width: 96px !important; height: 96px !important; left: 76% !important; top: 47% !important; }
+  .ham-lny-slot.is-lion-buddy { width: 100px !important; height: 100px !important; left: 29% !important; top: 58.5% !important; }
+  .ham-lny-slot.is-daruma { width: 82px !important; height: 82px !important; left: 40% !important; top: 66% !important; }
+  .ham-lny-slot.is-peach-bed { width: 90px !important; height: 76px !important; left: 27% !important; top: 69% !important; }
+  .ham-lny-slot.is-ingot-cart { width: 94px !important; height: 84px !important; left: 72% !important; top: 68% !important; }
+}
+
+/* Cozy, Slow, Staggered GPU-only Micro-Animations (gentle ±2.5°-3°, 3.8s-6.5s) */
+@keyframes hamCozyDaruma { 0%,100% { transform: translateX(-50%) rotate(-2.5deg); } 50% { transform: translateX(-50%) rotate(2.5deg); } }
+@keyframes hamTapDaruma {
+  0% { transform: translateX(-50%) rotate(0deg); }
+  18% { transform: translateX(-50%) rotate(-18deg); }
+  42% { transform: translateX(-50%) rotate(15deg); }
+  66% { transform: translateX(-50%) rotate(-9deg); }
+  85% { transform: translateX(-50%) rotate(4deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+@keyframes hamCozyLion { 0%,100% { transform: translateX(-50%) rotate(-2deg) translateY(0); } 50% { transform: translateX(-50%) rotate(2deg) translateY(-2px); } }
+@keyframes hamTapLion {
+  0%,100% { transform: translateX(-50%) translateY(0) scale(1); }
+  25% { transform: translateX(-50%) translateY(-18px) scale(1.08); }
+  50% { transform: translateX(-50%) translateY(0) scale(0.95); }
+  75% { transform: translateX(-50%) translateY(-11px) scale(1.04); }
+}
+@keyframes hamCozyBreeze { 0%,100% { transform: translateX(-50%) rotate(-2deg); } 50% { transform: translateX(-50%) rotate(2deg); } }
+@keyframes hamLampBreath { 0%,100% { opacity: 0.35; transform: scale(0.95); } 50% { opacity: 0.68; transform: scale(1.06); } }
+@keyframes hamWaterDrop {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  30% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(var(--wx, 10px), -22px) scale(1.1); }
+}
+
+.ham-lny-slot.is-daruma { transform-origin: 50% 92%; animation: hamCozyDaruma 4.4s ease-in-out infinite; }
+.ham-lny-slot.is-daruma.is-tapped { animation: hamTapDaruma 1.15s cubic-bezier(.34,1.56,.64,1) 1 !important; }
+
+.ham-lny-slot.is-lion-buddy { transform-origin: 50% 90%; animation: hamCozyLion 4.8s ease-in-out infinite 0.7s; }
+.ham-lny-slot.is-lion-buddy.is-tapped { animation: hamTapLion 0.85s ease-in-out 1 !important; }
+
+.ham-lny-slot.is-kumquat,
+.ham-lny-slot.is-blossom,
+.ham-lny-slot.is-lantern-l,
+.ham-lny-slot.is-lantern-r,
+.ham-lny-slot.is-firecracker {
+  transform-origin: 50% 15%;
+  animation: hamCozyBreeze 5.6s ease-in-out infinite 1.2s;
+}
+.ham-lny-slot.is-kumquat, .ham-lny-slot.is-blossom { transform-origin: 50% 90%; animation-duration: 6.2s; }
+
+/* Lamp soft warm breathing outer halo -> tap illuminates whole lightbox brightly! */
+.ham-lamp-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 128, 0.75) 0%, rgba(255, 188, 56, 0.25) 55%, rgba(255, 188, 56, 0) 75%);
+  pointer-events: none;
+  animation: hamLampBreath 4.2s ease-in-out infinite;
+  transition: filter .25s ease, opacity .25s ease, transform .25s ease;
+}
+.ham-lny-slot.is-star-lamp.is-tapped .ham-lamp-halo {
+  opacity: 1 !important;
+  transform: scale(1.38) !important;
+  background: radial-gradient(circle, rgba(255, 250, 190, 0.98) 0%, rgba(255, 214, 70, 0.65) 55%, rgba(255, 190, 40, 0) 80%);
+}
+.ham-lny-slot.is-star-lamp.is-tapped img {
+  filter: brightness(1.42) drop-shadow(0 0 18px rgba(255, 232, 110, 0.98)) !important;
+}
+
+/* Fountain subtle sparkling water droplets -> tap splash burst */
+.ham-fountain-spray {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.ham-fountain-spray i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFFFFF, #7DD3FC);
+  box-shadow: 0 0 6px rgba(186, 230, 253, 0.9);
+  animation: hamWaterDrop 2.4s ease-out infinite;
+}
+.ham-fountain-spray i:nth-child(1) { --wx: -14px; animation-delay: 0s; }
+.ham-fountain-spray i:nth-child(2) { --wx: 14px; animation-delay: 0.6s; }
+.ham-fountain-spray i:nth-child(3) { --wx: -7px; animation-delay: 1.2s; }
+.ham-fountain-spray i:nth-child(4) { --wx: 8px; animation-delay: 1.8s; }
+.ham-lny-slot.is-fountain.is-tapped .ham-fountain-spray i { animation-duration: 0.75s !important; }
+
+/* Tap burst particles */
+.ham-decor-burst {
+  position: absolute;
+  left: 50%; top: 30%;
+  width: 0; height: 0;
+  pointer-events: none;
+  z-index: 12;
+}
+.ham-decor-burst i {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #FEF08A;
+  box-shadow: 0 0 6px #F59E0B;
+  animation: hamBurstPop 0.85s ease-out forwards;
+}
+.ham-decor-burst.is-fountain i { background: #BAE6FD; box-shadow: 0 0 6px #38BDF8; }
+.ham-decor-burst.is-blossom i { background: #FDA4AF; border-radius: 60% 40% 60% 40%; box-shadow: 0 0 5px #FB7185; }
+.ham-decor-burst i:nth-child(1) { --bx: -24px; --by: -26px; }
+.ham-decor-burst i:nth-child(2) { --bx: 24px; --by: -24px; }
+.ham-decor-burst i:nth-child(3) { --bx: -14px; --by: -38px; }
+.ham-decor-burst i:nth-child(4) { --bx: 14px; --by: -36px; }
+.ham-decor-burst i:nth-child(5) { --bx: 0px; --by: -44px; }
+@keyframes hamBurstPop {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1.25); }
+}
+
+/* Greeting Card Engine UI */
+.ham-gc-fr-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ham-gc-fr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  border: 2.5px solid #FEF08A;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #FFFDF5;
+  cursor: pointer;
+}
+.ham-gc-fr-btn.is-ext {
+  background: linear-gradient(180deg, #F43F5E 0%, #BE123C 100%);
+  box-shadow: 0 4px 0 #881337;
+}
+.ham-gc-fr-btn.is-in {
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+  box-shadow: 0 4px 0 #92400E;
+}
+.ham-gc-wrap { display: flex; flex-direction: column; gap: 9px; }
+.ham-gc-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ham-gc-mode {
+  padding: 8px; border-radius: 12px; border: 2px solid #E5CFA3; background: #FFFDF8; color: #78350F; font-size: 12.5px; font-weight: 900; cursor: pointer;
+}
+.ham-gc-mode.is-on {
+  background: linear-gradient(180deg, #FFE566, #F59E0B); color: #5C2200; border-color: #FFFDF5; box-shadow: 0 3px 0 #B45309;
+}
+.ham-gc-rewards { display: flex; flex-direction: column; gap: 5px; }
+.ham-gc-rw-pill {
+  display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 12px;
+  background: #FFF7E0; border: 1.5px solid #F3D18A; font-size: 11.5px; font-weight: 800; color: #7C2D12;
+}
+.ham-gc-rw-pill.is-done { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+.ham-gc-use-heart {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 12px; border-radius: 14px; border: 2px solid #FFFDF5;
+  background: linear-gradient(180deg, #FF6B9D, #E11D48); color: #fff; font-size: 13px; font-weight: 900;
+  box-shadow: 0 4px 0 #881337; cursor: pointer;
+}
+.ham-gc-preview-box {
+  width: 100%; display: flex; justify-content: center; background: #2a1215; border-radius: 16px; padding: 8px;
+}
+.ham-gc-canvas { width: min(100%, 210px); height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+.ham-gc-ingame-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; color: #7C2D12; }
+.ham-gc-ingame-row select { flex: 1; padding: 6px 8px; border-radius: 10px; border: 2px solid #E5CFA3; font-weight: 800; }
+.ham-gc-presets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.ham-gc-preset {
+  flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; border: 1.5px solid #F59E0B;
+  background: #FFFBEB; color: #92400E; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.ham-gc-msg {
+  width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; border: 2px solid #E5CFA3;
+  font-family: inherit; font-size: 13px; font-weight: 700; color: #4A230A; resize: none;
+}
+.ham-gc-send {
+  width: 100%; padding: 12px; border-radius: 16px; border: 2.5px solid #FEF08A;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%); color: #FFFDF5;
+  font-size: 15px; font-weight: 900; box-shadow: 0 5px 0 #14532D; cursor: pointer;
+}
+.ham-gc-toast-prompt {
+  position: absolute; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%);
+  z-index: 35; display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: 999px; background: linear-gradient(180deg, #FFFDF5, #FEF3C7);
+  border: 2.5px solid #F59E0B; box-shadow: 0 6px 18px rgba(60, 20, 4, 0.35);
+  max-width: 92%;
+}
+.ham-gc-tp-txt { border: 0; background: transparent; font-size: 12.5px; font-weight: 900; color: #7C2D12; cursor: pointer; white-space: nowrap; }
+.ham-gc-tp-x { border: 0; background: #FDE68A; color: #7C2D12; width: 22px; height: 22px; border-radius: 50%; font-weight: 900; cursor: pointer; }
+
+/* Desktop (1024px+): crisp centered portrait stage for Home & Splash (t838u) */
+@media (min-width: 1024px) {
+  body {
+    background: radial-gradient(circle at 50% 30%, #2c1e3a 0%, #160f24 100%) !important;
+  }
+  .ham-home, .ham-splash {
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.55) !important;
+    border-left: 2px solid rgba(255, 240, 200, 0.22);
+    border-right: 2px solid rgba(255, 240, 200, 0.22);
+  }
+}
+
+.ham-gc-ingame-row[hidden] { display: none !important; }
+
+/* v25.2d: Keep all 8 garden decor items cleanly on the visible lawn (clear of HUD rails & Level 1 button) */
+.ham-lny-slot.is-star-lamp { left: 45% !important; top: 48% !important; width: 62px !important; height: 66px !important; }
+.ham-lny-slot.is-lion-buddy { left: 46% !important; top: 61% !important; width: 70px !important; height: 70px !important; }
+.ham-lny-slot.is-peach-bed { left: 44% !important; top: 71% !important; width: 64px !important; height: 54px !important; }
+.ham-lny-slot.is-daruma { left: 55% !important; top: 69% !important; width: 56px !important; height: 56px !important; }
+.ham-lny-slot.is-fountain { left: 73% !important; top: 58% !important; width: 92px !important; height: 92px !important; }
+.ham-lny-slot.is-ingot-cart { left: 76% !important; top: 71% !important; width: 64px !important; height: 58px !important; }
+@media (min-width: 700px) and (max-width: 1023px) {
+  .ham-lny-slot.is-star-lamp { left: 46% !important; top: 48% !important; width: 88px !important; height: 92px !important; }
+  .ham-lny-slot.is-lion-buddy { left: 45% !important; top: 61% !important; width: 96px !important; height: 96px !important; }
+  .ham-lny-slot.is-peach-bed { left: 43% !important; top: 71% !important; width: 86px !important; height: 74px !important; }
+  .ham-lny-slot.is-daruma { left: 54% !important; top: 69% !important; width: 78px !important; height: 78px !important; }
+  .ham-lny-slot.is-fountain { left: 72% !important; top: 57% !important; width: 128px !important; height: 128px !important; }
+  .ham-lny-slot.is-ingot-cart { left: 76% !important; top: 70% !important; width: 90px !important; height: 80px !important; }
+}
+
+
+/* ===== v25.2e Final Cascade Wins: Pop-Out Angled 3D Boosters + Clear Garden Lawn Above Level 1 ===== */
+.ham-boost { overflow: visible !important; gap: 14px !important; }
+.ham-boost-btn { overflow: visible !important; position: relative !important; }
+.ham-boost-btn > img {
+  width: 122% !important;
+  height: 122% !important;
+  max-width: none !important;
+  max-height: none !important;
+  position: relative !important;
+  z-index: 2 !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 4px 5px rgba(48, 22, 4, 0.35)) !important;
+}
+.ham-boost-btn[data-boost="slot"] > img,
+.ham-boost-btn img[src*="slot.png"] { transform: translate(-4px, -6px) rotate(-14deg) !important; }
+.ham-boost-btn[data-boost="shuffle"] > img,
+.ham-boost-btn img[src*="shuffle.png"] { transform: translate(-3px, -6px) rotate(12deg) !important; }
+.ham-boost-btn[data-boost="ret"] > img,
+.ham-boost-btn img[src*="pickup.png"] { transform: translate(-6px, -7px) rotate(132deg) scale(1.06) !important; }
+.ham-boost-btn[data-boost="vac"] > img,
+.ham-boost-btn img[src*="vacuum.png"] { transform: translate(-4px, -6px) rotate(-16deg) !important; }
+.ham-boost-btn b { z-index: 5 !important; right: -5px !important; bottom: -4px !important; }
+
+/* Keep all garden decor clearly above Level 1 button & clear of right-rail #ham-decor */
+.ham-lny-slot.is-kumquat { left: 68% !important; top: 47% !important; width: 64px !important; height: 64px !important; }
+.ham-lny-slot.is-peach-bed { left: 42% !important; top: 64.5% !important; width: 60px !important; height: 50px !important; }
+.ham-lny-slot.is-daruma { left: 53% !important; top: 64.5% !important; width: 54px !important; height: 54px !important; }
+.ham-lny-slot.is-ingot-cart { left: 73% !important; top: 65.5% !important; width: 62px !important; height: 56px !important; }
+.ham-lny-slot.is-fountain { left: 72% !important; top: 55.5% !important; width: 88px !important; height: 88px !important; }
+@media (min-width: 700px) and (max-width: 1023px) {
+  .ham-lny-slot.is-kumquat { left: 69% !important; top: 47% !important; width: 92px !important; height: 92px !important; }
+  .ham-lny-slot.is-peach-bed { left: 42% !important; top: 64% !important; width: 84px !important; height: 70px !important; }
+  .ham-lny-slot.is-daruma { left: 53% !important; top: 64.5% !important; width: 76px !important; height: 76px !important; }
+  .ham-lny-slot.is-ingot-cart { left: 74% !important; top: 65% !important; width: 88px !important; height: 78px !important; }
+  .ham-lny-slot.is-fountain { left: 72% !important; top: 55% !important; width: 124px !important; height: 124px !important; }
 }

@@ -3599,3 +3599,231 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   background-size: 14px 14px !important;
   background-repeat: no-repeat !important;
 }
+
+/* ===== v25.2: Elder-Friendly Giant Board (92-94% mobile width, zero bottom gap) + Angled Pop-Out Boosters + Icon-Only Home ===== */
+.ham-app {
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 4px calc(2px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 2px !important;
+}
+.ham-app > .ham-play {
+  flex: 1 1 auto !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-height: 0 !important;
+}
+.ham-board {
+  width: min(93vw, 376px, calc(100dvh - 334px)) !important;
+  height: min(93vw, 376px, calc(100dvh - 334px)) !important;
+  padding: 6px !important;
+  border-radius: 16px !important;
+}
+.ham-board.is-wide, .ham-board.is-dense {
+  padding: 5px !important;
+}
+.ham-nest {
+  height: 36px !important;
+  flex-basis: 36px !important;
+}
+.ham-cols {
+  flex: 0 1 auto !important;
+  min-height: 0 !important;
+  padding-top: 4px !important;
+  padding-bottom: 2px !important;
+}
+.ham-app > .ham-dock {
+  margin-top: 6px !important;
+}
+@media (max-height: 700px) {
+  .ham-board {
+    width: min(91vw, 344px, calc(100dvh - 310px)) !important;
+    height: min(91vw, 344px, calc(100dvh - 310px)) !important;
+  }
+  .ham-nest { height: 30px !important; flex-basis: 30px !important; }
+  .ham-app > .ham-dock { margin-top: 4px !important; }
+}
+@media (min-width: 700px) {
+  .ham-board {
+    width: min(560px, calc(100dvh - 380px)) !important;
+    height: min(560px, calc(100dvh - 380px)) !important;
+    padding: 8px !important;
+  }
+}
+
+/* v25.2: Angled, Boldly Pop-Out 3D Booster Icons (clear of circular rim & bottom-right green count badge!) */
+.ham-boost-bar {
+  gap: 14px !important;
+  overflow: visible !important;
+}
+.ham-boost-btn {
+  overflow: visible !important;
+  position: relative !important;
+}
+.ham-boost-btn img {
+  width: 118% !important;
+  height: 118% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  position: relative !important;
+  z-index: 2 !important;
+  filter: drop-shadow(0 4px 5px rgba(48, 22, 4, 0.34)) !important;
+  transition: transform .18s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+.ham-boost-btn[data-boost="slot"] img {
+  transform: translate(-3px, -4px) rotate(-12deg) !important;
+}
+.ham-boost-btn[data-boost="shuffle"] img {
+  transform: translate(-3px, -4px) rotate(10deg) !important;
+}
+.ham-boost-btn[data-boost="ret"] img {
+  /* Rotate red tongs so open jaws + cube point cleanly UP-LEFT away from bottom-right count badge! */
+  transform: translate(-4px, -5px) rotate(128deg) scale(1.04) !important;
+}
+.ham-boost-btn[data-boost="vac"] img {
+  transform: translate(-3px, -4px) rotate(-14deg) !important;
+}
+.ham-boost-btn b {
+  z-index: 4 !important;
+  right: -5px !important;
+  bottom: -4px !important;
+}
+
+/* v25.2: Pure 3D PNG inline icon alignment */
+.ham-gsvg, .ham-v25-ico {
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.ham-v25-hinf {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+.ham-v25-hinf img { width: 100%; height: 100%; object-fit: contain; }
+.ham-v25-hinf b {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFDF5;
+  text-shadow: 0 1px 2px #7F0924;
+  line-height: 1;
+}
+
+/* v25.2: Icon-only 3D House Button & Keep Streak Button on Win/Fail Modals */
+.ham-card-btn.is-icon-only,
+.ham-fail-btn.is-icon-only {
+  flex: 0 0 60px !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  height: 52px !important;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  border-radius: 18px !important;
+}
+.ham-card-btn.is-icon-only img,
+.ham-fail-btn.is-icon-only img {
+  width: 34px !important;
+  height: 34px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 3px rgba(60, 24, 6, 0.35));
+}
+.ham-fail-btn.is-keep-streak {
+  width: 100% !important;
+  margin-bottom: 10px !important;
+  padding: 12px 16px !important;
+  border-radius: 18px !important;
+  border: 2.5px solid #FEF08A !important;
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%) !important;
+  color: #FFFDF5 !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 5px 0 #075985 !important;
+  cursor: pointer !important;
+}
+.ham-fail-btn.is-retry {
+  flex: 1 1 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+/* ===== v25.2b: Restore Peeking Hamsters with 3D Wealth Hat + Exact iPhone/iPad Proportions + Desktop Portrait Frame ===== */
+.ham-peek {
+  position: absolute !important;
+  bottom: 112px !important;
+  width: 88px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+.ham-peek > img:first-child {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ham-peek-hat {
+  position: absolute !important;
+  top: -16px !important;
+  left: 50% !important;
+  width: 54px !important;
+  height: 54px !important;
+  transform: translateX(-50%) rotate(-8deg) !important;
+  object-fit: contain !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 2px 3px rgba(60, 20, 4, 0.35));
+}
+.ham-peek-left { left: -24px !important; }
+.ham-peek-right { right: -24px !important; }
+
+@media (min-width: 700px) and (max-width: 1023px) {
+  .ham-board {
+    width: min(560px, calc(100dvh - 372px)) !important;
+    height: min(560px, calc(100dvh - 372px)) !important;
+  }
+  .ham-peek { width: 112px !important; bottom: 132px !important; }
+  .ham-peek-left { left: max(-24px, calc(50% - 310px)) !important; }
+  .ham-peek-right { right: max(-24px, calc(50% - 310px)) !important; }
+  .ham-peek-hat { width: 64px !important; height: 64px !important; top: -20px !important; }
+}
+
+/* Desktop (1024px+): crisp centered portrait stage (480px) over cozy warm backdrop */
+@media (min-width: 1024px) {
+  body {
+    background: radial-gradient(circle at 50% 30%, #2c1e3a 0%, #160f24 100%) !important;
+  }
+  .ham-app {
+    max-width: 480px !important;
+    margin: 0 auto !important;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.55) !important;
+    border-left: 2px solid rgba(255, 240, 200, 0.22);
+    border-right: 2px solid rgba(255, 240, 200, 0.22);
+    overflow: hidden !important;
+  }
+  .ham-board {
+    width: min(444px, calc(100dvh - 350px)) !important;
+    height: min(444px, calc(100dvh - 350px)) !important;
+  }
+  .ham-peek { width: 88px !important; bottom: 114px !important; }
+  .ham-peek-left { left: -22px !important; }
+  .ham-peek-right { right: -22px !important; }
+}
+
+/* v25.2c: Reliable nth-child targeting for all 4 tilted pop-out 3D boosters */
+.ham-boost-btn:nth-child(1) img { transform: translate(-3px, -5px) rotate(-12deg) scale(1.06) !important; }
+.ham-boost-btn:nth-child(2) img { transform: translate(-3px, -5px) rotate(10deg) scale(1.06) !important; }
+.ham-boost-btn:nth-child(3) img { transform: translate(-4px, -6px) rotate(128deg) scale(1.10) !important; }
+.ham-boost-btn:nth-child(4) img { transform: translate(-3px, -5px) rotate(-14deg) scale(1.06) !important; }
+
+/* v25.2d: Guaranteed src-matched tilted pop-out 3D boosters (red tongs jaws pointing cleanly UP-LEFT!) */
+.ham-boost-btn { overflow: visible !important; }
+.ham-boost-btn img[src*="slot.png"] { width: 120% !important; height: 120% !important; transform: translate(-3px, -5px) rotate(-12deg) !important; }
+.ham-boost-btn img[src*="shuffle.png"] { width: 120% !important; height: 120% !important; transform: translate(-3px, -5px) rotate(12deg) !important; }
+.ham-boost-btn img[src*="pickup.png"] { width: 122% !important; height: 122% !important; transform: translate(-5px, -6px) rotate(132deg) !important; }
+.ham-boost-btn img[src*="vacuum.png"] { width: 120% !important; height: 120% !important; transform: translate(-3px, -5px) rotate(-14deg) !important; }
