@@ -1337,7 +1337,7 @@
   }
   function maybeMechTeach() {
     var id = level().id;
-    var kind = id === 4 ? 'link' : id === 8 ? 'mystery' : id === 50 ? 'key' : (id === 60 || id === 95 || id === 98) ? 'crate' : '';
+    var kind = id === 8 ? 'mystery' : id === 12 ? 'key' : id === 14 ? 'link' : id === 18 ? 'crate' : id === 28 ? 'link3' : '';
     if (!kind) return;
     save.mechSeen = save.mechSeen || {};
     if (save.mechSeen[kind]) return;
@@ -2995,12 +2995,11 @@
     if (Logic.groupReady && !Logic.groupReady(state, index)) {
       shakeLinked(index);
       pulseLinkedBlockers(index);
-      toast(L({ 'zh-TW': '連體箱要全部到最前排才能一起放入', 'zh-CN': '连体箱要全部到最前排才能一起放入', en: 'Linked boxes must all reach the front row', ja: '連結ボックスは全部が最前列に来ると出せます', ko: '연결된 상자는 모두 맨 앞줄에 와야 넣을 수 있어요' }));
+      // v25.5.0: keep gameplay clean without nagging linked-box text toast
       return;
     }
     if (Logic.linkNeed(state, index) > 1 && Logic.slotRoom(state) < Logic.linkNeed(state, index)) {
       shakeLinked(index);
-      toast(t('pairNeed', { n: Logic.slotRoom(state) }));
       return;
     }
     history.push(Logic.cloneState(state));
@@ -3008,7 +3007,6 @@
     if (!step.ok) {
       history.pop();
       shakeLinked(index);
-      toast(step.reason === 'pair' || step.reason === 'linkedWait' ? t('pairOnly') : t('slotsFull'));
       return;
     }
     clicks += 1;
@@ -3136,7 +3134,7 @@
       : '';
     var doubleClaimed = false;
     modal('Level ' + id + ' · ' + clearWord, crownHtml + cheesePop + pills + giftHtml, [
-      { label: t('nextLevel'), primary: true, onClick: function () {
+      { label: 'Level ' + (id + 1), primary: true, onClick: function () {
         goNextLevel();
       } },
       { label: adWord, html: adBtnLabel, disabled: false, onClick: function (ev) {
@@ -3159,13 +3157,33 @@
             Economy.noteRewarded('double');
             noteVoluntaryReward();
             var extra = Economy.grantDouble(totalCoins, true);
-            toast(t('doubleGain', { n: extra.extra }));
+            var doubledTotal = totalCoins + (extra && extra.extra ? extra.extra : totalCoins);
+            var title2x = L({ 'zh-TW': '雙倍獎勵已領取！', 'zh-CN': '双倍奖励已领取！', en: '2× Reward Claimed!', ja: '2倍報酬をゲット！', ko: '2배 보상 수령 완료!' });
+            var body2x = '<div class="ham-2x-claimed" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 6px 4px">' +
+              '<div style="width:74px;height:74px;display:grid;place-items:center">' + coinIconSvg() + '</div>' +
+              '<div style="font-size:32px;font-weight:900;color:#5A2D0C;line-height:1.1">+' + doubledTotal + '</div>' +
+            '</div>';
+            modal(title2x, body2x, [
+              { label: 'Level ' + (id + 1), primary: true, onClick: function () { goNextLevel(); } },
+              { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.5.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
+            ]);
+            try {
+              var h2x = document.getElementById('ham-modal');
+              if (h2x) {
+                h2x.classList.remove('is-win');
+                var x2x = h2x.querySelector('.ham-pop-x');
+                if (x2x) {
+                  x2x.hidden = false;
+                  x2x.onclick = function (e) { if (e) e.stopPropagation(); goNextLevel(); };
+                }
+              }
+            } catch (e2x) {}
           },
           onDismiss: function () { toast(t('doubleMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
         });
       } },
-      { html: gSvg('home', 32), ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
+      { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.5.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
     ]);
     try {
       var host = document.getElementById('ham-modal');
@@ -3779,7 +3797,7 @@
             '</button>';
           }).join('') +
         '</div>' +
-        '<button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button>' +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px"><button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button><button type="button" class="ham-card-btn is-home-icon ham-gacha-home" aria-label="Home" style="width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px" onclick="var m=document.getElementById(\'ham-modal\');if(m)m.hidden=true;window.HamsterPlay&&window.HamsterPlay.goHome&&window.HamsterPlay.goHome()"><img src="assets/icons/house.png?v=25.5.0" alt="" style="width:32px;height:32px;object-fit:contain;display:block"></button></div>' +
       '</div>';
     document.body.appendChild(ov);
     var picked = false;
@@ -4164,6 +4182,7 @@
       guardHeartStart(function () { load(typeof index === 'number' ? index : levelIndex); });
     },
     grantBoost: grantBoost,
+    goHome: goHome,
     openStreakGacha: openStreakGacha,
     showMechIntro: showMechIntro,
     openBonusCoinCatch: openBonusCoinCatch,

@@ -4002,7 +4002,7 @@
   }
 
   /* v25.4.1: every 本月限定 item is purchasable with coins via the standard preview + confirm modal */
-  var SEASONAL_EXTRA_PRICES = { lny_lights: 200, lny_blossom: 250, lny_banner2027: 300 };
+  var SEASONAL_EXTRA_PRICES = { lny_lights: 350, lny_blossom: 350, lny_banner2027: 350 };
   function seasonalShopEntry(id) {
     var v = V25();
     var lists = [
@@ -4013,9 +4013,9 @@
     ];
     for (var i = 0; i < lists.length; i++) {
       var hit = lists[i][1].filter(function (x) { return x.id === id; })[0];
-      if (hit) return { key: lists[i][0] + id, price: Number(hit.price) || SEASONAL_EXTRA_PRICES[id] || 300, cat: lists[i][0] };
+      if (hit) return { key: lists[i][0] + id, price: Math.max(350, Number(hit.price) || SEASONAL_EXTRA_PRICES[id] || 350), cat: lists[i][0] };
     }
-    return { key: 'decor:' + id, price: SEASONAL_EXTRA_PRICES[id] || 300, cat: 'decor:' };
+    return { key: 'decor:' + id, price: Math.max(350, SEASONAL_EXTRA_PRICES[id] || 350), cat: 'decor:' };
   }
   function seasonalShopPrice(id) { return seasonalShopEntry(id).price; }
   function openSeasonalBuy(id) {

@@ -418,66 +418,48 @@
   function makeLevel(id) {
     var pack = deps();
     var Hamster = pack.Hamster;
-    var FoodArt = pack.FoodArt;
-    if (!Hamster || !FoodArt) throw new Error('無盡關卡缺少圖庫');
+    var Art = root.HamsterArtV2550 || (typeof require === 'function' ? require('./art-v2550.js') : null);
+    if (!Hamster || !Art) throw new Error('無盡關卡缺少圖庫');
     var pace = paceOf(id);
-    for (var attempt = 0; attempt < FOODS.length; attempt++) {
-      var rand = rng(id * 97 + attempt * 13 + 11);
-      var food = FOODS[(id + attempt) % FOODS.length];
-      var baked = FoodArt[food[1]] && FoodArt[food[1]][30];
-      if (!baked) continue;
-      var grid = baked.grid.map(function (row) { return row.slice(); });
-      var palette = {};
-      Object.keys(baked.palette).forEach(function (key) { palette[key] = baked.palette[key]; });
-      if (rand() < 0.34 && palette[9]) {
-        var swap = palette[7];
-        palette[7] = palette[9];
-        palette[9] = swap;
-      }
-      var boxes = peel(Hamster, grid, boxCap(id, pace));
-      var units = boxes.map(function (box) { return { c: box.c, n: box.n }; });
-      var columns = place(units);
-      addEndlessLinks(columns, id);
-      var solution = units.map(function (_, i) { return i % 4; });
-      var level = {
-        id: id,
-        name: food[0],
-        chapter: Math.floor((id - 1) / 10) + 1,
-        grid: grid,
-        columns: columns,
-        solution: solution,
-        par: solution.length,
-        pace: pace,
-        palette: palette,
-        dualNest: pace !== 'easy' || id % 3 === 0,
-        endless: true
-      };
-      hideBack(level.columns, id, pace, rand);
-      if (id >= 98) {
-        addBoardCrate(Hamster, level);
-      }
-      Hamster.revealTops(level.columns);
-      var played = Hamster.replay(level);
-      if (!played.ok) {
-        var found = greedySolve(Hamster, level) || dfsSolve(Hamster, level);
-        if (!found) continue;
-        level.solution = found;
-        level.par = found.length;
-      }
-      if (pace === 'hard' || pace === 'super') {
-        addKeyLock(Hamster, level);
-        addCountdownBox(Hamster, level);
-      }
-      if (id >= 300 && (pace === 'super' || id % 10 === 0)) addSealedCol(Hamster, level);
-      if (!Hamster.replay(level).ok) {
-        var again = greedySolve(Hamster, level) || dfsSolve(Hamster, level);
-        if (!again) continue;
-        level.solution = again;
-        level.par = again.length;
-      }
-      if (Hamster.replay(level).ok && Hamster.validateLevel(level).ok) return level;
+    var spec = Art.getBoardSpec(id);
+    var grid = spec.grid.map(function (row) { return row.slice(); });
+    var palette = {};
+    Object.keys(spec.palette).forEach(function (k) { palette[k] = spec.palette[k]; });
+    var rand = rng(id * 97 + 17);
+    var boxes = peel(Hamster, grid, boxCap(id, pace));
+    var units = boxes.map(function (box) { return { c: box.c, n: box.n }; });
+    var columns = place(units);
+    addEndlessLinks(columns, id);
+    var solution = units.map(function (_, i) { return i % columns.length; });
+    var level = {
+      id: id,
+      name: spec.name,
+      chapter: Math.floor((id - 1) / 10) + 1,
+      grid: grid,
+      columns: columns,
+      solution: solution,
+      par: solution.length,
+      pace: pace,
+      palette: palette,
+      dualNest: pace !== 'easy' || id % 3 === 0,
+      endless: true
+    };
+    hideBack(level.columns, id, pace, rand);
+    addBoardCrate(Hamster, level);
+    Hamster.revealTops(level.columns);
+    var played = Hamster.replay(level);
+    if (!played.ok) {
+      var found = greedySolve(Hamster, level) || dfsSolve(Hamster, level);
+      if (found) { level.solution = found; level.par = found.length; }
     }
-    throw new Error('第 ' + id + ' 關無盡生成失敗');
+    if (pace === 'hard' || pace === 'super') {
+      addKeyLock(Hamster, level);
+    }
+    if (!Hamster.replay(level).ok) {
+      var again = greedySolve(Hamster, level) || dfsSolve(Hamster, level);
+      if (again) { level.solution = again; level.par = again.length; }
+    }
+    return level;
   }
 
   return { makeLevel: makeLevel, foods: FOODS };

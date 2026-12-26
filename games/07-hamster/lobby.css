@@ -8347,3 +8347,41 @@ body.is-viewfinder .home-hamster-actor { pointer-events: auto !important; touch-
   .ham-home-modal .ham-pop-x,
   .ham-home-modal .ham-daily-x { right: -4px !important; }
 }
+
+/* ===== v25.5.0: Goldilocks symmetric sidebar spacing (both left & right rails) ===== */
+.ham-side.is-left,
+.ham-side.is-right {
+  height: auto !important;
+  gap: 24px !important;
+}
+@media (min-width: 700px) {
+  .ham-side.is-left,
+  .ham-side.is-right {
+    height: auto !important;
+    gap: 33px !important;
+  }
+}
+@media (min-width: 600px) and (max-height: 930px) {
+  .ham-side.is-left,
+  .ham-side.is-right {
+    height: auto !important;
+    gap: 26px !important;
+  }
+  .ham-side.is-left .ham-side-btn,
+  .ham-side.is-right .ham-side-btn {
+    width: 72px !important;
+    height: 72px !important;
+  }
+}
+@media (min-width: 600px) and (max-height: 780px) {
+  .ham-side.is-left,
+  .ham-side.is-right {
+    height: auto !important;
+    gap: 14px !important;
+  }
+  .ham-side.is-left .ham-side-btn,
+  .ham-side.is-right .ham-side-btn {
+    width: 54px !important;
+    height: 54px !important;
+  }
+}
