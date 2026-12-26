@@ -6143,3 +6143,31 @@ html, body {
     max-width: 220px !important;
   }
 }
+
+/* Keep equipped yard decor fully on the visible lawn */
+.ham-lny-slot.is-star-lamp {
+  left: 34% !important;
+  top: 58% !important;
+  width: 64px !important;
+  height: 68px !important;
+  transform: none !important;
+  z-index: 6 !important;
+}
+.ham-lny-slot.is-kumquat {
+  left: 64% !important;
+  top: 46% !important;
+  z-index: 6 !important;
+}
+.ham-lny-slot.is-fountain {
+  left: 72% !important;
+  top: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 6 !important;
+}
+@media (min-width: 700px) {
+  /* Desktop rails sit lower, so the lamp rests on the lawn below the check-in button. */
+  .ham-lny-slot.is-star-lamp { left: 37.6% !important; top: 63.2% !important; width: 50px !important; height: 38px !important; }
+}
+@media (min-width: 1024px) {
+  .ham-lny-slot.is-fountain { left: 68% !important; top: 49% !important; }
+}
