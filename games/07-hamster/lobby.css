@@ -7610,3 +7610,120 @@ img[src*="chest_gold_brown_3d"] {
   text-shadow: none !important;
   letter-spacing: -0.01em !important;
 }
+
+/* Solid dark type, larger, no black outline */
+.ham-rank-medal,
+.ham-rank-row .ham-rank-medal,
+.ham-rank-row.is-gold .ham-rank-medal,
+.is-silver .ham-rank-medal,
+.is-bronze .ham-rank-medal,
+.ham-tour-rank,
+.ham-tour-row.is-top1 .ham-tour-rank,
+.ham-tour-row.is-top2 .ham-tour-rank,
+.ham-tour-row.is-top3 .ham-tour-rank,
+.ham-pod-prize b,
+.ham-tour.is-cup .ham-pod-prize b,
+.ham-tour.is-race .ham-pod-prize b,
+.ham-pod-score,
+.ham-deal-price b,
+.ham-pop.is-deal .ham-deal-price b,
+.ham-noads-tprice,
+.ham-sq-corner b,
+.ham-sq-corner.is-r4 b,
+.ham-loot-qty {
+  color: #24140a !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  paint-order: normal;
+}
+.ham-rank-medal,
+.ham-rank-row .ham-rank-medal {
+  font-size: 20px !important;
+}
+.ham-tour-rank {
+  font-size: 18px !important;
+  color: #24140a !important;
+}
+.ham-tour-rank svg,
+.ham-tour-rank svg text {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.ham-pod-prize b,
+.ham-tour.is-cup .ham-pod-prize b,
+.ham-tour.is-race .ham-pod-prize b {
+  font-size: 16px !important;
+}
+.ham-deal-price b,
+.ham-pop.is-deal .ham-deal-price b {
+  font-size: 40px !important;
+  color: #24140a !important;
+}
+.ham-noads-tprice {
+  font-size: 28px !important;
+  color: #24140a !important;
+}
+.ham-sq-corner b {
+  font-size: 18px !important;
+  color: #24140a !important;
+}
+.ham-sq-corner.is-r4 b {
+  font-size: 14px !important;
+  color: #12324a !important;
+}
+.ham-sq-corner.is-r1 b,
+.ham-sq-corner.is-r2 b,
+.ham-sq-corner.is-r3 b {
+  display: none !important;
+}
+.ham-side-btn span {
+  font-size: 15px !important;
+  color: #24140a !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  background: rgba(255, 248, 230, 0.94);
+  border-radius: 999px;
+  padding: 1px 6px 2px;
+  margin-top: -8px !important;
+  box-shadow: 0 1px 0 rgba(90, 50, 10, 0.18);
+}
+.ham-start {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+.ham-event.is-acorn30 .ham-event-track b {
+  color: #fff !important;
+  font-size: 16px !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf,
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min,
+.ham-claim.is-heart20 .ham-claim-inf,
+.ham-claim.is-heart20 .ham-claim-min {
+  color: #24140a !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  background: rgba(255, 248, 230, 0.94);
+  border-radius: 999px;
+  padding: 0 4px;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf,
+.ham-claim.is-heart20 .ham-claim-inf {
+  font-size: 16px !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min,
+.ham-claim.is-heart20 .ham-claim-min {
+  font-size: 13px !important;
+}
+.ham-tour-pill b,
+.ham-tour-pill {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.ham-price-btn,
+.ham-piggy-break {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}

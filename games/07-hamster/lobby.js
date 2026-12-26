@@ -618,7 +618,7 @@
         '<circle cx="32" cy="33" r="27" fill="#7D091D"/>' +
         '<circle cx="32" cy="31" r="26" fill="url(#naBg)" stroke="url(#naRed)" stroke-width="7"/>' +
         '<path d="M15 47 L49 15" stroke="url(#naRed)" stroke-width="6.5" stroke-linecap="round" opacity=".92"/>' +
-        '<text x="32" y="38.5" text-anchor="middle" font-family="\'Lilita One\',\'Fredoka\',system-ui,sans-serif" font-size="21" font-weight="900" letter-spacing="0.5" fill="#FFFDF2" stroke="#3D1206" stroke-width="4.5" paint-order="stroke fill">ADS</text>' +
+        '<text x="32" y="38.5" text-anchor="middle" font-family="\'Lilita One\',\'Fredoka\',system-ui,sans-serif" font-size="22" font-weight="900" letter-spacing="0.5" fill="#24140a">ADS</text>' +
         '<path d="M17 18 C22 11 33 9 43 11" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".75"/>' +
       '</svg>';
     }
@@ -2979,9 +2979,7 @@
       '<path d="M54 11 C57 20, 57 28, 54 34" fill="none" stroke="#C8761A" stroke-width="2.2" stroke-linecap="round"/>' +
       '<path d="M16 17 C26 9, 44 9, 56 14" fill="none" stroke="#FFF8D6" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>' +
       '<g transform="translate(41 25) rotate(' + tilt + ')">' +
-        '<text x="0" y="10" text-anchor="middle" font-family="\'Lilita One\',\'Fredoka\',system-ui,sans-serif" font-size="31" font-weight="900" fill="' + strokeC + '" stroke="' + strokeC + '" stroke-width="6.5" stroke-linejoin="round" paint-order="stroke fill" opacity=".9">' + rk + '</text>' +
-        '<text x="0" y="7.5" text-anchor="middle" font-family="\'Lilita One\',\'Fredoka\',system-ui,sans-serif" font-size="31" font-weight="900" fill="url(#crn' + uid + ')" stroke="' + strokeC + '" stroke-width="4.4" stroke-linejoin="round" paint-order="stroke fill">' + rk + '</text>' +
-        '<text x="-1" y="5.5" text-anchor="middle" font-family="\'Lilita One\',\'Fredoka\',system-ui,sans-serif" font-size="31" font-weight="900" fill="#FFFFFF" opacity=".32">' + rk + '</text>' +
+        '<text x="0" y="8" text-anchor="middle" font-family="\'Lilita One\',\'Fredoka\',system-ui,sans-serif" font-size="32" font-weight="900" fill="#24140a">' + rk + '</text>' +
       '</g>' +
       '<path d="M60 11 L61.6 14.6 L65.2 16 L61.6 17.4 L60 21 L58.4 17.4 L54.8 16 L58.4 14.6 Z" fill="#FFFDF2"/>' +
       '</svg>';
