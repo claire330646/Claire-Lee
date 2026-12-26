@@ -17,8 +17,15 @@
 
   function cloneBox(box) {
     if (!box) return null;
-    if (box.pair) return { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
+    if (box.pair) {
+      var pOut = { pair: box.pair.map(cloneBox), hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
+      if (box.linkGroup != null) pOut.linkGroup = box.linkGroup;
+      if (box.slotLinkGroup != null) pOut.slotLinkGroup = box.slotLinkGroup;
+      return pOut;
+    }
     var out = { c: box.c, n: box.n, hidden: !!box.hidden, count: box.count || 0, countColor: box.countColor || 0, link: box.link == null ? null : box.link };
+    if (box.linkGroup != null) out.linkGroup = box.linkGroup;
+    if (box.slotLinkGroup != null) out.slotLinkGroup = box.slotLinkGroup;
     if (box.boxId) out.boxId = box.boxId;
     return out;
   }
@@ -83,20 +90,9 @@
   }
 
   function revealTops(columns) {
-    columns.forEach(function (col, idx) {
-      var top = col[0];
-      if (!top || !top.hidden) return;
-      if (top.link == null) { top.hidden = false; return; }
-      if (top.link === 'v') { top.hidden = false; return; }
-      var mates = linkMates(top);
-      if (!mates.length) { top.hidden = false; return; }
-      var allAtTop = mates.every(function (m) {
-        var other = columns[m] && columns[m][0];
-        if (!other) return false;
-        var back = linkMates(other);
-        return back.indexOf(idx) >= 0 || other.link === idx;
-      });
-      if (allAtTop) top.hidden = false;
+    columns.forEach(function (col) {
+      var top = col && col[0];
+      if (top && top.hidden) top.hidden = false;
     });
   }
 
@@ -354,17 +350,18 @@
 
   function noteClear(state, r, c) {
     var list = (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : null);
-    if (!list) return;
-    var changed = false;
+    if (!list) return [];
+    var unlocked = [];
     for (var i = 0; i < list.length; i++) {
       var k = list[i];
       if (!k || k.got) continue;
       if ((k.r === r && k.c === c) || keySurroundClear(state, k)) {
         k.got = true;
-        changed = true;
+        unlocked.push(k);
       }
     }
-    if (changed) syncLocks(state);
+    if (unlocked.length) syncLocks(state);
+    return unlocked;
   }
 
   function columnLocked(state, colIndex) {
@@ -442,8 +439,40 @@
     return moved;
   }
 
+  function groupMembers(state, groupId) {
+    var out = [];
+    if (groupId == null) return out;
+    for (var c = 0; c < state.columns.length; c++) {
+      var col = state.columns[c];
+      if (!col) continue;
+      for (var r = 0; r < col.length; r++) {
+        if (col[r] && col[r].linkGroup === groupId) out.push({ col: c, row: r, box: col[r] });
+      }
+    }
+    return out;
+  }
+
+  function linkGroupReady(state, groupId) {
+    var members = groupMembers(state, groupId);
+    if (members.length <= 1) return true;
+    var byCol = {};
+    for (var i = 0; i < members.length; i++) {
+      var m = members[i];
+      if (!byCol[m.col]) byCol[m.col] = [];
+      byCol[m.col].push(m.row);
+    }
+    var cols = Object.keys(byCol);
+    for (var j = 0; j < cols.length; j++) {
+      var rows = byCol[cols[j]].sort(function (a, b) { return a - b; });
+      for (var k = 0; k < rows.length; k++) {
+        if (rows[k] !== k) return false;
+      }
+    }
+    return true;
+  }
+
   function linkMates(box) {
-    if (!box || box.link == null || box.link === 'v') return [];
+    if (!box || box.link == null || box.link === 'v' || box.link === 'g') return [];
     if (Array.isArray(box.link)) return box.link.filter(function (n) { return typeof n === 'number'; });
     if (typeof box.link === 'number') return [box.link];
     return [];
@@ -452,7 +481,15 @@
   function linkedCols(state, colIndex) {
     var col = state.columns[colIndex];
     var top = col && col[0];
-    if (!top || top.link == null) return [colIndex];
+    if (!top) return [colIndex];
+    if (top.linkGroup != null) {
+      var members = groupMembers(state, top.linkGroup);
+      var seenG = {};
+      members.forEach(function (m) { seenG[m.col] = true; });
+      var gCols = Object.keys(seenG).map(Number).sort(function (a, b) { return a - b; });
+      return gCols.length ? gCols : [colIndex];
+    }
+    if (top.link == null) return [colIndex];
     if (top.link === 'v' && col[1]) return [colIndex];
     var seen = {};
     var stack = [colIndex];
@@ -509,7 +546,20 @@
   function linkedBlockers(state, colIndex) {
     var out = [];
     var front = state.columns[colIndex] && state.columns[colIndex][0];
-    if (!front || front.link == null || front.link === 'v') return out;
+    if (!front) return out;
+    if (front.linkGroup != null) {
+      var members = groupMembers(state, front.linkGroup);
+      members.forEach(function (m) {
+        var col = state.columns[m.col];
+        for (var above = 0; above < m.row; above++) {
+          if (col[above] && col[above].linkGroup !== front.linkGroup) {
+            if (!out.some(function (o) { return o.col === m.col && o.row === above; })) out.push({ col: m.col, row: above });
+          }
+        }
+      });
+      return out;
+    }
+    if (front.link == null || front.link === 'v') return out;
     var cols = linkedCols(state, colIndex);
     var sources = cols.length ? cols : [colIndex];
     if (sources.indexOf(colIndex) < 0) sources = sources.concat([colIndex]);
@@ -538,6 +588,8 @@
   }
 
   function groupReady(state, colIndex) {
+    var frontG = state.columns[colIndex] && state.columns[colIndex][0];
+    if (frontG && frontG.linkGroup != null) return linkGroupReady(state, frontG.linkGroup);
     if (mateBuried(state, colIndex)) return false;
     var cols = linkedCols(state, colIndex);
     if (cols.length < 2) return true;
@@ -572,6 +624,27 @@
   }
 
   function takeLinked(state, colIndex) {
+    var topG = state.columns[colIndex] && state.columns[colIndex][0];
+    if (topG && topG.linkGroup != null) {
+      var gid = topG.linkGroup;
+      var members = groupMembers(state, gid);
+      var byColCount = {};
+      members.forEach(function (m) { byColCount[m.col] = (byColCount[m.col] || 0) + 1; });
+      var gCols = Object.keys(byColCount).map(Number).sort(function (a, b) { return a - b; });
+      var gTaken = [];
+      gCols.forEach(function (ci) {
+        var cnt = byColCount[ci];
+        for (var k = 0; k < cnt; k++) gTaken.push(state.columns[ci].shift());
+      });
+      gTaken.forEach(function (box) {
+        if (!box) return;
+        box.link = null;
+        box.linkGroup = null;
+        if (gTaken.length >= 2) box.slotLinkGroup = gid;
+        boxList(box).forEach(function (one) { one.hidden = false; one.link = null; one.linkGroup = null; });
+      });
+      return gTaken;
+    }
     var cols = linkedCols(state, colIndex);
     var taken = [];
     if (cols.length >= 2) {
@@ -591,6 +664,13 @@
   }
 
   function linkNeed(state, colIndex) {
+    var topG = state.columns[colIndex] && state.columns[colIndex][0];
+    if (topG && topG.linkGroup != null) {
+      var members = groupMembers(state, topG.linkGroup);
+      var gn = 0;
+      members.forEach(function (m) { gn += boxList(m.box).length; });
+      return Math.max(1, gn);
+    }
     var cols = linkedCols(state, colIndex);
     var n = 0;
     cols.forEach(function (i) {
@@ -612,6 +692,12 @@
       if (columnLocked(state, cols[c])) return { ok: false, reason: 'locked' };
       var front = state.columns[cols[c]][0];
       if (front && front.count > 0) return { ok: false, reason: 'counted' };
+    }
+    if (top.linkGroup != null) {
+      var gMembers = groupMembers(state, top.linkGroup);
+      for (var gm = 0; gm < gMembers.length; gm++) {
+        if (gMembers[gm].box && gMembers[gm].box.count > 0) return { ok: false, reason: 'counted' };
+      }
     }
     if (columnLocked(state, colIndex)) return { ok: false, reason: 'locked' };
     if (top.count > 0) return { ok: false, reason: 'counted' };
@@ -707,11 +793,16 @@
   function shuffleColumns(state, rng) {
     state.columns.forEach(function (col) {
       var start = col[0] && col[0].link === 'v' ? 2 : 1;
-      for (var i = col.length - 1; i > start; i--) {
-        var j = start + Math.floor(rng() * (i - start + 1));
-        var tmp = col[i];
-        col[i] = col[j];
-        col[j] = tmp;
+      var freeIdx = [];
+      for (var k = start; k < col.length; k++) {
+        if (col[k] && col[k].linkGroup == null && col[k].link == null) freeIdx.push(k);
+      }
+      for (var i = freeIdx.length - 1; i > 0; i--) {
+        var j = Math.floor(rng() * (i + 1));
+        var a = freeIdx[i], b = freeIdx[j];
+        var tmp = col[a];
+        col[a] = col[b];
+        col[b] = tmp;
       }
     });
     return true;
@@ -786,6 +877,20 @@
         col.splice(n, 1);
       }
     });
+    var gCounts = {};
+    state.columns.forEach(function (col) {
+      col.forEach(function (b) {
+        if (b && b.linkGroup != null) gCounts[b.linkGroup] = (gCounts[b.linkGroup] || 0) + 1;
+      });
+    });
+    state.columns.forEach(function (col) {
+      col.forEach(function (b) {
+        if (b && b.linkGroup != null && gCounts[b.linkGroup] <= 1) {
+          b.linkGroup = null;
+          b.link = null;
+        }
+      });
+    });
     revealTops(state.columns);
   }
 
@@ -822,6 +927,7 @@
     linkedCols: linkedCols,
     groupReady: groupReady,
     linkedBlockers: linkedBlockers,
+    groupMembers: groupMembers,
     linkMates: linkMates,
     columnLocked: columnLocked,
     columnLockColor: columnLockColor,

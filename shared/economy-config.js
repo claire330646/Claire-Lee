@@ -88,7 +88,9 @@
       minSecondsBetween: 180,
       storageKey: 'puzzle10:hamster-ads',
       noAdsKey: 'puzzle10:hamster-no-ads',
-      noAdsPrice: 'US$3.99',
+      noAdsPrice: 'US$3.99 / US$9.99',
+      noAds30dPrice: 'US$3.99',
+      noAdsPermanentPrice: 'US$9.99',
       starterPackPrice: 'US$1.99',
       hamsterIap: {
         noAds: '$3.99',
@@ -106,7 +108,7 @@
 
     /** 「看廣告領星幣」：每日上限與冷卻只約束這個入口。 */
     coinAd: {
-      reward: 15,
+      reward: 5,
       dailyCap: 10,
       cooldownSeconds: 60
     },
@@ -143,9 +145,9 @@
     },
 
     tasks: [
-      { id: 'clear3', desc: '通過 3 關', goal: 3, type: 'clears', reward: 15 },
-      { id: 'watch5', desc: '觀看 5 次廣告', goal: 5, type: 'ads', reward: 25 },
-      { id: 'watch1', desc: '看完 1 次廣告', goal: 1, type: 'ads', reward: 10 }
+      { id: 'clear3', desc: '通過 3 關', goal: 3, type: 'clears', reward: 10 },
+      { id: 'watch5', desc: '觀看 5 次廣告', goal: 5, type: 'ads', reward: 10 },
+      { id: 'watch1', desc: '看完 1 次廣告', goal: 1, type: 'ads', reward: 3 }
     ],
 
     achievements: [

@@ -688,7 +688,7 @@
           streak: state.checkin.streak,
           gap: gap,
           done: gap === 0,
-          canCheck: gap === 1 || gap >= 99 || state.checkin.last === null || (gap > 2),
+          canCheck: gap !== 0,
           canMakeup: canMakeup(state.checkin.last, today, state.makeupWeek, config),
           rewards: config.checkin.rewards
         };
@@ -698,9 +698,8 @@
         var state = roll(read(), today);
         var gap = checkinGap(state.checkin.last, today);
         if (gap === 0) return { ok: false, reason: 'done' };
-        if (gap === 2) return { ok: false, reason: 'need-makeup' };
         var streak = nextCheckinStreak(gap === 1 ? state.checkin.streak : 0, gap === 1 ? 1 : 99);
-        if (gap > 2 || !state.checkin.last) streak = 1;
+        if (gap >= 2 || !state.checkin.last) streak = 1;
         state.checkin.last = today;
         state.checkin.streak = streak;
         var coins = config.checkin.rewards[streak - 1];
