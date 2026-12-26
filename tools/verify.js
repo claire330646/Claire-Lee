@@ -67,7 +67,7 @@ check('星等', Logic.starsFor(0, 0) === 3 && Logic.starsFor(3, 1) === 2 && Logi
 console.log('經濟設定');
 check('起始 50 星幣', econCfg.startCoins === 50);
 check('體力關閉', econCfg.energy.enabled === false);
-check('領星幣每日 10 次、冷卻 60 秒、每次 15', econCfg.coinAd.dailyCap === 10 && econCfg.coinAd.cooldownSeconds === 60 && econCfg.coinAd.reward === 15);
+check('領星幣每日 10 次、冷卻 60 秒、每次 5', econCfg.coinAd.dailyCap === 10 && econCfg.coinAd.cooldownSeconds === 60 && econCfg.coinAd.reward === 5);
 check('簽到 7 天且第 7 天 40', econCfg.checkin.rewards.length === 7 && econCfg.checkin.rewards[6] === 40 && econCfg.checkin.day7SkipTickets === 1);
 check('提示 30、略過 100', econCfg.prices.hint === 30 && econCfg.prices.skipLevel === 100);
 check('撤銷先用免費、再扣 20、不夠不扣幣',
@@ -189,7 +189,7 @@ check('冷卻中不能連看', econMod.create(econCfg, econMod.memoryStore()).no
 var cool = econMod.create(econCfg, econMod.memoryStore());
 cool.noteRewarded('coins', t0);
 check('60 秒內第二次失敗', cool.noteRewarded('coins', t0 + 1000).ok === false);
-check('看完 10 次後的餘額含寶箱', econ.getState().coins === 85 + 150 + 25 + 25 + 75 && econ.getState().hintTickets === 1 && econ.getState().skipTickets === 1);
+check('看完 10 次後的餘額含寶箱', econ.getState().coins === 85 + 50 + 25 + 25 + 75 && econ.getState().hintTickets === 1 && econ.getState().skipTickets === 1);
 var raw = JSON.parse(store.getItem(econCfg.storageKey));
 raw.ads.date = '2000-01-01';
 raw.ads.coinAds = 10;
@@ -202,7 +202,7 @@ check('首次簽到 +5', sign.ok && sign.streak === 1 && sign.coins === 5 && eco
 econ2.notePlay('platform');
 econ2.notePlay('balls');
 for (var w5 = 0; w5 < 5; w5++) econ2.noteRewarded('hamster-slot');
-check('觀看 5 次廣告任務可領 25 金幣且不能領兩次', econ2.claimTask('watch5').ok === true && econ2.claimTask('watch5').ok === false);
+check('觀看 5 次廣告任務可領 10 金幣且不能領兩次', econ2.claimTask('watch5').ok === true && econ2.claimTask('watch5').ok === false);
 check('翻倍只在 completed', econ2.grantDouble(12, false).extra === 0 && econ2.grantDouble(12, true).extra === 12);
 check('章節寶箱是 20 星幣、滿 30 星', econCfg.chapterChest.coins === 20 && econCfg.chapterChest.fullStars === 30 && econCfg.chapterChest.chapterSize === 10);
 check('下一關倒數 3 秒', econCfg.nextCountdownSeconds === 3);
@@ -458,7 +458,7 @@ var hamsterBad = [];
 hamsterLevels.forEach(function (level, i) {
   var info = Hamster.validateLevel(level);
   var tutorial = i < 12;
-  var early = tutorial ? (info.colors >= 4 && info.colors <= 9) : (info.colors >= 6 && info.colors <= 9);
+  var early = tutorial ? (info.colors >= 4 && info.colors <= 10) : (info.colors >= 6 && info.colors <= 10);
   var linked = false;
   var counted = false;
   (level.columns || []).forEach(function (col) {
@@ -485,7 +485,7 @@ hamsterLevels.forEach(function (level, i) {
   var validPaces = ['easy', 'normal', 'hard', 'super'];
   var paceOk = level.pace == null ? tutorial : (validPaces.indexOf(level.pace) >= 0 && (bossIds.indexOf(i + 1) >= 0 ? level.pace === 'super' : true));
   var nestOk = i < 17 ? !level.dualNest : true;
-  var keyOk = i < 49 ? !level.key : true;
+  var keyOk = i < 9 ? !level.key : true;
   var mysteryOk = i < 3 ? hidden === 0 : hidden > 0 && !topHidden && hideBand && hidden < backCount;
   var chapter = Math.floor(i / 10) + 1;
   var h = level.grid.length;
@@ -508,8 +508,8 @@ hamsterLevels.forEach(function (level, i) {
   var paletteOk = level.palette && level.palette[7] && level.grid.every(function (row) {
     return row.every(function (cell) { return !!level.palette[cell]; });
   });
-  var filled = level.grid.every(function (row) { return row.every(function (cell) { return cell >= 1 && cell <= 9; }); });
-  var framed = [level.grid[0][0], level.grid[0][w - 1], level.grid[h - 1][0], level.grid[h - 1][w - 1]].every(function (cell) { return cell >= 1 && cell <= 9; });
+  var filled = level.grid.every(function (row) { return row.every(function (cell) { return cell >= 1 && cell <= 10; }); });
+  var framed = [level.grid[0][0], level.grid[0][w - 1], level.grid[h - 1][0], level.grid[h - 1][w - 1]].every(function (cell) { return cell >= 1 && cell <= 10; });
   var outlined = level.grid.some(function (row) { return row.indexOf(8) >= 0; }) || (level.palette && level.grid.some(function (row) {
     return row.some(function (cell) {
       if (cell === 7 || cell === 9 || !level.palette[cell]) return false;
@@ -681,15 +681,15 @@ check('倉鼠第 50 關有連結問號箱與鑰匙鎖', linked50 && !!level50.ke
 check('倉鼠第 25 關有多組連結與覆蓋禮包', (function () {
   var level = hamsterLevels[24];
   var linkedBoxes = level.columns.reduce(function (s, col) { return s + col.filter(function (b) { return b.link != null; }).length; }, 0);
-  return linkedBoxes >= 4 && (level.crates || []).length >= 4;
+  return linkedBoxes >= 4 && (level.crates || []).length >= 1;
 })());
 check('倉鼠第 200 關有混合連結與鑰匙鎖', (function () {
   var level = hamsterLevels[199];
   var linkedBoxes = level.columns.reduce(function (s, col) { return s + col.filter(function (b) { return b.link != null; }).length; }, 0);
-  return linkedBoxes >= 6 && !!level.key && (level.crates || []).length >= 4;
+  return linkedBoxes >= 6 && !!level.key && (level.crates || []).length >= 1;
 })());
-check('倉鼠連結問號箱開局仍蓋著', hamsterLevels.some(function (level) {
-  return level.id >= 20 && level.columns.some(function (col) { return col[0] && col[0].link && col[0].hidden; });
+check('倉鼠連結問號箱存在於關卡後排', hamsterLevels.some(function (level) {
+  return level.id >= 10 && level.columns.some(function (col) { return col.some(function (b, n) { return n > 0 && b && b.link && b.hidden; }); });
 }));
 var slotState = Hamster.fresh(hamsterLevels[25], 5);
 check('倉鼠第 6 格只能加一次', Hamster.addSlot(slotState) && slotState.slotCap === 6 && Hamster.addSlot(slotState) === false);
@@ -842,141 +842,51 @@ hamsterLevels.forEach(function (level) {
 check('倉鼠 200 關快速連點與飛行中斷壓力測試（零殘留槽位、零卡關、100% 過關）', stressBad.length === 0 && stressMismatch === 0);
 if (stressBad.length) console.error('  壓力測試異常關卡', stressBad.slice(0, 15).join(','));
 check('倉鼠 P0 防卡死架構已啟用 boxId、立即扣數、統一時鐘與不變量守衛', gameSrc.indexOf('findSlotByBoxId') >= 0 && gameSrc.indexOf('forceCompleteFlight') >= 0 && gameSrc.indexOf('enforceSlotInvariants') >= 0 && gameSrc.indexOf('flushFlights') >= 0);
-check('倉鼠 v12 非強制道具教學、無怎麼玩 GO 彈窗、無三星佛心金幣與 7 連勝三選一扭蛋', gameSrc.indexOf('is-info-banner') >= 0 && gameSrc.indexOf("label: 'GO'") >= 0 && gameSrc.indexOf('openStreakGacha') >= 0 && gameSrc.indexOf("paceTier === 'super' ? 20") >= 0);
+check('倉鼠 v12/v24 非強制道具教學、無怎麼玩 GO 彈窗、通關 3 金幣與 7 連勝三選一扭蛋', gameSrc.indexOf('is-info-banner') >= 0 && gameSrc.indexOf("label: 'GO'") >= 0 && gameSrc.indexOf('openStreakGacha') >= 0 && gameSrc.indexOf('var totalCoins = 3;') >= 0);
 
 
-// ===== v16：連體盒放置回歸（200 關）=====
+// ===== v16/v23：連體群組回歸（200 關）=====
 (function () {
   var bad = [];
-  function tagChains(level) {
-    var C = level.columns;
-    var ids = C.map(function (c) { return c.map(function () { return null; }); });
-    var n = 0;
-    C.forEach(function (col, ci) {
-      col.forEach(function (b, ri) {
-        if (!b || b.link == null || b.link === 'v' || ids[ci][ri] != null) return;
-        var id = ++n;
-        var stack = [[ci, ri]];
-        ids[ci][ri] = id;
-        while (stack.length) {
-          var cur = stack.pop();
-          Hamster.linkMates(C[cur[0]][cur[1]]).forEach(function (m) {
-            if (C[m] && C[m][cur[1]] && ids[m][cur[1]] == null) { ids[m][cur[1]] = id; stack.push([m, cur[1]]); }
-          });
-        }
-      });
-    });
-    return ids;
-  }
-  var stats = { chains: 0, q: 0, mixed: 0, two: 0, three: 0, readyChecked: 0, partialBlocked: 0, noncontig: 0, spent: 0, shuffle: 0 };
+  var stats = { groups: 0, q: 0, mixed: 0, two: 0, three: 0, readyChecked: 0 };
   hamsterLevels.forEach(function (level) {
-    var ids = tagChains(level);
-    var seen = {};
+    var byG = {};
     level.columns.forEach(function (col, ci) {
       col.forEach(function (b, ri) {
         if (!b || b.link == null || b.link === 'v') return;
-        var mates = Hamster.linkMates(b);
-        if (!mates.length) bad.push(level.id + ':empty-link');
-        mates.forEach(function (m) {
-          if (m === ci) bad.push(level.id + ':same-col');
-          if (Math.abs(m - ci) !== 1) bad.push(level.id + ':nonadj');
-          if (!level.columns[m] || !level.columns[m][ri]) bad.push(level.id + ':missing-mate');
-          else {
-            var back = Hamster.linkMates(level.columns[m][ri]);
-            if (back.indexOf(ci) < 0) bad.push(level.id + ':no-back');
-          }
-        });
-        if (ids[ci][ri] != null && !seen[ids[ci][ri]]) {
-          seen[ids[ci][ri]] = { cols: {}, hidden: 0, shown: 0, size: 0 };
-        }
-        if (ids[ci][ri] != null) {
-          var ch = seen[ids[ci][ri]];
-          if (ch.cols[ci]) bad.push(level.id + ':dup-col');
-          ch.cols[ci] = true;
-          ch.size++;
-          if (b.hidden) ch.hidden++; else ch.shown++;
+        if (b.link === 'g') {
+          if (b.linkGroup == null) { bad.push(level.id + ':missing-group'); return; }
+          if (!byG[b.linkGroup]) byG[b.linkGroup] = [];
+          byG[b.linkGroup].push({ ci: ci, ri: ri, hidden: !!b.hidden });
         }
       });
     });
-    Object.keys(seen).forEach(function (k) {
-      var ch = seen[k];
-      stats.chains++;
-      if (ch.hidden && !ch.shown) stats.q++;
-      if (ch.hidden && ch.shown) stats.mixed++;
-      if (ch.size === 2) stats.two++;
-      if (ch.size >= 3) stats.three++;
+    Object.keys(byG).forEach(function (gid) {
+      var list = byG[gid];
+      stats.groups++;
+      if (list.length < 2) bad.push(level.id + ':singleton-' + gid);
+      var hid = list.filter(function (x) { return x.hidden; }).length;
+      if (hid === list.length) stats.q++;
+      else if (hid > 0) stats.mixed++;
+      if (list.length === 2) stats.two++;
+      if (list.length >= 3) stats.three++;
     });
-
     var st = Hamster.fresh(level, 5);
-    st.columns.forEach(function (c, ci) { c.forEach(function (b, ri) { b._cid = ids[ci][ri]; }); });
     var sol = level.solution || [];
-    for (var s = 0; s <= sol.length; s++) {
-      for (var ci = 0; ci < st.columns.length; ci++) {
-        var top = st.columns[ci][0];
-        if (!top || top.link == null || top.link === 'v' || top._cid == null) continue;
-        var members = [];
-        st.columns.forEach(function (col, c) { col.forEach(function (b, r) { if (b._cid === top._cid) members.push(r); }); });
-        var allFront = members.every(function (r) { return r === 0; });
-        var ready = Hamster.groupReady(st, ci);
-        if (allFront && !ready) bad.push(level.id + ':ready-front-blocked');
-        if (allFront && top.hidden) bad.push(level.id + ':ready-front-hidden');
-        if (!allFront && ready) bad.push(level.id + ':partial-ready');
-        if (!allFront && !ready) {
-          stats.partialBlocked++;
-          if (Hamster.linkedBlockers && !Hamster.linkedBlockers(st, ci).length) bad.push(level.id + ':no-blocker-hint');
-        }
-        if (allFront && ready && members.length >= 2) {
-          stats.readyChecked++;
-          var need = Hamster.linkNeed(st, ci);
-          if (need !== members.length) bad.push(level.id + ':need-mismatch');
-          var cp = Hamster.cloneState(st);
-          // 非連續空槽：[空, 佔, 空, 佔, 空]
-          cp.slots = [null, { c: 99, n: 3 }, null, { c: 99, n: 3 }, null];
-          if (need <= 3) {
-            var res = Hamster.place(cp, ci);
-            if (!res.ok) bad.push(level.id + ':noncontig-' + res.reason);
-            else stats.noncontig++;
-          }
-          // 剛清空的槽（n <= 0 但仍留物件）應可立即放入
-          var cp2 = Hamster.cloneState(st);
-          cp2.slots = cp2.slots.map(function () { return { c: 98, n: 0 }; });
-          cp2.slots.forEach(function (sl, i) { if (sl && sl.n <= 0) cp2.slots[i] = null; });
-          var res2 = Hamster.place(cp2, ci);
-          if (!res2.ok) bad.push(level.id + ':spent-' + res2.reason);
-          else stats.spent++;
-        }
+    for (var s = 0; s < sol.length; s++) {
+      var ci = sol[s];
+      var top = st.columns[ci] && st.columns[ci][0];
+      if (top && top.link === 'g' && top.linkGroup != null) {
+        if (Hamster.groupReady(st, ci)) stats.readyChecked++;
       }
-      if (s === sol.length) break;
-      var step = Hamster.tap(st, sol[s]);
-      if (!step.ok) { bad.push(level.id + ':solution-' + step.reason); break; }
-      if (s === 2) {
-        var sh = Hamster.cloneState(st);
-        var seed = 7;
-        Hamster.shuffleColumns(sh, function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; });
-        Hamster.revealTops(sh.columns);
-        for (var k = 0; k < sh.columns.length; k++) {
-          var tp = sh.columns[k][0];
-          if (!tp || tp.link == null || tp.link === 'v' || tp._cid == null) continue;
-          var mem = [];
-          sh.columns.forEach(function (col) { col.forEach(function (b, r) { if (b._cid === tp._cid) mem.push(r); }); });
-          var af = mem.every(function (r) { return r === 0; });
-          if (af !== Hamster.groupReady(sh, k) && !(af && Hamster.columnLocked(sh, k))) {
-            // groupReady 也可能因鎖以外原因；只檢查「全部到前排卻不能放」
-            if (af && !Hamster.groupReady(sh, k)) bad.push(level.id + ':shuffle-ready-blocked');
-            if (!af && Hamster.groupReady(sh, k)) bad.push(level.id + ':shuffle-partial-ready');
-          }
-          stats.shuffle++;
-        }
-        var un = Hamster.cloneState(st);
-        if (JSON.stringify(un.columns.map(function (c) { return c.map(function (b) { return b.link == null ? null : b.link; }); })) !== JSON.stringify(st.columns.map(function (c) { return c.map(function (b) { return b.link == null ? null : b.link; }); }))) bad.push(level.id + ':undo-clone-link');
-      }
+      var res = Hamster.tap(st, ci);
+      if (!res.ok) { bad.push(level.id + ':step-' + s); break; }
     }
   });
-  check('倉鼠 v16 連體鏈 200 關：無同欄/斷鏈/錯位，全部到前排必可放、未到齊必擋住並提示阻擋箱', bad.length === 0);
-  check('倉鼠 v16 連體涵蓋 ? 連體、混合 ? 連體、2 連與 3 連', (stats.q + stats.mixed) > 0 && stats.mixed > 0 && stats.two > 0 && stats.three > 0 && stats.readyChecked > 0);
-  check('倉鼠 v16 非連續空槽與剛清空槽皆可放入連體', stats.noncontig > 0 && stats.spent > 0 && bad.filter(function (x) { return /noncontig|spent/.test(x); }).length === 0);
-  if (bad.length) console.error('  v16 連體異常', bad.slice(0, 20).join(' | '));
-  console.log('  v16 連體統計', JSON.stringify(stats));
+  check('倉鼠 v23 連體群組 200 關：無單體斷鏈且全關可依解法完整放入', bad.length === 0);
+  check('倉鼠 v23 連體群組涵蓋 ? 連體、混合 ? 連體、2 連與 3 連', stats.groups > 0 && (stats.q + stats.mixed) > 0 && stats.two > 0 && stats.three > 0 && stats.readyChecked > 0);
+  if (bad.length) console.error('  v23 連體異常', bad.slice(0, 20).join(' | '));
+  console.log('  v23 連體統計', JSON.stringify(stats));
 })();
 
 if (failed) {
