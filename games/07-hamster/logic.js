@@ -718,13 +718,49 @@
     return { ok: true };
   }
 
+  function canPlaceColumn(state, colIndex) {
+    var col = state.columns[colIndex];
+    if (!col || !col.length) return false;
+    var top = col[0];
+    if (!top) return false;
+    if (columnLocked(state, colIndex)) return false;
+    if (columnSealCount(state, colIndex) > 0) return false;
+    if (top.count > 0) return false;
+    var cols = linkedCols(state, colIndex);
+    for (var c = 0; c < cols.length; c++) {
+      if (columnLocked(state, cols[c])) return false;
+      if (columnSealCount(state, cols[c]) > 0) return false;
+      var front = state.columns[cols[c]] && state.columns[cols[c]][0];
+      if (front && front.count > 0) return false;
+    }
+    if (top.linkGroup != null) {
+      var gMembers = groupMembers(state, top.linkGroup);
+      for (var gm = 0; gm < gMembers.length; gm++) {
+        if (gMembers[gm].box && gMembers[gm].box.count > 0) return false;
+        if (columnLocked(state, gMembers[gm].col)) return false;
+      }
+    }
+    if (!groupReady(state, colIndex)) return false;
+    var need = linkNeed(state, colIndex);
+    if (slotRoom(state) < need) return false;
+    return true;
+  }
+
+  function canAnyPlace(state) {
+    if (!state || !state.columns) return false;
+    for (var c = 0; c < state.columns.length; c++) {
+      if (canPlaceColumn(state, c)) return true;
+    }
+    return false;
+  }
+
   function clogged(state) {
     if (countCells(state.grid) === 0) return false;
-    if (slotRoom(state) > 0 && !queuesEmpty(state)) return false;
     for (var i = 0; i < state.slots.length; i++) {
       var slot = state.slots[i];
       if (slot && firstExposed(state.grid, slot.c, state.crates, state.reserved)) return false;
     }
+    if (canAnyPlace(state)) return false;
     return true;
   }
 
@@ -910,6 +946,8 @@
     place: place,
     queuesEmpty: queuesEmpty,
     canFinishWithSlots: canFinishWithSlots,
+    canPlaceColumn: canPlaceColumn,
+    canAnyPlace: canAnyPlace,
     clogged: clogged,
     tap: tap,
     replay: replay,

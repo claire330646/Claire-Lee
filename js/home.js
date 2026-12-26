@@ -125,7 +125,7 @@
     try { raw = JSON.parse(localStorage.getItem('puzzle10:last') || 'null'); } catch (e) { return null; }
     if (!raw || !raw.id) return null;
     var game = CATALOG.byId(raw.id);
-    if (!game || game.status !== 'playable') return null;
+    if (!game || game.id !== 'hamster') return null;
     var save = Progress.load(game.id);
     var gift = EconomyPure.giftLine(Economy.getState().winStreak, 0, ECONOMY_CONFIG);
     var small = gift ? '<small>' + gift.replace('本關贈送', t('startGift')) + '</small>' : '';
@@ -154,8 +154,23 @@
         '<div><h2>' + game.no + ' ' + title + '</h2><p>' + desc + '</p>' +
         '<div class="meta"><span class="pill">' + diff + '</span><span class="pill' +
         (game.status === 'playable' ? ' hot' : '') + '">' + progress + '</span></div></div>';
-      if (game.status !== 'playable') return '<article class="soon-card">' + inner + '</article>';
-      return '<a class="game-card" data-game="' + game.id + '" href="games/' + game.slug + '/index.html">' + inner + '</a>';
+      if (game.id !== 'hamster') {
+        var ucSvg = '<svg class="uc-ico" viewBox="0 0 40 40" aria-hidden="true">' +
+          '<defs><linearGradient id="ucCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF9B3D"/><stop offset="100%" stop-color="#E54D14"/></linearGradient>' +
+          '<linearGradient id="ucBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFE066"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs>' +
+          '<rect x="5" y="30" width="30" height="6" rx="3" fill="url(#ucBase)" stroke="#7C2D12" stroke-width="2"/>' +
+          '<path d="M10 30 L17 7 C18 4.5 22 4.5 23 7 L30 30 Z" fill="url(#ucCone)" stroke="#7C2D12" stroke-width="2" stroke-linejoin="round"/>' +
+          '<path d="M13.5 19 L26.5 19 L28 24 L12 24 Z" fill="#FFFDF5"/>' +
+          '<path d="M15.8 11.5 L24.2 11.5 L25.2 15 L14.8 15 Z" fill="#FFFDF5"/>' +
+          '<circle cx="15" cy="9" r="1.8" fill="#FFF" opacity=".75"/>' +
+        '</svg>';
+        var ucText = (I18n && I18n.lang && I18n.lang() === 'en') ? 'UNDER CONSTRUCTION' : '施工中 · UNDER CONSTRUCTION';
+        return '<article class="soon-card is-construction" aria-disabled="true" data-locked-game="' + game.id + '">' +
+          inner +
+          '<div class="uc-ribbon">' + ucSvg + '<span>' + ucText + '</span></div>' +
+        '</article>';
+      }
+      return '<a class="game-card is-featured-hamster" data-game="' + game.id + '" href="games/' + game.slug + '/index.html">' + inner + '</a>';
     }).join('');
 
     var ad = Economy.coinAdStatus();
