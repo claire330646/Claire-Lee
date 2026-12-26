@@ -1521,8 +1521,13 @@
       target = document.querySelector('.ham-boost-btn[data-boost="' + boostId + '"]');
     }
     ftueTarget = target;
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
+    // Desktop frames the coach with a transform, so fixed ring/hand coordinates
+    // are relative to the coach box rather than the full window.
+    var hostRect = host.getBoundingClientRect();
+    var originX = hostRect.left;
+    var originY = hostRect.top;
+    var vw = hostRect.width || window.innerWidth;
+    var vh = hostRect.height || window.innerHeight;
     var scrims = host.querySelectorAll('.ham-ftue-scrim');
     var ring = host.querySelector('.ham-ftue-ring');
     var hand = host.querySelector('.ham-hand');
@@ -1536,10 +1541,10 @@
     }
     var r = target.getBoundingClientRect();
     var pad = target.id === 'ham-board' ? 2 : 7;
-    var x0 = Math.max(0, r.left - pad);
-    var y0 = Math.max(0, r.top - pad);
-    var x1 = Math.min(vw, r.right + pad);
-    var y1 = Math.min(vh, r.bottom + pad);
+    var x0 = Math.max(0, r.left - originX - pad);
+    var y0 = Math.max(0, r.top - originY - pad);
+    var x1 = Math.min(vw, r.right - originX + pad);
+    var y1 = Math.min(vh, r.bottom - originY + pad);
     scrims.forEach(function (s) {
       var side = s.getAttribute('data-block');
       s.style.display = 'block';
@@ -1569,7 +1574,7 @@
         var hy = y1 - 6;
         var ad = document.getElementById('ad-game');
         var floor = vh - 4;
-        if (ad && !ad.hidden && ad.getBoundingClientRect().height > 0) floor = Math.min(floor, ad.getBoundingClientRect().top - 2);
+        if (ad && !ad.hidden && ad.getBoundingClientRect().height > 0) floor = Math.min(floor, ad.getBoundingClientRect().top - originY - 2);
         if (boostId || hy + 44 > floor) { hy = y0 - 42; hand.classList.add('is-above'); hx = (x0 + x1) / 2 - 2; }
         hand.style.left = Math.max(4, Math.min(vw - 40, hx)) + 'px';
         hand.style.top = hy + 'px';
@@ -1584,12 +1589,12 @@
       var slots = document.getElementById('ham-slots');
       if (boostId) {
         // 道具在底部：提示放在暫存槽上方，避免蓋住道具或手指。
-        var anchor = slots ? slots.getBoundingClientRect().top : y0;
+        var anchor = slots ? slots.getBoundingClientRect().top - originY : y0;
         top = anchor - ch - 10;
       } else if (target.id === 'ham-board') {
         top = y1 + 8;
       } else {
-        var slotsTop = slots ? slots.getBoundingClientRect().top : y0;
+        var slotsTop = slots ? slots.getBoundingClientRect().top - originY : y0;
         top = slotsTop - ch - 10;
         if (top + ch > y0 - 4) top = y0 - ch - 12;
       }

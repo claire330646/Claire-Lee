@@ -5613,7 +5613,8 @@ html, body {
 
 /* ===== v25.2: Splash 2027 LNY Full-Bleed Art + HUD Rail Clickability Fix (t818u) + Realistic Garden Proportions & Cozy Micro-Animations + Greeting Card UI + Desktop Frame ===== */
 .ham-splash {
-  background: #1a1030 url("assets/splash-lny-2027.png?v=25.2") center center / cover no-repeat !important;
+  background: #1a1030 url("assets/splash-lny-2027.webp?v=25.2") center top / cover no-repeat !important;
+  background-position: center top !important;
   justify-content: space-between !important;
   padding: calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom)) !important;
 }
@@ -6116,4 +6117,57 @@ html, body {
   .ham-lny-slot.is-daruma { left: 34% !important; top: 61% !important; width: 80px !important; height: 80px !important; }
   .ham-lny-slot.is-lion-buddy { left: 19% !important; top: 66% !important; width: 98px !important; height: 98px !important; }
   .ham-lny-slot.is-ingot-cart { left: 79% !important; top: 65.5% !important; width: 92px !important; height: 82px !important; }
+}
+
+/* v25.2f: keep Level start clear of the collection rail */
+.ham-start-wrap,
+.ham-start-row {
+  pointer-events: none !important;
+}
+.ham-start,
+.ham-start-row .ham-start {
+  width: min(58%, 280px) !important;
+  max-width: calc(100% - 188px) !important;
+  pointer-events: auto !important;
+}
+.ham-side,
+.ham-side.is-right,
+#ham-decor {
+  z-index: 30 !important;
+  pointer-events: auto !important;
+}
+@media (min-width: 1024px) {
+  .ham-start,
+  .ham-start-row .ham-start {
+    width: min(50%, 220px) !important;
+    max-width: 220px !important;
+  }
+}
+
+/* Keep equipped yard decor fully on the visible lawn */
+.ham-lny-slot.is-star-lamp {
+  left: 34% !important;
+  top: 58% !important;
+  width: 64px !important;
+  height: 68px !important;
+  transform: none !important;
+  z-index: 6 !important;
+}
+.ham-lny-slot.is-kumquat {
+  left: 64% !important;
+  top: 46% !important;
+  z-index: 6 !important;
+}
+.ham-lny-slot.is-fountain {
+  left: 72% !important;
+  top: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 6 !important;
+}
+@media (min-width: 700px) {
+  /* Desktop rails sit lower, so the lamp rests on the lawn below the check-in button. */
+  .ham-lny-slot.is-star-lamp { left: 37.6% !important; top: 63.2% !important; width: 50px !important; height: 38px !important; }
+}
+@media (min-width: 1024px) {
+  .ham-lny-slot.is-fountain { left: 68% !important; top: 49% !important; }
 }

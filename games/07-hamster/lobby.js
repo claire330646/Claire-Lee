@@ -3190,7 +3190,7 @@
     var bar = document.getElementById('ham-load-bar');
     var pct = document.getElementById('ham-load-pct');
     var start = Date.now();
-    var dur = 3600;
+    var dur = 1050;
     var done = false;
     function finish() {
       if (done) return;
@@ -5196,7 +5196,7 @@
       { id: 'lny_ingot_cart', x: 0.86, y: 0.85, w: 98, h: 88 }
     ];
     yardLayout.forEach(function (slot) {
-      var active = (w.decor && w.decor[slot.id]) || seasonalHas(slot.id);
+      var active = homeDecorHas(slot.id) || seasonalHas(slot.id);
       if (active && V25().itemImgSrc) {
         var di = new Image();
         di.onload = function () { imgs.decorImgs.push({ img: di, x: slot.x, y: slot.y, w: slot.w, h: slot.h }); redraw(); };
