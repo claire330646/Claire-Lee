@@ -37,7 +37,7 @@
     }
     if (kind === 'medal1' || kind === 'medal2' || kind === 'medal3') {
       var mc = kind === 'medal1' ? ['#FFF394', '#F59E0B', '#92400E', '1'] : kind === 'medal2' ? ['#F8FAFC', '#94A3B8', '#334155', '2'] : ['#FED7AA', '#D97706', '#7C2D12', '3'];
-      return '<svg ' + a + ' viewBox="0 0 32 32"><path d="M10 3 L14 13 H10 L6 3 Z M22 3 L18 13 H22 L26 3 Z" fill="#EF4444" stroke="#991B1B" stroke-width="1.4"/><circle cx="16" cy="19.5" r="10.5" fill="' + mc[1] + '" stroke="' + mc[2] + '" stroke-width="2"/><circle cx="16" cy="19.5" r="7.5" fill="' + mc[0] + '"/><text x="16" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#24140a">' + mc[3] + '</text></svg>';
+      return '<svg ' + a + ' viewBox="0 0 32 32"><path d="M10 3 L14 13 H10 L6 3 Z M22 3 L18 13 H22 L26 3 Z" fill="#EF4444" stroke="#991B1B" stroke-width="1.4"/><circle cx="16" cy="19.5" r="10.5" fill="' + mc[1] + '" stroke="' + mc[2] + '" stroke-width="2"/><circle cx="16" cy="19.5" r="7.5" fill="' + mc[0] + '"/><text x="16" y="23.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="' + mc[2] + '">' + mc[3] + '</text></svg>';
     }
     if (kind === 'trophy') {
       return '<svg ' + a + ' viewBox="0 0 32 32"><defs><linearGradient id="vTr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF59D"/><stop offset="55%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs><path d="M9 5 H23 V14 C23 18.5 19.8 21.5 16 21.5 C12.2 21.5 9 18.5 9 14 Z" fill="url(#vTr)" stroke="#78350F" stroke-width="2"/><path d="M9 8 H5 C5 13 7 15 9 15 M23 8 H27 C27 13 25 15 23 15" fill="none" stroke="#D97706" stroke-width="2.4"/><rect x="13.5" y="21.5" width="5" height="4.5" fill="#D97706"/><rect x="9" y="25.5" width="14" height="3.5" rx="1.6" fill="#92400E"/></svg>';
@@ -287,7 +287,7 @@
 
   function coinPackSvg(tierIdx) {
     var tierN = Math.max(1, Math.min(6, Math.round(Number(tierIdx) || 1)));
-    var src = (tierN === 3 || tierN === 4 || tierN === 6) ? 'assets/icons/chest_gold_brown_3d.webp?v=25.3.2' : ('assets/items/shop_coin_' + tierN + '.webp?v=25.3.2');
+    var src = (tierN === 3 || tierN === 4 || tierN === 6) ? ('assets/items/shop_coins_' + tierN + '_3d.webp?v=25.3.3') : ('assets/items/shop_coin_' + tierN + '.webp?v=25.3.3');
     return '<span class="ham-cp-glow" aria-hidden="true"><img class="ham-cp-3d' + ((tierN === 3 || tierN === 4 || tierN === 6) ? ' is-unified-chest' : '') + '" src="' + src + '" alt="" loading="lazy" decoding="async" draggable="false"></span>';
     if (tierIdx === 0) return '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="24" cy="34" r="13" fill="#FBBF24" stroke="#92400E" stroke-width="2.2"/><circle cx="40" cy="30" r="13" fill="#FDE047" stroke="#92400E" stroke-width="2.2"/><circle cx="40" cy="30" r="8" fill="none" stroke="#FFFBEB" stroke-width="1.6"/></svg>';
     if (tierIdx === 1) return '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M18 22 C12 30, 14 48, 32 48 C50 48, 52 30, 46 22 L40 12 H24 Z" fill="#F59E0B" stroke="#92400E" stroke-width="2.4"/><rect x="22" y="18" width="20" height="5" rx="2.5" fill="#DC2626"/><circle cx="32" cy="35" r="8" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/></svg>';
