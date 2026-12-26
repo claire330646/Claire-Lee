@@ -6040,3 +6040,32 @@ html, body {
   .ham-lny-slot.is-ingot-cart { left: 74% !important; top: 65% !important; width: 88px !important; height: 78px !important; }
   .ham-lny-slot.is-fountain { left: 72% !important; top: 55% !important; width: 124px !important; height: 124px !important; }
 }
+
+/* v25.2f: keep Level start clear of the collection rail, and keep garden taps reachable */
+.ham-start-wrap,
+.ham-start-row {
+  pointer-events: none !important;
+}
+.ham-start,
+.ham-start-row .ham-start {
+  width: min(58%, 280px) !important;
+  max-width: calc(100% - 188px) !important;
+  pointer-events: auto !important;
+}
+.ham-side,
+.ham-side.is-right,
+#ham-decor {
+  z-index: 30 !important;
+  pointer-events: auto !important;
+}
+.ham-lny-slot.is-couplets {
+  left: 73% !important;
+  z-index: 8 !important;
+}
+@media (min-width: 1024px) {
+  .ham-start,
+  .ham-start-row .ham-start {
+    width: min(50%, 220px) !important;
+    max-width: 220px !important;
+  }
+}
