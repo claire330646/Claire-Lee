@@ -1501,8 +1501,19 @@
       renderHome('home');
     };
     document.getElementById('ham-decor').onclick = function () { openCollectionModal(); };
-    parkGoldBanner();
-    initHomeLiveEffects();
+    document.querySelectorAll('[data-open]').forEach(function (btn) {
+      if (btn.id === 'ham-decor') return;
+      btn.onclick = function () { openFeature(btn.getAttribute('data-open')); };
+    });
+    document.querySelectorAll('[data-tab]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-tab');
+        if (id === 'camera') { openQuickSnapModal(false); return; }
+        openTab(id);
+      };
+    });
+    try { parkGoldBanner(); } catch (e) { console.error(e); }
+    try { initHomeLiveEffects(); } catch (e) { console.error(e); }
     setTimeout(maybeShowEventLaunch, 480);
 
     // v25.2: Garden Decor Interactive Tap Easter Eggs (cozy idle micro-motion + playful tap feedback!)
@@ -1527,17 +1538,6 @@
     setTimeout(maybePromptGreetingCard, 1800);
 
     syncOfflineUi();
-    document.querySelectorAll('[data-open]').forEach(function (btn) {
-      if (btn.id === 'ham-decor') return;
-      btn.onclick = function () { openFeature(btn.getAttribute('data-open')); };
-    });
-    document.querySelectorAll('[data-tab]').forEach(function (btn) {
-      btn.onclick = function () {
-        var id = btn.getAttribute('data-tab');
-        if (id === 'camera') { openQuickSnapModal(false); return; }
-        openTab(id);
-      };
-    });
   }
 
   function decorate() {
@@ -4034,7 +4034,7 @@
     if (root.__hamRunwayRaf) { cancelAnimationFrame(root.__hamRunwayRaf); root.__hamRunwayRaf = 0; }
     if (actor && mover && flip && body) {
       var spots = buildGardenRunway(actor);
-      if (!spots.length) spots = [{ x: 0, y: 0 }, { x: -12, y: -6 }, { x: 12, y: 8 }];
+      if (spots.length < 2) spots = [{ x: -14, y: -4 }, { x: 0, y: 2 }, { x: 14, y: -3 }, { x: 0, y: 6 }];
       var si = 0;
       var x = 0, y = 0;
       var tx = spots[1].x, ty = spots[1].y;
