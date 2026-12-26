@@ -184,7 +184,7 @@
             '<button type="button" class="ham-icon" id="ham-pause" aria-label="暫停選單">||</button>' +
           '</div>' +
           '<div class="ham-capsule" id="ham-capsule"></div>' +
-          '<button type="button" class="ham-icon" id="ham-speed" aria-label="切換搬運速度">▶▶ 2x</button>' +
+          '<button type="button" class="ham-icon" id="ham-speed" aria-label="切換搬運速度">2x</button>' +
         '</header>' +
           '<div class="ham-play">' +
           '<div class="ham-board" id="ham-board"></div>' +
@@ -345,20 +345,7 @@
   var giftCommitted = false;
 
   function peekHatSvg() {
-    return '<svg class="ham-peek-hat" viewBox="0 0 64 64" aria-hidden="true">' +
-      '<defs>' +
-        '<linearGradient id="pkHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b7a"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>' +
-        '<linearGradient id="pkGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#e08400"/></linearGradient>' +
-      '</defs>' +
-      '<path d="M14 42 C14 22 50 22 50 42 L54 48 H10 Z" fill="url(#pkHat)" stroke="#fff7df" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M6 36 C12 28 18 38 16 44" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.4"/>' +
-      '<path d="M58 36 C52 28 46 38 48 44" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.4"/>' +
-      '<path d="M18 30 C22 34 42 34 46 30 C42 26 36 24 32 28 C28 24 22 26 18 30 Z" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.3"/>' +
-      '<circle cx="32" cy="22" r="7" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.5"/>' +
-      '<rect x="29.2" y="19.2" width="5.6" height="5.6" rx="0.8" fill="#7a3e00" stroke="#fff1a8" stroke-width="1"/>' +
-      '<ellipse cx="29" cy="19" rx="2" ry="1" fill="#fff" opacity=".9"/>' +
-      '<ellipse cx="32" cy="48" rx="22" ry="4.5" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.6"/>' +
-    '</svg>';
+    return '<img class="ham-peek-hat" src="assets/items/hw_god_hat.png?v=25.2" alt="" draggable="false">';
   }
 
   function commitPendingGift() {
@@ -393,11 +380,11 @@
     state.giftCollected = true;
     try { burstBits(r, c, '#FFD23A'); burstBits(r, c, '#FF5870'); } catch (eB) {}
     toast(L({
-      'zh-TW': '🎁 撿到新年禮物！過關後開啟！',
-      'zh-CN': '🎁 捡到新年礼物！通关后开启！',
-      en: '🎁 New Year Gift collected! Clear to open!',
-      ja: '🎁 新年ギフト獲得！クリア後に開封！',
-      ko: '🎁 새해 선물을 주웠어요! 클리어 후 열려요!'
+      'zh-TW': '撿到新年禮物！過關後開啟！',
+      'zh-CN': '捡到新年礼物！通关后开启！',
+      en: 'New Year Gift collected! Clear to open!',
+      ja: '新年ギフト獲得！クリア後に開封！',
+      ko: '새해 선물을 주웠어요! 클리어 후 열려요!'
     }));
   }
 
@@ -548,7 +535,7 @@
   function toast(text) {
     var el = document.getElementById('ham-toast');
     if (!el) return;
-    var clean = String(text || '').replace(/[🎁🔥🏠⚙️🥇🥈🥉💖❤️⭐🏆🪙🎬🛡️🚫🎆💌🏁🤝✨🎉]/g, '').trim();
+    var clean = String(text || '').trim();
     el.hidden = false;
     el.innerHTML = '<div class="ham-speech-bubble"><span class="ham-speech-txt"></span>' + hamSpeechHeadSvg() + '</div>';
     el.querySelector('.ham-speech-txt').textContent = clean;
@@ -569,11 +556,29 @@
   function gSvg(kind, sz) {
     var s = sz || 20;
     var w = 'width="' + s + '" height="' + s + '" class="ham-gsvg is-' + kind + '" aria-hidden="true"';
-    if (kind === 'heart' || kind === 'heartInf') {
-      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gHrt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF7CA3"/><stop offset="55%" stop-color="#F01E4D"/><stop offset="100%" stop-color="#9E0B2C"/></linearGradient></defs><path d="M16 28 C16 28 3 19.5 3 11.2 C3 6.5 6.8 3.5 10.8 3.5 C13.3 3.5 15.1 4.9 16 6.7 C16.9 4.9 18.7 3.5 21.2 3.5 C25.2 3.5 29 6.5 29 11.2 C29 19.5 16 28 16 28 Z" fill="url(#gHrt)" stroke="#6B051B" stroke-width="2" stroke-linejoin="round"/><ellipse cx="10.5" cy="9.5" rx="3.2" ry="1.8" transform="rotate(-28 10.5 9.5)" fill="#FFF" opacity=".68"/>' + (kind === 'heartInf' ? '<text x="16" y="19.5" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFDF5">∞</text>' : '') + '</svg>';
+    if (kind === 'heart') {
+      return '<img src="assets/items/ui_heart_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+    }
+    if (kind === 'heartInf') {
+      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.png?v=25.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
     }
     if (kind === 'coin') {
-      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gCn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF28A"/><stop offset="50%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><circle cx="16" cy="16" r="13.5" fill="url(#gCn)" stroke="#92400E" stroke-width="2.2"/><circle cx="16" cy="16" r="9.8" fill="none" stroke="#FFFBEB" stroke-width="1.6" opacity=".8"/><path d="M16 9 L18 13.5 L22.8 14 L19.2 17.2 L20.2 22 L16 19.5 L11.8 22 L12.8 17.2 L9.2 14 L14 13.5 Z" fill="#FFFDF0"/></svg>';
+      return '<img src="assets/items/ui_coin_gold.png?v=25.2" ' + w + ' alt="" draggable="false">';
+    }
+    if (kind === 'gift') {
+      return '<img src="assets/items/ui_gift_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+    }
+    if (kind === 'flame') {
+      return '<img src="assets/items/ui_flame_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+    }
+    if (kind === 'crown') {
+      return '<img src="assets/items/ui_crown_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+    }
+    if (kind === 'star' || kind === 'sparkle') {
+      return '<img src="assets/items/ui_star_3d.png?v=25.2" ' + w + ' alt="" draggable="false">';
+    }
+    if (kind === 'home') {
+      return '<img src="assets/icons/house.png?v=25.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'ad') {
       return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect x="3" y="6" width="26" height="20" rx="6" fill="url(#gAd)" stroke="#1E3A8A" stroke-width="2.2"/><path d="M13 11.2 L22 16 L13 20.8 Z" fill="#FFFDF5" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="10" cy="9.5" rx="4" ry="1.3" fill="#FFF" opacity=".5"/></svg>';
@@ -652,7 +657,8 @@
     list.forEach(function (action) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'ham-card-btn' + (action.primary ? ' is-primary' : '');
+      btn.className = 'ham-card-btn' + (action.primary ? ' is-primary' : '') + (action.iconOnly ? ' is-icon-only' : '') + (action.className ? ' ' + action.className : '');
+      if (action.ariaLabel) btn.setAttribute('aria-label', action.ariaLabel);
       if (action.html) btn.innerHTML = action.html;
       else btn.textContent = action.label;
       btn.disabled = !!action.disabled;
@@ -890,29 +896,19 @@
     var dx = x2 - x1, dy = y2 - y1;
     var dist = Math.hypot(dx, dy);
     if (dist < 4) return '';
-    // Anchor socket caps cleanly on box borders so digits and '?' stay 100% crisp & unobstructed while connection is unmistakable!
     var isMostlyVert = Math.abs(dy) > Math.abs(dx) * 0.55;
-    var inset = isMostlyVert ? Math.min(22.5, dist * 0.39) : Math.min(18.5, dist * 0.32);
+    var inset = isMostlyVert ? Math.min(23.5, dist * 0.43) : Math.min(21, dist * 0.38);
     var ux = dx / dist, uy = dy / dist;
     var sx = x1 + ux * inset, sy = y1 + uy * inset;
     var ex = x2 - ux * inset, ey = y2 - uy * inset;
     var mx = (sx + ex) / 2, my = (sy + ey) / 2;
-    // Perpendicular offset for glossy highlight
-    var px = -uy * 2.1, py = ux * 2.1;
-    var capStrokeA = mystA ? '#FFD43B' : '#FFFFFF';
-    var capStrokeB = mystB ? '#FFD43B' : '#FFFFFF';
+    var px = -uy * 3.2, py = ux * 3.2;
+    var thick = isMostlyVert ? 16 : 15;
     return '<g class="ham-tube-seg">' +
-      '<line x1="' + sx.toFixed(1) + '" y1="' + (sy + 2).toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + (ey + 2).toFixed(1) + '" stroke="rgba(30,16,6,0.42)" stroke-width="13.5" stroke-linecap="round"/>' +
-      '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#2B180A" stroke-width="13" stroke-linecap="round"/>' +
-      '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#FFFFFF" stroke-width="10.2" stroke-linecap="round"/>' +
-      '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="' + colA + '" stroke-width="7.8" stroke-linecap="round"/>' +
-      '<line x1="' + mx.toFixed(1) + '" y1="' + my.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + colB + '" stroke-width="7.8" stroke-linecap="round"/>' +
-      '<line x1="' + (sx + px).toFixed(1) + '" y1="' + (sy + py).toFixed(1) + '" x2="' + (ex + px).toFixed(1) + '" y2="' + (ey + py).toFixed(1) + '" stroke="rgba(255,255,255,0.65)" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="3.8" fill="#FFFFFF" stroke="#2B180A" stroke-width="1.5"/>' +
-      '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="4.3" fill="' + capStrokeA + '" stroke="#2B180A" stroke-width="1.5"/>' +
-      '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="2.4" fill="' + colA + '"/>' +
-      '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4.3" fill="' + capStrokeB + '" stroke="#2B180A" stroke-width="1.5"/>' +
-      '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="2.4" fill="' + colB + '"/>' +
+      '<line x1="' + sx.toFixed(1) + '" y1="' + (sy + 2.5).toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + (ey + 2.5).toFixed(1) + '" stroke="rgba(90,48,14,0.22)" stroke-width="' + (thick + 1).toFixed(1) + '" stroke-linecap="butt"/>' +
+      '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="' + colA + '" stroke-width="' + thick + '" stroke-linecap="butt"/>' +
+      '<line x1="' + mx.toFixed(1) + '" y1="' + my.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + colB + '" stroke-width="' + thick + '" stroke-linecap="butt"/>' +
+      '<line x1="' + (sx + px).toFixed(1) + '" y1="' + (sy + py).toFixed(1) + '" x2="' + (ex + px).toFixed(1) + '" y2="' + (ey + py).toFixed(1) + '" stroke="rgba(255,255,255,0.48)" stroke-width="3.2" stroke-linecap="round"/>' +
       '</g>';
   }
   function paintLinks() {
@@ -1123,27 +1119,27 @@
         }
         if (openStreak >= 7 && (didReveal || clearedCount > 0)) {
           streakToastMsg = L({
-            'zh-TW': '🔥 ' + openStreak + ' 連勝滿級加成：揭曉盲盒＋開局掃光 ' + clearedCount + ' 格！',
-            'zh-CN': '🔥 ' + openStreak + ' 连胜满级加成：揭晓盲盒＋开局扫光 ' + clearedCount + ' 格！',
-            en: '🔥 ' + openStreak + '-Streak Bonus: Revealed 1 ? box + cleared ' + clearedCount + ' tiles!',
-            ja: '🔥 ' + openStreak + '連勝ボーナス：？箱を1つ開放＋' + clearedCount + 'マス消去！',
-            ko: '🔥 ' + openStreak + '연승 보너스: ? 상자 공개 + ' + clearedCount + '칸 제거!'
+            'zh-TW': '' + openStreak + ' 連勝滿級加成：揭曉盲盒＋開局掃光 ' + clearedCount + ' 格！',
+            'zh-CN': '' + openStreak + ' 连胜满级加成：揭晓盲盒＋开局扫光 ' + clearedCount + ' 格！',
+            en: '' + openStreak + '-Streak Bonus: Revealed 1 ? box + cleared ' + clearedCount + ' tiles!',
+            ja: '' + openStreak + '連勝ボーナス：？箱を1つ開放＋' + clearedCount + 'マス消去！',
+            ko: '' + openStreak + '연승 보너스: ? 상자 공개 + ' + clearedCount + '칸 제거!'
           });
         } else if (openStreak >= 5 && clearedCount > 0) {
           streakToastMsg = L({
-            'zh-TW': '🔥 ' + openStreak + ' 連勝加成：開局自動清掉外緣 ' + clearedCount + ' 格！',
-            'zh-CN': '🔥 ' + openStreak + ' 连胜加成：开局自动清掉外缘 ' + clearedCount + ' 格！',
-            en: '🔥 ' + openStreak + '-Streak Bonus: Auto-cleared ' + clearedCount + ' outer tiles!',
-            ja: '🔥 ' + openStreak + '連勝ボーナス：外周' + clearedCount + 'マスを自動消去！',
-            ko: '🔥 ' + openStreak + '연승 보너스: 외곽 ' + clearedCount + '칸 자동 제거!'
+            'zh-TW': '' + openStreak + ' 連勝加成：開局自動清掉外緣 ' + clearedCount + ' 格！',
+            'zh-CN': '' + openStreak + ' 连胜加成：开局自动清掉外缘 ' + clearedCount + ' 格！',
+            en: '' + openStreak + '-Streak Bonus: Auto-cleared ' + clearedCount + ' outer tiles!',
+            ja: '' + openStreak + '連勝ボーナス：外周' + clearedCount + 'マスを自動消去！',
+            ko: '' + openStreak + '연승 보너스: 외곽 ' + clearedCount + '칸 자동 제거!'
           });
         } else if (didReveal) {
           streakToastMsg = L({
-            'zh-TW': '🔥 ' + openStreak + ' 連勝加成：已揭曉 1 個盲盒！',
-            'zh-CN': '🔥 ' + openStreak + ' 连胜加成：已揭晓 1 个盲盒！',
-            en: '🔥 ' + openStreak + '-Streak Bonus: Revealed 1 hidden ? box!',
-            ja: '🔥 ' + openStreak + '連勝ボーナス：？箱を1つ開放しました！',
-            ko: '🔥 ' + openStreak + '연승 보너스: 숨겨진 ? 상자 1개 공개!'
+            'zh-TW': '' + openStreak + ' 連勝加成：已揭曉 1 個盲盒！',
+            'zh-CN': '' + openStreak + ' 连胜加成：已揭晓 1 个盲盒！',
+            en: '' + openStreak + '-Streak Bonus: Revealed 1 hidden ? box!',
+            ja: '' + openStreak + '連勝ボーナス：？箱を1つ開放しました！',
+            ko: '' + openStreak + '연승 보너스: 숨겨진 ? 상자 1개 공개!'
           });
         }
       }
@@ -1474,7 +1470,7 @@
       host.innerHTML =
         '<div class="ham-coach-card is-info-banner is-ham-speech">' +
           '<p>' + msg + '</p>' +
-          '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">✕</button>' +
+          '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">×</button>' +
           hamSpeechHeadSvg() +
         '</div>';
       host.setAttribute('data-ftue', ftue.kind + '-' + ftue.step + '-info');
@@ -2497,7 +2493,7 @@
       levelSpeed2xUnlocked = true;
       speed = 2;
       paintSpeed();
-      toast(L({ 'zh-TW': '▶▶ 本關 2× 加速已啟用（剩餘 ' + (charges - 1) + ' 次）', 'zh-CN': '▶▶ 本关 2× 加速已启用（剩余 ' + (charges - 1) + ' 次）', en: '▶▶ 2× Speed active (' + (charges - 1) + ' left)', ja: '▶▶ 2倍速オン（残り ' + (charges - 1) + ' 回）', ko: '▶▶ 2배속 활성화 (남은 ' + (charges - 1) + '회)' }));
+      toast(L({ 'zh-TW': '本關 2× 加速已啟用（剩餘 ' + (charges - 1) + ' 次）', 'zh-CN': '本关 2× 加速已启用（剩余 ' + (charges - 1) + ' 次）', en: '2× Speed active (' + (charges - 1) + ' left)', ja: '2倍速オン（残り ' + (charges - 1) + ' 回）', ko: '2배속 활성화 (남은 ' + (charges - 1) + '회)' }));
       return;
     }
     modal(L({ 'zh-TW': '2× 加速', 'zh-CN': '2× 加速', en: '2× Speed', ja: '2× スピード', ko: '2× 가속' }),
@@ -2529,7 +2525,7 @@
     btn.classList.toggle('is-rush', rushing);
     btn.setAttribute('aria-pressed', speed === 2 ? 'true' : 'false');
     btn.setAttribute('aria-label', t('speedToggle'));
-    btn.textContent = rushing ? '▶▶▶' : '▶▶ 2x';
+    btn.textContent = rushing ? '' : '2x';
     if (appEl) appEl.style.setProperty('--ham-beat', paceMs() + 'ms');
   }
   function maybeRush() {
@@ -2918,14 +2914,14 @@
     var isOff = !!(window.HamsterOffline && window.HamsterOffline.isOffline());
     var adCapped = !!(heartsApi() && heartsApi().adRemaining() <= 0);
     var adBtnLabel = isOff
-      ? '<span class="ham-win-ad-label">📡 ' + window.HamsterOffline.lockText() + '</span>'
+      ? '<span class="ham-win-ad-label">' + window.HamsterOffline.lockText() + '</span>'
       : '<span class="ham-win-ad-label">' + coinIconSvg() + '<span>' + L({ 'zh-TW': '看廣告金幣 2×', 'zh-CN': '看广告金币 2×', en: 'Watch Ad Coins 2×', ja: '広告でコイン 2×', ko: '광고 코인 2×' }) + '</span></span>';
     if (save.lossStreak && save.lossStreak[id]) {
       save.lossStreak[id] = 0;
       Progress.save('hamster', save);
     }
     var crownHtml = (!usedBoost && (paceTier === 'hard' || paceTier === 'super'))
-      ? '<div class="ham-pure-crown">👑 ' + L({ 'zh-TW': '純實力通關', 'zh-CN': '纯实力通关', en: 'Pure Skill Clear', ja: 'ノーアイテム制覇', ko: '노아이템 클리어' }) + '</div>'
+      ? '<div class="ham-pure-crown">' + L({ 'zh-TW': '純實力通關', 'zh-CN': '纯实力通关', en: 'Pure Skill Clear', ja: 'ノーアイテム制覇', ko: '노아이템 클리어' }) + '</div>'
       : '';
     var doubleClaimed = false;
     modal('Level ' + id + ' · ' + clearWord, crownHtml + pills + giftHtml, [
@@ -2947,7 +2943,7 @@
             if (btnEl) {
               btnEl.disabled = true;
               btnEl.classList.add('is-claimed');
-              btnEl.innerHTML = '✓ ' + L({ 'zh-TW': '已領取 +3 金幣', 'zh-CN': '已领取 +3 金币', en: 'Claimed +3 Coins', ja: '+3コイン受取済', ko: '+3코인 수령 완료' });
+              btnEl.innerHTML = '' + L({ 'zh-TW': '已領取 +3 金幣', 'zh-CN': '已领取 +3 金币', en: 'Claimed +3 Coins', ja: '+3コイン受取済', ko: '+3코인 수령 완료' });
             }
             Economy.noteRewarded('double');
             noteVoluntaryReward();
@@ -2958,7 +2954,7 @@
           onUnavailable: function () { toast(t('noAd')); }
         });
       } },
-      { label: '🏠 ' + t('home'), onClick: function () { commitPendingGift(); goHome(); } }
+      { html: gSvg('home', 32), ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
     ]);
     try {
       var host = document.getElementById('ham-modal');
@@ -3076,8 +3072,8 @@
       wrap.className = 'ham-dg-overlay';
       wrap.setAttribute('role', 'dialog');
       wrap.setAttribute('aria-modal', 'true');
-      var titleTxt = L({ 'zh-TW': '🧧 新年神秘裝飾禮物盒', 'zh-CN': '🧧 新年神秘装饰礼物盒', en: '🧧 Mystery New Year Gift Box', ja: '🧧 新年ミステリーギフト', ko: '🧧 새해 미스터리 선물함' });
-      var ctaTxt = L({ 'zh-TW': '🎁 點擊拆開新年禮物！', 'zh-CN': '🎁 点击拆开新年礼物！', en: '🎁 Tap to Open New Year Gift!', ja: '🎁 タップして開封！', ko: '🎁 탭하여 선물 열기!' });
+      var titleTxt = L({ 'zh-TW': '新年神秘裝飾禮物盒', 'zh-CN': '新年神秘装饰礼物盒', en: 'Mystery New Year Gift Box', ja: '新年ミステリーギフト', ko: '새해 미스터리 선물함' });
+      var ctaTxt = L({ 'zh-TW': '點擊拆開新年禮物！', 'zh-CN': '点击拆开新年礼物！', en: 'Tap to Open New Year Gift!', ja: 'タップして開封！', ko: '탭하여 선물 열기!' });
       var subTxt = L({ 'zh-TW': '點禮物盒或下方按鈕，揭曉你的限定新年裝飾！', 'zh-CN': '点礼物盒或下方按钮，揭晓你的限定新年装饰！', en: 'Tap the glowing box to reveal your New Year decoration!', ja: '光るギフトをタップして限定デコを開封！', ko: '빛나는 선물함을 눌러 새해 장식을 열어보세요!' });
 
       function paintUnopened() {
@@ -3085,7 +3081,7 @@
           '<div class="ham-dg-back"></div>' +
           '<div class="ham-dg-card is-mystery">' +
             '<div class="ham-dg-sunbeams" aria-hidden="true"></div>' +
-            '<div class="ham-dg-sparkles" aria-hidden="true"><i>✦</i><i>★</i><i>✦</i><i>★</i></div>' +
+            '<div class="ham-dg-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
             '<div class="ham-dg-ribbon"><h3>' + titleTxt + '</h3></div>' +
             '<button type="button" class="ham-dg-box-btn" id="ham-dg-box-btn" aria-label="' + ctaTxt + '">' +
               mysteryGiftBox3dSvg() +
@@ -3126,13 +3122,13 @@
         var dupBadge = L({ 'zh-TW': '重複收藏 · +5 金幣', 'zh-CN': '重复收藏 · +5 金币', en: 'Duplicate · +5 Coins', ja: '重複 · +5コイン', ko: '중복 · +5 코인' });
         var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
         var rerollTxt = L({ 'zh-TW': '看廣告再抽一次 +5 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '看广告再抽一次 +5 金币 (剩 ' + giftRerollsLeft + '/3)', en: 'Ad Re-roll +5 Coins (' + giftRerollsLeft + '/3)', ja: '広告で引き直し +5 (残' + giftRerollsLeft + '/3)', ko: '광고 다시뽑기 +5 (' + giftRerollsLeft + '/3)' });
-        var okTxt = L({ 'zh-TW': '✨ 收下新年禮物', 'zh-CN': '✨ 收下新年礼物', en: '✨ Collect Gift', ja: '✨ 受け取る', ko: '✨ 선물 받기' });
+        var okTxt = L({ 'zh-TW': '收下新年禮物', 'zh-CN': '收下新年礼物', en: 'Collect Gift', ja: '受け取る', ko: '선물 받기' });
         wrap.innerHTML =
           '<div class="ham-dg-back"></div>' +
           '<div class="ham-dg-card is-revealed">' +
             '<div class="ham-dg-sunbeams" aria-hidden="true"></div>' +
             '<div class="ham-dg-flash" aria-hidden="true"></div>' +
-            '<div class="ham-dg-ribbon"><h3>' + (isNew ? '🎉 ' + newBadge : '🎁 ' + dupBadge) + '</h3></div>' +
+            '<div class="ham-dg-ribbon"><h3>' + (isNew ? ' ' + newBadge : '' + dupBadge) + '</h3></div>' +
             '<div class="ham-dg-prize-pop">' +
               '<div class="ham-dg-prize-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
               '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
@@ -3155,7 +3151,7 @@
               pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
               giftRevealed = false;
               paintUnopened();
-              toast(L({ 'zh-TW': '✨ 獲得 +10 金幣！快再次拆開神秘禮物！', 'zh-CN': '✨ 获得 +10 金币！快再次拆开神秘礼物！', en: '✨ +10 Coins! Tap to open your re-rolled gift!', ja: '✨ +10コイン！もう一度開封しよう！', ko: '✨ +10 코인! 다시 선물함을 열어보세요!' }));
+              toast(L({ 'zh-TW': '獲得 +10 金幣！快再次拆開神秘禮物！', 'zh-CN': '获得 +10 金币！快再次拆开神秘礼物！', en: '+10 Coins! Tap to open your re-rolled gift!', ja: '+10コイン！もう一度開封しよう！', ko: '+10 코인! 다시 선물함을 열어보세요!' }));
             },
             onDismiss: function () { toast(t('doubleMiss')); },
             onUnavailable: function () { toast(t('noAd')); }
@@ -3177,7 +3173,7 @@
       var box = document.getElementById('ham-win-gift');
       if (!box || !pendingGift || !window.HamsterSeasonal) return;
       if (!giftRevealed) {
-        var openCta = L({ 'zh-TW': '🎁 點擊拆開新年禮物！', 'zh-CN': '🎁 点击拆开新年礼物！', en: '🎁 Tap to Open New Year Gift!', ja: '🎁 新年ギフトを開封！', ko: '🎁 새해 선물 열기!' });
+        var openCta = L({ 'zh-TW': '點擊拆開新年禮物！', 'zh-CN': '点击拆开新年礼物！', en: 'Tap to Open New Year Gift!', ja: '新年ギフトを開封！', ko: '새해 선물 열기!' });
         box.innerHTML = '<button type="button" class="ham-wg-open-btn" id="ham-wg-open-btn">' + openCta + '</button>';
         var ob = document.getElementById('ham-wg-open-btn');
         if (ob) ob.onclick = openDecoGachaModal;
@@ -3597,7 +3593,7 @@
           btn.querySelector('.ham-gacha-name').textContent = prize.label;
           btn.querySelector('.ham-gacha-desc').textContent = prize.desc;
           okBtn.hidden = false;
-          toast('🎁 獲得 ' + prize.label + '！');
+          toast('獲得 ' + prize.label + '！');
         }, 720);
       };
     });
@@ -3670,7 +3666,7 @@
       }) + '</p>',
       [
         { label: L({ 'zh-TW': '繼續闖關', 'zh-CN': '继续闯关', en: 'Keep Playing', ja: '続ける', ko: '계속 플레이' }), primary: true, onClick: closeModal },
-        { label: '🏠 ' + t('home'), onClick: function () { settleHeartLoss(); goHome(); } }
+        { html: gSvg('home', 30), ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { settleHeartLoss(); goHome(); } }
       ]
     );
   }
@@ -3722,167 +3718,35 @@
 
   function openOutOfSlotsModal() {
     clearInterval(window.__hamOosCarouselIv);
-    var host = document.getElementById('ham-modal');
-    if (!host) return;
-    var eco = window.Economy ? Economy.getState() : { coins: 0, winStreak: 0 };
-    var coins = Math.max(0, Number(eco.coins) || 0);
-    var hApi = heartsApi();
-    var hMeta = hApi ? hApi.load() : { hearts: 7 };
-    var heartTextPill = hApi && hApi.hasUnlimited(hMeta)
-      ? (gSvg('heartInf', 20) + ' ∞')
-      : (gSvg('heart', 20) + ' ' + (hMeta.hearts != null ? hMeta.hearts : 7) + '/7');
-    var adLeft = reviveAdRemaining();
-    var titleTxt = L({ 'zh-TW': '格子滿了', 'zh-CN': '格子满了', en: 'Out of slots', ja: 'スロットがいっぱい', ko: '슬롯이 가득 찼어요' });
-    var subTxt = L({ 'zh-TW': '清空暫存格，保留連勝繼續挑戰！', 'zh-CN': '清空暂存格，保留连胜继续挑战！', en: 'Clear holding slots & keep your streak!', ja: 'スロットを空けて連勝のまま続行！', ko: '슬롯을 비우고 연승을 유지하세요!' });
-    var coinCta = L({ 'zh-TW': '200 金幣復活', 'zh-CN': '200 金币复活', en: '200 Coins Revive', ja: '200コインで復活', ko: '200코인으로 부활' });
-    var adCta = adLeft > 0
-      ? (gSvg('ad', 20) + ' ' + L({ 'zh-TW': '看廣告復活', 'zh-CN': '看广告复活', en: 'Watch Ad Revive', ja: '広告で復活', ko: '광고 보고 부활' })) + ' (' + adLeft + '/' + REVIVE_AD_CAP + ')'
-      : L({ 'zh-TW': '今日廣告復活已用完 (0/10)', 'zh-CN': '今日广告复活已用完 (0/10)', en: 'Ad revives used today (0/10)', ja: '本日の広告復活終了 (0/10)', ko: '오늘 광고 부활 완료 (0/10)' });
-
-    var slides = [
-      { ico: gSvg('gift', 28), tone: 'is-pink', title: L({ 'zh-TW': '今日限定 7 折烘焙禮包', 'zh-CN': '今日限定 7 折烘焙礼包', en: 'Today\'s 30% Off Bakery Deal', ja: '本日限定 30%OFF パック', ko: '오늘 한정 30% 할인 팩' }), desc: L({ 'zh-TW': '金幣＋道具＋無限愛心超值送', 'zh-CN': '金币＋道具＋无限爱心超值送', en: 'Coins + Boosters + Unlimited Hearts', ja: 'コイン＋道具＋無限ハート', ko: '코인 + 아이템 + 무한 하트' }) },
-      { ico: gSvg('noads', 28), tone: 'is-sky', title: L({ 'zh-TW': '永久去強制廣告禮包', 'zh-CN': '永久去强制广告礼包', en: 'Remove Forced Ads Pack', ja: '強制広告を永久オフ', ko: '강제 광고 영구 제거' }), desc: L({ 'zh-TW': '再送 200 金幣＋4 種道具各 ×1', 'zh-CN': '再送 200 金币＋4 种道具各 ×1', en: 'Includes +200 Coins & 4 Boosters ×1', ja: '+200コイン＆4道具各×1付き', ko: '+200코인 & 4아이템 각×1 포함' }) },
-      { ico: gSvg('star', 28), tone: 'is-gold', title: L({ 'zh-TW': '2027 新年裝扮收藏 8/8', 'zh-CN': '2027 新年装扮收藏 8/8', en: 'New Year 2027 Collection 8/8', ja: '2027 新年コレクション 8/8', ko: '2027 새해 컬렉션 8/8' }), desc: L({ 'zh-TW': '集滿 8 件解鎖金色煙火大獎 +100 金幣', 'zh-CN': '集满 8 件解锁金色烟花大奖 +100 金币', en: 'Complete 8/8 for +100 Coins & Gold Fireworks!', ja: '全8種達成で+100コイン＆黄金花火！', ko: '8종 완성 시 +100코인 & 황금 불꽃!' }) },
-      { ico: gSvg('shield', 28), tone: 'is-green', title: L({ 'zh-TW': '烘焙小隊每週協力寶箱', 'zh-CN': '烘焙小队每周协力宝箱', en: 'Bakery Squad Weekly Chest', ja: 'ベーカリー隊 協力宝箱', ko: '베이커리 팀 주간 상자' }), desc: L({ 'zh-TW': '滿 1,000 關全員抱走 50 金幣＋4 道具！', 'zh-CN': '满 1,000 关全员抱走 50 金币＋4 道具！', en: 'Hit 1,000 clears for 50 Coins + All 4 Boosters!', ja: '1,000クリアで50コイン＋4道具全員配布！', ko: '1,000클리어 시 50코인 + 4아이템 전원 증정!' }) }
-    ];
-    var curSlide = 0;
-
-    host.hidden = false;
-    host.className = 'ham-modal is-oos';
-    host.innerHTML =
-      '<div class="ham-modal-back"></div>' +
-      '<div class="ham-oos-wrap" role="dialog" aria-label="' + titleTxt + '">' +
-        '<div class="ham-oos-hud">' +
-          '<button type="button" class="ham-oos-pill is-coin" id="ham-oos-coins"><span>' + gSvg('coin', 18) + ' <b id="ham-oos-coin-n">' + coins + '</b></span><i class="ham-oos-plus">+</i></button>' +
-          '<div class="ham-oos-pill is-heart">' + heartTextPill + '</div>' +
-        '</div>' +
-        '<div class="ham-oos-card">' +
-          '<button type="button" class="ham-oos-x" id="ham-oos-x" aria-label="' + t('close') + '">✕</button>' +
-          '<div class="ham-oos-head"><h2>' + titleTxt + '</h2></div>' +
-          '<div class="ham-oos-body">' +
-            '<div class="ham-oos-preview" aria-hidden="true">' +
-              '<div class="ham-oos-mini-slots">' +
-                '<i class="is-b1"></i><i class="is-b2"></i><i class="is-b3"></i><i class="is-clear">↩</i><i class="is-clear">↩</i>' +
-              '</div>' +
-              '<span class="ham-oos-prev-cap">'+ gSvg('sparkle', 16) + ' ' + subTxt + '</span>' +
-            '</div>' +
-            '<div class="ham-oos-ctas">' +
-              '<button type="button" class="ham-oos-btn is-coin" id="ham-oos-revive-coin">🪙 ' + coinCta + '</button>' +
-              '<button type="button" class="ham-oos-btn is-ad" id="ham-oos-revive-ad"' + (adLeft <= 0 ? ' disabled' : '') + '>' + adCta + '</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="ham-oos-carousel" id="ham-oos-carousel">' +
-          '<button type="button" class="ham-oos-car-arr is-prev" id="ham-oos-prev" aria-label="Prev">‹</button>' +
-          '<div class="ham-oos-car-track" id="ham-oos-car-track"></div>' +
-          '<button type="button" class="ham-oos-car-arr is-next" id="ham-oos-next" aria-label="Next">›</button>' +
-          '<div class="ham-oos-dots" id="ham-oos-dots">' + slides.map(function (_, i) { return '<button type="button" class="ham-oos-dot' + (i === 0 ? ' is-on' : '') + '" data-dot="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
-        '</div>' +
-      '</div>';
-
-    function paintSlide(idx) {
-      curSlide = (idx + slides.length) % slides.length;
-      var sl = slides[curSlide];
-      var tr = document.getElementById('ham-oos-car-track');
-      if (tr) tr.innerHTML = '<div class="ham-oos-slide ' + sl.tone + '"><span class="ham-oos-slide-ico">' + sl.ico + '</span><div class="ham-oos-slide-txt"><b>' + sl.title + '</b><small>' + sl.desc + '</small></div></div>';
-      host.querySelectorAll('.ham-oos-dot').forEach(function (d, i) { d.classList.toggle('is-on', i === curSlide); });
-    }
-    paintSlide(0);
-    window.__hamOosCarouselIv = setInterval(function () {
-      if (!document.getElementById('ham-oos-car-track')) { clearInterval(window.__hamOosCarouselIv); return; }
-      paintSlide(curSlide + 1);
-    }, 4000);
-
-    document.getElementById('ham-oos-prev').onclick = function () { paintSlide(curSlide - 1); };
-    document.getElementById('ham-oos-next').onclick = function () { paintSlide(curSlide + 1); };
-    host.querySelectorAll('.ham-oos-dot').forEach(function (d) { d.onclick = function () { paintSlide(Number(d.getAttribute('data-dot'))); }; });
-
-    document.getElementById('ham-oos-coins').onclick = openRescueShopModal;
-    document.getElementById('ham-oos-revive-coin').onclick = function () {
-      if (window.Economy && Economy.canSpend(200)) {
-        Economy.spend(200);
-        applyInPlaceRevive();
-        toast(L({ 'zh-TW': '✨ 復活成功！連勝繼續！', 'zh-CN': '✨ 复活成功！连胜继续！', en: '✨ Revived! Streak kept!', ja: '✨ 復活成功！連勝キープ！', ko: '✨ 부활 성공! 연승 유지!' }));
-      } else {
-        openRescueShopModal();
-      }
-    };
-    document.getElementById('ham-oos-revive-ad').onclick = function () {
-      if (reviveAdRemaining() <= 0) return;
-      playRewarded({
-        placement: 'oos-revive',
-        onReward: function () {
-          noteReviveAdUsed();
-          if (window.Economy && Economy.noteRewarded) Economy.noteRewarded('rescue');
-          noteVoluntaryReward();
-          applyInPlaceRevive();
-          toast(L({ 'zh-TW': '廣告復活成功！連勝不中斷！', 'zh-CN': '广告复活成功！连胜不中断！', en: 'Ad Revive! Streak kept!', ja: '広告復活！連勝キープ！', ko: '광고 부활 성공! 연승 유지!' }));
-        },
-        onDismiss: function () { toast(t('continueMiss')); },
-        onUnavailable: function () { toast(t('noAd')); }
-      });
-    };
-    document.getElementById('ham-oos-x').onclick = function () {
-      clearInterval(window.__hamOosCarouselIv);
-      openLevelFailedScreen();
-    };
+    openLevelFailedScreen();
   }
 
-  /* ===== v24: In-Place Scrollable Rescue Shop Modal (連勝不中斷！) ===== */
-  function openRescueShopModal() {
-    var old = document.getElementById('ham-rescue-shop');
-    if (old) old.remove();
-    var title = L({ 'zh-TW': '連勝不中斷！', 'zh-CN': '连胜不中断！', en: 'Keep Your Streak!', ja: '連勝を守ろう！', ko: '연승을 지켜요!' });
-    var items = [
-      { id: 'c300', ico: gSvg('coin', 28), tag: L({ 'zh-TW': '純金幣包', 'zh-CN': '纯金币包', en: 'Coins', ja: 'コイン', ko: '코인' }), name: '300 ' + t('coinUnit'), desc: L({ 'zh-TW': '立刻復活再戰！', 'zh-CN': '立刻复活再战！', en: 'Revive immediately!', ja: 'すぐ復活できる！', ko: '바로 부활 가능!' }), price: '$0.99', coins: 300, boosts: null },
-      { id: 'c800', ico: gSvg('coin', 30), tag: 'HOT', name: '800 ' + t('coinUnit'), desc: L({ 'zh-TW': '超值人氣金幣包', 'zh-CN': '超值人气金币包', en: 'Popular coin pack', ja: '人気コインパック', ko: '인기 코인 팩' }), price: '$2.49', coins: 800, boosts: null },
-      { id: 'c2000', ico: gSvg('crown', 28), tag: 'BEST', name: '2,000 ' + t('coinUnit'), desc: L({ 'zh-TW': '豪華金幣大禮箱', 'zh-CN': '豪华金币大礼箱', en: 'Royal coin chest', ja: '豪華コイン宝箱', ko: '로열 코인 상자' }), price: '$4.99', coins: 2000, boosts: null },
-      { id: 'deal', ico: gSvg('gift', 28), tag: '-30%', name: L({ 'zh-TW': '今日限定優惠禮包', 'zh-CN': '今日限定优惠礼包', en: 'Today\'s Limited Deal', ja: '本日限定パック', ko: '오늘 한정 팩' }), desc: '400 ' + t('coinUnit') + ' + 2 Boosters', price: '$1.99', coins: 400, boosts: { slot: 1, shuffle: 1 } },
-      { id: 'starter', ico: gSvg('star', 28), tag: '1×', name: L({ 'zh-TW': '新手超值包', 'zh-CN': '新手超值包', en: 'Starter Pack', ja: 'スターターパック', ko: '스타터 팩' }), desc: '500 ' + t('coinUnit') + ' + 4 Boosters ×2', price: '$1.99', coins: 500, boosts: { slot: 2, shuffle: 2, ret: 2, vac: 2 } },
-      { id: 'big', ico: gSvg('trophy', 28), tag: 'VIP', name: L({ 'zh-TW': '大補給禮包', 'zh-CN': '大补给礼包', en: 'Big Supply Bundle', ja: '大補給バンドル', ko: '대형 보급 번들' }), desc: '900 ' + t('coinUnit') + ' + 4 Boosters ×3', price: '$9.99', coins: 900, boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 } }
-    ];
-    var rows = items.map(function (it) {
-      return '<div class="ham-rshop-row">' +
-        '<span class="ham-rshop-ico">' + it.ico + '</span>' +
-        '<div class="ham-rshop-txt"><b>' + it.name + ' <em>' + it.tag + '</em></b><small>' + it.desc + '</small></div>' +
-        '<button type="button" class="ham-rshop-buy" data-rbuy="' + it.id + '">' + it.price + '</button>' +
-      '</div>';
-    }).join('');
-    var ov = document.createElement('div');
-    ov.id = 'ham-rescue-shop';
-    ov.className = 'ham-rshop';
-    ov.innerHTML =
-      '<div class="ham-rshop-card" role="dialog" aria-label="' + title + '">' +
-        '<button type="button" class="ham-oos-x" id="ham-rshop-x" aria-label="' + t('close') + '">✕</button>' +
-        '<div class="ham-rshop-head"><h2>'+ gSvg('star', 22) + ' ' + title + '</h2></div>' +
-        '<p class="ham-rshop-note">' + L({ 'zh-TW': '本機模擬購買，儲值後立刻回到復活畫面保住連勝！', 'zh-CN': '本机模拟购买，充值后立刻回到复活画面保住连胜！', en: 'Simulated local purchase — returns directly to Out of Slots!', ja: '模擬購入：購入後すぐ復活画面に戻れます！', ko: '모의 구매: 구매 후 바로 부활 화면으로 돌아가요!' }) + '</p>' +
-        '<div class="ham-rshop-list">' + rows + '</div>' +
-      '</div>';
-    document.body.appendChild(ov);
-    document.getElementById('ham-rshop-x').onclick = function () { ov.remove(); };
-    ov.querySelectorAll('[data-rbuy]').forEach(function (btn) {
-      btn.onclick = function () {
-        var it = items.filter(function (x) { return x.id === btn.getAttribute('data-rbuy'); })[0];
-        if (!it) return;
-        if (window.Economy && Economy.grantBonus) Economy.grantBonus(it.coins);
-        if (it.boosts) Object.keys(it.boosts).forEach(function (k) { grantBoost(k, it.boosts[k]); });
-        ov.remove();
-        var cn = document.getElementById('ham-oos-coin-n');
-        if (cn && window.Economy) cn.textContent = String(Economy.getState().coins);
-        toast('🪙 +' + it.coins + ' ' + t('coinUnit') + ' (' + L({ 'zh-TW': '模擬', 'zh-CN': '模拟', en: 'Sim', ja: '模擬', ko: '모의' }) + ')');
-      };
-    });
-  }
-
-  /* ===== v24: Animated Level Failed Screen (Cracking 3D Heart + Crying Chef Hamsters + Teardrops) ===== */
+  /* ===== v25.2: Clean Level Failed Screen (No mid-board revive; Keep Streak ad ONLY when streak >= 1; Icon-only 3D House) ===== */
   function openLevelFailedScreen() {
-    settleHeartLoss();
     var host = document.getElementById('ham-modal');
     if (!host) return;
-    var titleTxt = L({ 'zh-TW': 'Level Failed', 'zh-CN': 'Level Failed', en: 'Level Failed', ja: 'Level Failed', ko: 'Level Failed' });
-    var subTxt = L({ 'zh-TW': '差一點點就過關了，再試一次吧！', 'zh-CN': '差一点点就通关了，再试一次吧！', en: 'So close! Give it another try!', ja: 'あと少しだったね！もう一回！', ko: '아깝네요! 다시 도전해 봐요!' });
+    var curStreak = (window.Economy && Economy.getState().winStreak) || 0;
+    var hasStreak = curStreak >= 1;
+    var settled = false;
+    function settleOnce() {
+      if (settled) return;
+      settled = true;
+      settleHeartLoss();
+    }
+
+    var titleTxt = L({ 'zh-TW': '挑戰失敗', 'zh-CN': '挑战失败', en: 'Level Failed', ja: 'ステージ失敗', ko: '도전 실패' });
+    var subTxt = hasStreak
+      ? L({
+          'zh-TW': '目前 ' + curStreak + ' 連勝！看廣告就能保住連勝重新挑戰！',
+          'zh-CN': '目前 ' + curStreak + ' 连胜！看广告就能保住连胜重新挑战！',
+          en: curStreak + ' Win Streak! Watch an ad to keep your streak & retry!',
+          ja: '現在 ' + curStreak + ' 連勝中！広告を見て連勝キープで再挑戦！',
+          ko: '현재 ' + curStreak + '연승 중! 광고 보고 연승 유지하며 재도전!'
+        })
+      : L({ 'zh-TW': '差一點點就過關了，再試一次吧！', 'zh-CN': '差一点点就通关了，再试一次吧！', en: 'So close! Give it another try!', ja: 'あと少しだったね！もう一回！', ko: '아깝네요! 다시 도전해 봐요!' });
     var homeTxt = L({ 'zh-TW': '回首頁', 'zh-CN': '回首页', en: 'Home', ja: 'ホーム', ko: '홈' });
     var retryTxt = L({ 'zh-TW': '再試一次', 'zh-CN': '再试一次', en: 'Try Again', ja: 'もう一回', ko: '다시 도전' });
+    var keepStreakTxt = L({ 'zh-TW': '看廣告保連勝', 'zh-CN': '看广告保连胜', en: 'Keep Streak', ja: '広告で連勝キープ', ko: '광고로 연승 유지' });
 
     host.hidden = false;
     host.className = 'ham-modal is-failed';
@@ -3902,14 +3766,39 @@
           '<i class="ham-tear t4" aria-hidden="true"></i>' +
         '</div>' +
         '<p class="ham-fail-sub">' + subTxt + '</p>' +
+        (hasStreak
+          ? '<button type="button" class="ham-fail-btn is-keep-streak" id="ham-fail-keep-streak">' + gSvg('ad', 20) + ' ' + gSvg('flame', 18) + ' <span>' + keepStreakTxt + '</span></button>'
+          : '') +
         '<div class="ham-fail-acts">' +
-          '<button type="button" class="ham-fail-btn is-home" id="ham-fail-home">'+ gSvg('home', 20) + ' ' + homeTxt + '</button>' +
-          '<button type="button" class="ham-fail-btn is-retry" id="ham-fail-retry">↻ ' + retryTxt + '</button>' +
+          '<button type="button" class="ham-fail-btn is-home is-icon-only" id="ham-fail-home" aria-label="' + homeTxt + '">' + gSvg('home', 32) + '</button>' +
+          '<button type="button" class="ham-fail-btn is-retry" id="ham-fail-retry">' + gSvg('restart', 18) + ' <span>' + retryTxt + '</span></button>' +
         '</div>' +
       '</div>';
 
-    document.getElementById('ham-fail-home').onclick = goHome;
+    var keepBtn = document.getElementById('ham-fail-keep-streak');
+    if (keepBtn) {
+      keepBtn.onclick = function () {
+        playRewarded({
+          placement: 'keep-streak',
+          onReward: function () {
+            settled = true;
+            if (window.Economy && Economy.noteRewarded) Economy.noteRewarded('rescue');
+            noteVoluntaryReward();
+            closeModal();
+            toast(L({ 'zh-TW': '連勝保住了！重新挑戰本關！', 'zh-CN': '连胜保住了！重新挑战本关！', en: 'Streak saved! Restarting level!', ja: '連勝キープ！ステージ再挑戦！', ko: '연승 유지 완료! 다시 시작합니다!' }));
+            load(levelIndex);
+          },
+          onDismiss: function () { toast(t('continueMiss')); },
+          onUnavailable: function () { toast(t('noAd')); }
+        });
+      };
+    }
+    document.getElementById('ham-fail-home').onclick = function () {
+      settleOnce();
+      goHome();
+    };
     document.getElementById('ham-fail-retry').onclick = function () {
+      settleOnce();
       guardHeartStart(function () { load(levelIndex); });
     };
   }
@@ -3936,7 +3825,7 @@
         '<button type="button" class="ham-pause-link is-exit-home" data-pause="home">' + gSvg('home', 18) + '<span>' + exitHomeTxt + '</span></button>' +
       '</div></div>';
     modal(t('pause'), body, [
-      { label: '▶ ' + t('resume'), primary: true, onClick: closeModal }
+      { label: '' + t('resume'), primary: true, onClick: closeModal }
     ]);
     var host = document.getElementById('ham-modal');
     host.querySelector('.ham-pop').classList.add('is-pause');
@@ -4021,7 +3910,6 @@
   });
   window.HamsterPlay = {
     debugOutOfSlots: openOutOfSlotsModal,
-    debugRescueShop: openRescueShopModal,
     debugLevelFailed: openLevelFailedScreen,
     start: function (index) {
       save = Progress.load('hamster');
