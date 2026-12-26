@@ -6198,12 +6198,27 @@ html.is-bg-paused *, html.is-bg-paused *::before, html.is-bg-paused *::after {
 
 .ham-deco-banner.is-sky-gold-2027 {
   position: absolute !important;
-  top: calc(env(safe-area-inset-top, 0px) + 114px) !important;
+  top: calc(env(safe-area-inset-top, 0px) + 122px) !important;
   left: 50% !important; transform: translateX(-50%) !important;
+  width: min(74vw, 290px) !important;
   background: transparent !important; border: 0 !important; box-shadow: none !important;
-  padding: 6px 26px !important; z-index: 4 !important; pointer-events: none !important;
+  padding: 0 !important; z-index: 4 !important; pointer-events: none !important;
+  animation: hamSky2027Bob 3.6s ease-in-out infinite;
 }
-.ham-deco-banner.is-sky-gold-2027 .ham-cute-2027 { font-size: clamp(36px, 9.5vw, 56px); }
+.ham-sky-2027-art {
+  display: block; width: 100%; height: auto;
+  filter: drop-shadow(0 6px 12px rgba(180, 110, 10, 0.32));
+}
+@keyframes hamSky2027Bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-7px); }
+}
+@media (min-width: 700px) {
+  .ham-deco-banner.is-sky-gold-2027 {
+    top: calc(env(safe-area-inset-top, 0px) + 146px) !important;
+    width: min(40vw, 380px) !important;
+  }
+}
 .ham-sky-ingot {
   position: absolute; object-fit: contain; pointer-events: none;
   filter: drop-shadow(0 3px 8px rgba(251, 191, 36, 0.65));
@@ -6323,3 +6338,1392 @@ html.is-bg-paused *, html.is-bg-paused *::before, html.is-bg-paused *::after {
 .ham-mac24-chest-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; }
 .ham-mac24-chest-ico::before { content: ''; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(251, 191, 36, 0) 72%); z-index: 0; }
 .ham-mac24-chest-ico > * { position: relative; z-index: 1; }
+
+
+/* ===== v25.3.2 polish: clean centered perk pills, plump 3D shop coin art, 3D deal chest, gift choice ===== */
+.ham-mega-perk {
+  display: flex !important; align-items: center; justify-content: center;
+  text-align: center !important; padding: 10px 14px !important; min-height: 44px;
+}
+.ham-mega-perk b { display: block; width: 100%; text-align: center; white-space: nowrap; font-size: 15.5px; }
+.ham-mega-pico { display: none !important; }
+.ham-mega-loot-title { text-align: center; font-size: 15px; }
+.ham-cp-art { height: 96px !important; overflow: visible; }
+.ham-cp-glow {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 96px; height: 96px;
+}
+.ham-cp-glow::before {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 150, 0.95) 0%, rgba(251, 191, 36, 0.45) 42%, rgba(251, 191, 36, 0) 72%);
+  z-index: 0;
+}
+.ham-cp-art .ham-cp-glow img.ham-cp-3d {
+  position: relative; z-index: 1;
+  width: 94px !important; height: 94px !important; object-fit: contain !important;
+  transform: none !important;
+  filter: drop-shadow(0 5px 8px rgba(146, 64, 14, 0.32));
+}
+.ham-coin-packs-hd { justify-content: center; }
+.ham-deal-ico.ham-art.ham-deal-hero3d {
+  position: relative; display: flex !important; align-items: flex-end; justify-content: center;
+  height: 210px !important; overflow: visible;
+}
+.ham-deal-hero3d .ham-deal-glow {
+  position: absolute; left: 50%; bottom: 4px; width: 250px; height: 200px; transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 238, 150, 0.95) 0%, rgba(251, 191, 36, 0.5) 40%, rgba(251, 191, 36, 0) 72%);
+  pointer-events: none;
+}
+.ham-deal-hero3d .ham-deal-chest {
+  position: relative; z-index: 2; width: 190px; height: 190px; object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(120, 53, 15, 0.35));
+}
+.ham-deal-hero3d .ham-deal-boost {
+  position: absolute; z-index: 3; width: 54px; height: 54px; object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(80, 30, 10, 0.3));
+  animation: hamDealBoostBob 2.8s ease-in-out infinite;
+}
+.ham-deal-hero3d .ham-deal-boost.b1 { left: 8%; top: 34px; transform: rotate(-14deg); }
+.ham-deal-hero3d .ham-deal-boost.b2 { left: 27%; top: 0; transform: rotate(-5deg); animation-delay: .5s; }
+.ham-deal-hero3d .ham-deal-boost.b3 { right: 27%; top: 0; transform: rotate(5deg); animation-delay: 1s; }
+.ham-deal-hero3d .ham-deal-boost.b4 { right: 8%; top: 34px; transform: rotate(14deg); animation-delay: 1.5s; }
+@keyframes hamDealBoostBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.ham-pop.is-deal .ham-deal-ico.ham-art.ham-deal-hero3d { height: 220px !important; }
+.ham-gift-made { text-align: center; padding: 4px 0 2px; }
+.ham-gift-made-art {
+  position: relative; width: 132px; height: 132px; margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ham-gift-made-art::before {
+  content: ''; position: absolute; inset: -8px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 150, 0.95) 0%, rgba(251, 191, 36, 0.4) 45%, rgba(251, 191, 36, 0) 72%);
+}
+.ham-gift-made-art img, .ham-gift-made-art svg { position: relative; z-index: 1; width: 124px; height: 124px; object-fit: contain; }
+.ham-gift-made-name { font-size: 18px; font-weight: 900; color: #7C2D12; margin-bottom: 8px; }
+.ham-gift-made .ham-gf-code-bar { justify-content: center; gap: 10px; }
+.ham-gf-box.is-shop-redeem { margin-top: 12px; padding: 10px; }
+.ham-gf-box.is-shop-redeem .ham-gf-redeem { margin-top: 0; }
+.ham-gift-mini {
+  display: block; width: 100%; margin-top: 6px; padding: 6px 8px; border: 0; border-radius: 12px;
+  font: inherit; font-weight: 900; font-size: 12.5px; color: #fff; white-space: nowrap; cursor: pointer;
+  background: linear-gradient(180deg, #FF8FC4, #EC4899); box-shadow: 0 3px 0 #9D174D;
+}
+.ham-gf-redeem-label { text-align: center; font-size: 13.5px; font-weight: 900; color: #9D174D; margin: 0 0 6px; white-space: nowrap; }
+.ham-gift-card-from { text-align: center; font-size: 20px; font-weight: 900; color: #9D174D; margin: 2px 0 6px; }
+.ham-gift-card-note { text-align: center; font-size: 15px; font-weight: 700; color: #7C2D12; margin: 0 0 6px; }
+.ham-gift-compose { text-align: center; }
+.ham-gift-field { display: block; text-align: left; margin: 8px 4px 0; }
+.ham-gift-field span { display: block; font-size: 13px; font-weight: 900; color: #9D174D; margin: 0 0 4px 4px; }
+.ham-gift-field input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 14px; border: 2px solid #F9A8D4; font: inherit; font-weight: 800; font-size: 15px; color: #5C2A0E; background: #FFFDF7; }
+.ham-gift-save-ov { position: fixed; inset: 0; z-index: 9999; background: rgba(30, 15, 5, 0.62); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.ham-gift-save-card { position: relative; width: min(88vw, 380px); background: #FFF8E6; border-radius: 22px; padding: 14px; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+.ham-gift-save-card img { display: block; width: 100%; height: auto; border-radius: 14px; -webkit-touch-callout: default; }
+.ham-gift-save-x { position: absolute; top: -12px; right: -10px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; background: #F43F5E; color: #fff; font-size: 20px; font-weight: 900; }
+.ham-gift-save-dl { display: inline-block; margin-top: 10px; padding: 10px 22px; border-radius: 16px; background: linear-gradient(180deg, #FFD75A, #F59E0B); color: #6a3200; font-weight: 900; text-decoration: none; box-shadow: 0 4px 0 #B35E00; }
+.ham-gift-save-card p { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #7C2D12; }
+
+/* ===== v25.3.2 glowing 3D chests + macaron hamster hop ===== */
+.ham-chest-glow3d { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.ham-chest-glow3d::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 238, 150, 0.95) 0%, rgba(251, 191, 36, 0.5) 42%, rgba(251, 191, 36, 0) 72%);
+  z-index: 0; animation: hamChestGlowPulse 2.2s ease-in-out infinite;
+}
+.ham-chest-glow3d > img { position: relative; z-index: 1; }
+@keyframes hamChestGlowPulse { 0%, 100% { opacity: .75; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } }
+.ham-chest-3d-img { object-fit: contain; display: block; filter: drop-shadow(0 4px 8px rgba(180, 110, 10, 0.45)); }
+.ham-mac24-chest-ico.is-3d { width: 84px; height: 84px; overflow: visible; }
+.ham-mac24-chest-ico.is-3d img.ham-chest-3d-img { width: 72px !important; height: 72px !important; transform: translateY(-4px) scale(1.06); }
+.ham-mac24-chest-ico.is-3d::before { width: 104px !important; height: 104px !important; animation: hamChestGlowPulseMac 2.2s ease-in-out infinite; }
+@keyframes hamChestGlowPulseMac { 0%, 100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.1); } }
+.ham-dl-chest-glow.is-3d img.ham-chest-3d-img { width: 66px; height: 66px; }
+.ham-dl-chest-glow.is-3d::before { width: 88px !important; height: 88px !important; animation: hamChestGlowPulseMac 2.2s ease-in-out infinite; }
+.ham-sq-tier-chest.is-3d .ham-chest-glow3d { width: 72px; height: 68px; }
+.ham-sq-tier-chest.is-3d img.ham-chest-3d-img { width: 68px; height: 68px; }
+.ham-gacha-chest .ham-chest-glow3d.is-big { width: 210px; height: 190px; }
+.ham-gacha-chest .ham-chest-glow3d.is-big img.ham-chest-3d-img { width: 200px; height: 190px; }
+.ham-inv-mile-ico.ham-chest-glow3d.is-mini { width: 40px; height: 36px; }
+.ham-inv-mile-ico.ham-chest-glow3d.is-mini img { width: 38px; height: 36px; }
+.ham-mac-jewel { position: relative; }
+.ham-mac-track { padding-top: 44px !important; overflow: visible; }
+.ham-mac-hop {
+  position: absolute; left: 50%; bottom: calc(100% - 2px); width: 42px; height: 42px; margin-left: -21px;
+  z-index: 5; pointer-events: none;
+  animation: hamMacHop 1.1s ease-in-out infinite;
+}
+.ham-mac-hop img {
+  display: block; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: 50% 8%;
+  background: radial-gradient(circle at 50% 35%, #FFFDF2, #FFE7A8);
+  border: 3px solid #F6C343; box-sizing: border-box;
+  box-shadow: 0 0 0 2px #FFF6D0, 0 4px 8px rgba(146, 64, 14, 0.35);
+}
+.ham-mac-hop i {
+  position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px;
+  background: #F6C343; transform: rotate(45deg); border-radius: 2px;
+  box-shadow: 2px 2px 0 #FFF6D0;
+}
+@keyframes hamMacHop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-9px) scale(0.98, 1.03); }
+  60% { transform: translateY(0) scale(1.04, 0.96); }
+  75% { transform: translateY(-3px) scale(1, 1); }
+}
+
+/* v25.3.2 macaron streak spacing: slim chest bar with popping 3D chest, breathing room above track */
+.ham-mac24-chest {
+  padding: 10px 16px !important; min-height: 0 !important; overflow: visible !important;
+  margin-top: 14px;
+}
+.ham-mac24-chest-ico.is-3d { width: 64px !important; height: 52px !important; flex: 0 0 64px; overflow: visible !important; }
+.ham-mac24-chest-ico.is-3d img.ham-chest-3d-img { width: 82px !important; height: 82px !important; max-width: none !important; transform: translateY(-6px) scale(1.04); }
+.ham-mac24-chest-ico.is-3d::before { width: 116px !important; height: 116px !important; }
+.ham-mac24 .ham-mac-track { margin-top: 38px !important; padding-top: 46px !important; }
+.ham-pack-ico .ham-chest-glow3d { width: 72px; height: 72px; }
+.ham-pack-ico img.ham-pack-chest-3d { width: 70px; height: 70px; }
+
+/* v25.3.2 3D macaron tower hero + 3D single macarons with pastel tints */
+.ham-mac24-hero { overflow: visible !important; }
+.ham-mac24-hero .ham-mac24-rays { border-radius: 22px; clip-path: inset(0 round 22px); }
+.ham-mac-tower-3d {
+  position: relative; z-index: 2; display: block; height: 190px; width: auto; margin: -4px auto 2px;
+  filter: drop-shadow(0 8px 12px rgba(140, 25, 75, 0.35));
+}
+.ham-mac-jewel.is-plump { width: 44px !important; height: 44px !important; position: relative; }
+.ham-mac-single-3d {
+  width: 44px; height: 44px; object-fit: contain; display: block;
+  filter: drop-shadow(0 3px 4px rgba(120, 28, 72, 0.28));
+}
+.ham-mac-single-3d.is-tint-1 { filter: drop-shadow(0 3px 4px rgba(120, 28, 72, 0.28)); }
+.ham-mac-single-3d.is-tint-2 { filter: hue-rotate(-28deg) saturate(1.2) drop-shadow(0 3px 4px rgba(120, 60, 20, 0.28)); }
+.ham-mac-single-3d.is-tint-3 { filter: hue-rotate(-52deg) saturate(1.25) brightness(1.06) drop-shadow(0 3px 4px rgba(140, 100, 10, 0.28)); }
+.ham-mac-single-3d.is-tint-4 { filter: hue-rotate(150deg) saturate(0.85) brightness(1.05) drop-shadow(0 3px 4px rgba(20, 110, 70, 0.28)); }
+.ham-mac-single-3d.is-tint-5 { filter: hue-rotate(205deg) saturate(0.95) brightness(1.05) drop-shadow(0 3px 4px rgba(20, 70, 140, 0.28)); }
+.ham-mac-single-3d.is-tint-6 { filter: hue-rotate(255deg) saturate(0.9) brightness(1.04) drop-shadow(0 3px 4px rgba(80, 40, 140, 0.28)); }
+.ham-mac-single-3d.is-tint-7 { filter: hue-rotate(-40deg) saturate(1.45) brightness(1.02) sepia(0.15) drop-shadow(0 3px 4px rgba(150, 90, 10, 0.3)); }
+.ham-mac-single-3d.is-todo { opacity: 0.92; }
+.ham-mac-jewel.is-here .ham-mac-single-3d { transform: scale(1.16); }
+.ham-mac-num {
+  position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%);
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; box-sizing: border-box;
+  background: linear-gradient(180deg, #FFFDF2, #FFE08A); border: 1.5px solid #D97706;
+  color: #7C2D12; font-size: 11px; font-weight: 900; line-height: 15px; text-align: center;
+  box-shadow: 0 1px 2px rgba(120, 53, 15, 0.3);
+}
+
+/* v25.3.2 lion hat sits snugly on the forehead between the ears */
+.ham-wear-hat.is-v25-wear.is-lny_lion_hat {
+  top: -13% !important;
+  width: 54% !important;
+  height: 44% !important;
+}
+.ham-ward-card .ham-col-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  min-width: 64px;
+  white-space: nowrap;
+}
+
+/* v25.3.2 short iPhone / in-app browser: keep modal sheets scrollable, no bottom clipping */
+.ham-home-modal .ham-pop,
+.ham-home-modal .ham-pop.is-mega,
+.ham-home-modal .ham-pop.is-noads {
+  max-height: calc(100dvh - 24px) !important;
+  overflow: hidden !important;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
+}
+.ham-home-modal .ham-pop-scroll,
+.ham-pop.is-mega .ham-pop-scroll,
+.ham-pop.is-noads .ham-pop-scroll {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0 !important;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+}
+.ham-pop.is-noads .ham-mega-hero,
+.ham-pop.is-mega .ham-mega-hero {
+  height: 148px !important;
+  min-height: 0 !important;
+  max-height: 155px !important;
+}
+.ham-pop.is-noads .ham-mega-badge {
+  width: 96px !important;
+  height: 96px !important;
+}
+.ham-mega-perk {
+  min-height: 46px !important;
+  padding: 8px 12px !important;
+}
+.ham-mega-perk b {
+  font-size: 16.5px !important;
+  font-weight: 900 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+.ham-mega-pico { display: none !important; }
+
+/* v25.3.2 elder-friendly modal typography + invite polish */
+.ham-home-modal .ham-pop,
+.ham-home-modal .ham-home-body {
+  font-size: 16px;
+}
+.ham-home-modal .ham-pop button,
+.ham-home-modal .ham-home-actions button,
+.ham-gc-fr-btn,
+.ham-fr-act,
+.ham-col-toggle {
+  min-height: 48px;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  text-align: center;
+}
+.ham-fr-lead {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  line-height: 1.35;
+}
+.ham-inv-mile b { font-size: 16px !important; font-weight: 900 !important; }
+.ham-inv-mile em { font-size: 20px !important; font-weight: 900 !important; }
+.ham-inv-mile.is-m4 b, .ham-inv-mile.is-m4 em { font-size: 16px !important; }
+.ham-inv-3d, .ham-inv-mile-ico img {
+  width: 62px !important;
+  height: 62px !important;
+  object-fit: contain;
+}
+.ham-inv-mile-ico { width: 66px; height: 66px; display: grid; place-items: center; }
+.ham-inv-mile-ico.ham-chest-glow3d.is-mini { width: 68px !important; height: 68px !important; }
+.ham-inv-mile-ico.ham-chest-glow3d.is-mini img { width: 64px !important; height: 64px !important; }
+.ham-inv-pack-strip img { width: 52px !important; height: 52px !important; }
+.ham-gc-fr-btn, .ham-fr-act {
+  min-height: 52px !important;
+  font-size: 18px !important;
+  justify-content: center !important;
+}
+.ham-gc-fr-btn img, .ham-gc-fr-btn svg, .ham-fr-act img, .ham-fr-act svg { display: none !important; }
+.ham-noads-tprice { font-size: 26px !important; font-weight: 900 !important; }
+.ham-deal-price b { font-size: 36px !important; }
+.ham-pop-ribbon h2 { font-size: 22px !important; font-weight: 900 !important; }
+
+/* v25.3.2 slim acorn progress + 2027 sky clearance */
+.ham-event.is-acorn30 {
+  margin: 2px auto 2px !important;
+  padding: 3px 10px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+.ham-event.is-acorn30 > img,
+.ham-event.is-acorn30 > svg {
+  width: 28px !important; height: 28px !important; flex-basis: 28px !important;
+}
+.ham-event.is-acorn30 .ham-event-track { height: 14px !important; }
+.ham-event.is-acorn30 .ham-claim.is-heart20 {
+  width: 40px !important; height: 30px !important; flex-basis: 40px !important;
+  min-height: 30px !important; padding: 1px 4px !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 img,
+.ham-event.is-acorn30 .ham-claim.is-heart20 svg {
+  width: 22px !important; height: 22px !important;
+}
+.ham-deco-banner.is-sky-gold-2027 {
+  top: calc(env(safe-area-inset-top, 0px) + 128px) !important;
+  width: min(56vw, 220px) !important;
+}
+@media (max-height: 700px) {
+  .ham-deco-banner.is-sky-gold-2027 {
+    top: calc(env(safe-area-inset-top, 0px) + 126px) !important;
+    width: min(50vw, 188px) !important;
+  }
+}
+
+/* v25.3.2 frameless glowing acorn progress */
+.ham-event.is-acorn30 {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  margin: 2px auto 0 !important;
+  min-height: 0 !important;
+  gap: 10px !important;
+}
+.ham-event.is-acorn30 > img,
+.ham-event.is-acorn30 > svg {
+  width: 40px !important;
+  height: 40px !important;
+  flex-basis: 40px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 90, 0.95)) drop-shadow(0 0 12px rgba(255, 186, 40, 0.75)) !important;
+  animation: hamAcornBob 2.8s ease-in-out infinite;
+}
+@keyframes hamAcornBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.ham-event.is-acorn30 .ham-event-track {
+  height: 22px !important;
+  background: rgba(42, 16, 28, 0.55) !important;
+  border: 2.5px solid #fff !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(20, 8, 30, 0.25) !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+.ham-event.is-acorn30 .ham-event-track i {
+  background: linear-gradient(180deg, #FFE08A 0%, #FFB020 48%, #F07800 100%) !important;
+  border-radius: 999px !important;
+}
+.ham-event.is-acorn30 .ham-event-track b {
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  line-height: 22px !important;
+  text-shadow: 0 1px 0 #6a2208, 0 2px 3px rgba(40, 10, 0, 0.55) !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 {
+  width: 48px !important;
+  height: 46px !important;
+  flex-basis: 48px !important;
+  min-width: 48px !important;
+  min-height: 46px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 svg,
+.ham-event.is-acorn30 .ham-claim.is-heart20 img {
+  width: 44px !important;
+  height: 44px !important;
+  filter: drop-shadow(0 0 5px rgba(255, 236, 244, 0.95)) drop-shadow(0 0 12px rgba(255, 150, 190, 0.8)) !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  top: 42% !important;
+  text-shadow: 0 1px 0 #8a1030, 0 0 4px rgba(120, 0, 30, 0.7) !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min {
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  bottom: -1px !important;
+  text-shadow: -1.5px -1.5px 0 #8a0f22, 1.5px -1.5px 0 #8a0f22, -1.5px 1.5px 0 #8a0f22, 1.5px 1.5px 0 #8a0f22 !important;
+}
+.ham-deco-banner.is-sky-gold-2027 {
+  top: calc(env(safe-area-inset-top, 0px) + 136px) !important;
+  width: min(58vw, 228px) !important;
+}
+@media (max-height: 700px) {
+  .ham-deco-banner.is-sky-gold-2027 {
+    top: calc(env(safe-area-inset-top, 0px) + 132px) !important;
+    width: min(52vw, 196px) !important;
+  }
+}
+
+/* v25.3.2 elder large text */
+.ham-aplus {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  z-index: 9;
+  min-width: 46px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFF7D6, #FFD36A);
+  color: #7A3E00;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 3px 0 #D4922A;
+  cursor: pointer;
+}
+.ham-aplus.is-on {
+  background: linear-gradient(180deg, #7DD3FC, #2563EB);
+  color: #fff;
+  box-shadow: 0 3px 0 #1E3A8A;
+}
+body.ham-large-text .ham-home-modal,
+body.ham-large-text .ham-home-modal .ham-pop,
+body.ham-large-text .ham-home-modal .ham-pop-scroll {
+  overflow-x: hidden !important;
+}
+body.ham-large-text .ham-home-modal .ham-pop-scroll {
+  overflow-y: auto !important;
+}
+
+/* v25.3.2 monthly leaderboard cleanup */
+.ham-month-top {
+  margin-top: 12px !important;
+  margin-bottom: 10px !important;
+}
+.ham-month-bracket { display: none !important; }
+.ham-rank-row.is-gold .ham-rank-medal {
+  color: #7A4100 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.9), 0 0 0 #7A4100 !important;
+  -webkit-text-stroke: 0.6px #7A4100;
+}
+
+/* v25.3.2 fit no-ads prices on 390x660 without clipping */
+@media (max-height: 700px) {
+  .ham-pop.is-noads .ham-mega-hero,
+  .ham-pop.is-mega .ham-mega-hero {
+    height: 108px !important;
+    max-height: 112px !important;
+  }
+  .ham-pop.is-noads .ham-mega-badge {
+    width: 72px !important;
+    height: 72px !important;
+  }
+  .ham-pop.is-noads .ham-loot-grid .ham-loot-card {
+    min-height: 0 !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  .ham-pop.is-noads .ham-loot-grid .ham-loot-ico,
+  .ham-pop.is-noads .ham-loot-grid .ham-loot-ico img {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .ham-pop.is-noads .ham-mega-perk {
+    min-height: 40px !important;
+    padding: 5px 10px !important;
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+  }
+  .ham-pop.is-noads .ham-noads-tiers { margin-top: 4px !important; }
+  .ham-pop.is-noads .ham-noads-tier { min-height: 72px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+}
+
+/* v25.3.2 cheese star tournament cleanup */
+.ham-tour.is-cup .ham-tour-head.is-cup-timer {
+  margin-top: 8px !important;
+  justify-content: center !important;
+}
+.ham-tour.is-cup .ham-pod-prize {
+  overflow: visible !important;
+  white-space: nowrap !important;
+  gap: 1px !important;
+  padding: 3px 5px !important;
+}
+.ham-tour.is-cup .ham-pod-prize b {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  flex: 0 0 auto !important;
+}
+.ham-tour.is-cup .ham-pod-prize svg,
+.ham-tour.is-cup .ham-pod-prize img {
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 auto !important;
+}
+
+/* v25.3.2 3D trophies, cheese stars, clean podium rewards, white outlined numbers */
+.ham-cup-trophy {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: contain;
+  margin-top: -4px;
+}
+.ham-pod.is-r1 .ham-cup-trophy { width: 78px !important; height: 78px !important; }
+.ham-cup-trophy.is-r1 { filter: drop-shadow(0 0 8px rgba(255, 206, 64, 0.95)) drop-shadow(0 0 16px rgba(255, 184, 28, 0.7)) !important; }
+.ham-cup-trophy.is-r2 { filter: drop-shadow(0 0 8px rgba(226, 236, 255, 0.95)) drop-shadow(0 0 14px rgba(170, 196, 230, 0.75)) !important; }
+.ham-cup-trophy.is-r3 { filter: drop-shadow(0 0 8px rgba(232, 150, 78, 0.9)) drop-shadow(0 0 14px rgba(184, 98, 36, 0.65)) !important; }
+.ham-cheese-star-ico,
+.ham-cheese-pop-star,
+.ham-win-star-ico img {
+  filter: drop-shadow(0 0 6px rgba(255, 214, 70, 0.95)) drop-shadow(0 0 14px rgba(255, 186, 30, 0.7));
+}
+.ham-cheese-star-ico { width: 22px; height: 22px; object-fit: contain; vertical-align: -4px; }
+.ham-loot-lbl { display: none !important; }
+.ham-loot-ico img, .ham-loot-ico svg { width: 52px !important; height: 52px !important; }
+
+.ham-tour.is-cup .ham-pod-prize,
+.ham-pod-prize {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+  gap: 2px !important;
+  padding: 1px 2px !important;
+}
+.ham-pod-prize b,
+.ham-pod-score,
+.ham-event.is-acorn30 .ham-event-track b,
+.ham-event.is-acorn30 .ham-claim-min,
+.ham-event.is-acorn30 .ham-claim-inf,
+.ham-rank-medal,
+.ham-tour-rank,
+.ham-loot-qty,
+.ham-deal-price b,
+.ham-noads-tprice,
+.ham-tour-pill b {
+  color: #FFFFFF !important;
+  font-weight: 900 !important;
+  text-shadow: -1.5px -1.5px 0 #1f1433, 1.5px -1.5px 0 #1f1433, -1.5px 1.5px 0 #1f1433, 1.5px 1.5px 0 #1f1433, 0 2px 4px rgba(0,0,0,0.65) !important;
+  -webkit-text-stroke: 0.4px #1f1433;
+}
+.ham-pod-prize b { font-size: 14px !important; }
+.ham-loot-qty { font-size: 15px !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.ham-rank-row.is-gold .ham-rank-medal { color: #FFFFFF !important; }
+
+/* v25.3.2 hat calibration: wardrobe preview hats were covering the eyes */
+.ham-ward-stage { overflow: visible !important; }
+.ham-ward-ov.is-head {
+  top: -42px !important;
+  width: 72px !important;
+  height: 72px !important;
+}
+.ham-ward-ov.is-head.is-hw_daisy_crown { top: -36px !important; width: 78px !important; height: 70px !important; }
+.ham-ward-ov.is-head.is-hw_croissant_band { top: -40px !important; }
+.ham-ward-ov.is-head.is-hw_bow_chef { top: -52px !important; width: 68px !important; height: 78px !important; }
+.ham-ward-ov.is-head.is-hw_top_hat { top: -54px !important; width: 64px !important; height: 78px !important; }
+.ham-ward-ov.is-head.is-hw_peach_ribbon { top: -46px !important; left: 58% !important; width: 58px !important; height: 72px !important; }
+.ham-ward-ov.is-head.is-hw_god_hat { top: -38px !important; }
+.ham-ward-ov.is-head.is-hw_jokduri { top: -36px !important; }
+.ham-ward-ov.is-head.is-hw_ingot_crown { top: -40px !important; }
+.ham-ward-ov.is-head.is-lny_lion_hat { top: -40px !important; width: 78px !important; height: 70px !important; }
+.ham-ward-ov.is-head.is-hw_berry_beret { top: -40px !important; }
+.ham-ward-ov.is-head.is-hw_cool_cap { top: -40px !important; }
+
+/* Home: lower hats that float above the crown */
+.ham-wear-hat.is-v25-wear.is-hw_daisy_crown { top: -12% !important; width: 58% !important; height: 46% !important; }
+.ham-wear-hat.is-v25-wear.is-hw_croissant_band { top: -14% !important; }
+.ham-wear-hat.is-v25-wear.is-hw_god_hat { top: -12% !important; }
+.ham-wear-hat.is-v25-wear.is-hw_ingot_crown { top: -10% !important; width: 52% !important; }
+.ham-wear-hat.is-v25-wear.is-hw_peach_ribbon { top: -18% !important; left: 58% !important; }
+
+/* v25.3.2 settings language buttons + unified chest + live avatar + ribbon stars + invite milestones */
+.ham-lang-pills25 {
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 10px !important;
+}
+.ham-lang-pill25 {
+  min-height: 46px !important;
+  padding: 10px 8px !important;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  border-radius: 16px !important;
+}
+.ham-set-row {
+  min-height: 52px;
+}
+
+.ham-chest-3d-img,
+.ham-deal-chest,
+.ham-cp-3d.is-unified-chest,
+img[src*="chest_gold_brown_3d"] {
+  filter: drop-shadow(0 0 10px rgba(255, 215, 90, 0.85)) drop-shadow(0 4px 6px rgba(120, 70, 10, 0.28)) !important;
+}
+
+.ham-live-ava {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.ham-avatar .ham-live-ava { border-radius: 12px; }
+.ham-live-body {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  width: 128%;
+  height: 128%;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: center top;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+.ham-live-hat {
+  position: absolute;
+  left: 50%;
+  top: -8%;
+  width: 78%;
+  height: 58%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.ham-live-hat svg,
+.ham-live-hat img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.ham-live-hat.is-hw_peach_ribbon { left: 62%; width: 62%; }
+.ham-pod-ava .ham-live-ava,
+.ham-tour-ava .ham-live-ava,
+.ham-rank-ava .ham-live-ava {
+  border-radius: 50%;
+  background: #fff6d8;
+}
+.ham-pod-ava .ham-live-ava { box-shadow: inset 0 0 0 3px #fff; }
+.ham-tour-ava, .ham-rank-ava { overflow: hidden; }
+
+.ham-pop-ribbon { position: relative; }
+.ham-ribbon-star {
+  position: absolute;
+  top: -16px;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 70, 0.95)) drop-shadow(0 0 16px rgba(255, 186, 30, 0.7));
+}
+.ham-ribbon-star.is-l { left: -22px; transform: rotate(-16deg); }
+.ham-ribbon-star.is-r { right: -22px; transform: rotate(16deg); }
+.ham-ribbon-star.is-croissant {
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 70, 0.95)) drop-shadow(0 0 16px rgba(255, 176, 30, 0.72));
+}
+
+.ham-tour.is-cup .ham-pod-name,
+.ham-tour.is-cup .ham-pod-score,
+.ham-tour.is-race .ham-pod-name,
+.ham-tour.is-race .ham-pod-score,
+.ham-tour.is-race .ham-tour-sub,
+.ham-tour.is-race .ham-tour-pill.is-rank {
+  display: none !important;
+}
+.ham-tour.is-race .ham-tour-head {
+  justify-content: center !important;
+  margin-top: 8px !important;
+}
+.ham-tour.is-race .ham-pod-prize {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+.ham-tour.is-race .ham-pod-prize b {
+  color: #fff !important;
+  font-weight: 900 !important;
+  font-size: 14px !important;
+  text-shadow: -1.5px -1.5px 0 #1f1433, 1.5px -1.5px 0 #1f1433, -1.5px 1.5px 0 #1f1433, 1.5px 1.5px 0 #1f1433, 0 2px 4px rgba(0,0,0,0.65) !important;
+}
+
+.ham-inv-mile b {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+  letter-spacing: 0.2px;
+  text-shadow: -1.5px -1.5px 0 #7a2e00, 1.5px -1.5px 0 #7a2e00, -1.5px 1.5px 0 #7a2e00, 1.5px 1.5px 0 #7a2e00, 0 2px 0 #c45a00 !important;
+  background: linear-gradient(180deg, #ff9a2e, #ff6a00);
+  border-radius: 999px;
+  padding: 1px 10px 2px;
+  margin-top: 2px;
+}
+.ham-inv-mile em {
+  font-size: 28px !important;
+  font-weight: 900 !important;
+  line-height: 1.05 !important;
+  color: #fff7c2 !important;
+  text-shadow: -2px -2px 0 #8a2200, 2px -2px 0 #8a2200, -2px 2px 0 #8a2200, 2px 2px 0 #8a2200, 0 3px 0 #d35400, 0 0 10px rgba(255, 196, 60, 0.85) !important;
+}
+.ham-inv-mile.is-m4 b,
+.ham-inv-mile.is-m4 em {
+  background: none !important;
+  font-size: 16px !important;
+  color: #C2185B !important;
+  text-shadow: none !important;
+  padding: 0 !important;
+}
+.ham-inv-mile-ico,
+.ham-inv-mile-ico img,
+.ham-inv-3d {
+  width: 72px !important;
+  height: 72px !important;
+}
+.ham-fr-lead {
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+}
+
+/* v25.3.2 squad tournament cleanup + live avatar boxes */
+.ham-sq-rewards > div > b {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 18px !important;
+  font-weight: 900 !important;
+}
+.ham-sq-rewards > div > span {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  justify-content: center;
+}
+.ham-sq-rewards > div > span b {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+.ham-sq-trophy {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+.ham-sq-trophy.is-r1 { filter: drop-shadow(0 0 6px rgba(255, 206, 64, 0.95)); }
+.ham-sq-trophy.is-r2 { filter: drop-shadow(0 0 6px rgba(210, 226, 255, 0.95)); }
+.ham-sq-trophy.is-r3 { filter: drop-shadow(0 0 6px rgba(232, 150, 78, 0.9)); }
+.ham-tour-rank .ham-sq-trophy { width: 28px; height: 28px; }
+.ham-sq-mvp-box .ham-sq-trophy { width: 26px; height: 26px; }
+
+.ham-tour-ava {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  display: block !important;
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.ham-rank-ava {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  position: relative;
+}
+.ham-tour-ava .ham-live-ava,
+.ham-rank-ava .ham-live-ava,
+.ham-pod-ava .ham-live-ava {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* v25.3.2 squad rank corner badges + 3-column MVP cards */
+.ham-sq-rewards {
+  gap: 16px 14px !important;
+  padding: 18px 12px 8px !important;
+  overflow: visible !important;
+}
+.ham-sq-rewards > div.is-g,
+.ham-sq-rewards > div.is-s,
+.ham-sq-rewards > div.is-b,
+.ham-sq-rewards > div.is-o {
+  position: relative !important;
+  overflow: visible !important;
+  padding: 16px 8px 10px !important;
+  min-height: 78px;
+}
+.ham-sq-corner {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+  width: 52px;
+  height: 52px;
+  z-index: 3;
+  pointer-events: none;
+  display: block;
+}
+.ham-sq-corner img {
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain;
+  display: block;
+}
+.ham-sq-corner b {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  color: #fff !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  line-height: 1;
+  text-shadow: -1.5px -1.5px 0 #1f1433, 1.5px -1.5px 0 #1f1433, -1.5px 1.5px 0 #1f1433, 1.5px 1.5px 0 #1f1433, 0 2px 3px rgba(0,0,0,.65) !important;
+  background: none !important;
+}
+.ham-sq-corner.is-r4 b { font-size: 12px !important; top: 50%; }
+.ham-sq-star45 {
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain;
+  filter: hue-rotate(175deg) saturate(1.35) brightness(1.05) drop-shadow(0 0 8px rgba(90, 180, 255, 0.9)) !important;
+}
+.ham-sq-rewards > div > b {
+  font-size: 18px !important;
+  font-weight: 900 !important;
+  margin-top: 4px;
+}
+.ham-sq-rewards > div > span {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+.ham-sq-rewards > div > span b {
+  font-size: 22px !important;
+  font-weight: 900 !important;
+}
+.ham-sq-rewards > div > span svg,
+.ham-sq-rewards > div > span img {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.ham-sq-mvp-box.is-grid3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  padding: 22px 8px 10px !important;
+  overflow: visible !important;
+  margin-top: 16px !important;
+}
+.ham-sq-mvp-box.is-grid3 > b {
+  grid-column: 1 / -1;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  font-size: 16px !important;
+  margin-bottom: 4px;
+}
+.ham-sq-mvp-card {
+  position: relative;
+  overflow: visible;
+  min-height: 72px;
+  border-radius: 16px;
+  border: 2px solid #fff;
+  background: linear-gradient(180deg, #fffdf6, #ffe9a8);
+  box-shadow: 0 3px 0 #d4a020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 4px 8px;
+}
+.ham-sq-mvp-card.is-r2 { background: linear-gradient(180deg, #ffffff, #e4eaf3); box-shadow: 0 3px 0 #8b97a8; }
+.ham-sq-mvp-card.is-r3 { background: linear-gradient(180deg, #fff4ea, #f2c39a); box-shadow: 0 3px 0 #a85b2a; }
+.ham-sq-mvp-card .ham-sq-corner {
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 48px;
+}
+.ham-sq-mvp-card .ham-sq-corner img { width: 48px !important; height: 48px !important; }
+.ham-sq-mvp-boosts {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.ham-sq-mvp-boosts img,
+.ham-sq-mvp-boosts svg {
+  width: 32px !important;
+  height: 32px !important;
+}
+.ham-sq-teamlist .ham-tour-rank .ham-sq-trophy {
+  width: 40px !important;
+  height: 40px !important;
+}
+.ham-sq-teamlist .ham-tour-rank {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+.ham-sq-rewards > div.is-g > span,
+.ham-sq-rewards > div.is-s > span,
+.ham-sq-rewards > div.is-b > span,
+.ham-sq-rewards > div.is-o > span {
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  font-size: 18px !important;
+}
+.ham-sq-mvp-boosts { flex-wrap: nowrap !important; }
+.ham-sq-mvp-boosts img, .ham-sq-mvp-boosts svg { width: 28px !important; height: 28px !important; }
+
+/* v25.3.2 referral two-line copy + album lightbox */
+.ham-ref-desc { font-size: 16px !important; font-weight: 900 !important; line-height: 1.35 !important; text-align: center; }
+.ham-ref-line { display: block; }
+.ham-nowrap-pair { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
+.ham-nowrap-pair img, .ham-nowrap-pair svg { width: 22px; height: 22px; }
+
+.ham-alb-lb {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 20050 !important;
+  background: rgba(8, 6, 16, 0.78) !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 56px 12px 18px !important;
+}
+.ham-alb-lb-img {
+  max-width: 92vw !important;
+  max-height: 82vh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 14px !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.45) !important;
+  display: block;
+  background: transparent;
+}
+.ham-alb-lb-x {
+  position: fixed !important;
+  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  border: 3px solid #fff !important;
+  background: linear-gradient(180deg, #ff6b7d, #e11d48) !important;
+  color: #fff !important;
+  font-size: 26px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  z-index: 20060 !important;
+  box-shadow: 0 4px 0 #9f1239, 0 8px 16px rgba(0,0,0,.35);
+  cursor: pointer;
+}
+.ham-alb-lb-acts { display: flex; gap: 10px; }
+.ham-alb-slot.is-filled { cursor: pointer; }
+
+/* v25.3.2 fashion-styled headwear: jaunty tilt, side-of-ear offset, wreath perspective */
+.ham-ward-ov.is-head.is-hw_berry_beret {
+  left: 58% !important; top: -15px !important;
+  transform: translateX(-50%) rotate(13deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_berry_beret {
+  left: 60% !important; top: -21% !important;
+  transform: translateX(-50%) rotate(13deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_daisy_crown {
+  left: 50% !important; top: -18px !important; width: 86px !important; height: 72px !important;
+  transform: translateX(-50%) scaleY(0.55) rotate(-8deg) !important;
+  transform-origin: center bottom !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_daisy_crown {
+  left: 50% !important; top: -16% !important; width: 64% !important; height: 42% !important;
+  transform: translateX(-50%) scaleY(0.55) rotate(-8deg) !important;
+  transform-origin: center bottom !important;
+}
+
+.ham-ward-ov.is-head.is-hw_cool_cap {
+  left: 46% !important; top: -20px !important;
+  transform: translateX(-50%) rotate(-10deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_cool_cap {
+  left: 46% !important; top: -27% !important;
+  transform: translateX(-50%) rotate(-10deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_croissant_band {
+  left: 50% !important; top: -18px !important;
+  transform: translateX(-50%) rotate(-4deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_croissant_band {
+  left: 50% !important; top: -16% !important;
+  transform: translateX(-50%) rotate(-4deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_bow_chef {
+  left: 50% !important; top: -24px !important;
+  transform: translateX(-50%) rotate(-6deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_bow_chef {
+  left: 50% !important; top: -28% !important;
+  transform: translateX(-50%) rotate(-6deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_top_hat {
+  left: 52% !important; top: -18px !important;
+  transform: translateX(-50%) rotate(8deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_top_hat {
+  left: 52% !important; top: -22% !important;
+  transform: translateX(-50%) rotate(8deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_peach_ribbon {
+  left: 62% !important; top: -22px !important;
+  transform: translateX(-50%) rotate(12deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_peach_ribbon {
+  left: 64% !important; top: -20% !important;
+  transform: translateX(-50%) rotate(12deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_god_hat {
+  left: 50% !important; top: -16px !important;
+  transform: translateX(-50%) rotate(-6deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_god_hat {
+  left: 50% !important; top: -14% !important;
+  transform: translateX(-50%) rotate(-6deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_jokduri {
+  left: 64% !important; top: -18px !important; width: 64px !important; height: 64px !important;
+  transform: translateX(-50%) rotate(18deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_jokduri {
+  left: 66% !important; top: -18% !important; width: 42% !important;
+  transform: translateX(-50%) rotate(18deg) !important;
+}
+
+.ham-ward-ov.is-head.is-hw_ingot_crown {
+  left: 50% !important; top: -16px !important;
+  transform: translateX(-50%) rotate(6deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-hw_ingot_crown {
+  left: 50% !important; top: -12% !important;
+  transform: translateX(-50%) rotate(6deg) !important;
+}
+
+.ham-ward-ov.is-head.is-lny_lion_hat {
+  left: 50% !important; top: -16px !important;
+  transform: translateX(-50%) rotate(-5deg) !important;
+}
+.ham-wear-hat.is-v25-wear.is-lny_lion_hat {
+  left: 50% !important; top: -15% !important;
+  transform: translateX(-50%) rotate(-5deg) !important;
+}
+
+
+/* v25.3.2 shutter + polaroid snap */
+.ham-snap-stage { position: relative; }
+.ham-snap-flash {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 12000;
+}
+.ham-snap-flash.is-on { animation: ham-snap-flash 0.22s ease-out both; }
+@keyframes ham-snap-flash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ham-snap-frame.is-polaroid {
+  background: #ffffff;
+  border: 10px solid #ffffff;
+  border-bottom-width: 28px;
+  border-radius: 8px;
+  box-shadow: 0 14px 28px rgba(40, 24, 8, 0.28), 0 2px 0 rgba(255,255,255,0.9) inset;
+  overflow: hidden;
+  cursor: pointer;
+  transform-origin: center center;
+}
+.ham-snap-frame.is-polaroid.is-waiting { opacity: 0; transform: scale(0.86); }
+.ham-snap-frame.is-polaroid.is-pop { animation: ham-polaroid-pop 0.38s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes ham-polaroid-pop {
+  0% { opacity: 0; transform: scale(0.82) rotate(-2deg); }
+  70% { opacity: 1; transform: scale(1.04) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.ham-snap-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.ham-snap-again, .ham-snap-album {
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  padding: 8px 10px;
+  line-height: 1.15;
+}
+.ham-snap-again { background: linear-gradient(#ffb347, #f08a1a); box-shadow: 0 4px 0 #c46a0c; }
+.ham-snap-album { background: linear-gradient(#7ad36a, #3ea34a); box-shadow: 0 4px 0 #2b7a36; }
+
+
+/* v25.3.2 shop card readability + ads redesign + draw 3x2 */
+.ham-shop .ham-pack2,
+.ham-shop .ham-pack2 b,
+.ham-shop .ham-pack2 p,
+.ham-shop .ham-pack2 .ham-pack-list,
+.ham-shop .ham-pack2 .ham-pack-list li,
+.ham-shop .ham-pack-info,
+.ham-shop .ham-pack-info b,
+.ham-shop .ham-pack-info p,
+.ham-shop .ham-pack-list,
+.ham-shop .ham-pack-list li {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1.5px 3px rgba(0,0,0,0.45) !important;
+}
+.ham-shop .ham-pack-info b { font-size: 18px !important; line-height: 1.2 !important; }
+.ham-shop .ham-pack-info p,
+.ham-shop .ham-pack-list,
+.ham-shop .ham-pack-list li {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+}
+.ham-shop .ham-pack-list { list-style: none; padding-left: 0; margin: 4px 0 0; }
+.ham-pack-coin-3d { width: 78px; height: 78px; object-fit: contain; display: block; filter: drop-shadow(0 4px 6px rgba(60,24,4,.28)); }
+.ham-shop .ham-pack-chest-3d { width: 82px !important; height: 82px !important; object-fit: contain; }
+
+.ham-shop .ham-pack2.is-ads-pack {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 18px 12px 12px !important;
+}
+.ham-ads-top {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.ham-ads-brand { position: relative; width: 78px; height: 78px; }
+.ham-ads-brand .ham-pack-badge {
+  top: -16px;
+  left: -4px;
+  white-space: nowrap;
+}
+.ham-shop .ham-ads-brand .ham-pack-ico.ham-art {
+  width: 78px !important;
+  height: 78px !important;
+}
+.ham-ads-price {
+  margin: 4px 0 0 !important;
+  color: #FFF4A8 !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  white-space: nowrap;
+  text-shadow: 0 1.5px 3px rgba(0,0,0,0.5) !important;
+}
+.is-ads-pack .ham-loot-grid.is-compact {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 2px 0 0;
+}
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-card {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 62px;
+  padding: 6px 2px 4px;
+}
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-ico,
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-ico img,
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-ico svg {
+  width: 36px !important;
+  height: 36px !important;
+}
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-qty {
+  position: static;
+  font-size: 13px !important;
+  font-weight: 900;
+  color: #5a2a04;
+}
+
+.ham-draw-preview {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  margin: 8px 0 10px !important;
+}
+.ham-draw-prize {
+  min-height: 78px;
+  padding: 10px 4px 8px !important;
+  gap: 2px !important;
+}
+.ham-draw-prize-ico { width: 50px !important; height: 50px !important; }
+.ham-draw-prize-ico img, .ham-draw-prize-ico svg { width: 48px !important; height: 48px !important; }
+.ham-draw-prize small { display: none !important; }
+.ham-draw-qty {
+  font-size: 16px;
+  font-weight: 900;
+  color: #6a3208;
+  line-height: 1;
+}
+.ham-draw-prize em {
+  top: -7px !important;
+  right: 4px !important;
+  font-size: 12px !important;
+  padding: 1px 6px !important;
+}
+
+/* v25.3.2 ads header + horizontal rewards */
+.ham-ads-top { grid-template-columns: 78px minmax(0, 1fr) !important; }
+.ham-shop .is-ads-pack .ham-pack-info b {
+  white-space: nowrap !important;
+  font-size: 22px !important;
+}
+.ham-ads-price {
+  color: #FFF4A8 !important;
+  font-size: 16px !important;
+  white-space: nowrap !important;
+}
+.ham-ads-cta {
+  width: 100%;
+  min-height: 48px;
+  font-size: 22px !important;
+  margin-top: 4px;
+}
+
+.is-ads-pack .ham-loot-grid.is-compact {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  flex-wrap: nowrap !important;
+}
+.ham-snap-album { white-space: nowrap; font-size: 18px; }
+
+/* live avatar handheld sync */
+.ham-live-hand, .ham-live-fan {
+  position: absolute;
+  width: 42%;
+  height: 42%;
+  pointer-events: none;
+  z-index: 3;
+}
+.ham-live-hand { right: -4%; bottom: 8%; }
+.ham-live-fan { left: -6%; bottom: 10%; }
+.ham-live-hand img, .ham-live-fan img { width: 100%; height: 100%; object-fit: contain; }
+
+/* v25.3.2 crisp solid bold dark numbers on white/cream reward pills (no hollow stroke) */
+.ham-loot-card .ham-loot-qty,
+.is-ads-pack .ham-loot-grid.is-compact .ham-loot-qty {
+  color: #24140a !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Solid dark type, larger, no black outline */
+.ham-rank-medal,
+.ham-rank-row .ham-rank-medal,
+.ham-rank-row.is-gold .ham-rank-medal,
+.is-silver .ham-rank-medal,
+.is-bronze .ham-rank-medal,
+.ham-tour-rank,
+.ham-tour-row.is-top1 .ham-tour-rank,
+.ham-tour-row.is-top2 .ham-tour-rank,
+.ham-tour-row.is-top3 .ham-tour-rank,
+.ham-pod-prize b,
+.ham-tour.is-cup .ham-pod-prize b,
+.ham-tour.is-race .ham-pod-prize b,
+.ham-pod-score,
+.ham-deal-price b,
+.ham-pop.is-deal .ham-deal-price b,
+.ham-noads-tprice,
+.ham-sq-corner b,
+.ham-sq-corner.is-r4 b,
+.ham-loot-qty {
+  color: #24140a !important;
+  font-weight: 900 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  paint-order: normal;
+}
+.ham-rank-medal,
+.ham-rank-row .ham-rank-medal {
+  font-size: 20px !important;
+}
+.ham-tour-rank {
+  font-size: 18px !important;
+  color: #24140a !important;
+}
+.ham-tour-rank svg,
+.ham-tour-rank svg text {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.ham-pod-prize b,
+.ham-tour.is-cup .ham-pod-prize b,
+.ham-tour.is-race .ham-pod-prize b {
+  font-size: 16px !important;
+}
+.ham-deal-price b,
+.ham-pop.is-deal .ham-deal-price b {
+  font-size: 40px !important;
+  color: #24140a !important;
+}
+.ham-noads-tprice {
+  font-size: 28px !important;
+  color: #24140a !important;
+}
+.ham-sq-corner b {
+  font-size: 18px !important;
+  color: #24140a !important;
+}
+.ham-sq-corner.is-r4 b {
+  font-size: 14px !important;
+  color: #12324a !important;
+}
+.ham-sq-corner.is-r1 b,
+.ham-sq-corner.is-r2 b,
+.ham-sq-corner.is-r3 b {
+  display: none !important;
+}
+.ham-side-btn span {
+  font-size: 15px !important;
+  color: #24140a !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  background: rgba(255, 248, 230, 0.94);
+  border-radius: 999px;
+  padding: 1px 6px 2px;
+  margin-top: -8px !important;
+  box-shadow: 0 1px 0 rgba(90, 50, 10, 0.18);
+}
+.ham-start {
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+.ham-event.is-acorn30 .ham-event-track b {
+  color: #fff !important;
+  font-size: 16px !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf,
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min,
+.ham-claim.is-heart20 .ham-claim-inf,
+.ham-claim.is-heart20 .ham-claim-min {
+  color: #24140a !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  background: rgba(255, 248, 230, 0.94);
+  border-radius: 999px;
+  padding: 0 4px;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-inf,
+.ham-claim.is-heart20 .ham-claim-inf {
+  font-size: 16px !important;
+}
+.ham-event.is-acorn30 .ham-claim.is-heart20 .ham-claim-min,
+.ham-claim.is-heart20 .ham-claim-min {
+  font-size: 13px !important;
+}
+.ham-tour-pill b,
+.ham-tour-pill {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.ham-price-btn,
+.ham-piggy-break {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
