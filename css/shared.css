@@ -421,3 +421,49 @@ body.screen-shake { animation: screen-shake .28s linear; }
     transition: none !important;
   }
 }
+
+/* v25: Root Game Hub — Lock 9 unfinished games with cute 3D UNDER CONSTRUCTION badge */
+.soon-card.is-construction {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: saturate(0.45) brightness(0.95);
+  opacity: 0.78;
+}
+.soon-card.is-construction .uc-ribbon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(255, 248, 225, 0.72), rgba(255, 226, 154, 0.76));
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+}
+.soon-card.is-construction .uc-ribbon span {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFE26A 0%, #F59E0B 100%);
+  color: #5C2200;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border: 2.5px solid #FFFDF5;
+  box-shadow: 0 4px 0 #B45309, 0 8px 16px rgba(92, 34, 0, 0.25);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.soon-card.is-construction .uc-ico {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  filter: drop-shadow(0 3px 4px rgba(124, 45, 18, 0.35));
+}
+.game-card.is-featured-hamster {
+  border: 3px solid #F59E0B !important;
+  box-shadow: 0 6px 0 #B45309, 0 12px 24px rgba(245, 158, 11, 0.28) !important;
+}

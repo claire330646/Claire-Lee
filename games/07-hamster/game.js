@@ -182,7 +182,6 @@
         '<header class="ham-top">' +
           '<div class="ham-top-left">' +
             '<button type="button" class="ham-icon" id="ham-pause" aria-label="暫停選單">||</button>' +
-            '<button type="button" class="ham-icon is-home-btn" id="ham-home-btn" aria-label="回首頁">🏠</button>' +
           '</div>' +
           '<div class="ham-capsule" id="ham-capsule"></div>' +
           '<button type="button" class="ham-icon" id="ham-speed" aria-label="切換搬運速度">▶▶ 2x</button>' +
@@ -207,7 +206,7 @@
       '</div>';
     mountBanner();
     document.getElementById('ham-pause').addEventListener('click', openPause);
-    document.getElementById('ham-home-btn').addEventListener('click', onTapTopHome);
+    // v25: Home button removed from active gameplay top bar (kept in Pause, Victory & Level Failed)
     document.getElementById('ham-board').addEventListener('click', onBoardTap);
     var colsEl = document.getElementById('ham-cols');
     if (colsEl) {
@@ -400,6 +399,8 @@
   }
 
   function goHome() {
+    try { clearInterval(window.__hamOosCarouselIv); } catch (e0) {}
+    try { var mh = document.getElementById('ham-modal'); if (mh) { mh.hidden = true; mh.innerHTML = ''; } } catch (e1) {}
     commitPendingGift();
     settleHeartLoss();
     if (heartsApi() && heartsApi().touch) heartsApi().touch();
@@ -543,10 +544,13 @@
   }
   function toast(text) {
     var el = document.getElementById('ham-toast');
+    if (!el) return;
+    var clean = String(text || '').replace(/[🎁🔥🏠⚙️🥇🥈🥉💖❤️⭐🏆🪙🎬🛡️🚫🎆💌🏁🤝✨🎉]/g, '').trim();
     el.hidden = false;
-    el.textContent = text;
+    el.innerHTML = '<div class="ham-speech-bubble"><span class="ham-speech-txt"></span>' + hamSpeechHeadSvg() + '</div>';
+    el.querySelector('.ham-speech-txt').textContent = clean;
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { el.hidden = true; }, 1600);
+    toast.timer = setTimeout(function () { el.hidden = true; }, 2000);
   }
   function closeModal() {
     var host = document.getElementById('ham-modal');
@@ -557,6 +561,64 @@
   }
   function uiLang() { return (I18n && I18n.lang) ? I18n.lang() : 'zh-TW'; }
   function L(map) { var l = uiLang(); return map[l] || map['zh-TW']; }
+
+  /* ===== v25: Custom 3D Glossy SVG Icons for Gameplay UI (ZERO system emojis) ===== */
+  function gSvg(kind, sz) {
+    var s = sz || 20;
+    var w = 'width="' + s + '" height="' + s + '" class="ham-gsvg is-' + kind + '" aria-hidden="true"';
+    if (kind === 'heart' || kind === 'heartInf') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gHrt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF7CA3"/><stop offset="55%" stop-color="#F01E4D"/><stop offset="100%" stop-color="#9E0B2C"/></linearGradient></defs><path d="M16 28 C16 28 3 19.5 3 11.2 C3 6.5 6.8 3.5 10.8 3.5 C13.3 3.5 15.1 4.9 16 6.7 C16.9 4.9 18.7 3.5 21.2 3.5 C25.2 3.5 29 6.5 29 11.2 C29 19.5 16 28 16 28 Z" fill="url(#gHrt)" stroke="#6B051B" stroke-width="2" stroke-linejoin="round"/><ellipse cx="10.5" cy="9.5" rx="3.2" ry="1.8" transform="rotate(-28 10.5 9.5)" fill="#FFF" opacity=".68"/>' + (kind === 'heartInf' ? '<text x="16" y="19.5" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFDF5">∞</text>' : '') + '</svg>';
+    }
+    if (kind === 'coin') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gCn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF28A"/><stop offset="50%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><circle cx="16" cy="16" r="13.5" fill="url(#gCn)" stroke="#92400E" stroke-width="2.2"/><circle cx="16" cy="16" r="9.8" fill="none" stroke="#FFFBEB" stroke-width="1.6" opacity=".8"/><path d="M16 9 L18 13.5 L22.8 14 L19.2 17.2 L20.2 22 L16 19.5 L11.8 22 L12.8 17.2 L9.2 14 L14 13.5 Z" fill="#FFFDF0"/></svg>';
+    }
+    if (kind === 'ad') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect x="3" y="6" width="26" height="20" rx="6" fill="url(#gAd)" stroke="#1E3A8A" stroke-width="2.2"/><path d="M13 11.2 L22 16 L13 20.8 Z" fill="#FFFDF5" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="10" cy="9.5" rx="4" ry="1.3" fill="#FFF" opacity=".5"/></svg>';
+    }
+    if (kind === 'home') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gHmR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF8C5A"/><stop offset="100%" stop-color="#D9481A"/></linearGradient><linearGradient id="gHmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF5D6"/><stop offset="100%" stop-color="#F6C87A"/></linearGradient></defs><path d="M6 15 V27 C6 28.1 6.9 29 8 29 H24 C25.1 29 26 28.1 26 27 V15 Z" fill="url(#gHmB)" stroke="#7C2D12" stroke-width="2"/><path d="M3 16 L16 4 L29 16 Z" fill="url(#gHmR)" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round"/><rect x="13" y="19" width="6" height="10" rx="3" fill="#A16207" stroke="#7C2D12" stroke-width="1.6"/></svg>';
+    }
+    if (kind === 'sound') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gSnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><path d="M5 12 H11 L19 6 V26 L11 20 H5 Z" fill="url(#gSnd)" stroke="#0C4A6E" stroke-width="2" stroke-linejoin="round"/><path d="M23 11 C25.5 13 25.5 19 23 21" fill="none" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round"/><path d="M26 8 C30 12 30 20 26 24" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    }
+    if (kind === 'vibrate') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gVib" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C4B5FD"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient></defs><rect x="9" y="5" width="14" height="22" rx="4" fill="url(#gVib)" stroke="#4C1D95" stroke-width="2"/><rect x="12" y="9" width="8" height="12" rx="1.5" fill="#FFFDF5"/><path d="M5 11 C3.5 14 3.5 18 5 21 M27 11 C28.5 14 28.5 18 27 21" fill="none" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    }
+    if (kind === 'globe') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gGlb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#67E8F9"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#gGlb)" stroke="#0C4A6E" stroke-width="2"/><ellipse cx="16" cy="16" rx="5.5" ry="12" fill="none" stroke="#E0F2FE" stroke-width="1.8"/><path d="M4 16 H28 M6 10.5 H26 M6 21.5 H26" fill="none" stroke="#E0F2FE" stroke-width="1.6"/></svg>';
+    }
+    if (kind === 'noads') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gNa" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF7B9C"/><stop offset="100%" stop-color="#DC2626"/></linearGradient></defs><circle cx="16" cy="16" r="12.5" fill="url(#gNa)" stroke="#7F1D1D" stroke-width="2.2"/><circle cx="16" cy="16" r="8" fill="#FFFDF5"/><path d="M9.5 9.5 L22.5 22.5" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round"/></svg>';
+    }
+    if (kind === 'gift') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gGft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FF8EC8"/><stop offset="100%" stop-color="#DB2777"/></linearGradient></defs><rect x="5" y="12" width="22" height="16" rx="3.5" fill="url(#gGft)" stroke="#831843" stroke-width="2"/><rect x="4" y="9" width="24" height="5.5" rx="2.5" fill="#FDE047" stroke="#854D0E" stroke-width="1.8"/><rect x="14" y="9" width="4" height="19" fill="#FDE047"/><path d="M16 9 C12 3 7 6 10 9 Z M16 9 C20 3 25 6 22 9 Z" fill="#FDE047" stroke="#854D0E" stroke-width="1.6"/></svg>';
+    }
+    if (kind === 'shield') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><path d="M16 3 L27 7.5 V16 C27 22.5 22 27 16 29.5 C10 27 5 22.5 5 16 V7.5 Z" fill="url(#gSh)" stroke="#064E3B" stroke-width="2"/><path d="M16 9 L18 13.5 L22.5 14 L19 17.2 L20 21.8 L16 19.3 L12 21.8 L13 17.2 L9.5 14 L14 13.5 Z" fill="#FEF08A"/></svg>';
+    }
+    if (kind === 'star' || kind === 'sparkle') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gSt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF799"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><path d="M16 3 L19.8 11.2 L28.8 12.2 L22 18.2 L23.8 27 L16 22.5 L8.2 27 L10 18.2 L3.2 12.2 L12.2 11.2 Z" fill="url(#gSt)" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/></svg>';
+    }
+    if (kind === 'crown') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gCr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF28A"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M4 23 L6 10 L12 16 L16 7 L20 16 L26 10 L28 23 Z" fill="url(#gCr)" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/><rect x="5" y="23" width="22" height="4" rx="2" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/><circle cx="16" cy="18" r="2.2" fill="#EF4444"/></svg>';
+    }
+    if (kind === 'trophy') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gTr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF28A"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M9 5 H23 V14 C23 18.5 19.8 21.5 16 21.5 C12.2 21.5 9 18.5 9 14 Z" fill="url(#gTr)" stroke="#78350F" stroke-width="2"/><path d="M9 8 H5 C5 13 7 15 9 15 M23 8 H27 C27 13 25 15 23 15" fill="none" stroke="#D97706" stroke-width="2.4"/><rect x="13.5" y="21.5" width="5" height="4.5" fill="#D97706"/><rect x="9" y="25.5" width="14" height="3.5" rx="1.6" fill="#92400E"/></svg>';
+    }
+    if (kind === 'help') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="2"/><text x="16" y="22" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFDF5">?</text></svg>';
+    }
+    if (kind === 'restart') {
+      return '<svg ' + w + ' viewBox="0 0 32 32"><path d="M24 11 A9 9 0 1 0 25 18" fill="none" stroke="#FFFDF5" stroke-width="3.2" stroke-linecap="round"/><path d="M24 5 V12 H17 Z" fill="#FFFDF5"/></svg>';
+    }
+    return '<svg ' + w + ' viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#FBBF24" stroke="#92400E" stroke-width="2"/></svg>';
+  }
+  function hamSpeechHeadSvg() {
+    return '<span class="ham-speech-head" aria-hidden="true">' +
+      '<img src="assets/avatar-hamster-1.webp" alt="">' +
+    '</span>';
+  }
+
   function gameTone(title) {
     title = String(title || '');
     if (/暫停|暂停|Pause|ポーズ|일시/.test(title) || title === t('pause')) return 'tone-blue';
@@ -768,17 +830,17 @@
     var lum = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.6 + (n & 255) * 0.1;
     el.classList.toggle('is-light', lum > 170);
   }
-  function keySvg(color) {
-    var col = color || '#F6D848';
-    return '<svg viewBox="0 0 28 28" aria-hidden="true">' +
-      '<g stroke="#2C1808" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
-      '<circle cx="10" cy="11" r="6.2" fill="' + col + '"/>' +
-      '<path d="M14.6 14.8 L23.5 23.5 M19.5 19.5 L22.8 16.2 M22.0 22.0 L25.0 19.0" fill="none" stroke="#2C1808" stroke-width="4.4"/>' +
-      '<path d="M14.6 14.8 L23.5 23.5 M19.5 19.5 L22.8 16.2 M22.0 22.0 L25.0 19.0" fill="none" stroke="' + col + '" stroke-width="2.4"/>' +
+  function keySvg(col) {
+    var c = col || '#FFD43B';
+    return '<svg viewBox="0 0 36 36" aria-hidden="true">' +
+      '<defs><linearGradient id="kGl25" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFDF0"/><stop offset="35%" stop-color="' + c + '"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs>' +
+      '<g transform="rotate(-45 18 18)">' +
+        '<path d="M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z" fill="url(#kGl25)" stroke="#FFFDF5" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z" fill="url(#kGl25)" stroke="#5C2800" stroke-width="1.3" stroke-linejoin="round"/>' +
+        '<circle cx="18" cy="12.5" r="3.4" fill="#FFFDF5" stroke="#78350F" stroke-width="1.3"/>' +
+        '<ellipse cx="14.5" cy="9.5" rx="2.6" ry="1.3" transform="rotate(-25 14.5 9.5)" fill="#FFF" opacity=".8"/>' +
       '</g>' +
-      '<circle cx="9.2" cy="10.2" r="2.2" fill="#FFFDF5" stroke="#2C1808" stroke-width="1.3"/>' +
-      '<path d="M7.2 7.8 A4.2 4.2 0 0 1 11.4 7.0" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" stroke-linecap="round"/>' +
-      '</svg>';
+    '</svg>';
   }
   function padlockSvg(color, sealN) {
     var col = color || '#F6D848';
@@ -1407,9 +1469,10 @@
     host.classList.toggle('is-info-tip', isBoosterInfo);
     if (isBoosterInfo) {
       host.innerHTML =
-        '<div class="ham-coach-card is-info-banner">' +
+        '<div class="ham-coach-card is-info-banner is-ham-speech">' +
           '<p>' + msg + '</p>' +
           '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">✕</button>' +
+          hamSpeechHeadSvg() +
         '</div>';
       host.setAttribute('data-ftue', ftue.kind + '-' + ftue.step + '-info');
       var dis = document.getElementById('ham-tip-dismiss');
@@ -1631,7 +1694,9 @@
     items.forEach(function (item) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'ham-boost-btn' + (item.id === 'vac' && vacPicking ? ' is-picking' : '');
+      var locked = !!(lost || won);
+      btn.className = 'ham-boost-btn' + (item.id === 'vac' && vacPicking ? ' is-picking' : '') + (locked ? ' is-locked' : '');
+      btn.disabled = locked;
       btn.setAttribute('data-boost', item.id);
       btn.innerHTML = '<img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>' + badge(item.id) + '</b>';
       btn.setAttribute('aria-label', item.label + '。' + item.desc);
@@ -1661,7 +1726,7 @@
     else if (id === 'vac') useVacuum();
   }
   function useSlot() {
-    if (won) return;
+    if (won || lost) return;
     if (deferBoost('slot')) return;
     if (vacPicking) exitVacPick(true);
     if (state.slotCap >= 6) { toast(t('slotAlready')); return; }
@@ -1688,7 +1753,7 @@
     return 0;
   }
   function useReturn() {
-    if (won) return;
+    if (won || lost) return;
     if (deferBoost('ret')) return;
     if (vacPicking) exitVacPick(true);
     if (!state.slots.some(function (slot) { return !!slot; })) { toast(t('noSlotBox')); return; }
@@ -2434,7 +2499,7 @@
     }
     modal(L({ 'zh-TW': '2× 加速', 'zh-CN': '2× 加速', en: '2× Speed', ja: '2× スピード', ko: '2× 가속' }),
       '<p class="ham-speed-lock-msg">' + L({ 'zh-TW': '連勝期間免費發光啟用 2× 加速！目前加速券：' + charges + ' 次', 'zh-CN': '连胜期间免费发光启用 2× 加速！当前加速券：' + charges + ' 次', en: 'Free glowing 2× during any win streak! Passes owned: ' + charges, ja: '連勝中は無料で 2× 解放！所持回数：' + charges + ' 回', ko: '연승 중 무료 2× 가속! 보유 횟수: ' + charges + '회' }) + '</p>', [
-      { label: L({ 'zh-TW': '🎬 看廣告本關免費 2×（模擬）', 'zh-CN': '🎬 看广告本关免费 2×（模拟）', en: '🎬 Watch ad: 1 round free (sim)', ja: '🎬 広告で1回無料 2×（模擬）', ko: '🎬 광고 보고 1판 무료 2× (시뮬)' }), primary: true, onClick: function () {
+      { label: L({ 'zh-TW': '看廣告本關免費 2×（模擬）', 'zh-CN': '看广告本关免费 2×（模拟）', en: 'Watch ad: 1 round free (sim)', ja: '広告で1回無料 2×（模擬）', ko: '광고 보고 1판 무료 2× (시뮬)' }), primary: true, onClick: function () {
         closeModal();
         playRewarded({ placement: 'speed2x', onReward: function () { levelSpeed2xUnlocked = true; speed = 2; paintSpeed(); toast(t('speedFast')); } });
       } },
@@ -2505,7 +2570,7 @@
       try { render(); } catch (eRender) {}
       try { showWin(); } catch (eWin) {
         try {
-          modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-banner-clear">🎉 ' + t('nextLevel') + '</div>', [
+          modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-banner-clear">' + t('nextLevel') + '</div>', [
             { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
           ]);
           var hw = document.getElementById('ham-modal'); if (hw) hw.classList.add('is-win');
@@ -2794,13 +2859,14 @@
     var heartMins = 0;
     try {
       if (heartsApi() && heartsApi().noteWinStreak) heartMins = heartsApi().noteWinStreak(grant.streak || ((window.Economy && Economy.getState().winStreak) || 0)) || 0;
+      if ((grant.streak || 0) >= 3 && window.HamsterLobby && window.HamsterLobby.maybePromptRating) { setTimeout(function () { window.HamsterLobby.maybePromptRating('streak'); }, 1200); }
     } catch (eHeart) {}
     var drop = ''; // v14: removed 55% per-level free booster drop leak
     var food = '';
     try { food = foodName(level().name); } catch (eFood) { food = ''; }
     var lang = (I18n && I18n.lang) ? I18n.lang() : 'zh-TW';
     var clearWord = lang === 'en' ? 'Clear!' : lang === 'ja' ? 'クリア!' : lang === 'ko' ? '클리어!' : lang === 'zh-CN' ? '通关!' : '過關!';
-    var adWord = lang === 'en' ? '🎬 Watch ad ×2' : lang === 'ja' ? '🎬 広告 ×2' : lang === 'ko' ? '🎬 광고 ×2' : lang === 'zh-CN' ? '🎬 看广告 ×2' : '🎬 看廣告 ×2';
+    var adWord = lang === 'en' ? 'Watch ad ×2' : lang === 'ja' ? '広告 ×2' : lang === 'ko' ? '광고 ×2' : lang === 'zh-CN' ? '看广告 ×2' : '看廣告 ×2';
     var coinWord = t('coinUnit');
     var sm = { mult: 1, piggy: 0 };
     try { if (window.HamsterLobby && window.HamsterLobby.getStreakMeta) sm = window.HamsterLobby.getStreakMeta() || sm; } catch (eMeta) {}
@@ -3056,7 +3122,7 @@
         var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
         var dupBadge = L({ 'zh-TW': '重複收藏 · +5 金幣', 'zh-CN': '重复收藏 · +5 金币', en: 'Duplicate · +5 Coins', ja: '重複 · +5コイン', ko: '중복 · +5 코인' });
         var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
-        var rerollTxt = L({ 'zh-TW': '🎬 看廣告再抽一次 +5 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '🎬 看广告再抽一次 +5 金币 (剩 ' + giftRerollsLeft + '/3)', en: '🎬 Ad Re-roll +5 Coins (' + giftRerollsLeft + '/3)', ja: '🎬 広告で引き直し +5 (残' + giftRerollsLeft + '/3)', ko: '🎬 광고 다시뽑기 +5 (' + giftRerollsLeft + '/3)' });
+        var rerollTxt = L({ 'zh-TW': '看廣告再抽一次 +5 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '看广告再抽一次 +5 金币 (剩 ' + giftRerollsLeft + '/3)', en: 'Ad Re-roll +5 Coins (' + giftRerollsLeft + '/3)', ja: '広告で引き直し +5 (残' + giftRerollsLeft + '/3)', ko: '광고 다시뽑기 +5 (' + giftRerollsLeft + '/3)' });
         var okTxt = L({ 'zh-TW': '✨ 收下新年禮物', 'zh-CN': '✨ 收下新年礼物', en: '✨ Collect Gift', ja: '✨ 受け取る', ko: '✨ 선물 받기' });
         wrap.innerHTML =
           '<div class="ham-dg-back"></div>' +
@@ -3120,7 +3186,7 @@
       var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
       var dupBadge = L({ 'zh-TW': '重複收藏 · +10 金幣', 'zh-CN': '重复收藏 · +10 金币', en: 'Duplicate · +10 Coins', ja: '重複 · +10コイン', ko: '중복 · +10 코인' });
       var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
-      var rerollTxt = L({ 'zh-TW': '🎬 看廣告重抽 +10 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '🎬 看广告重抽 +10 金币 (剩 ' + giftRerollsLeft + '/3)', en: '🎬 Ad Re-roll +10 Coins (' + giftRerollsLeft + '/3)', ja: '🎬 広告で引き直し +10 (残' + giftRerollsLeft + '/3)', ko: '🎬 광고 다시뽑기 +10 (' + giftRerollsLeft + '/3)' });
+      var rerollTxt = L({ 'zh-TW': '看廣告重抽 +10 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '看广告重抽 +10 金币 (剩 ' + giftRerollsLeft + '/3)', en: 'Ad Re-roll +10 Coins (' + giftRerollsLeft + '/3)', ja: '広告で引き直し +10 (残' + giftRerollsLeft + '/3)', ko: '광고 다시뽑기 +10 (' + giftRerollsLeft + '/3)' });
       box.innerHTML =
         '<div class="ham-wg-row">' +
           '<div class="ham-wg-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
@@ -3466,7 +3532,7 @@
   }
   function rollStreakGachaPrize() {
     var r = Math.random() * 100;
-    if (r < 38) return { id: 'hearts30', weight: 38, epic: true, icon: '💖', label: '30 分鐘無限愛心', desc: '最高機率大獎！暢玩 30 分鐘！' };
+    if (r < 38) return { id: 'hearts10', weight: 38, epic: true, icon: gSvg('heartInf', 36), label: '10 分鐘無限愛心', desc: '最高機率大獎！暢玩 10 分鐘！' };
     if (r < 66) return { id: 'coins25', weight: 28, epic: false, icon: coinIconSvg(), label: '25 金幣', desc: '立即存入錢包！' };
     if (r < 80) return { id: 'ret', weight: 14, epic: false, icon: '<img src="assets/boosters/pickup.png" alt="">', label: '撤回道具 ×1', desc: '價值 150 金幣' };
     if (r < 90) return { id: 'shuffle', weight: 10, epic: false, icon: '<img src="assets/boosters/shuffle.png" alt="">', label: '洗牌道具 ×1', desc: '價值 180 金幣' };
@@ -3478,7 +3544,7 @@
     if (prize.id === 'coins25' || prize.id === 'coins50') {
       try { if (window.Economy && Economy.grantBonus) Economy.grantBonus(25); } catch (e) {}
     } else if (prize.id === 'hearts30' || prize.id === 'hearts10') {
-      try { if (heartsApi() && heartsApi().grantUnlimited) heartsApi().grantUnlimited(30); } catch (e) {}
+      try { if (heartsApi() && heartsApi().grantUnlimited) heartsApi().grantUnlimited(10); } catch (e) {}
     } else if (prize.id === 'ret' || prize.id === 'shuffle' || prize.id === 'slot' || prize.id === 'vac') {
       grantBoost(prize.id, 1);
     }
@@ -3491,7 +3557,7 @@
     ov.className = 'ham-gacha-overlay';
     ov.innerHTML =
       '<div class="ham-gacha-card-wrap" role="dialog">' +
-        '<div class="ham-gacha-title">🔥 ' + (streakNo || 7) + ' 連勝神秘三選一！</div>' +
+        '<div class="ham-gacha-title">' + gSvg('star', 22) + ' ' + (streakNo || 7) + ' 連勝神秘三選一！</div>' +
         '<p class="ham-gacha-sub">點選一張發光黃金神祕卡，翻出你的連勝大獎</p>' +
         '<div class="ham-gacha-row">' +
           [0, 1, 2].map(function (i) {
@@ -3645,6 +3711,8 @@
   }
 
   function showLose() {
+    lost = true;
+    paintBoost();
     if (window.HamsterLobby && window.HamsterLobby.noteAttempt) window.HamsterLobby.noteAttempt();
     openOutOfSlotsModal();
   }
@@ -3658,21 +3726,21 @@
     var hApi = heartsApi();
     var hMeta = hApi ? hApi.load() : { hearts: 7 };
     var heartTextPill = hApi && hApi.hasUnlimited(hMeta)
-      ? '💖 ∞'
-      : ('❤️ ' + (hMeta.hearts != null ? hMeta.hearts : 7) + '/7');
+      ? (gSvg('heartInf', 20) + ' ∞')
+      : (gSvg('heart', 20) + ' ' + (hMeta.hearts != null ? hMeta.hearts : 7) + '/7');
     var adLeft = reviveAdRemaining();
     var titleTxt = L({ 'zh-TW': '格子滿了', 'zh-CN': '格子满了', en: 'Out of slots', ja: 'スロットがいっぱい', ko: '슬롯이 가득 찼어요' });
     var subTxt = L({ 'zh-TW': '清空暫存格，保留連勝繼續挑戰！', 'zh-CN': '清空暂存格，保留连胜继续挑战！', en: 'Clear holding slots & keep your streak!', ja: 'スロットを空けて連勝のまま続行！', ko: '슬롯을 비우고 연승을 유지하세요!' });
     var coinCta = L({ 'zh-TW': '200 金幣復活', 'zh-CN': '200 金币复活', en: '200 Coins Revive', ja: '200コインで復活', ko: '200코인으로 부활' });
     var adCta = adLeft > 0
-      ? L({ 'zh-TW': '🎬 看廣告復活', 'zh-CN': '🎬 看广告复活', en: '🎬 Watch Ad Revive', ja: '🎬 広告で復活', ko: '🎬 광고 보고 부활' }) + ' (' + adLeft + '/' + REVIVE_AD_CAP + ')'
+      ? (gSvg('ad', 20) + ' ' + L({ 'zh-TW': '看廣告復活', 'zh-CN': '看广告复活', en: 'Watch Ad Revive', ja: '広告で復活', ko: '광고 보고 부활' })) + ' (' + adLeft + '/' + REVIVE_AD_CAP + ')'
       : L({ 'zh-TW': '今日廣告復活已用完 (0/10)', 'zh-CN': '今日广告复活已用完 (0/10)', en: 'Ad revives used today (0/10)', ja: '本日の広告復活終了 (0/10)', ko: '오늘 광고 부활 완료 (0/10)' });
 
     var slides = [
-      { ico: '🎁', tone: 'is-pink', title: L({ 'zh-TW': '今日限定 7 折烘焙禮包', 'zh-CN': '今日限定 7 折烘焙礼包', en: 'Today\'s 30% Off Bakery Deal', ja: '本日限定 30%OFF パック', ko: '오늘 한정 30% 할인 팩' }), desc: L({ 'zh-TW': '金幣＋道具＋無限愛心超值送', 'zh-CN': '金币＋道具＋无限爱心超值送', en: 'Coins + Boosters + Unlimited Hearts', ja: 'コイン＋道具＋無限ハート', ko: '코인 + 아이템 + 무한 하트' }) },
-      { ico: '🚫', tone: 'is-sky', title: L({ 'zh-TW': '永久去強制廣告禮包', 'zh-CN': '永久去强制广告礼包', en: 'Remove Forced Ads Pack', ja: '強制広告を永久オフ', ko: '강제 광고 영구 제거' }), desc: L({ 'zh-TW': '再送 200 金幣＋4 種道具各 ×1', 'zh-CN': '再送 200 金币＋4 种道具各 ×1', en: 'Includes +200 Coins & 4 Boosters ×1', ja: '+200コイン＆4道具各×1付き', ko: '+200코인 & 4아이템 각×1 포함' }) },
-      { ico: '🎆', tone: 'is-gold', title: L({ 'zh-TW': '2027 新年裝扮收藏 8/8', 'zh-CN': '2027 新年装扮收藏 8/8', en: 'New Year 2027 Collection 8/8', ja: '2027 新年コレクション 8/8', ko: '2027 새해 컬렉션 8/8' }), desc: L({ 'zh-TW': '集滿 8 件解鎖金色煙火大獎 +100 金幣', 'zh-CN': '集满 8 件解锁金色烟花大奖 +100 金币', en: 'Complete 8/8 for +100 Coins & Gold Fireworks!', ja: '全8種達成で+100コイン＆黄金花火！', ko: '8종 완성 시 +100코인 & 황금 불꽃!' }) },
-      { ico: '🛡️', tone: 'is-green', title: L({ 'zh-TW': '烘焙小隊每週協力寶箱', 'zh-CN': '烘焙小队每周协力宝箱', en: 'Bakery Squad Weekly Chest', ja: 'ベーカリー隊 協力宝箱', ko: '베이커리 팀 주간 상자' }), desc: L({ 'zh-TW': '滿 600 關全員抱走 50 金幣＋4 道具！', 'zh-CN': '满 600 关全员抱走 50 金币＋4 道具！', en: 'Hit 600 clears for 50 Coins + All 4 Boosters!', ja: '600クリアで50コイン＋4道具全員配布！', ko: '600클리어 시 50코인 + 4아이템 전원 증정!' }) }
+      { ico: gSvg('gift', 28), tone: 'is-pink', title: L({ 'zh-TW': '今日限定 7 折烘焙禮包', 'zh-CN': '今日限定 7 折烘焙礼包', en: 'Today\'s 30% Off Bakery Deal', ja: '本日限定 30%OFF パック', ko: '오늘 한정 30% 할인 팩' }), desc: L({ 'zh-TW': '金幣＋道具＋無限愛心超值送', 'zh-CN': '金币＋道具＋无限爱心超值送', en: 'Coins + Boosters + Unlimited Hearts', ja: 'コイン＋道具＋無限ハート', ko: '코인 + 아이템 + 무한 하트' }) },
+      { ico: gSvg('noads', 28), tone: 'is-sky', title: L({ 'zh-TW': '永久去強制廣告禮包', 'zh-CN': '永久去强制广告礼包', en: 'Remove Forced Ads Pack', ja: '強制広告を永久オフ', ko: '강제 광고 영구 제거' }), desc: L({ 'zh-TW': '再送 200 金幣＋4 種道具各 ×1', 'zh-CN': '再送 200 金币＋4 种道具各 ×1', en: 'Includes +200 Coins & 4 Boosters ×1', ja: '+200コイン＆4道具各×1付き', ko: '+200코인 & 4아이템 각×1 포함' }) },
+      { ico: gSvg('star', 28), tone: 'is-gold', title: L({ 'zh-TW': '2027 新年裝扮收藏 8/8', 'zh-CN': '2027 新年装扮收藏 8/8', en: 'New Year 2027 Collection 8/8', ja: '2027 新年コレクション 8/8', ko: '2027 새해 컬렉션 8/8' }), desc: L({ 'zh-TW': '集滿 8 件解鎖金色煙火大獎 +100 金幣', 'zh-CN': '集满 8 件解锁金色烟花大奖 +100 金币', en: 'Complete 8/8 for +100 Coins & Gold Fireworks!', ja: '全8種達成で+100コイン＆黄金花火！', ko: '8종 완성 시 +100코인 & 황금 불꽃!' }) },
+      { ico: gSvg('shield', 28), tone: 'is-green', title: L({ 'zh-TW': '烘焙小隊每週協力寶箱', 'zh-CN': '烘焙小队每周协力宝箱', en: 'Bakery Squad Weekly Chest', ja: 'ベーカリー隊 協力宝箱', ko: '베이커리 팀 주간 상자' }), desc: L({ 'zh-TW': '滿 1,000 關全員抱走 50 金幣＋4 道具！', 'zh-CN': '满 1,000 关全员抱走 50 金币＋4 道具！', en: 'Hit 1,000 clears for 50 Coins + All 4 Boosters!', ja: '1,000クリアで50コイン＋4道具全員配布！', ko: '1,000클리어 시 50코인 + 4아이템 전원 증정!' }) }
     ];
     var curSlide = 0;
 
@@ -3682,7 +3750,7 @@
       '<div class="ham-modal-back"></div>' +
       '<div class="ham-oos-wrap" role="dialog" aria-label="' + titleTxt + '">' +
         '<div class="ham-oos-hud">' +
-          '<button type="button" class="ham-oos-pill is-coin" id="ham-oos-coins"><span>🪙 <b id="ham-oos-coin-n">' + coins + '</b></span><i class="ham-oos-plus">+</i></button>' +
+          '<button type="button" class="ham-oos-pill is-coin" id="ham-oos-coins"><span>' + gSvg('coin', 18) + ' <b id="ham-oos-coin-n">' + coins + '</b></span><i class="ham-oos-plus">+</i></button>' +
           '<div class="ham-oos-pill is-heart">' + heartTextPill + '</div>' +
         '</div>' +
         '<div class="ham-oos-card">' +
@@ -3693,7 +3761,7 @@
               '<div class="ham-oos-mini-slots">' +
                 '<i class="is-b1"></i><i class="is-b2"></i><i class="is-b3"></i><i class="is-clear">↩</i><i class="is-clear">↩</i>' +
               '</div>' +
-              '<span class="ham-oos-prev-cap">✨ ' + subTxt + '</span>' +
+              '<span class="ham-oos-prev-cap">'+ gSvg('sparkle', 16) + ' ' + subTxt + '</span>' +
             '</div>' +
             '<div class="ham-oos-ctas">' +
               '<button type="button" class="ham-oos-btn is-coin" id="ham-oos-revive-coin">🪙 ' + coinCta + '</button>' +
@@ -3745,7 +3813,7 @@
           if (window.Economy && Economy.noteRewarded) Economy.noteRewarded('rescue');
           noteVoluntaryReward();
           applyInPlaceRevive();
-          toast(L({ 'zh-TW': '🎬 廣告復活成功！連勝不中斷！', 'zh-CN': '🎬 广告复活成功！连胜不中断！', en: '🎬 Ad Revive! Streak kept!', ja: '🎬 広告復活！連勝キープ！', ko: '🎬 광고 부활 성공! 연승 유지!' }));
+          toast(L({ 'zh-TW': '廣告復活成功！連勝不中斷！', 'zh-CN': '广告复活成功！连胜不中断！', en: 'Ad Revive! Streak kept!', ja: '広告復活！連勝キープ！', ko: '광고 부활 성공! 연승 유지!' }));
         },
         onDismiss: function () { toast(t('continueMiss')); },
         onUnavailable: function () { toast(t('noAd')); }
@@ -3763,12 +3831,12 @@
     if (old) old.remove();
     var title = L({ 'zh-TW': '連勝不中斷！', 'zh-CN': '连胜不中断！', en: 'Keep Your Streak!', ja: '連勝を守ろう！', ko: '연승을 지켜요!' });
     var items = [
-      { id: 'c300', ico: '🪙', tag: L({ 'zh-TW': '純金幣包', 'zh-CN': '纯金币包', en: 'Coins', ja: 'コイン', ko: '코인' }), name: '300 ' + t('coinUnit'), desc: L({ 'zh-TW': '立刻復活再戰！', 'zh-CN': '立刻复活再战！', en: 'Revive immediately!', ja: 'すぐ復活できる！', ko: '바로 부활 가능!' }), price: '$0.99', coins: 300, boosts: null },
-      { id: 'c800', ico: '💰', tag: 'HOT', name: '800 ' + t('coinUnit'), desc: L({ 'zh-TW': '超值人氣金幣包', 'zh-CN': '超值人气金币包', en: 'Popular coin pack', ja: '人気コインパック', ko: '인기 코인 팩' }), price: '$2.49', coins: 800, boosts: null },
-      { id: 'c2000', ico: '👑', tag: 'BEST', name: '2,000 ' + t('coinUnit'), desc: L({ 'zh-TW': '豪華金幣大禮箱', 'zh-CN': '豪华金币大礼箱', en: 'Royal coin chest', ja: '豪華コイン宝箱', ko: '로열 코인 상자' }), price: '$4.99', coins: 2000, boosts: null },
-      { id: 'deal', ico: '🎁', tag: '-30%', name: L({ 'zh-TW': '今日限定優惠禮包', 'zh-CN': '今日限定优惠礼包', en: 'Today\'s Limited Deal', ja: '本日限定パック', ko: '오늘 한정 팩' }), desc: '400 ' + t('coinUnit') + ' + 2 Boosters', price: '$1.99', coins: 400, boosts: { slot: 1, shuffle: 1 } },
-      { id: 'starter', ico: '⭐', tag: '1×', name: L({ 'zh-TW': '新手超值包', 'zh-CN': '新手超值包', en: 'Starter Pack', ja: 'スターターパック', ko: '스타터 팩' }), desc: '500 ' + t('coinUnit') + ' + 4 Boosters ×2', price: '$1.99', coins: 500, boosts: { slot: 2, shuffle: 2, ret: 2, vac: 2 } },
-      { id: 'big', ico: '🏆', tag: 'VIP', name: L({ 'zh-TW': '大補給禮包', 'zh-CN': '大补给礼包', en: 'Big Supply Bundle', ja: '大補給バンドル', ko: '대형 보급 번들' }), desc: '900 ' + t('coinUnit') + ' + 4 Boosters ×3', price: '$9.99', coins: 900, boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 } }
+      { id: 'c300', ico: gSvg('coin', 28), tag: L({ 'zh-TW': '純金幣包', 'zh-CN': '纯金币包', en: 'Coins', ja: 'コイン', ko: '코인' }), name: '300 ' + t('coinUnit'), desc: L({ 'zh-TW': '立刻復活再戰！', 'zh-CN': '立刻复活再战！', en: 'Revive immediately!', ja: 'すぐ復活できる！', ko: '바로 부활 가능!' }), price: '$0.99', coins: 300, boosts: null },
+      { id: 'c800', ico: gSvg('coin', 30), tag: 'HOT', name: '800 ' + t('coinUnit'), desc: L({ 'zh-TW': '超值人氣金幣包', 'zh-CN': '超值人气金币包', en: 'Popular coin pack', ja: '人気コインパック', ko: '인기 코인 팩' }), price: '$2.49', coins: 800, boosts: null },
+      { id: 'c2000', ico: gSvg('crown', 28), tag: 'BEST', name: '2,000 ' + t('coinUnit'), desc: L({ 'zh-TW': '豪華金幣大禮箱', 'zh-CN': '豪华金币大礼箱', en: 'Royal coin chest', ja: '豪華コイン宝箱', ko: '로열 코인 상자' }), price: '$4.99', coins: 2000, boosts: null },
+      { id: 'deal', ico: gSvg('gift', 28), tag: '-30%', name: L({ 'zh-TW': '今日限定優惠禮包', 'zh-CN': '今日限定优惠礼包', en: 'Today\'s Limited Deal', ja: '本日限定パック', ko: '오늘 한정 팩' }), desc: '400 ' + t('coinUnit') + ' + 2 Boosters', price: '$1.99', coins: 400, boosts: { slot: 1, shuffle: 1 } },
+      { id: 'starter', ico: gSvg('star', 28), tag: '1×', name: L({ 'zh-TW': '新手超值包', 'zh-CN': '新手超值包', en: 'Starter Pack', ja: 'スターターパック', ko: '스타터 팩' }), desc: '500 ' + t('coinUnit') + ' + 4 Boosters ×2', price: '$1.99', coins: 500, boosts: { slot: 2, shuffle: 2, ret: 2, vac: 2 } },
+      { id: 'big', ico: gSvg('trophy', 28), tag: 'VIP', name: L({ 'zh-TW': '大補給禮包', 'zh-CN': '大补给礼包', en: 'Big Supply Bundle', ja: '大補給バンドル', ko: '대형 보급 번들' }), desc: '900 ' + t('coinUnit') + ' + 4 Boosters ×3', price: '$9.99', coins: 900, boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 } }
     ];
     var rows = items.map(function (it) {
       return '<div class="ham-rshop-row">' +
@@ -3783,7 +3851,7 @@
     ov.innerHTML =
       '<div class="ham-rshop-card" role="dialog" aria-label="' + title + '">' +
         '<button type="button" class="ham-oos-x" id="ham-rshop-x" aria-label="' + t('close') + '">✕</button>' +
-        '<div class="ham-rshop-head"><h2>🔥 ' + title + '</h2></div>' +
+        '<div class="ham-rshop-head"><h2>'+ gSvg('star', 22) + ' ' + title + '</h2></div>' +
         '<p class="ham-rshop-note">' + L({ 'zh-TW': '本機模擬購買，儲值後立刻回到復活畫面保住連勝！', 'zh-CN': '本机模拟购买，充值后立刻回到复活画面保住连胜！', en: 'Simulated local purchase — returns directly to Out of Slots!', ja: '模擬購入：購入後すぐ復活画面に戻れます！', ko: '모의 구매: 구매 후 바로 부활 화면으로 돌아가요!' }) + '</p>' +
         '<div class="ham-rshop-list">' + rows + '</div>' +
       '</div>';
@@ -3832,7 +3900,7 @@
         '</div>' +
         '<p class="ham-fail-sub">' + subTxt + '</p>' +
         '<div class="ham-fail-acts">' +
-          '<button type="button" class="ham-fail-btn is-home" id="ham-fail-home">🏠 ' + homeTxt + '</button>' +
+          '<button type="button" class="ham-fail-btn is-home" id="ham-fail-home">'+ gSvg('home', 20) + ' ' + homeTxt + '</button>' +
           '<button type="button" class="ham-fail-btn is-retry" id="ham-fail-retry">↻ ' + retryTxt + '</button>' +
         '</div>' +
       '</div>';
@@ -3850,20 +3918,19 @@
     function sw(on) { return '<i class="ham-switch' + (on ? ' is-on' : '') + '" aria-hidden="true"><b></b></i>'; }
     var cur = uiLang();
     var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
+    var exitHomeTxt = L({ 'zh-TW': '退出關卡（回到首頁）', 'zh-CN': '退出关卡（回到首页）', en: 'Exit Level (Home)', ja: 'ステージ終了（ホーム）', ko: '스테이지 나가기 (홈)' });
     var body = '<div class="ham-pause-stats"><span class="ham-win-pill is-coin">' + coinIconSvg() + ' ' + eco.coins + '</span><span class="ham-win-pill is-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + (eco.winStreak || 0) + '</span></div>' +
       '<div class="ham-set-list">' +
-      '<button type="button" class="ham-set-row" data-pause="sound"><span class="ham-set-ico">🔊</span><b>' + L({ 'zh-TW': '音效', 'zh-CN': '音效', en: 'Sound', ja: '効果音', ko: '효과음' }) + '</b>' + sw(sOn) + '</button>' +
-      '<button type="button" class="ham-set-row" data-pause="vibrate"><span class="ham-set-ico">📳</span><b>' + L({ 'zh-TW': '震動', 'zh-CN': '震动', en: 'Vibration', ja: 'バイブ', ko: '진동' }) + '</b>' + sw(vOn) + '</button>' +
-      '<div class="ham-set-row is-lang"><span class="ham-set-ico">🌐</span><div class="ham-lang-pills">' +
+      '<button type="button" class="ham-set-row" data-pause="sound"><span class="ham-set-ico">' + gSvg('sound', 22) + '</span><b>' + L({ 'zh-TW': '音效', 'zh-CN': '音效', en: 'Sound', ja: '効果音', ko: '효과음' }) + '</b>' + sw(sOn) + '</button>' +
+      '<button type="button" class="ham-set-row" data-pause="vibrate"><span class="ham-set-ico">' + gSvg('vibrate', 22) + '</span><b>' + L({ 'zh-TW': '震動', 'zh-CN': '震动', en: 'Vibration', ja: 'バイブ', ko: '진동' }) + '</b>' + sw(vOn) + '</button>' +
+      '<div class="ham-set-row is-lang is-lang-grid"><div class="ham-lang-head"><span class="ham-set-ico">' + gSvg('globe', 22) + '</span><b>' + L({ 'zh-TW': '語言', 'zh-CN': '语言', en: 'Language', ja: '言語', ko: '언어' }) + '</b></div><div class="ham-lang-pills">' +
         langs.map(function (l) { return '<button type="button" class="ham-lang-pill' + (cur === l[0] ? ' is-on' : '') + '" data-pause-lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') +
       '</div></div>' +
       '<div class="ham-pause-links">' +
-        '<button type="button" class="ham-pause-link" data-pause="restart">↻ ' + t('restart') + '</button>' +
-        '<button type="button" class="ham-pause-link" data-pause="levels">☰ ' + t('pickLevel') + '</button>' +
-        '<button type="button" class="ham-pause-link" data-pause="help">❓ ' + t('howTo') + '</button>' +
-        '<button type="button" class="ham-pause-link" data-pause="tasks">📅 ' + t('dailyTasks') + '</button>' +
-        '<button type="button" class="ham-pause-link" data-pause="noads">🚫 ' + (noAdsOn() ? t('noAdsOn') : t('noAdsOff')) + '</button>' +
-        '<button type="button" class="ham-pause-link" data-pause="home">🏠 ' + t('home') + '</button>' +
+        '<button type="button" class="ham-pause-link" data-pause="restart">' + gSvg('restart', 18) + '<span>' + t('restart') + '</span></button>' +
+        '<button type="button" class="ham-pause-link" data-pause="help">' + gSvg('help', 18) + '<span>' + t('howTo') + '</span></button>' +
+        '<button type="button" class="ham-pause-link" data-pause="noads">' + gSvg('noads', 18) + '<span>' + (noAdsOn() ? t('noAdsOn') : t('noAdsOff')) + '</span></button>' +
+        '<button type="button" class="ham-pause-link is-exit-home" data-pause="home">' + gSvg('home', 18) + '<span>' + exitHomeTxt + '</span></button>' +
       '</div></div>';
     modal(t('pause'), body, [
       { label: '▶ ' + t('resume'), primary: true, onClick: closeModal }
@@ -3874,11 +3941,9 @@
       sound: function () { unlockAudio(); if (window.Feel) Feel.toggle('sound'); if (soundOn()) popSound(); openPause(); },
       vibrate: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); },
       restart: function () { settleHeartLoss(); guardHeartStart(function () { load(levelIndex); }); },
-      levels: openLevels,
       help: openHelp,
-      tasks: openTasks,
       noads: openNoAds,
-      home: goHome
+      home: function () { closeModal(); goHome(); }
     };
     host.querySelectorAll('[data-pause]').forEach(function (btn) {
       btn.onclick = function () { var fn = acts[btn.getAttribute('data-pause')]; if (fn) fn(); };
@@ -3888,14 +3953,18 @@
     });
   }
   function openNoAds() {
+    if (window.HamsterLobby && window.HamsterLobby.openNoAds) {
+      closeModal();
+      window.HamsterLobby.openNoAds();
+      return;
+    }
     var plan = adPlan();
     modal(t('noAds'), '<p>' + t('noAdsBody', { pack: plan.noAdsPrice, starter: plan.starterPackPrice }) + '</p>', [
       { label: noAdsOn() ? t('noAdsTurnOff') : t('noAdsTurnOn'), primary: true, onClick: function () {
         try { localStorage.setItem(plan.noAdsKey, noAdsOn() ? '0' : '1'); } catch (e) {}
         mountBanner();
         openPause();
-      } },
-      { label: t('back'), onClick: openPause }
+      } }
     ]);
   }
   function openHelp() {

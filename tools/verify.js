@@ -675,6 +675,31 @@ pairState.slots[2] = { c: 2, n: 1 };
 pairState.slots[3] = { c: 2, n: 1 };
 var pairTap = Hamster.tap(pairState, 0);
 check('倉鼠連結箱只剩 1 格不能點', pairTap.ok === false && pairTap.reason === 'pair' && Hamster.slotRoom(pairState) === 1);
+// v25: automated deadlock / failure trigger root-cause tests
+var fullDeadState = Hamster.fresh({
+  grid: [[1, 1], [1, 1]],
+  columns: [[{ c: 1, n: 4 }], [], [], []],
+  solution: [0]
+}, 5);
+for (var fdi = 0; fdi < 5; fdi++) fullDeadState.slots[fdi] = { c: 3, n: 1 };
+check('倉鼠暫存槽全滿且無可咬方塊時 clogged 必為 true', Hamster.clogged(fullDeadState) === true);
+
+var lgDeadState = Hamster.fresh({
+  grid: [[1, 1], [1, 1]],
+  columns: [[{ c: 1, n: 2, linkGroup: 1 }], [{ c: 1, n: 2, linkGroup: 1 }], [], []],
+  solution: [0]
+}, 5);
+for (var ldi = 0; ldi < 4; ldi++) lgDeadState.slots[ldi] = { c: 3, n: 1 };
+check('倉鼠只剩 1 空格但只剩 2 箱連體箱時 clogged 必為 true', Hamster.slotRoom(lgDeadState) === 1 && Hamster.clogged(lgDeadState) === true);
+
+var padDeadState = Hamster.fresh({
+  grid: [[1, 1], [1, 1]],
+  columns: [[{ c: 1, n: 4 }], [], [], []],
+  key: { r: 0, c: 0, col: 0 },
+  solution: [0]
+}, 5);
+padDeadState.slots[0] = { c: 3, n: 1 };
+check('倉鼠只剩鎖住欄位且場上無可咬方塊時 clogged 必為 true', Hamster.clogged(padDeadState) === true);
 var level50 = hamsterLevels[49];
 var linked50 = level50.columns.some(function (col) { return col.some(function (b) { return b.link != null && b.hidden; }); });
 check('倉鼠第 50 關有連結問號箱與鑰匙鎖', linked50 && !!level50.key);

@@ -4445,3 +4445,1029 @@ html, body {
 .ham-claim.is-heart20 svg { width: 32px; height: 32px; display: block; flex: 0 0 auto; }
 .ham-claim.is-heart20 .ham-claim-inf { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -62%); font-size: 13px; font-weight: 900; color: #fff; font-style: normal; pointer-events: none; text-shadow: 0 1px 2px rgba(120,0,20,.65); }
 .ham-claim.is-heart20 .ham-claim-min { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 1; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #7A1800; pointer-events: none; }
+
+/* ============================================================================
+   v25 LAUNCH POLISH — Royal-Match-Grade 3D Glossy UI, Zero-Overlap Splash,
+   2027 Lunar New Year 3-Tab Studio, Non-Overlapping All-Equipped Home Decor,
+   6-Tier Coin Packs, 4-Cat 3D Badge Wall, Playful 5-Star Rating, On-Demand 30m Heart
+   ============================================================================ */
+
+.ham-v25-ico {
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex: none;
+}
+
+/* 3. Splash Loading Screen Zero-Overlap (iPhone 390x844 & LINE 390x660) */
+.ham-splash {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding-top: max(10px, env(safe-area-inset-top)) !important;
+  padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
+  background-position: center 62% !important;
+  overflow: hidden !important;
+}
+.ham-splash .ham-logo {
+  position: relative !important;
+  z-index: 3 !important;
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+  width: min(82vw, 310px) !important;
+}
+.ham-splash .ham-logo img {
+  width: 100% !important;
+  max-height: 20dvh !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+.ham-ny-splash-ribbon {
+  position: relative !important;
+  z-index: 3 !important;
+  margin-top: 0 !important;
+  margin-bottom: auto !important;
+  padding: 5px 16px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.08em !important;
+}
+.ham-splash .ham-load {
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  width: min(84vw, 310px) !important;
+  z-index: 4 !important;
+  margin: 0 !important;
+}
+@media (max-height: 690px) {
+  .ham-splash .ham-logo img { max-height: 16.5dvh !important; }
+  .ham-ny-splash-ribbon { padding: 3px 13px !important; font-size: 11.5px !important; }
+  .ham-splash .ham-load { bottom: 10px !important; }
+}
+
+/* 5. Macaron Streak Plump 3D Stepper */
+.ham-mac-jewel.is-plump {
+  width: 40px !important;
+  height: 40px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.ham-mac-step-svg {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 3px 4px rgba(120, 28, 72, 0.28));
+}
+.ham-mac-jewel.is-here .ham-mac-step-svg {
+  transform: scale(1.16);
+}
+.ham-mac24-chest-ico {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 62px !important;
+  height: 62px !important;
+  flex: none !important;
+}
+
+/* 6. Croissant Race Symmetrical Podium Grids (Zero Overflow) */
+.ham-pod-rewards.is-grid4 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  width: 100% !important;
+  padding: 6px 5px !important;
+  box-sizing: border-box !important;
+}
+.ham-pod-rewards.is-grid3 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  width: 100% !important;
+  padding: 6px 5px !important;
+  box-sizing: border-box !important;
+}
+.ham-pod-rewards.is-grid3 .ham-pod-prize:last-child {
+  grid-column: 1 / -1;
+}
+.ham-pod-prize {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 3px 4px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 2px 0 rgba(120, 53, 15, 0.16) !important;
+  font-size: 11px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+.ham-pod-prize.is-b img.ham-sq-boost {
+  width: 22px !important;
+  height: 22px !important;
+}
+.ham-pod-prize b {
+  font-size: 11.5px !important;
+  font-weight: 900 !important;
+}
+
+/* 7. Bakery Squad MVP Box */
+.ham-sq-mvp-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: 0 3px 0 #D97706;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ham-sq-mvp-box b {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 900;
+  color: #78350F;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ham-sq-mvp-box span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #FFFDF5;
+  border: 1.5px solid #FCD34D;
+}
+.ham-sq-mvp-box img.ham-sq-boost {
+  width: 20px;
+  height: 20px;
+}
+
+/* On-Demand Daily Free 30m Unlimited Hearts Card */
+.ham-dfh-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FFF1F5 0%, #FFE4EC 55%, #FFFBEB 100%);
+  border: 2.5px solid #FB7185;
+  box-shadow: 0 4px 0 #BE123C, 0 8px 16px rgba(190, 18, 60, 0.16);
+}
+.ham-dfh-card.is-used {
+  opacity: 0.72;
+  filter: saturate(0.6);
+  border-color: #CBD5E1;
+  box-shadow: 0 3px 0 #94A3B8;
+}
+.ham-dfh-ico {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-dfh-ico em {
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #BE123C;
+  color: #FFFDF5;
+  border: 1.5px solid #FFFDF5;
+}
+.ham-dfh-txt {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.ham-dfh-txt b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #881337;
+}
+.ham-dfh-txt small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9F1239;
+  margin-top: 2px;
+}
+.ham-dfh-btn {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid #FFFDF5;
+  background: linear-gradient(180deg, #FF6B9D 0%, #E11D48 100%);
+  color: #FFFDF5;
+  font-size: 12.5px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #9F1239;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ham-dfh-btn:disabled {
+  background: #CBD5E1;
+  color: #475569;
+  box-shadow: 0 2px 0 #94A3B8;
+  cursor: default;
+}
+
+/* 9. Playful 5-Star Rating Encouragement Popup */
+.ham-rate25-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(24, 12, 48, 0.66);
+  backdrop-filter: blur(4px);
+}
+.ham-rate25-card {
+  position: relative;
+  width: min(92vw, 350px);
+  padding: 20px 18px 18px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF3C4 100%);
+  border: 4px solid #F59E0B;
+  box-shadow: 0 10px 0 #B45309, 0 24px 44px rgba(0, 0, 0, 0.36);
+  text-align: center;
+}
+.ham-rate25-x {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #FF7B9C, #E11D48);
+  color: #FFF;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 4px 0 #881337;
+  cursor: pointer;
+}
+.ham-rate25-art {
+  width: 148px;
+  height: 148px;
+  margin: -6px auto 10px;
+  border-radius: 50%;
+  border: 4px solid #FFFDF5;
+  box-shadow: 0 6px 0 #D97706, 0 12px 24px rgba(180, 83, 9, 0.25);
+  overflow: hidden;
+  background: #FDE68A;
+}
+.ham-rate25-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ham-rate25-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #7C2D12;
+  line-height: 1.3;
+}
+.ham-rate25-sub {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #92400E;
+}
+.ham-rate25-stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.ham-rate25-star {
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  cursor: pointer;
+  opacity: 0.32;
+  transform: scale(0.92);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.ham-rate25-star.is-lit {
+  opacity: 1;
+  transform: scale(1.08);
+  filter: drop-shadow(0 3px 6px rgba(245, 158, 11, 0.55));
+}
+.ham-rate25-go {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+  color: #FFFDF5;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #14532D;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.ham-rate25-later {
+  background: transparent;
+  border: 0;
+  color: #92400E;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+
+/* 10. Settings Symmetrical 5-Lang Pill Grid & Neat Referral Card */
+.ham-set-row.is-lang-grid25 {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 11px 12px !important;
+}
+.ham-lang-head25 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ham-lang-pills25 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.ham-lang-pill25 {
+  padding: 7px 6px;
+  border-radius: 13px;
+  border: 2px solid #E2D5B5;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F5ECD7 100%);
+  color: #6B3B16;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #D4BE94;
+  cursor: pointer;
+}
+.ham-lang-pill25.is-on {
+  background: linear-gradient(180deg, #FFE566 0%, #F59E0B 100%);
+  color: #5C2200;
+  border-color: #FFFDF5;
+  box-shadow: 0 3px 0 #B45309;
+}
+.ham-set-row.is-ref-card25 {
+  align-items: center !important;
+}
+.ham-set-ref-txt {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+.ham-set-ref-txt b {
+  display: block;
+  font-size: 14px;
+  color: #5C2B0C;
+}
+.ham-set-ref-txt small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #92400E;
+  font-weight: 700;
+}
+.ham-set-ref-txt code {
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  color: #9A3412;
+  font-weight: 900;
+  font-size: 11.5px;
+}
+
+/* 11. 3-Tab Collection / Wardrobe / Home Decor Modal */
+.ham-col3-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ham-col3-tab {
+  padding: 9px 6px;
+  border-radius: 15px;
+  border: 2px solid #E5D4B3;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F4E8CE 100%);
+  color: #7C2D12;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #C8AE7D;
+  cursor: pointer;
+}
+.ham-col3-tab.is-on {
+  background: linear-gradient(180deg, #FF708D 0%, #DC2626 100%);
+  color: #FFFDF5;
+  border-color: #FEF08A;
+  box-shadow: 0 3px 0 #991B1B;
+}
+.ham-ward-stage {
+  position: relative;
+  height: 158px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 42%, #FFF9E6 0%, #FDE68A 62%, #F59E0B 100%);
+  border: 3px solid #FFFDF5;
+  box-shadow: inset 0 2px 10px rgba(180, 83, 9, 0.2), 0 5px 0 #D97706;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ham-ward-coins {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 245, 0.92);
+  border: 2px solid #F59E0B;
+  color: #78350F;
+  font-size: 13px;
+  font-weight: 900;
+}
+.ham-ward-hamster {
+  position: relative;
+  width: 132px;
+  height: 132px;
+}
+.ham-ward-base {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ham-ward-ov {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.ham-ward-ov.is-head {
+  top: -12px;
+  width: 66px;
+  height: 66px;
+}
+.ham-ward-ov.is-outfit {
+  bottom: 4px;
+  width: 72px;
+  height: 72px;
+}
+.ham-ward-sec h3 {
+  margin: 10px 0 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #7C2D12;
+  text-align: left;
+}
+.ham-ward-grid,
+.ham-hd-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.ham-hd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.ham-hd-top .ham-ward-coins {
+  position: static;
+  flex: none;
+}
+.ham-hd-sub {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7C2D12;
+  text-align: left;
+}
+.ham-ward-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 16px;
+  border: 2px solid #E7D5B4;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FEF6E4 100%);
+  box-shadow: 0 3px 0 #D4B98A;
+  cursor: pointer;
+  min-height: 112px;
+}
+.ham-ward-card.is-owned {
+  border-color: #93C5FD;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);
+}
+.ham-ward-card.is-worn {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+  box-shadow: 0 3px 0 #B45309, 0 0 0 2px #FDE047;
+}
+.ham-ward-ico {
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-ward-ico svg {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 3px 4px rgba(120, 45, 18, 0.2));
+}
+.ham-ward-card b {
+  font-size: 11px;
+  font-weight: 900;
+  color: #5C2B0C;
+  line-height: 1.25;
+  text-align: center;
+}
+.ham-ward-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FEF08A, #F59E0B);
+  color: #5C2200;
+  font-size: 11px;
+  font-weight: 900;
+  margin-top: auto;
+}
+.ham-ward-mission {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #DCFCE7;
+  color: #166534;
+  font-size: 10px;
+  font-weight: 900;
+  margin-top: auto;
+}
+.ham-ward-worn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.ham-ward-owned-blank {
+  height: 4px;
+}
+.ham-col-draw-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #9A3412;
+  background: #FEF3C7;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+/* Live Wearable Overlay on Home Hamster */
+.ham-wear-hat.is-v25-wear {
+  position: absolute !important;
+  top: -14% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 56% !important;
+  height: 46% !important;
+  pointer-events: none;
+  z-index: 4;
+}
+.ham-wear-outfit.is-v25-wear {
+  position: absolute !important;
+  bottom: 4% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 58% !important;
+  height: 44% !important;
+  pointer-events: none;
+  z-index: 3;
+}
+.ham-wear-hat.is-v25-wear svg,
+.ham-wear-outfit.is-v25-wear svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 5px rgba(60, 20, 0, 0.28));
+}
+
+/* Dedicated NON-OVERLAPPING Spatial Slots for ALL 2027 Lunar New Year Cottage & Yard Decor */
+.ham-lny-slot {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 4px 7px rgba(40, 12, 0, 0.34));
+}
+.ham-lny-slot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Doorway frame (center-back): Spring couplets */
+.ham-lny-slot.is-couplets {
+  left: 50%;
+  top: 41%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 78px;
+  z-index: 2;
+}
+/* Compact festive firecracker garland tucked neatly at upper door eaves (NEVER covers couplets) */
+.ham-lny-slot.is-firecracker {
+  left: 50%;
+  top: 34.5%;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 42px;
+  z-index: 3;
+}
+/* Far outer LEFT & RIGHT cottage flanks: Palace Lanterns (completely clear of couplets!) */
+.ham-lny-slot.is-lantern-l {
+  left: 14%;
+  top: 39%;
+  width: 48px;
+  height: 54px;
+  z-index: 3;
+}
+.ham-lny-slot.is-lantern-r {
+  right: 14%;
+  top: 39%;
+  width: 48px;
+  height: 54px;
+  z-index: 3;
+}
+/* Left yard (staggered depth & compact scale, inside safe zone clear of side buttons) */
+.ham-lny-slot.is-star-lamp {
+  left: 15%;
+  top: 49%;
+  width: 42px;
+  height: 54px;
+}
+.ham-lny-slot.is-blossom {
+  left: 26%;
+  top: 47%;
+  width: 48px;
+  height: 48px;
+}
+.ham-lny-slot.is-lion-buddy {
+  left: 19%;
+  top: 57%;
+  width: 52px;
+  height: 52px;
+  z-index: 3;
+}
+.ham-lny-slot.is-peach-bed {
+  left: 16%;
+  top: 66%;
+  width: 62px;
+  height: 46px;
+}
+/* Right yard (staggered depth & compact scale, inside safe zone clear of side buttons & hamster) */
+.ham-lny-slot.is-kumquat {
+  right: 26%;
+  top: 47%;
+  width: 46px;
+  height: 48px;
+}
+.ham-lny-slot.is-fountain {
+  right: 15%;
+  top: 54%;
+  width: 60px;
+  height: 58px;
+  z-index: 3;
+}
+.ham-lny-slot.is-ingot-cart {
+  right: 17%;
+  top: 65%;
+  width: 58px;
+  height: 48px;
+}
+
+/* 8/8 Celebration single share button + cheering hamster */
+.ham-c8-cheer {
+  width: 82px;
+  height: 82px;
+  margin: -18px auto 4px;
+  border-radius: 50%;
+  border: 3px solid #FEF08A;
+  box-shadow: 0 5px 0 #B45309;
+  overflow: hidden;
+  background: #FFFBEB;
+}
+.ham-c8-cheer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ham-c8-btn.is-share-one {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%) !important;
+  box-shadow: 0 5px 0 #14532D !important;
+}
+
+/* 12. 6-Tier Coin Packs in Sweet Shop */
+.ham-coin-packs-sec {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px dashed #E5CFA3;
+}
+.ham-coin-packs-hd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #7C2D12;
+  margin-bottom: 10px;
+}
+.ham-coin-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.ham-cp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 18px;
+  border: 2.5px solid #E5CFA3;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FEF3C7 100%);
+  box-shadow: 0 4px 0 #C89B3C;
+  cursor: pointer;
+}
+.ham-cp-card.is-hot {
+  border-color: #FB7185;
+  background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%);
+  box-shadow: 0 4px 0 #BE123C;
+}
+.ham-cp-card.is-best {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FFFBEB 0%, #FDE68A 100%);
+  box-shadow: 0 4px 0 #B45309;
+}
+.ham-cp-badge {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #FFFDF5;
+  border: 1.5px solid #FFFDF5;
+}
+.ham-cp-badge.is-hot { background: #E11D48; }
+.ham-cp-badge.is-best { background: #D97706; }
+.ham-cp-art {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-cp-art svg {
+  height: 50px;
+  width: auto;
+}
+.ham-cp-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: #78350F;
+}
+.ham-cp-amt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #92400E;
+}
+.ham-cp-amt em {
+  font-style: normal;
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #DCFCE7;
+  color: #166534;
+}
+.ham-cp-price {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%);
+  color: #FFFDF5;
+  font-size: 13.5px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #14532D;
+}
+
+/* 13. 4-Category 3D Enamel Mission Badge Wall inside Daily Check-in */
+.ham-badge-wall {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed #E5CFA3;
+}
+.ham-bw-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 8px 0 10px;
+}
+.ham-bw-tab {
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 2px solid #E2D5B5;
+  background: #FFFDF8;
+  color: #78350F;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ham-bw-tab.is-on {
+  background: linear-gradient(180deg, #FFE566 0%, #F59E0B 100%);
+  color: #5C2200;
+  border-color: #FFFDF5;
+  box-shadow: 0 2px 0 #B45309;
+}
+.ham-bw-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.ham-bw-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 5px;
+  border-radius: 15px;
+  border: 2px solid #E7D5B4;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FEF6E4 100%);
+  cursor: pointer;
+}
+.ham-bw-item.is-earned {
+  border-color: #F59E0B;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 100%);
+  box-shadow: 0 3px 0 #D97706;
+}
+.ham-bw-item.is-eq {
+  box-shadow: 0 3px 0 #B45309, 0 0 0 2px #22C55E;
+}
+.ham-bw-item.is-locked {
+  opacity: 0.62;
+  filter: grayscale(0.55);
+}
+.ham-bw-ico {
+  position: relative;
+}
+.ham-bw-pin {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+}
+.ham-bw-item b {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #5C2B0C;
+  line-height: 1.2;
+  text-align: center;
+}
+.ham-bw-item small {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #92400E;
+  line-height: 1.2;
+  text-align: center;
+}
+.ham-eq-badge-chip {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+/* ===== v25.1 Visual Audit Polish: Exact Cottage Geometry Alignment + Squad MVP Span ===== */
+.ham-sq-rewards .ham-sq-mvp-box {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+/* Real cottage doorway on home-meadow.webp is at ~73% X, ~47% Y */
+.ham-lny-slot.is-couplets {
+  left: 73% !important;
+  top: 46.5% !important;
+  transform: translateX(-50%) !important;
+  width: 60px !important;
+  height: 60px !important;
+}
+.ham-lny-slot.is-firecracker {
+  left: 73% !important;
+  top: 41.2% !important;
+  transform: translateX(-50%) !important;
+  width: 50px !important;
+  height: 32px !important;
+}
+/* Outer left & right flanks of the cottage, 100% clear of couplets AND clear of HUD side buttons */
+.ham-lny-slot.is-lantern-l {
+  left: 55% !important;
+  right: auto !important;
+  top: 44.5% !important;
+  width: 40px !important;
+  height: 44px !important;
+}
+.ham-lny-slot.is-lantern-r {
+  left: 83.5% !important;
+  right: auto !important;
+  top: 52% !important;
+  width: 38px !important;
+  height: 42px !important;
+}
+/* Open meadow staggered yard slots, 100% clear of side buttons and center hamster */
+.ham-lny-slot.is-star-lamp {
+  left: 25% !important;
+  top: 49% !important;
+  width: 40px !important;
+  height: 50px !important;
+}
+.ham-lny-slot.is-blossom {
+  left: 42% !important;
+  top: 49% !important;
+  width: 44px !important;
+  height: 44px !important;
+}
+.ham-lny-slot.is-lion-buddy {
+  left: 23% !important;
+  top: 59.5% !important;
+  width: 52px !important;
+  height: 52px !important;
+}
+.ham-lny-slot.is-peach-bed {
+  left: 21% !important;
+  top: 70% !important;
+  width: 58px !important;
+  height: 44px !important;
+}
+.ham-lny-slot.is-kumquat {
+  left: 61% !important;
+  right: auto !important;
+  top: 53.5% !important;
+  width: 40px !important;
+  height: 42px !important;
+}
+.ham-lny-slot.is-fountain {
+  left: 73% !important;
+  right: auto !important;
+  top: 60.5% !important;
+  width: 56px !important;
+  height: 54px !important;
+}
+.ham-lny-slot.is-ingot-cart {
+  left: 72% !important;
+  right: auto !important;
+  top: 70.5% !important;
+  width: 56px !important;
+  height: 46px !important;
+}
