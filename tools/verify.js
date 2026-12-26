@@ -481,7 +481,7 @@ hamsterLevels.forEach(function (level, i) {
   (level.columns || []).forEach(function (col) { backCount += Math.max(0, col.length - 1); });
   var hidePct = backCount ? hidden / backCount : 0;
   var hideBand = tutorial ? hidePct <= 0.88 : (hidePct >= 0.10 && hidePct <= 0.88);
-  var bossIds = [15, 30, 45, 50, 65, 80, 95, 110, 125, 140, 155, 170, 185, 200];
+  var bossIds = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200];
   var validPaces = ['easy', 'normal', 'hard', 'super'];
   var paceOk = level.pace == null ? tutorial : (validPaces.indexOf(level.pace) >= 0 && (bossIds.indexOf(i + 1) >= 0 ? level.pace === 'super' : true));
   var nestOk = i < 17 ? !level.dualNest : true;
@@ -524,6 +524,61 @@ hamsterLevels.forEach(function (level, i) {
   if (!(info.ok && played.ok && level.id === i + 1 && level.chapter === chapter && early && linkOk && countOk && colsOk && mysteryOk && paceOk && nestOk && keyOk && sizeOk && spanOk && paletteOk && shaped && level.name && (tutorial ? (level.par == null || level.par === level.solution.length) : level.par === level.solution.length))) hamsterBad.push(level.id);
 });
 check('倉鼠關卡可解、箱數夠、連結箱與問號盲箱規則正確', hamsterBad.length === 0);
+// v22 鋸齒狀「鬆弛有度」難度曲線檢查
+function hamsterDifficultyScore(level) {
+  var colors = {};
+  level.grid.forEach(function (row) { row.forEach(function (cell) { if (cell) colors[cell] = true; }); });
+  var colorCount = Object.keys(colors).length;
+  var tiles = level.grid.length * level.grid[0].length;
+  var linkedBoxes = 0, hidden = 0, groups = 0, maxLen = 0;
+  level.columns.forEach(function (col) {
+    col.forEach(function (box, n) {
+      if (box.link != null) linkedBoxes += 1;
+      if (box.hidden && n > 0) hidden += 1;
+    });
+  });
+  level.columns.forEach(function (col, ci) {
+    col.forEach(function (box, r) {
+      if (box.link == null) return;
+      var left = ci > 0 && level.columns[ci - 1][r] && level.columns[ci - 1][r].link != null;
+      if (left) return;
+      groups += 1;
+      var len = 1, x = ci;
+      while (x + 1 < level.columns.length && level.columns[x + 1][r] && level.columns[x + 1][r].link != null) { len += 1; x += 1; }
+      if (len > maxLen) maxLen = len;
+    });
+  });
+  var crates = (level.crates || []).length;
+  // 顏色數、盤面格數、連體組數與長度、? 盲箱數、覆蓋禮包
+  return Math.round((colorCount * 12 + tiles / 40 + groups * 6 + linkedBoxes * 2 + (maxLen >= 3 ? 5 : 0) + hidden * 1.5 + crates * 4) * 10) / 10;
+}
+(function () {
+  var scores = hamsterLevels.map(hamsterDifficultyScore);
+  var sawBad = [];
+  for (var lv = 5; lv <= 195; lv++) {
+    if (lv % 10 !== 5) continue;
+    if (!(scores[lv - 1] > scores[lv])) sawBad.push('困難關 ' + lv + '(' + scores[lv - 1] + ') 未高於喘息關 ' + (lv + 1) + '(' + scores[lv] + ')');
+    if (hamsterLevels[lv - 1].pace !== 'hard') sawBad.push('第 ' + lv + ' 關應為困難關 hard，實際 ' + hamsterLevels[lv - 1].pace);
+    if (hamsterLevels[lv].pace !== 'easy') sawBad.push('第 ' + (lv + 1) + ' 關應為喘息關 easy，實際 ' + hamsterLevels[lv].pace);
+  }
+  for (var sv = 10; sv <= 190; sv += 10) {
+    if (!(scores[sv - 1] > scores[sv])) sawBad.push('超級困難關 ' + sv + '(' + scores[sv - 1] + ') 未高於大喘息關 ' + (sv + 1) + '(' + scores[sv] + ')');
+    if (hamsterLevels[sv - 1].pace !== 'super') sawBad.push('第 ' + sv + ' 關應為超級困難關 super，實際 ' + hamsterLevels[sv - 1].pace);
+    if (hamsterLevels[sv].pace !== 'easy') sawBad.push('第 ' + (sv + 1) + ' 關應為大喘息關 easy，實際 ' + hamsterLevels[sv].pace);
+  }
+  function isRelief(id) { return id >= 5 && (id % 10 === 6 || id % 10 === 1); }
+  function isPeak(id) { var p = hamsterLevels[id - 1].pace; return p === 'hard' || p === 'super'; }
+  for (var a = 1; a + 2 <= 200; a++) {
+    if (isRelief(a) || isRelief(a + 1) || isRelief(a + 2)) continue;
+    if (isPeak(a) && isPeak(a + 1) && isPeak(a + 2)) sawBad.push('連續三關高峰 ' + a + '-' + (a + 2));
+  }
+  check('倉鼠 v22 鋸齒難度：每個困難關／超級困難關後緊接更輕的喘息關，且沒有連續三關高峰', sawBad.length === 0);
+  if (sawBad.length) console.error('  鋸齒問題', sawBad.join(' | '));
+  var line = [];
+  for (var q = 1; q <= 20; q++) line.push(q + ':' + scores[q - 1]);
+  console.log('  v22 難度分數 Lv1–20', line.join(' '));
+})();
+
 var mysteryLevel = hamsterLevels[7];
 var mysteryState = Hamster.fresh(mysteryLevel, 5);
 check('倉鼠問號盲箱開局最上層已翻開', mysteryState.columns.every(function (col) { return !col[0] || !col[0].hidden; }));
