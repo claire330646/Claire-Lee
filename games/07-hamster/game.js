@@ -347,14 +347,17 @@
   function peekHatSvg() {
     return '<svg class="ham-peek-hat" viewBox="0 0 64 64" aria-hidden="true">' +
       '<defs>' +
-        '<linearGradient id="pkHat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#c81632"/></linearGradient>' +
+        '<linearGradient id="pkHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b7a"/><stop offset="1" stop-color="#b91c1c"/></linearGradient>' +
         '<linearGradient id="pkGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#e08400"/></linearGradient>' +
       '</defs>' +
-      '<path d="M32 8 L52 48 Q32 54 12 48 Z" fill="url(#pkHat)" stroke="#fff7df" stroke-width="2.8" stroke-linejoin="round"/>' +
-      '<ellipse cx="32" cy="48" rx="20" ry="5.5" fill="url(#pkGold)" stroke="#9e5200" stroke-width="2"/>' +
-      '<circle cx="32" cy="8" r="6" fill="url(#pkGold)" stroke="#fff" stroke-width="1.8"/>' +
-      '<path d="M32 22 l2.2 4.6 5 .6-3.7 3.4 1 4.9-4.5-2.5-4.5 2.5 1-4.9-3.7-3.4 5-.6z" fill="#fff4a8"/>' +
-      '<circle cx="23" cy="39" r="2.3" fill="#ffe266"/><circle cx="42" cy="37" r="2.3" fill="#ffe266"/>' +
+      '<path d="M14 42 C14 22 50 22 50 42 L54 48 H10 Z" fill="url(#pkHat)" stroke="#fff7df" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M6 36 C12 28 18 38 16 44" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.4"/>' +
+      '<path d="M58 36 C52 28 46 38 48 44" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.4"/>' +
+      '<path d="M18 30 C22 34 42 34 46 30 C42 26 36 24 32 28 C28 24 22 26 18 30 Z" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.3"/>' +
+      '<circle cx="32" cy="22" r="7" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.5"/>' +
+      '<rect x="29.2" y="19.2" width="5.6" height="5.6" rx="0.8" fill="#7a3e00" stroke="#fff1a8" stroke-width="1"/>' +
+      '<ellipse cx="29" cy="19" rx="2" ry="1" fill="#fff" opacity=".9"/>' +
+      '<ellipse cx="32" cy="48" rx="22" ry="4.5" fill="url(#pkGold)" stroke="#9e5200" stroke-width="1.6"/>' +
     '</svg>';
   }
 
@@ -540,7 +543,7 @@
     } catch (e) {
       next();
     }
-    setTimeout(function () { next(); }, 8000);
+    setTimeout(function () { next(); }, 18000);
   }
   function toast(text) {
     var el = document.getElementById('ham-toast');

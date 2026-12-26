@@ -5471,3 +5471,141 @@ html, body {
   width: 56px !important;
   height: 46px !important;
 }
+
+
+/* COTTAGE-CENTER-TEST */
+.ham-scene-img, .ham-ny-deco-layer {
+  transform: translateX(-20%) scale(1.68);
+  transform-origin: 50% 45%;
+}
+@media (min-width: 700px) {
+  .ham-scene-img, .ham-ny-deco-layer {
+    transform: translateX(-24%) scale(1.95);
+    transform-origin: 50% 48%;
+  }
+}
+
+/* ===== v25.1 cards, cape ad, event popup, runway, slots ===== */
+.ham-ward-ico { width: 78px !important; height: 78px !important; }
+.ham-ward-ico svg { width: 76px !important; height: 76px !important; }
+.ham-col-ico.is-popout { width: 76px !important; height: 76px !important; }
+.ham-col-ico.is-popout svg { width: 74px !important; height: 74px !important; }
+.ham-col-wrap, .ham-ward-wrap, .ham-hd-wrap { padding-bottom: 22px !important; }
+.ham-home-actions { padding-bottom: 8px; }
+.ham-hd-top { justify-content: flex-end !important; }
+.ham-ward-card { position: relative; }
+.ham-ward-hny {
+  position: absolute; top: -8px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+  z-index: 3; white-space: nowrap; font-size: 10px; font-weight: 900; color: #7C2D12;
+  background: linear-gradient(180deg, #FFF7C2, #FBBF24 55%, #F59E0B);
+  border: 2px solid #FFF7D6; border-radius: 999px; padding: 2px 8px;
+  box-shadow: 0 3px 0 #B45309, inset 0 1px 0 #fff;
+}
+.ham-ward-adbtn {
+  display: inline-flex; align-items: center; gap: 3px; justify-content: center;
+  font-size: 10px; font-weight: 900; color: #7C2D12;
+  background: linear-gradient(180deg, #FFF7C2, #FCD34D);
+  border-radius: 999px; padding: 3px 6px; box-shadow: 0 2px 0 #B45309;
+}
+.ham-wear-fan {
+  position: absolute; right: -6%; bottom: 18%; width: 42%; height: 42%;
+  z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(60,20,0,.28));
+}
+.ham-wear-fan svg, .ham-ward-ov.is-fan svg { width: 100%; height: 100%; }
+.ham-ward-ov.is-fan { position: absolute; right: -4%; bottom: 16%; width: 46%; height: 46%; z-index: 5; }
+.ham-lny-slot.is-blossom { left: 28% !important; top: 52% !important; width: 54px !important; height: 54px !important; }
+.ham-lny-slot.is-lantern-r { left: 68% !important; top: 50% !important; }
+.ham-lny-slot.is-kr-pouch { position: absolute; left: 62%; top: 42%; width: 42px; height: 48px; z-index: 3; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(40,12,0,.3)); }
+.ham-lny-slot.is-kr-pouch svg, .ham-lny-slot.is-daruma svg { width: 100%; height: 100%; display: block; }
+.ham-lny-slot.is-daruma { position: absolute; left: 30%; top: 64%; width: 48px; height: 52px; z-index: 3; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(40,12,0,.3)); }
+.ham-actor-body.is-look { animation: ham-look-wiggle 1.1s ease-in-out infinite; }
+@keyframes ham-look-wiggle {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  35% { transform: rotate(5deg) translateY(-3px); }
+  70% { transform: rotate(-2deg) translateY(-8px); }
+}
+.ham-actor-mover { transition: none !important; }
+.ham-event-launch {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center;
+  background: rgba(20, 8, 28, .55); padding: 18px;
+}
+.ham-event-launch-card {
+  position: relative; width: min(92vw, 380px);
+  background: linear-gradient(180deg, #FFF7E8 0%, #FFE8C8 48%, #FFD7A8 100%);
+  border: 4px solid #F6C453; border-radius: 28px;
+  box-shadow: 0 10px 0 #B45309, 0 18px 30px rgba(40,10,0,.35), inset 0 2px 0 #fff;
+  padding: 22px 16px 18px; text-align: center;
+  animation: hamEventPop .55s cubic-bezier(.2,1.5,.4,1) both;
+}
+@keyframes hamEventPop { from { transform: scale(.72) translateY(24px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+.ham-event-launch-title {
+  margin: 0; font-family: 'Lilita One', 'Fredoka', sans-serif;
+  font-size: 42px; line-height: 1; color: #E11D48;
+  -webkit-text-stroke: 2px #FFF7D6;
+  text-shadow: 0 3px 0 #9F1239, 0 6px 0 #F6C453, 0 8px 12px rgba(120,20,0,.25);
+  transform: rotate(-3deg);
+}
+.ham-event-launch-sub { margin: 8px 0 6px; font-weight: 900; color: #9A3412; font-size: 16px; }
+.ham-event-launch-hero { position: relative; height: 210px; display: grid; place-items: center; }
+.ham-event-launch-hero img {
+  height: 210px; width: auto; max-width: 100%; object-fit: contain;
+  border-radius: 22px;
+  filter: drop-shadow(0 8px 10px rgba(80,30,0,.25));
+}
+.ham-el-float { display: none; }
+.ham-event-launch-hi { display: grid; gap: 6px; margin: 6px 0 12px; }
+.ham-event-launch-hi span {
+  display: block; font-weight: 900; color: #7C2D12; font-size: 14px;
+  background: linear-gradient(180deg, #FFFDF5, #FDE68A);
+  border: 2px solid #F6C453; border-radius: 14px; padding: 6px 8px;
+  box-shadow: 0 3px 0 #D97706;
+}
+.ham-event-launch-cta {
+  width: 100%; min-height: 54px; border: 0; border-radius: 18px; cursor: pointer;
+  font-size: 22px; font-weight: 900; color: #fff;
+  background: linear-gradient(180deg, #FF7A8A 0%, #F43F5E 45%, #BE123C 100%);
+  text-shadow: 0 2px 0 #9F1239;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.55), 0 6px 0 #9F1239, 0 10px 16px rgba(80,10,20,.28);
+  animation: hamCtaBounce 1.2s ease-in-out infinite;
+}
+@keyframes hamCtaBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.03); } }
+.ham-event-launch-x {
+  position: absolute; top: -12px; right: -8px; width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid #fff; font-size: 20px; font-weight: 900; color: #fff; cursor: pointer;
+  background: linear-gradient(180deg, #FB7185, #E11D48);
+  box-shadow: 0 4px 0 #9F1239;
+}
+.ham-side.is-left .ham-side-btn > svg,
+.ham-side.is-left .ham-side-btn > img { animation: hamLogoFloatL 2.9s ease-in-out infinite !important; }
+.ham-side.is-right .ham-side-btn > svg,
+.ham-side.is-right .ham-side-btn > img { animation: hamLogoFloatR 3.1s ease-in-out infinite !important; }
+.ham-actor-body { animation: ham-idle-sway 2.8s ease-in-out infinite; }
+.ham-actor-body.is-walk { animation: ham-walk-hop .34s ease-in-out infinite !important; }
+.ham-col-card { padding-top: 10px !important; }
+.ham-col-ico.is-popout {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: 78px !important;
+  height: 78px !important;
+  margin: 4px auto 2px !important;
+}
+.ham-col-ico.is-popout svg { width: 76px !important; height: 76px !important; }
+.ham-col-congrats-replay { margin: 4px 0 10px !important; }
+.ham-col-grid { margin-top: 8px !important; }
+
+/* Pull left-yard decor back onto the visible lawn after the cottage-centering scale/shift. */
+.ham-lny-slot.is-star-lamp { left: 40% !important; }
+.ham-lny-slot.is-blossom { left: 42% !important; }
+.ham-lny-slot.is-lion-buddy { left: 41% !important; }
+.ham-lny-slot.is-peach-bed { left: 40% !important; }
+.ham-lny-slot.is-daruma { left: 43% !important; }
+@media (min-width: 700px) {
+  .ham-lny-slot.is-star-lamp { left: 46% !important; }
+  .ham-lny-slot.is-blossom { left: 48% !important; }
+  .ham-lny-slot.is-lion-buddy { left: 47% !important; }
+  .ham-lny-slot.is-peach-bed { left: 46% !important; }
+  .ham-lny-slot.is-daruma { left: 49% !important; }
+}

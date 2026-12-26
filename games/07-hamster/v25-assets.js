@@ -148,12 +148,12 @@
   var LNY_ITEMS = [
     { id: 'lny_couplets', slot: 'home', rarity: 'common', weight: 22, name: { 'zh-TW': '紅金福字春聯', 'zh-CN': '红金福字春联', en: 'Red-Gold Spring Couplets', ja: '紅金福の春聯', ko: '홍금 복 춘련' } },
     { id: 'lny_lights', slot: 'home', rarity: 'common', weight: 22, name: { 'zh-TW': '新春璀璨暖光燈串', 'zh-CN': '新春璀璨暖光灯串', en: 'Festive Warm Fairy Lights', ja: '新春あったかライト', ko: '새해 따스한 전구' } },
-    { id: 'lny_blossom', slot: 'home', rarity: 'common', weight: 20, name: { 'zh-TW': '桃花喜氣年花盆', 'zh-CN': '桃花喜气年花盆', en: 'Lucky Peach Blossom Pot', ja: '桃の花お祝い鉢', ko: '복숭아꽃 복 화분' } },
+    { id: 'lny_blossom', slot: 'home', rarity: 'common', weight: 20, name: { 'zh-TW': '五瓣桃花古錢年花盆', 'zh-CN': '桃花喜气年花盆', en: 'Lucky Peach Blossom Pot', ja: '桃の花お祝い鉢', ko: '복숭아꽃 복 화분' } },
     { id: 'lny_lanterns', slot: 'home', rarity: 'rare', weight: 12, name: { 'zh-TW': '紅金宮燈大燈籠', 'zh-CN': '红金宫灯大灯笼', en: 'Red-Gold Palace Lanterns', ja: '紅金の宮廷ランタン', ko: '홍금 궁중 등불' } },
-    { id: 'lny_ingot_cart', slot: 'home', rarity: 'rare', weight: 10, name: { 'zh-TW': '金元寶招財禮車', 'zh-CN': '金元宝招财礼车', en: 'Gold Ingot Gift Cart', ja: '金元宝お祝いワゴン', ko: '금원보 복 수레' } },
-    { id: 'lny_lion_hat', slot: 'hamster', rarity: 'rare', weight: 8, name: { 'zh-TW': '舞獅萌萌小頭套', 'zh-CN': '舞狮萌萌小头套', en: 'Cute Mini Lion Dance Hat', ja: 'ミニ獅子舞かぶりもの', ko: '귀여운 미니 사자탈' } },
-    { id: 'lny_tang_cape', slot: 'hamster', rarity: 'legendary', weight: 3, name: { 'zh-TW': '新春紅金唐裝小披風', 'zh-CN': '新春红金唐装小披风', en: 'Red-Gold Tang Cape', ja: '紅金チャイナマント', ko: '홍금 새해 망토' } },
-    { id: 'lny_banner2027', slot: 'home', rarity: 'legendary', weight: 3, name: { 'zh-TW': '2027 煙火祝福橫幅', 'zh-CN': '2027 烟花祝福横幅', en: '2027 Gold Fireworks Banner', ja: '2027 花火ゴールド横断幕', ko: '2027 골드 불꽃 배너' } }
+    { id: 'lny_jp_fan', slot: 'hamster', rarity: 'rare', weight: 10, name: { 'zh-TW': '和風櫻花金邊小摺扇', 'zh-CN': '和风樱花金边小折扇', en: 'Sakura Gold Folding Fan', ja: '桜ゴールド扇子', ko: '벚꽃 골드 접부채' } },
+    { id: 'lny_lion_hat', slot: 'hamster', rarity: 'rare', weight: 8, name: { 'zh-TW': '舞獅金元寶萌頭套', 'zh-CN': '舞狮萌萌小头套', en: 'Cute Mini Lion Dance Hat', ja: 'ミニ獅子舞かぶりもの', ko: '귀여운 미니 사자탈' } },
+    { id: 'lny_kr_pouch', slot: 'home', rarity: 'legendary', weight: 3, name: { 'zh-TW': '韓式彩緞福氣錦囊', 'zh-CN': '韩式彩缎福气锦囊', en: 'Korean Lucky Silk Pouch', ja: '韓国ポックチュモニ', ko: '알록 복주머니' } },
+    { id: 'lny_banner2027', slot: 'home', rarity: 'legendary', weight: 3, name: { 'zh-TW': '2027 招財金元寶橫幅', 'zh-CN': '2027 烟花祝福横幅', en: '2027 Gold Fireworks Banner', ja: '2027 花火ゴールド横断幕', ko: '2027 골드 불꽃 배너' } }
   ];
 
   var WARDROBE_HEADWEAR = [
@@ -165,6 +165,7 @@
     { id: 'hw_top_hat', cat: 'headwear', price: 320, name: { 'zh-TW': '紳士小禮帽', 'zh-CN': '绅士小礼帽', en: 'Dapper Mini Top Hat', ja: '紳士のミニシルクハット', ko: '신사 미니 실크햇' } },
     { id: 'hw_peach_ribbon', cat: 'headwear', price: 380, name: { 'zh-TW': '桃花紅結髮飾', 'zh-CN': '桃花红结发饰', en: 'Peach Blossom Knot', ja: '桃花リボン飾り', ko: '복숭아꽃 홍매듭' } },
     { id: 'hw_god_hat', cat: 'headwear', price: 450, name: { 'zh-TW': '財神金翅小帽', 'zh-CN': '财神金翅小帽', en: 'Fortune God Hat', ja: '福の神ゴールド帽', ko: '재물신 황금 모자' } },
+    { id: 'hw_jokduri', cat: 'headwear', price: 420, name: { 'zh-TW': '韓式寶石小花冠', 'zh-CN': '韩式宝石小花冠', en: 'Jeweled Mini Jokduri', ja: '宝石ミニチョクトゥリ', ko: '보석 미니 족두리' } },
     { id: 'hw_ingot_crown', cat: 'headwear', price: 900, name: { 'zh-TW': '迷你金元寶皇冠', 'zh-CN': '迷你金元宝皇冠', en: 'Mini Gold Ingot Crown', ja: 'ミニ金元宝クラウン', ko: '미니 금원보 왕관' } }
   ];
 
@@ -174,7 +175,8 @@
     { id: 'of_caramel_overalls', cat: 'outfit', price: 300, name: { 'zh-TW': '焦糖格子吊帶褲', 'zh-CN': '焦糖格子吊带裤', en: 'Caramel Plaid Overalls', ja: 'キャラメルオーバーオール', ko: '카라멜 체크 멜빵바지' } },
     { id: 'of_tuxedo_bowtie', cat: 'outfit', price: 360, name: { 'zh-TW': '帥氣小西裝領結', 'zh-CN': '帅气小西装领结', en: 'Dapper Mini Tuxedo', ja: 'ハンサムミニタキシード', ko: '멋쟁이 미니 턱시도' } },
     { id: 'of_berry_dress', cat: 'outfit', price: 380, name: { 'zh-TW': '草莓奶昔蓬蓬裙', 'zh-CN': '草莓奶昔蓬蓬裙', en: 'Strawberry Puff Dress', ja: 'いちごパフドレス', ko: '딸기 쉐이크 퍼프드레스' } },
-    { id: 'of_lny_cloak', cat: 'outfit', price: 0, missionFree: true, name: { 'zh-TW': '2027 喜氣紅金小斗篷', 'zh-CN': '2027 喜气红金小斗篷', en: '2027 Festive Red Cloak', ja: '2027 紅金お祝いマント', ko: '2027 홍금 새해 망토' } },
+    { id: 'lny_cape', cat: 'outfit', price: 0, adUnlock: 3, name: { 'zh-TW': '白色毛領開口唐裝小披風', 'zh-CN': '白色毛领开口唐装小披风', en: 'White-Fur Open Tang Cape', ja: '白ファー開き唐装マント', ko: '흰 털 오픈 당나라 망토' } },
+    { id: 'of_hanbok_pastel', cat: 'outfit', price: 480, name: { 'zh-TW': '韓服彩緞小禮服', 'zh-CN': '韩服彩缎小礼服', en: 'Pastel Seollal Hanbok', ja: 'パステル韓服ドレス', ko: '파스텔 설날 한복' } },
     { id: 'of_tang_suit', cat: 'outfit', price: 500, name: { 'zh-TW': '繡花紅錦小唐裝', 'zh-CN': '绣花红锦小唐装', en: 'Embroidered Tang Jacket', ja: '刺繍入り紅錦チャイナ服', ko: '자수 홍금 당장' } },
     { id: 'of_prince_tang', cat: 'outfit', price: 520, name: { 'zh-TW': '少爺紅金馬褂', 'zh-CN': '少爷红金马褂', en: 'Young Lord Red Vest', ja: '若様紅金ベスト', ko: '도련님 홍금 마괘' } },
     { id: 'of_gold_gala', cat: 'outfit', price: 1000, name: { 'zh-TW': '金絲福祿禮服', 'zh-CN': '金丝福禄礼服', en: 'Royal Gold Gala Suit', ja: '金糸ロイヤルドレス', ko: '금실 복록 예복' } }
@@ -186,6 +188,8 @@
     { id: 'hd_firecracker_curtain', slot: 'house', price: 350, name: { 'zh-TW': '喜氣爆竹門簾掛飾', 'zh-CN': '喜气爆竹门帘挂饰', en: 'Festive Firecracker Garland', ja: 'お祝い爆竹ガーランド', ko: '새해 폭죽 문장식' } },
     { id: 'hd_star_lamp', slot: 'yard', price: 450, name: { 'zh-TW': '暖光星辰小路燈', 'zh-CN': '暖光星辰小路灯', en: 'Starry Fairy Lamp Post', ja: '星あかり街灯', ko: '별빛 꼬마 가로등' } },
     { id: 'hd_ingot_fountain', slot: 'yard', price: 666, name: { 'zh-TW': '金元寶甜點噴泉', 'zh-CN': '金元宝甜点喷泉', en: 'Gold Ingot Dessert Fountain', ja: '金元宝スイーツ噴水', ko: '금원보 디저트 분수' } },
+    { id: 'lny_ingot_cart', slot: 'yard', price: 420, name: { 'zh-TW': '金元寶古錢招財禮車', 'zh-CN': '金元宝古钱招财礼车', en: 'Gold Ingot Coin Cart', ja: '金元宝古銭ワゴン', ko: '금원보 엽전 수레' } },
+    { id: 'hd_daruma_doll', slot: 'yard', price: 360, name: { 'zh-TW': '招福達摩不倒翁', 'zh-CN': '招福达摩不倒翁', en: 'Lucky Daruma Doll', ja: '招福だるま', ko: '복 부르는 다루마' } },
     { id: 'hd_lion_buddy', slot: 'yard', price: 888, name: { 'zh-TW': '招財萌萌小舞獅', 'zh-CN': '招财萌萌小舞狮', en: 'Lucky Mini Lion Buddy', ja: '招福ミニ獅子舞くん', ko: '복덩이 미니 사자탈' } }
   ];
 
@@ -422,6 +426,247 @@
     i2.onload = function () { heroImg = i2; doneOne(); }; i2.onerror = doneOne;
     i2.src = opts.heroSrc || 'assets/hero-hamster-1.webp';
   }
+
+
+  /* ===== v25.1 glossy 3D art overrides ===== */
+  var _uid251 = 0;
+  function f2(v) { return (Math.round(v * 100) / 100).toString(); }
+  function ancientCoin(cx, cy, r) {
+    var u = 'ac' + (++_uid251);
+    var h = r * 0.46;
+    var sw = Math.max(0.6, r * 0.1);
+    function P(x, y) { return f2(cx + x) + ' ' + f2(cy + y); }
+    return '<defs>' +
+      '<linearGradient id="' + u + 'rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF6B0"/><stop offset="42%" stop-color="#FFD43B"/><stop offset="100%" stop-color="#D48800"/></linearGradient>' +
+      '<radialGradient id="' + u + 'face" cx="36%" cy="28%" r="74%"><stop offset="0%" stop-color="#FFFBE0"/><stop offset="48%" stop-color="#FFE066"/><stop offset="100%" stop-color="#F0A000"/></radialGradient>' +
+      '</defs>' +
+      '<g class="ancient-coin">' +
+      '<circle cx="' + f2(cx) + '" cy="' + f2(cy + r * 0.12) + '" r="' + f2(r) + '" fill="#8A4600"/>' +
+      '<circle cx="' + f2(cx) + '" cy="' + f2(cy) + '" r="' + f2(r) + '" fill="url(#' + u + 'rim)" stroke="#7A3E00" stroke-width="' + f2(sw) + '"/>' +
+      '<circle cx="' + f2(cx) + '" cy="' + f2(cy) + '" r="' + f2(r * 0.74) + '" fill="url(#' + u + 'face)" stroke="#C97A00" stroke-width="' + f2(sw * 0.7) + '"/>' +
+      '<rect x="' + f2(cx - h / 2) + '" y="' + f2(cy - h / 2) + '" width="' + f2(h) + '" height="' + f2(h) + '" rx="' + f2(h * 0.12) + '" fill="#6B3200" stroke="#FFF1A8" stroke-width="' + f2(sw * 0.7) + '"/>' +
+      '<ellipse cx="' + f2(cx - r * 0.38) + '" cy="' + f2(cy - r * 0.42) + '" rx="' + f2(r * 0.24) + '" ry="' + f2(r * 0.12) + '" transform="rotate(-32 ' + f2(cx - r * 0.38) + ' ' + f2(cy - r * 0.42) + ')" fill="#FFFFFF" opacity=".95"/>' +
+      '<path d="M' + P(r * 0.48, -r * 0.78) + ' l' + f2(r * 0.08) + ' ' + f2(r * 0.18) + ' l' + f2(r * 0.18) + ' ' + f2(r * 0.08) + ' l-' + f2(r * 0.18) + ' ' + f2(r * 0.08) + ' l-' + f2(r * 0.08) + ' ' + f2(r * 0.18) + ' l-' + f2(r * 0.08) + ' -' + f2(r * 0.18) + ' l-' + f2(r * 0.18) + ' -' + f2(r * 0.08) + ' l' + f2(r * 0.18) + ' -' + f2(r * 0.08) + ' Z" fill="#FFFFFF"/>' +
+      '</g>';
+  }
+  function goldIngot(cx, cy, w) {
+    var u = 'gi' + (++_uid251);
+    var s = w / 40;
+    function g(x, y) { return f2(cx + x * s) + ' ' + f2(cy + y * s); }
+    function n(v) { return f2(v * s); }
+    var sw = Math.max(0.7, 1.4 * s);
+    return '<defs>' +
+      '<linearGradient id="' + u + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF9C4"/><stop offset="38%" stop-color="#FFD23F"/><stop offset="74%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/></linearGradient>' +
+      '<radialGradient id="' + u + 'd" cx="36%" cy="28%" r="72%"><stop offset="0%" stop-color="#FFFFF0"/><stop offset="32%" stop-color="#FFF3A0"/><stop offset="70%" stop-color="#FFC928"/><stop offset="100%" stop-color="#D97706"/></radialGradient>' +
+      '</defs><g class="gold-ingot">' +
+      '<ellipse cx="' + f2(cx) + '" cy="' + f2(cy + 12 * s) + '" rx="' + n(18) + '" ry="' + n(3) + '" fill="rgba(90,40,0,.28)"/>' +
+      '<path d="M' + g(-19, -8) + ' C' + g(-21, -1) + ' ' + g(-16, 4) + ' ' + g(-12, 5) + ' C' + g(-8, 12) + ' ' + g(8, 12) + ' ' + g(12, 5) + ' C' + g(16, 4) + ' ' + g(21, -1) + ' ' + g(19, -8) + ' C' + g(16, -4) + ' ' + g(12, -2) + ' ' + g(8, -1.6) + ' C' + g(4, -1.2) + ' ' + g(-4, -1.2) + ' ' + g(-8, -1.6) + ' C' + g(-12, -2) + ' ' + g(-16, -4) + ' ' + g(-19, -8) + ' Z" fill="url(#' + u + 'b)" stroke="#7A3E00" stroke-width="' + f2(sw) + '" stroke-linejoin="round"/>' +
+      '<path d="M' + g(-15, -4.2) + ' C' + g(-8, -1) + ' ' + g(8, -1) + ' ' + g(15, -4.2) + '" fill="none" stroke="#FFF6B8" stroke-width="' + n(1.1) + '" opacity=".9" stroke-linecap="round"/>' +
+      '<circle cx="' + f2(cx) + '" cy="' + f2(cy - 4.4 * s) + '" r="' + n(8) + '" fill="url(#' + u + 'd)" stroke="#8A4600" stroke-width="' + f2(Math.max(0.6, 1.2 * s)) + '"/>' +
+      '<ellipse cx="' + f2(cx - 2.8 * s) + '" cy="' + f2(cy - 7.2 * s) + '" rx="' + n(2.8) + '" ry="' + n(1.6) + '" transform="rotate(-28 ' + f2(cx - 2.8 * s) + ' ' + f2(cy - 7.2 * s) + ')" fill="#FFFFFF" opacity=".95"/>' +
+      '</g>';
+  }
+  function peachBlossom3d(cx, cy, r) {
+    var u = 'pb' + (++_uid251);
+    var petals = '';
+    for (var i = 0; i < 5; i++) {
+      var deg = -90 + i * 72;
+      var a = deg * Math.PI / 180;
+      var px = cx + Math.cos(a) * r * 0.52;
+      var py = cy + Math.sin(a) * r * 0.52;
+      petals += '<ellipse cx="' + f2(px) + '" cy="' + f2(py) + '" rx="' + f2(r * 0.46) + '" ry="' + f2(r * 0.34) + '" transform="rotate(' + f2(deg + 90) + ' ' + f2(px) + ' ' + f2(py) + ')" fill="url(#' + u + ')" stroke="#D93678" stroke-width="' + f2(Math.max(0.45, r * 0.055)) + '"/>';
+      petals += '<path d="M' + f2(px) + ' ' + f2(py - r * 0.28) + ' Q' + f2(px + r * 0.08) + ' ' + f2(py - r * 0.42) + ' ' + f2(px) + ' ' + f2(py - r * 0.5) + '" fill="none" stroke="#FFD0E4" stroke-width="' + f2(Math.max(0.4, r * 0.05)) + '" opacity=".0"/>';
+    }
+    return '<defs><radialGradient id="' + u + '" cx="38%" cy="30%" r="75%"><stop offset="0%" stop-color="#FFF0F6"/><stop offset="42%" stop-color="#FF9CC4"/><stop offset="100%" stop-color="#EE4A86"/></radialGradient></defs>' +
+      '<g class="peach-bloom">' + petals + ancientCoin(cx, cy, r * 0.34) + '</g>';
+  }
+  function svgWrap(inner) { return '<svg viewBox="0 0 64 64" aria-hidden="true">' + inner + '</svg>'; }
+  function capeSvg() {
+    return svgWrap('<ellipse cx="32" cy="58" rx="22" ry="4" fill="rgba(80,20,0,.22)"/>' +
+      '<path d="M16 16 C10 28 8 46 12 56 C18 60 24 58 28 54 L30 22 Z" fill="#DC2626" stroke="#F6C453" stroke-width="1.8"/>' +
+      '<path d="M48 16 C54 28 56 46 52 56 C46 60 40 58 36 54 L34 22 Z" fill="#B91C1C" stroke="#F6C453" stroke-width="1.8"/>' +
+      '<path d="M18 18 C22 34 22 46 20 54" fill="none" stroke="#FBBF24" stroke-width="1.4" opacity=".8"/>' +
+      '<path d="M46 18 C42 34 42 46 44 54" fill="none" stroke="#FDE68A" stroke-width="1.3" opacity=".7"/>' +
+      '<path d="M12 52 C18 58 24 56 28 52 C26 58 16 60 12 56 Z" fill="#FFFDF8" stroke="#E7D7C4" stroke-width="1"/>' +
+      '<path d="M52 52 C46 58 40 56 36 52 C38 58 48 60 52 56 Z" fill="#FFF8F0" stroke="#E7D7C4" stroke-width="1"/>' +
+      '<ellipse cx="22" cy="16" rx="12" ry="8" fill="#FFFDF8" stroke="#E8D3BE" stroke-width="1.2"/>' +
+      '<ellipse cx="42" cy="16" rx="12" ry="8" fill="#FFF8F1" stroke="#E8D3BE" stroke-width="1.2"/>' +
+      '<ellipse cx="18" cy="14" rx="4" ry="2.4" fill="#FFFFFF" opacity=".9"/>' +
+      '<circle cx="32" cy="18" r="3.4" fill="#FBBF24" stroke="#92400E" stroke-width="1.2"/>' +
+      '<path d="M28 18 H36" stroke="#FFF3B0" stroke-width="1.2"/>' +
+      '<path d="M32 21 q-3 5 -1 8 M32 21 q3 5 1 8" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round"/>');
+  }
+  function fanSvg() {
+    var ribs = '';
+    for (var i = 0; i < 7; i++) {
+      var a = (-150 + i * 20) * Math.PI / 180;
+      ribs += '<line x1="32" y1="50" x2="' + f2(32 + Math.cos(a) * 28) + '" y2="' + f2(46 + Math.sin(a) * 28) + '" stroke="#8A4B12" stroke-width="1.3"/>';
+    }
+    return svgWrap('<ellipse cx="32" cy="60" rx="16" ry="3" fill="rgba(80,20,0,.2)"/>' +
+      '<path d="M32 50 L8 28 A28 28 0 0 1 56 28 Z" fill="#FFE4EE" stroke="#D4A017" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M32 50 L14 30 A22 22 0 0 1 50 30 Z" fill="#FFB7D0" opacity=".55"/>' +
+      ribs +
+      peachBlossom3d(22, 30, 7) + peachBlossom3d(40, 28, 6.2) +
+      '<path d="M18 40 Q32 34 46 40" fill="none" stroke="#F6C453" stroke-width="1.6"/>' +
+      '<circle cx="32" cy="50" r="3.2" fill="#FBBF24" stroke="#92400E" stroke-width="1.2"/>' +
+      '<path d="M32 53 v6" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="32" cy="60" r="2.2" fill="#EF4444"/>');
+  }
+  function pouchSvg() {
+    return svgWrap('<ellipse cx="32" cy="58" rx="16" ry="3.4" fill="rgba(80,20,0,.22)"/>' +
+      '<path d="M18 28 C14 40 16 54 32 56 C48 54 50 40 46 28 C42 24 22 24 18 28 Z" fill="#F9A8D4" stroke="#C0266A" stroke-width="1.8"/>' +
+      '<path d="M20 30 C24 46 40 46 44 30" fill="#C4B5FD" opacity=".55"/>' +
+      '<path d="M22 22 C26 16 38 16 42 22 L46 28 C40 32 24 32 18 28 Z" fill="#FBCFE8" stroke="#D4A017" stroke-width="1.6"/>' +
+      '<path d="M24 22 Q32 28 40 22" fill="none" stroke="#FDE68A" stroke-width="2"/>' +
+      ancientCoin(32, 40, 6) +
+      '<path d="M32 18 C28 10 24 12 26 16 M32 18 C36 10 40 12 38 16" fill="none" stroke="#F59E0B" stroke-width="1.8"/>' +
+      '<path d="M32 50 v6" stroke="#F59E0B" stroke-width="1.6"/><circle cx="32" cy="57" r="2" fill="#FBBF24"/>');
+  }
+  var ART251 = {
+    lny_blossom: function () {
+      return svgWrap('<ellipse cx="32" cy="60" rx="18" ry="3" fill="rgba(60,20,0,.22)"/>' +
+        '<path d="M18 42 H46 L42 58 H22 Z" fill="#DC2626" stroke="#F6C453" stroke-width="2"/>' +
+        '<rect x="15" y="38" width="34" height="6" rx="3" fill="#FBBF24" stroke="#92400E" stroke-width="1.4"/>' +
+        '<path d="M32 39 C28 28 22 22 18 16 M32 39 C36 26 44 20 48 14 M32 36 C32 24 32 16 32 10" fill="none" stroke="#7C3F12" stroke-width="2.6" stroke-linecap="round"/>' +
+        peachBlossom3d(18, 16, 8) + peachBlossom3d(32, 10, 8.5) + peachBlossom3d(47, 15, 8) + peachBlossom3d(25, 26, 6) + peachBlossom3d(40, 26, 6));
+    },
+    lny_lion_hat: function () {
+      return svgWrap('<ellipse cx="32" cy="58" rx="20" ry="3.5" fill="rgba(80,20,0,.2)"/>' +
+        '<path d="M12 40 C12 18 52 18 52 40 C52 50 44 54 32 54 C20 54 12 50 12 40 Z" fill="#EF4444" stroke="#F6C453" stroke-width="2.2"/>' +
+        '<path d="M16 36 C20 24 44 24 48 36" fill="#FBBF24" opacity=".35"/>' +
+        ancientCoin(14, 22, 6.2) + ancientCoin(50, 22, 6.2) +
+        goldIngot(32, 20, 22) +
+        '<ellipse cx="24" cy="40" rx="5" ry="6" fill="#FFFDF5" stroke="#78350F" stroke-width="1.3"/>' +
+        '<ellipse cx="40" cy="40" rx="5" ry="6" fill="#FFFDF5" stroke="#78350F" stroke-width="1.3"/>' +
+        '<circle cx="25" cy="41" r="2.4" fill="#1E1B4B"/><circle cx="39" cy="41" r="2.4" fill="#1E1B4B"/>' +
+        '<ellipse cx="32" cy="47" rx="5" ry="3" fill="#FBBF24" stroke="#92400E" stroke-width="1"/>');
+    },
+    lny_banner2027: function () {
+      return svgWrap('<path d="M6 22 H58 V50 H6 Z" fill="#B91C1C" stroke="#F6C453" stroke-width="2" rx="4"/>' +
+        '<text x="32" y="44" text-anchor="middle" font-size="18" font-weight="900" fill="#FFE066" stroke="#7C3A00" stroke-width="1.2">2027</text>' +
+        ancientCoin(16, 16, 6) + goldIngot(32, 14, 20) + ancientCoin(48, 16, 6) +
+        '<path d="M8 12 l2 4 M56 12 l-2 4" stroke="#FDE68A" stroke-width="1.5"/>');
+    },
+    lny_jp_fan: fanSvg,
+    lny_kr_pouch: pouchSvg,
+    lny_cape: capeSvg,
+    lny_tang_cape: capeSvg,
+    of_lny_cloak: capeSvg,
+    lny_ingot_cart: function () {
+      return svgWrap('<ellipse cx="32" cy="58" rx="22" ry="3.5" fill="rgba(80,20,0,.22)"/>' +
+        '<rect x="8" y="30" width="44" height="16" rx="5" fill="#DC2626" stroke="#F6C453" stroke-width="2"/>' +
+        goldIngot(24, 26, 20) + goldIngot(40, 24, 18) +
+        ancientCoin(18, 50, 6.5) + ancientCoin(44, 50, 6.5) +
+        '<path d="M52 36 h8" stroke="#F6C453" stroke-width="3" stroke-linecap="round"/>');
+    },
+    hd_ingot_fountain: function () {
+      return svgWrap('<ellipse cx="32" cy="54" rx="24" ry="7" fill="#FFF7ED" stroke="#D97706" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="52" rx="18" ry="4.5" fill="#7DD3FC"/>' +
+        '<rect x="28" y="32" width="8" height="18" rx="2" fill="#FDE68A" stroke="#B45309" stroke-width="1.4"/>' +
+        goldIngot(32, 24, 28) + ancientCoin(16, 46, 5) + ancientCoin(48, 46, 5));
+    },
+    hw_ingot_crown: function () {
+      return svgWrap('<path d="M10 42 L14 24 L24 36 L32 18 L40 36 L50 24 L54 42 Z" fill="#FBBF24" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<rect x="10" y="40" width="44" height="10" rx="3" fill="#F59E0B" stroke="#92400E" stroke-width="1.6"/>' +
+        goldIngot(32, 16, 22) + '<circle cx="20" cy="45" r="2.4" fill="#EF4444"/><circle cx="32" cy="45" r="2.6" fill="#EF4444"/><circle cx="44" cy="45" r="2.4" fill="#EF4444"/>');
+    },
+    hw_god_hat: function () {
+      return svgWrap('<path d="M16 40 C16 22 48 22 48 40 L52 46 H12 Z" fill="#DC2626" stroke="#F6C453" stroke-width="2"/>' +
+        '<path d="M8 34 C14 28 18 36 16 42" fill="#FBBF24" stroke="#92400E" stroke-width="1.2"/>' +
+        '<path d="M56 34 C50 28 46 36 48 42" fill="#FBBF24" stroke="#92400E" stroke-width="1.2"/>' +
+        goldIngot(32, 22, 20) + ancientCoin(22, 36, 4.5) + ancientCoin(42, 36, 4.5));
+    },
+    hw_peach_ribbon: function () {
+      return svgWrap(peachBlossom3d(22, 24, 10) + peachBlossom3d(40, 22, 9) +
+        '<path d="M24 40 C18 34 28 32 32 38 C36 32 46 34 40 40 C46 48 36 46 32 42 C28 46 18 48 24 40 Z" fill="#DC2626" stroke="#F6C453" stroke-width="1.4"/>' +
+        '<path d="M30 44 v12 M34 44 v12" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>');
+    },
+    hd_peach_bed: function () {
+      return svgWrap('<ellipse cx="32" cy="50" rx="26" ry="9" fill="#86EFAC" stroke="#166534" stroke-width="1.6"/>' +
+        '<path d="M8 48 Q32 58 56 48 L54 56 Q32 62 10 56 Z" fill="#B45309" stroke="#78350F" stroke-width="1.4"/>' +
+        peachBlossom3d(18, 40, 8) + peachBlossom3d(32, 34, 9) + peachBlossom3d(46, 40, 8));
+    },
+    hd_daruma_doll: function () {
+      return svgWrap('<ellipse cx="32" cy="58" rx="16" ry="3.2" fill="rgba(80,20,0,.22)"/>' +
+        '<ellipse cx="32" cy="36" rx="18" ry="20" fill="#EF4444" stroke="#F6C453" stroke-width="2"/>' +
+        '<ellipse cx="32" cy="40" rx="12" ry="12" fill="#FFF7ED" stroke="#F6C453" stroke-width="1.4"/>' +
+        '<ellipse cx="25" cy="32" rx="4.2" ry="5" fill="#FFF" stroke="#7C2D12" stroke-width="1.2"/>' +
+        '<ellipse cx="39" cy="32" rx="4.2" ry="5" fill="#FFF" stroke="#7C2D12" stroke-width="1.2"/>' +
+        '<circle cx="25.6" cy="33" r="2" fill="#1E1B4B"/><circle cx="38.4" cy="33" r="2" fill="#1E1B4B"/>' +
+        '<path d="M28 42 Q32 46 36 42" fill="none" stroke="#B45309" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<text x="32" y="52" text-anchor="middle" font-size="7" font-weight="900" fill="#B45309">福</text>' +
+        '<ellipse cx="24" cy="24" rx="5" ry="2.4" transform="rotate(-24 24 24)" fill="#fff" opacity=".55"/>');
+    },
+    of_hanbok_pastel: function () {
+      return svgWrap('<ellipse cx="32" cy="58" rx="18" ry="3" fill="rgba(80,20,0,.18)"/>' +
+        '<path d="M22 16 H42 L46 28 H18 Z" fill="#FBCFE8" stroke="#F6C453" stroke-width="1.6"/>' +
+        '<path d="M18 28 H46 L52 56 H12 Z" fill="#99F6E4" stroke="#0F766E" stroke-width="1.6"/>' +
+        '<path d="M32 18 V30" stroke="#F472B6" stroke-width="2"/>' +
+        '<path d="M32 30 C26 36 22 34 24 42" fill="none" stroke="#FB7185" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M32 30 C38 36 42 34 40 42" fill="none" stroke="#F9A8D4" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M16 50 H48" stroke="#F6C453" stroke-width="2"/>');
+    },
+    hw_jokduri: function () {
+      return svgWrap('<ellipse cx="32" cy="40" rx="18" ry="8" fill="#1E1B4B" stroke="#F6C453" stroke-width="1.8"/>' +
+        '<path d="M18 38 L22 22 H42 L46 38 Z" fill="#312E81" stroke="#F6C453" stroke-width="1.6"/>' +
+        '<circle cx="32" cy="28" r="4" fill="#F9A8D4" stroke="#FDE68A" stroke-width="1.2"/>' +
+        '<circle cx="24" cy="32" r="2.4" fill="#FDE68A"/><circle cx="40" cy="32" r="2.4" fill="#99F6E4"/>' +
+        '<path d="M32 46 v8" stroke="#DC2626" stroke-width="1.8"/><circle cx="32" cy="55" r="2" fill="#FBBF24"/>');
+    },
+    hw_daisy_crown: function () {
+      var flowers = '';
+      var spots = [[14,30],[24,22],[34,20],[44,24],[52,32]];
+      for (var i = 0; i < spots.length; i++) {
+        var cx = spots[i][0], cy = spots[i][1];
+        for (var k = 0; k < 6; k++) {
+          var a = k * Math.PI / 3;
+          flowers += '<ellipse cx="' + f2(cx + Math.cos(a) * 4.2) + '" cy="' + f2(cy + Math.sin(a) * 4.2) + '" rx="3.1" ry="2.2" transform="rotate(' + f2(k * 60) + ' ' + f2(cx + Math.cos(a) * 4.2) + ' ' + f2(cy + Math.sin(a) * 4.2) + ')" fill="#FFFDF8" stroke="#E7E5E4" stroke-width=".6"/>';
+        }
+        flowers += '<circle cx="' + cx + '" cy="' + cy + '" r="2.4" fill="#FBBF24" stroke="#D97706" stroke-width=".6"/>';
+      }
+      return svgWrap('<path d="M10 40 C18 28 46 26 56 40" fill="none" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M12 38 C20 30 44 28 54 38" fill="none" stroke="#4ADE80" stroke-width="2"/>' + flowers);
+    },
+    hw_berry_beret: function () {
+      return svgWrap('<ellipse cx="32" cy="40" rx="22" ry="12" fill="#FB7185" stroke="#BE123C" stroke-width="1.8"/>' +
+        '<path d="M12 42 Q32 52 52 42" fill="#FFF7ED" stroke="#FBCFE8" stroke-width="2"/>' +
+        '<ellipse cx="34" cy="22" rx="8" ry="9" fill="#EF4444" stroke="#991B1B" stroke-width="1.4"/>' +
+        '<path d="M30 16 Q34 10 40 16" fill="#22C55E"/>' +
+        '<circle cx="32" cy="22" r="1" fill="#FDE68A"/><circle cx="36" cy="25" r="1" fill="#FDE68A"/>' +
+        '<ellipse cx="24" cy="34" rx="6" ry="3" fill="#fff" opacity=".45"/>');
+    },
+    hw_croissant_band: function () {
+      return svgWrap('<path d="M10 40 Q32 28 54 40" fill="none" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M16 34 C18 18 46 18 48 34 C42 28 36 36 32 30 C28 36 22 28 16 34 Z" fill="#F6C453" stroke="#B45309" stroke-width="1.6"/>' +
+        '<path d="M22 26 Q32 22 42 26" fill="none" stroke="#FFF3B0" stroke-width="2"/>' +
+        '<path d="M24 32 Q32 28 40 32" fill="none" stroke="#D97706" stroke-width="1.2"/>');
+    },
+    hw_bow_chef: function () {
+      return svgWrap('<path d="M16 36 C14 18 50 18 48 36 Z" fill="#FFFDF8" stroke="#E7E5E4" stroke-width="1.6"/>' +
+        '<rect x="14" y="34" width="36" height="10" rx="4" fill="#FFF7ED" stroke="#D6D3D1" stroke-width="1.4"/>' +
+        '<path d="M22 40 C16 34 26 32 32 38 C38 32 48 34 42 40 C48 48 36 46 32 42 C28 46 16 48 22 40 Z" fill="#F9A8D4" stroke="#DB2777" stroke-width="1.3"/>' +
+        ancientCoin(32, 40, 3.4));
+    },
+    hw_cool_cap: function () {
+      return svgWrap('<path d="M14 36 C16 18 48 18 50 36 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="1.8"/>' +
+        '<path d="M12 36 H40 Q34 46 18 42 Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.4"/>' +
+        '<path d="M46 32 H56" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M32 24 l2 4 4 .4-3 2.6.8 4-3.8-2-3.8 2 .8-4-3-2.6 4-.4z" fill="#FDE68A" stroke="#B45309" stroke-width=".8"/>');
+    },
+    hw_top_hat: function () {
+      return svgWrap('<ellipse cx="32" cy="46" rx="24" ry="6" fill="#1F2937" stroke="#F6C453" stroke-width="1.6"/>' +
+        '<path d="M18 44 V18 Q32 12 46 18 V44 Z" fill="#111827" stroke="#374151" stroke-width="1.6"/>' +
+        '<rect x="18" y="34" width="28" height="7" fill="#FBBF24" stroke="#92400E" stroke-width="1"/>' +
+        '<rect x="28" y="34" width="8" height="7" fill="#FDE68A" stroke="#92400E" stroke-width="1"/>' +
+        '<ellipse cx="26" cy="22" rx="4" ry="6" fill="#fff" opacity=".18"/>');
+    }
+  };
+  var _itemSvgBase = itemSvg;
+  itemSvg = function (id) {
+    if (ART251[id]) return ART251[id]();
+    return _itemSvgBase(id);
+  };
+
 
   root.HamsterV25 = {
     ico: ico,

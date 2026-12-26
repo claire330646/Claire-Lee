@@ -111,6 +111,17 @@ class CDP {
     await sleep(250);
     await cdp.shot('splash-line-390x660.png');
 
+    // Monthly event launch popup
+    await cdp.setViewport(390, 844);
+    await cdp.eval("localStorage.removeItem('hamster_event_intro_seen_2027_lny')");
+    await cdp.eval("if (window.HamsterLobby) HamsterLobby.showHome();");
+    await sleep(1100);
+    await cdp.eval("document.querySelectorAll('button').forEach(function(b){ var t=(b.textContent||'').trim(); if (t==='✕' && b.id!=='ham-event-launch-x') b.click(); })");
+    await cdp.eval("if (window.HamsterLobby && HamsterLobby.maybeShowEventLaunch) HamsterLobby.maybeShowEventLaunch();");
+    await sleep(400);
+    await cdp.shot('event-launch-popup.png');
+    await cdp.eval("var x=document.getElementById('ham-event-launch-x'); if (x) x.click(); localStorage.setItem('hamster_event_intro_seen_2027_lny','1');");
+
     // 3. Home screen (default 2027 Lunar New Year look) at 390x844
     await cdp.setViewport(390, 844);
     await cdp.eval('if (window.HamsterLobby) HamsterLobby.showHome();');
