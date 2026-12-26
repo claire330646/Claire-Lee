@@ -6245,7 +6245,9 @@
     ov.innerHTML =
       '<div class="ham-buy-card" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">' +
         '<button type="button" class="ham-buy-x" id="ham-buy-x" aria-label="' + t('close') + '">✕</button>' +
-        '<div class="ham-buy-art">' + giftArtFor(it) + '</div>' +
+        '<div class="ham-buy-art' + (it && it.kind === 'head' ? ' is-tryon-hero' : '') + '">' + (it && it.kind === 'head'
+          ? '<div class="ham-buy-hero"><img class="ham-hero-img" src="' + myHeroSrc() + '" alt=""><div class="ham-wear-layer"><div class="ham-wear-hat is-v25-wear is-' + it.id + '" aria-hidden="true">' + V25().itemSvg(it.id) + '</div></div></div>'
+          : giftArtFor(it)) + '</div>' +
         '<div class="ham-buy-name">' + esc(name) + '</div>' +
         (price ? '<div class="ham-buy-price">' + price + '</div>' : '') +
         '<div class="ham-buy-acts">' +

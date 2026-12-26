@@ -667,7 +667,7 @@
           '<div class="hpass-actions">' +
             '<button type="button" class="hpass-checkin-btn ' + (canCheck ? 'is-pulse' : 'is-done') + '" id="hpass-checkin-btn"' + (canCheck ? '' : ' disabled') + '>' +
               (canCheck
-                ? L({ 'zh-TW': '今日簽到', 'zh-CN': '今日签到', en: 'Check In', ja: 'チェックイン', ko: '출석하기' })
+                ? '<span class="hpass-ad-ico" aria-hidden="true"><svg viewBox="0 0 28 22" width="26" height="20"><rect x="1.5" y="1.5" width="25" height="19" rx="6" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/><path d="M11 6.6v8.8c0 .9 1 1.4 1.7.9l6.6-4.4c.7-.4.7-1.4 0-1.8l-6.6-4.4c-.7-.5-1.7 0-1.7.9z" fill="#16A34A"/></svg></span>' + L({ 'zh-TW': '今日簽到', 'zh-CN': '今日签到', en: 'Check In', ja: 'チェックイン', ko: '출석하기' })
                 : L({ 'zh-TW': '今日已簽到', 'zh-CN': '今日已签到', en: 'Checked In', ja: '本日受取済', ko: '출석 완료' })) +
             '</button>' +
             (st.goldUnlocked
@@ -694,6 +694,23 @@
       checkBtn.onclick = function () {
         var cur = readState();
         if (!canCheckInToday(cur)) return;
+        // v25.5.1: 可愛倉鼠 daily check-in ALWAYS requires the 15s rewarded ad (even with No-Ads / Gold Pass).
+        var grantCheckIn = function () {
+          var c2 = readState();
+          if (!canCheckInToday(c2)) return;
+          c2.lastCheckIn = todayKey();
+          c2.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (c2.points || 0) + PTS_PER_TIER);
+          writeState(c2);
+          playChime(659.25, 0.24);
+          syncHud();
+          openPassModal();
+        };
+        if (window.HamsterLobby && HamsterLobby.rewardedAd) {
+          HamsterLobby.rewardedAd({ placement: 'cute_checkin', onReward: grantCheckIn });
+        } else if (window.Ads && Ads.showRewarded) {
+          Ads.showRewarded({ placement: 'cute_checkin', onReward: grantCheckIn });
+        }
+        return;
         cur.lastCheckIn = todayKey();
         cur.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (cur.points || 0) + PTS_PER_TIER);
         writeState(cur);
@@ -773,6 +790,55 @@
     }
   }
 
+
+  /* ===== v25.6.0: 7-Day Welcome-Back Gift (Existing Players Only; Extra Slot x1 + Infinite Hearts 1h; ZERO coins) ===== */
+  var LAST_SEEN_KEY = 'hamster_last_seen_ts';
+  var SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function triggerWelcomeBackCeremony() {
+    var title = L({
+      'zh-TW': '好久不見！歡迎回來！',
+      'zh-CN': '好久不见！欢迎回来！',
+      en: 'Welcome Back, Chef!',
+      ja: 'おかえりなさい！',
+      ko: '오랜만이에요! 돌아오셨군요!'
+    });
+    var items = [
+      { kind: 'boost', boost: 'slot', img: 'assets/boosters/slot.png?v=25.6.0', amt: 1, label: '空格 ×1' },
+      { kind: 'heart', amt: 60, label: '1h' }
+    ];
+    showGiftDelivery({
+      title: title,
+      items: items,
+      onCollect: function () {
+        grantBoosterKey('slot', 1);
+        grantUnlimitedHearts(60);
+        syncHud();
+      }
+    });
+  }
+
+  function checkWelcomeBack() {
+    var now = Date.now();
+    var prevRaw = null;
+    try { prevRaw = localStorage.getItem(LAST_SEEN_KEY); } catch (e) {}
+    if (!prevRaw) {
+      try { localStorage.setItem(LAST_SEEN_KEY, String(now)); } catch (e2) {}
+      return false;
+    }
+    var prev = Number(prevRaw) || 0;
+    try { localStorage.setItem(LAST_SEEN_KEY, String(now)); } catch (e3) {}
+    if (prev > 0 && (now - prev) >= SEVEN_DAYS_MS) {
+      setTimeout(triggerWelcomeBackCeremony, 450);
+      return true;
+    }
+    return false;
+  }
+
+  root._testWelcomeBack = function () {
+    triggerWelcomeBackCeremony();
+  };
+
   root.HamsterPass = {
     open: openPassModal,
     hasGoldPass: hasGoldPass,
@@ -780,6 +846,8 @@
     onLevelWin: onLevelWin,
     openChestDraw: openChestDraw,
     showGiftDelivery: showGiftDelivery,
+    checkWelcomeBack: checkWelcomeBack,
+    triggerWelcomeBackCeremony: triggerWelcomeBackCeremony,
     previewGiftDelivery: function () {
       showGiftDelivery({
         title: L({ 'zh-TW': '起司月度排行第 1 名大禮包！', 'zh-CN': '起司月度排行第 1 名大礼包！', en: 'Monthly Ranks #1 Gift Pack!', ja: '月間ランキング1位ギフト！', ko: '월간 랭킹 1위 선물!' }),

@@ -1046,3 +1046,8 @@
   overflow: visible !important;
 }
 .hpass-x { z-index: 30 !important; }
+
+/* v25.5.1: 可愛倉鼠 check-in shows a video/ad icon */
+.hpass-checkin-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.hpass-checkin-btn .hpass-ad-ico { display: inline-grid; place-items: center; flex: 0 0 auto; }
+.hpass-checkin-btn .hpass-ad-ico svg { display: block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); }
