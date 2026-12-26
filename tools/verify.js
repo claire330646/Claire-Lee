@@ -468,8 +468,8 @@ hamsterLevels.forEach(function (level, i) {
     });
   });
   if (level.crates && level.crates.length) counted = true;
-  var linkOk = tutorial ? (i < 3 ? !linked : true) : true;
-  var countOk = i < 9 ? !counted : true;
+  var linkOk = tutorial ? (i < 2 ? !linked : true) : true;
+  var countOk = i < 4 ? !counted : true;
   var colsOk = (level.columns || []).length === 4 || (level.columns || []).length === 5;
   var hidden = 0;
   var topHidden = false;
@@ -486,7 +486,7 @@ hamsterLevels.forEach(function (level, i) {
   var paceOk = level.pace == null ? tutorial : (validPaces.indexOf(level.pace) >= 0 && (bossIds.indexOf(i + 1) >= 0 ? level.pace === 'super' : true));
   var nestOk = i < 17 ? !level.dualNest : true;
   var keyOk = i < 49 ? !level.key : true;
-  var mysteryOk = i < 7 ? hidden === 0 : hidden > 0 && !topHidden && hideBand && hidden < backCount;
+  var mysteryOk = i < 3 ? hidden === 0 : hidden > 0 && !topHidden && hideBand && hidden < backCount;
   var chapter = Math.floor(i / 10) + 1;
   var h = level.grid.length;
   var w = level.grid[0].length;

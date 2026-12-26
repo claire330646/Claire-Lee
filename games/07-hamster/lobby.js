@@ -287,10 +287,10 @@
   /* ===== v19: 6 隻真實花紋主廚倉鼠（黃金鼠 / 布丁鼠 / 三線紫倉 / 銀狐 / 老公公 / 乳牛花斑） ===== */
   var BREED_NAMES = {
     1: { 'zh-TW': '黃金鼠', 'zh-CN': '黄金鼠', en: 'Golden', ja: 'ゴールデン', ko: '골든' },
-    2: { 'zh-TW': '布丁鼠', 'zh-CN': '布丁鼠', en: 'Pudding', ja: 'プディング', ko: '푸딩' },
+    2: { 'zh-TW': '草莓粉鼠', 'zh-CN': '草莓粉鼠', en: 'Strawberry', ja: 'ストロベリー', ko: '스트로베리' },
     3: { 'zh-TW': '三線紫倉', 'zh-CN': '三线紫仓', en: 'Sapphire', ja: 'サファイア', ko: '사파이어' },
     4: { 'zh-TW': '銀狐', 'zh-CN': '银狐', en: 'Silver Fox', ja: 'パール', ko: '펄' },
-    5: { 'zh-TW': '老公公', 'zh-CN': '老公公', en: 'Robo', ja: 'ロボロフスキー', ko: '로보로브스키' },
+    5: { 'zh-TW': '可可咖啡鼠', 'zh-CN': '可可咖啡鼠', en: 'Cocoa', ja: 'ココア', ko: '코코아' },
     6: { 'zh-TW': '乳牛花斑', 'zh-CN': '乳牛花斑', en: 'Panda', ja: 'パンダ', ko: '팬더' }
   };
   function normAvatarId(v) {
@@ -1409,6 +1409,39 @@
     return '<svg class="ham-art-svg is-' + kind + '" viewBox="' + vb + '" aria-hidden="true">' + body + '</svg>';
   }
 
+  function bundleItemCards(items, compact) {
+    var bFiles = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' };
+    var bLabels = {
+      slot: L({ 'zh-TW': '+1 槽', 'zh-CN': '+1 槽', en: '+1 Slot', ja: '+1枠', ko: '+1 슬롯' }),
+      shuffle: L({ 'zh-TW': '洗牌', 'zh-CN': '洗牌', en: 'Shuffle', ja: 'シャッフル', ko: '셔플' }),
+      ret: L({ 'zh-TW': '撿回', 'zh-CN': '捡回', en: 'Return', ja: 'もどす', ko: '되돌리기' }),
+      vac: L({ 'zh-TW': '同色消除', 'zh-CN': '同色消除', en: 'Clear Color', ja: '同色消し', ko: '같은색 제거' })
+    };
+    return '<div class="ham-loot-grid' + (compact ? ' is-compact' : '') + '">' + items.map(function (it) {
+      var ico = '';
+      var label = it.label || '';
+      var qty = it.qty || '';
+      if (it.kind === 'coins') {
+        ico = goldCoinSvg(compact ? 22 : 30);
+        label = label || t('coins');
+      } else if (it.kind === 'heart') {
+        ico = heart3dSvg('lt' + (it.id || Math.floor(Math.random() * 9999)), true);
+        label = label || L({ 'zh-TW': '無限愛心', 'zh-CN': '无限爱心', en: '∞ Hearts', ja: '∞ハート', ko: '∞ 하트' });
+      } else if (it.kind === 'noads') {
+        ico = '<span class="ham-loot-noads">NO ADS</span>';
+        label = label || L({ 'zh-TW': '永久去廣告', 'zh-CN': '永久去广告', en: 'No Ads', ja: '広告オフ', ko: '광고 제거' });
+      } else if (bFiles[it.kind]) {
+        ico = '<img src="assets/boosters/' + bFiles[it.kind] + '.png" alt="">';
+        label = label || bLabels[it.kind];
+      }
+      return '<div class="ham-loot-card is-' + it.kind + '">' +
+        '<div class="ham-loot-ico">' + ico + '</div>' +
+        (qty ? '<span class="ham-loot-qty">' + qty + '</span>' : '') +
+        (compact ? '' : '<small class="ham-loot-lbl">' + label + '</small>') +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
   function openShop() {
     var prices = (root.ECONOMY_CONFIG && ECONOMY_CONFIG.prices) || {};
     var pSlot = prices.hamsterSlot || 220, pShuffle = prices.hamsterShuffle || 180, pRet = prices.hamsterReturn || 150, pVac = prices.hamsterVacuum || 260;
@@ -1417,11 +1450,11 @@
     var left = adRemaining();
     function priceOf(desc) { var m = String(desc).match(/\$[\d.]+/); return m ? m[0] : ''; }
     function cleanDesc(desc) { return String(desc).replace(/^\$[\d.]+\s*·\s*/, ''); }
-    function pack(id, tone, badge, ico, title, desc, price, owned) {
-      return '<div class="ham-pack2 ' + tone + '">' +
+    function pack(id, tone, badge, ico, title, desc, price, owned, loot) {
+      return '<div class="ham-pack2 ' + tone + (loot ? ' has-loot' : '') + '">' +
         (badge ? '<span class="ham-pack-badge">' + badge + '</span>' : '') +
         '<div class="ham-pack-ico ham-art" aria-hidden="true">' + ico + '</div>' +
-        '<div class="ham-pack-info"><b>' + title + '</b><p>' + cleanDesc(desc) + '</p></div>' +
+        '<div class="ham-pack-info"><b>' + title + '</b>' + (desc ? '<p>' + cleanDesc(desc) + '</p>' : '') + (loot ? bundleItemCards(loot, true) : '') + '</div>' +
         '<button type="button" class="ham-price-btn" data-pack="' + id + '"' + (owned ? ' disabled' : '') + '>' + (owned ? t('packOwned') : price) + '</button>' +
       '</div>';
     }
@@ -1443,10 +1476,10 @@
         '</div>' +
         '<button type="button" class="ham-piggy-break" data-pack="piggy">🔨 $0.99</button>' +
       '</div>' +
-      pack('starter', 'is-green', '★ ' + t('bestValue'), shopArtSvg('starter'), t('packStart'), t('packStartDesc'), priceOf(t('packStartDesc')) || '$1.99', !!lobby.starterBought) +
-      pack('trial', 'is-amber', 'NEW', shopArtSvg('trial'), L({ 'zh-TW': '道具體驗包', 'zh-CN': '道具体验包', en: 'Booster Trial Pack', ja: 'アイテムお試しパック', ko: '부스터 체험 팩' }), L({ 'zh-TW': '4 種道具各 1 顆，隨時補貨。', 'zh-CN': '4 种道具各 1 颗，随时补货。', en: '1 of each of the 4 boosters.', ja: '4種アイテム各1個。', ko: '4종 부스터 각 1개.' }), '$0.99', false) +
-      pack('unlimited', 'is-red', t('hot'), shopArtSvg('unlimited'), t('heartUnlimitedTitle'), t('heartShopDesc'), '$0.99', false) +
-      pack('ads', 'is-sky', '', shopArtSvg('ads'), t('packAds'), t('packAdsDesc'), priceOf(t('packAdsDesc')) || '$3.99', adsOwned) +
+      pack('starter', 'is-green', '★ ' + t('bestValue'), shopArtSvg('starter'), t('packStart'), t('packStartDesc'), priceOf(t('packStartDesc')) || '$1.99', !!lobby.starterBought, [{ kind: 'coins', qty: '+200' }, { kind: 'slot', qty: '×1' }, { kind: 'shuffle', qty: '×1' }, { kind: 'ret', qty: '×1' }, { kind: 'vac', qty: '×1' }]) +
+      pack('trial', 'is-amber', 'NEW', shopArtSvg('trial'), L({ 'zh-TW': '道具體驗包', 'zh-CN': '道具体验包', en: 'Booster Trial Pack', ja: 'アイテムお試しパック', ko: '부스터 체험 팩' }), L({ 'zh-TW': '4 種道具各 1 顆，隨時補貨。', 'zh-CN': '4 种道具各 1 颗，随时补货。', en: '1 of each of the 4 boosters.', ja: '4種アイテム各1個。', ko: '4종 부스터 각 1개.' }), '$0.99', false, [{ kind: 'slot', qty: '×1' }, { kind: 'shuffle', qty: '×1' }, { kind: 'ret', qty: '×1' }, { kind: 'vac', qty: '×1' }]) +
+      pack('unlimited', 'is-red', t('hot'), shopArtSvg('unlimited'), t('heartUnlimitedTitle'), t('heartShopDesc'), '$0.99', false, [{ kind: 'heart', id: 'shpunl', qty: '30m' }]) +
+      pack('ads', 'is-sky', '', shopArtSvg('ads'), t('packAds'), t('packAdsDesc'), priceOf(t('packAdsDesc')) || '$3.99', adsOwned, [{ kind: 'coins', qty: '+200' }, { kind: 'slot', qty: '×1' }, { kind: 'shuffle', qty: '×1' }, { kind: 'ret', qty: '×1' }, { kind: 'vac', qty: '×1' }]) +
       pack('speed2x', 'is-amber', '▶▶', shopArtSvg('speed2x'), L({ 'zh-TW': '永久 2× 加速', 'zh-CN': '永久 2× 加速', en: 'Permanent 2× Speed', ja: '永久 2× スピード', ko: '영구 2× 가속' }), '', '$1.99', (function(){ try { return localStorage.getItem('puzzle10:hamster-speed2x-perm') === '1'; } catch (e) { return false; } })()) +
       pack('small', 'is-amber', '', shopArtSvg('small'), t('packSmall'), t('packSmallDesc'), priceOf(t('packSmallDesc')) || '$4.99', false) +
       pack('big', 'is-violet', '★ ' + t('bestValue'), shopArtSvg('big'), t('packBig'), t('packBigDesc'), priceOf(t('packBigDesc')) || '$9.99', false) +
@@ -2008,7 +2041,14 @@
             '<div class="ham-mega-badge"><span class="ham-mega-star s1">★</span><b>NO</b><b>ADS</b><span class="ham-mega-star s2">★</span></div>' +
             '<div class="ham-mega-ribbon2">去廣告大禮包</div>' +
           '</div>' +
-          '<div class="ham-mega-loot">' + megaArt + '<span class="ham-mega-coinpill">' + goldCoinSvg(22) + '<b>+200</b></span></div>' +
+          '<div class="ham-mega-loot-title">' + L({ 'zh-TW': '🎁 禮包內含豪華道具', 'zh-CN': '🎁 礼包内含豪华道具', en: '🎁 Included Bundle Items', ja: '🎁 パック収録アイテム', ko: '🎁 패키지 구성품' }) + '</div>' +
+          bundleItemCards([
+            { kind: 'coins', qty: '+200' },
+            { kind: 'slot', qty: '×1' },
+            { kind: 'shuffle', qty: '×1' },
+            { kind: 'ret', qty: '×1' },
+            { kind: 'vac', qty: '×1' }
+          ], false) +
           '<div class="ham-mega-perks">' +
             '<div class="ham-mega-perk is-pink"><span class="ham-mega-pico">🚫</span><b>永久移除底部橫幅與強制插頁廣告</b></div>' +
             '<div class="ham-mega-perk is-blue"><span class="ham-mega-pico">📶</span><b>解鎖無限離線暢玩</b></div>' +
@@ -2044,10 +2084,10 @@
       };
       var deal = deals[new Date().getDay()];
       var bought = lobby.dealDay === todayKey();
-      var boostNames = { slot: '加槽', shuffle: '洗牌', ret: '撤回', vac: '大口吸' };
-      var rewards = '<span class="ham-deal-reward">' + goldCoinSvg(26) + ' ' + deal.coins + ' 金幣</span>' +
-        Object.keys(deal.boosts).map(function (k) { return '<span class="ham-deal-reward"><img src="assets/boosters/' + ({ slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' })[k] + '.png" alt="">' + boostNames[k] + ' ×' + deal.boosts[k] + '</span>'; }).join('') +
-        (deal.mins ? '<span class="ham-deal-reward">' + heart3dSvg('deal', true) + ' ' + (deal.mins >= 60 ? (deal.mins / 60) + ' 小時' : deal.mins + ' 分鐘') +  '無限愛心</span>' : '');
+      var dealItems = [{ kind: 'coins', qty: '+' + deal.coins }];
+      Object.keys(deal.boosts).forEach(function (k) { dealItems.push({ kind: k, qty: '×' + deal.boosts[k] }); });
+      if (deal.mins) dealItems.push({ kind: 'heart', id: 'dealh', qty: deal.mins >= 60 ? (deal.mins / 60) + 'h' : deal.mins + 'm' });
+      var rewards = bundleItemCards(dealItems, false);
       var end = new Date(); end.setHours(24, 0, 0, 0);
       var left = Math.max(0, end.getTime() - Date.now());
       function hms(ms) { var s = Math.floor(ms / 1000); var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60; function z(n) { return (n < 10 ? '0' : '') + n; } return z(h) + ':' + z(m) + ':' + z(ss); }
