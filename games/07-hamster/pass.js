@@ -243,7 +243,7 @@
       return '<div class="hpass-ico-wrap"><img src="assets/items/ui_coin_gold.webp?v=25.4.0" alt="" draggable="false"></div>';
     }
     if (r.kind === 'heart') {
-      return '<div class="hpass-ico-wrap"><span class="hpass-inf-heart"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt="" draggable="false"><b>∞</b></span></div>';
+      return '<div class="hpass-ico-wrap"><span class="hpass-inf-heart"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt="" draggable="false"><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span></div>';
     }
     if (r.kind === 'chest') {
       return '<div class="hpass-ico-wrap is-chest"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>';
@@ -490,7 +490,7 @@
       bullets: [
         { 'zh-TW': '每天點擊「今日簽到」獲得 20 積分，直接前進 1 階。', 'zh-CN': '每天点击「今日签到」获得 20 积分，直接前进 1 阶。', en: 'Tap Daily Check-in for +20 pts (1 full tier every day).', ja: '毎日のチェックインで20pt獲得、1段階アップ。', ko: '매일 출석 체크로 20점(1단계)을 바로 올려요.' },
         { 'zh-TW': '每成功過 1 關可獲得 10 積分，集滿 20 積分升 1 階。', 'zh-CN': '每成功过 1 关可获得 10 积分，集满 20 积分升 1 阶。', en: 'Clear any level for +10 pts. Every 20 pts unlocks 1 tier.', ja: '1ステージクリアで10pt獲得。20ptごとに報酬解放。', ko: '스테이지 1회 클리어 시 10점, 20점마다 1단계 상승.' },
-        { 'zh-TW': '解鎖 $4.99 黃金軌可同時領取左右雙軌，並享愛心上限 8 顆與補發保障。', 'zh-CN': '解锁 $4.99 黄金轨可同时领取左右双轨，并享爱心上限 8 颗与补发保障。', en: 'Unlock Gold Pass ($4.99) to claim both tracks, get 8 max hearts & offline protection.', ja: '$4.99の黄金パスで両方の報酬・最大ハート8・オフライン補填を解放。', ko: '$4.99 황금 패스로 양쪽 보상, 최대 하트 8개, 오프라인 보장을 받아요.' }
+        { 'zh-TW': '解鎖 $4.99 黃金倉鼠可同時領取可愛倉鼠與黃金倉鼠，並享愛心上限 8 顆與補發保障。', 'zh-CN': '解锁 $4.99 黄金仓鼠可同时领取可爱仓鼠与黄金仓鼠，并享爱心上限 8 颗与补发保障。', en: 'Unlock Gold Pass ($4.99) to claim both tracks, get 8 max hearts & offline protection.', ja: '$4.99の黄金パスで両方の報酬・最大ハート8・オフライン補填を解放。', ko: '$4.99 황금 패스로 양쪽 보상, 최대 하트 8개, 오프라인 보장을 받아요.' }
       ]
     },
     ranks: {
@@ -667,18 +667,18 @@
           '<div class="hpass-actions">' +
             '<button type="button" class="hpass-checkin-btn ' + (canCheck ? 'is-pulse' : 'is-done') + '" id="hpass-checkin-btn"' + (canCheck ? '' : ' disabled') + '>' +
               (canCheck
-                ? L({ 'zh-TW': '今日簽到 +20', 'zh-CN': '今日签到 +20', en: 'Check-In +20', ja: '毎日サイン +20', ko: '출석 체크 +20' })
+                ? L({ 'zh-TW': '今日簽到', 'zh-CN': '今日签到', en: 'Check In', ja: 'チェックイン', ko: '출석하기' })
                 : L({ 'zh-TW': '今日已簽到', 'zh-CN': '今日已签到', en: 'Checked In', ja: '本日受取済', ko: '출석 완료' })) +
             '</button>' +
             (st.goldUnlocked
-              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + L({ 'zh-TW': '黃金軌已開啟', 'zh-CN': '黄金轨已开启', en: 'Gold Active', ja: '黄金解放済', ko: '황금 활성' }) + '</span>'
+              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + L({ 'zh-TW': '黃金倉鼠已開啟', 'zh-CN': '黄金仓鼠已开启', en: 'Gold Active', ja: '黄金解放済', ko: '황금 활성' }) + '</span>'
               : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金 $4.99', 'zh-CN': '解锁黄金 $4.99', en: 'Gold $4.99', ja: '黄金 $4.99', ko: '황금 $4.99' }) + '</button>') +
           '</div>' +
         '</div>' +
         '<div class="hpass-col-heads">' +
-          '<span class="hpass-col-tag is-free">' + L({ 'zh-TW': '免費軌', 'zh-CN': '免费轨', en: 'FREE', ja: '無料', ko: '무료' }) + '</span>' +
+          '<span class="hpass-col-tag is-free">' + L({ 'zh-TW': '可愛倉鼠', 'zh-CN': '可爱仓鼠', en: 'Cute Hamster', ja: 'かわいいハム', ko: '귀여운 햄스터' }) + '</span>' +
           '<span class="hpass-col-mid">' + L({ 'zh-TW': '階梯', 'zh-CN': '阶梯', en: 'TIER', ja: '段階', ko: '단계' }) + '</span>' +
-          '<span class="hpass-col-tag is-gold">' + L({ 'zh-TW': '黃金軌', 'zh-CN': '黄金轨', en: 'GOLD', ja: '黄金', ko: '황금' }) + '</span>' +
+          '<span class="hpass-col-tag is-gold">' + L({ 'zh-TW': '黃金倉鼠', 'zh-CN': '黄金仓鼠', en: 'Gold Hamster', ja: 'ゴールドハム', ko: '황금 햄스터' }) + '</span>' +
         '</div>' +
         '<div class="hpass-body" id="hpass-body">' + rowsHtml + '</div>' +
       '</div>';

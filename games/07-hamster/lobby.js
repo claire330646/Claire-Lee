@@ -741,6 +741,16 @@
   }
   function modal(title, html, actions) {
     var host = document.getElementById('ham-home-modal');
+    if (host && !host.__hamBackdropBound) {
+      host.__hamBackdropBound = true;
+      /* v25.4.1: tapping the dimmed backdrop closes lobby modals (extra safety net) */
+      host.addEventListener('click', function (e) {
+        if (e.target !== host) return;
+        var xb = host.querySelector('.ham-pop-x, .ham-daily-x');
+        if (xb && !xb.hidden) xb.click();
+        else closeModal();
+      });
+    }
     host.hidden = false;
     host.innerHTML = '<div class="ham-pop" role="dialog"><button type="button" class="ham-pop-x" aria-label="' + t('close') + '">×</button><div class="ham-pop-ribbon"><h2>' + title + '</h2></div><div class="ham-pop-scroll"><div class="ham-home-body">' + html + '</div><div class="ham-home-actions"></div></div></div>';
     host.querySelector('.ham-pop').classList.add(toneFor(title));
@@ -1221,7 +1231,7 @@
   }
   function infHeartHtml(px) {
     var s = px || 28;
-    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b>∞</b></span>';
+    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
   }
   function heartPillHtml(meta) {
     meta = meta || loadHearts();
@@ -1264,11 +1274,7 @@
       if (opts.onUnavailable) opts.onUnavailable();
       return false;
     }
-    if (adRemaining() <= 0) {
-      if (opts.onCapped) opts.onCapped();
-      else if (opts.onUnavailable) opts.onUnavailable();
-      return false;
-    }
+    /* v25.4.1: voluntary rewarded ads always open the 15s simulated ad, no daily-cap block */
     if (!root.Ads || !Ads.showRewarded) {
       if (opts.onUnavailable) opts.onUnavailable();
       return false;
@@ -1337,8 +1343,7 @@
         if (opts.afterRefill) opts.afterRefill();
         else openHeartModal(opts);
       } },
-      { label: left > 0 ? (t('heartAd') + ' · ' + t('adToday', { n: left })) : t('adCapDone'), disabled: left <= 0, onClick: function () {
-        if (adRemaining() <= 0) { openHeartModal(opts); return; }
+      { label: t('heartAd'), onClick: function () {
         rewardedAd({
           placement: 'hamster-heart',
           onReward: function () {
@@ -1943,7 +1948,7 @@
       '<path d="' + p + '" transform="translate(0 3.2)" fill="#7B080B" stroke="#7B080B" stroke-width="2" stroke-linejoin="round"/>' +
       '<path d="' + p + '" fill="url(#' + g + ')" stroke="#A71013" stroke-width="2" stroke-linejoin="round"/>' +
       '<path d="M16.5 18.5 C16.5 13.2 21.5 10.6 26.2 12.2 C23.2 13.8 20.6 16.6 19.6 20.8 C18.8 22.2 16.5 21.2 16.5 18.5 Z" fill="#FFFFFF" opacity=".82"/>' +
-      (inf ? '<text x="32" y="38" text-anchor="middle" font-size="26" font-weight="900" font-family="system-ui,sans-serif" fill="#FFF6C8" stroke="#9A0E12" stroke-width="1.2" paint-order="stroke">∞</text>' : '') +
+      (inf ? '<g transform="translate(32 30) scale(0.72) translate(-24 -13)"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#9A0E12" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') +
       '</g>';
   }
   function artChest(x, y, s) {
@@ -2421,10 +2426,6 @@
     modal(t('shopTitle'), '<p>' + t('bought') + '</p>', [{ label: t('close'), primary: true, onClick: function () { renderHome('shop'); } }]);
   }
   function watchBoostAd(id) {
-    if (adRemaining() <= 0) {
-      modal(t('shopTitle'), '<p>' + t('adCapDone') + '</p>', [{ label: t('close'), primary: true, onClick: openShop }]);
-      return;
-    }
     if (!root.Ads) return;
     rewardedAd({
       placement: 'hamster-shop',
@@ -4000,6 +4001,58 @@
     setTimeout(function () { if (el.parentNode) el.remove(); }, 2200);
   }
 
+  /* v25.4.1: every 本月限定 item is purchasable with coins via the standard preview + confirm modal */
+  var SEASONAL_EXTRA_PRICES = { lny_lights: 200, lny_blossom: 250, lny_banner2027: 300 };
+  function seasonalShopEntry(id) {
+    var v = V25();
+    var lists = [
+      ['outfit:', v.WARDROBE_OUTFITS || []],
+      ['head:', v.WARDROBE_HEADWEAR || []],
+      ['handheld:', v.WARDROBE_HANDHELD || []],
+      ['decor:', v.HOME_DECOR || []]
+    ];
+    for (var i = 0; i < lists.length; i++) {
+      var hit = lists[i][1].filter(function (x) { return x.id === id; })[0];
+      if (hit) return { key: lists[i][0] + id, price: Number(hit.price) || SEASONAL_EXTRA_PRICES[id] || 300, cat: lists[i][0] };
+    }
+    return { key: 'decor:' + id, price: SEASONAL_EXTRA_PRICES[id] || 300, cat: 'decor:' };
+  }
+  function seasonalShopPrice(id) { return seasonalShopEntry(id).price; }
+  function openSeasonalBuy(id) {
+    var it = (V25().LNY_ITEMS || []).filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    var data = readSeasonal();
+    if (data.events.newyear2027.owned.indexOf(id) >= 0) return;
+    var ent = seasonalShopEntry(id);
+    openBuyOrGiftChoice(ent.key, L(it.name), function () {
+      if (!root.Economy || Economy.getState().coins < ent.price) {
+        showLobbyToast(L({ 'zh-TW': '金幣不足！可到甜點市集補貨或過關賺金幣', 'zh-CN': '金币不足！可到甜点市集补货或过关赚金币', en: 'Not enough coins! Visit Sweet Shop or clear levels.', ja: 'コイン不足です！ショップかクリアでコインを集めよう', ko: '코인이 부족해요! 상점에서 채우거나 클리어로 모아요' }));
+        openCollectionModal('monthly');
+        return;
+      }
+      Economy.spend(ent.price);
+      markSeasonalOwned(id);
+      try {
+        if (ent.cat === 'decor:') {
+          var hd = readHomeDecor();
+          if (hd.owned.indexOf(id) < 0) hd.owned.push(id);
+          writeHomeDecor(hd);
+        } else {
+          var w = readWardrobe();
+          if (w.owned.indexOf(id) < 0) w.owned.push(id);
+          writeWardrobe(w);
+        }
+      } catch (eOwn) {}
+      var d2 = readSeasonal();
+      if (d2.events.newyear2027.equipped.indexOf(id) < 0) toggleSeasonalEquip(id);
+      var coinN = document.getElementById('ham-coin-n');
+      if (coinN && root.Economy) coinN.textContent = String(Economy.getState().coins);
+      syncHomeSeasonalDom();
+      showLobbyToast(L({ 'zh-TW': '已入手：', 'zh-CN': '已入手：', en: 'Unlocked: ', ja: '入手：', ko: '구매 완료: ' }) + L(it.name));
+      openCollectionModal('monthly');
+    }, goldCoinSvg(26) + ' ' + ent.price);
+  }
+
   function openCollectionModal(tabOverride) {
     if (tabOverride) collectionTab = tabOverride;
     var tabs = [
@@ -4034,11 +4087,11 @@
         var owned = ev.owned.indexOf(it.id) >= 0;
         var eq = ev.equipped.indexOf(it.id) >= 0;
         var rar = it.rarity || 'common';
-        return '<div class="ham-col-card is-rar-' + rar + (owned ? ' is-owned' : ' is-locked') + (eq ? ' is-eq' : '') + '">' +
+        return '<div class="ham-col-card is-rar-' + rar + (owned ? ' is-owned' : ' is-buyable') + (eq ? ' is-eq' : '') + '"' + (owned ? '' : ' data-col-buy="' + it.id + '" role="button" tabindex="0"') + '>' +
           '<span class="ham-col-rar is-' + rar + '">' + (rarityLbl[rar] || '') + '</span>' +
           '<div class="ham-col-ico is-popout">' + V25().itemSvg(it.id) + '</div>' +
           '<b>' + L(it.name) + '</b>' +
-          (owned ? '<button type="button" class="ham-col-toggle' + (eq ? ' is-on' : '') + '" data-col-item="' + it.id + '">' + (isSeasonalWearable(it.id) ? (eq ? takeOffTxt : wearTxt) : (eq ? deleteTxt : placeTxt)) + '</button>' : '<span class="ham-col-draw-tag">' + L({ 'zh-TW': '免費抽獎', 'zh-CN': '免费抽奖', en: 'Lucky Draw', ja: '無料ガチャ', ko: '무료 뽑기' }) + '</span>') +
+          (owned ? '<button type="button" class="ham-col-toggle' + (eq ? ' is-on' : '') + '" data-col-item="' + it.id + '">' + (isSeasonalWearable(it.id) ? (eq ? takeOffTxt : wearTxt) : (eq ? deleteTxt : placeTxt)) + '</button>' : '<span class="ham-ward-price ham-col-buy-price">' + goldCoinSvg(15) + ' <b>' + seasonalShopPrice(it.id) + '</b></span>') +
         '</div>';
       }).join('');
       var pityN = Math.min(3, Number(ev.pityDupes) || 0);
@@ -4129,6 +4182,9 @@
     if (!host) return;
     host.querySelectorAll('[data-col3-tab]').forEach(function (btn) {
       btn.onclick = function () { openCollectionModal(btn.getAttribute('data-col3-tab')); };
+    });
+    host.querySelectorAll('[data-col-buy]').forEach(function (card) {
+      card.onclick = function () { openSeasonalBuy(card.getAttribute('data-col-buy')); };
     });
     host.querySelectorAll('[data-col-item]').forEach(function (btn) {
       btn.onclick = function () {
@@ -5860,6 +5916,10 @@
     (v.WARDROBE_HEADWEAR || []).forEach(function (it) { list.push({ key: 'head:' + it.id, kind: 'head', id: it.id, name: L(it.name) }); });
     (v.HOME_DECOR || []).forEach(function (it) { list.push({ key: 'decor:' + it.id, kind: 'decor', id: it.id, name: L(it.name) }); });
     (v.WARDROBE_HANDHELD || []).forEach(function (it) { list.push({ key: 'handheld:' + it.id, kind: 'handheld', id: it.id, name: L(it.name) }); });
+    (v.LNY_ITEMS || []).forEach(function (it) {
+      if (list.some(function (x) { return x.id === it.id; })) return;
+      list.push({ key: 'decor:' + it.id, kind: 'decor', id: it.id, name: L(it.name) });
+    });
     var shopPacks = [
       ['starter', { 'zh-TW': '新手禮包', 'zh-CN': '新手礼包', en: 'Starter Pack', ja: 'スタートパック', ko: '스타터 팩' }],
       ['trial', { 'zh-TW': '道具體驗包', 'zh-CN': '道具体验包', en: 'Booster Trial Pack', ja: 'アイテムお試しパック', ko: '부스터 체험 팩' }],
@@ -5953,7 +6013,7 @@
     if (it.kind === 'coin') { var i = (V25().COIN_PACKS || []).map(function (c) { return c.id; }).indexOf(it.id); var n = Math.max(0, i) + 1; return '<img src="' + ((n === 3 || n === 4 || n === 6) ? 'assets/icons/chest_gold_brown_3d.webp?v=25.3.2' : ('assets/items/shop_coin_' + n + '.webp?v=25.3.2')) + '" alt="">'; }
     if (it.kind === 'deal') return '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="">';
     if (it.kind === 'noads30' || it.kind === 'noadsPerm' || it.kind === 'noadsPack') return '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="">';
-    if (it.kind === 'outfit' || it.kind === 'head' || it.kind === 'decor') return V25().itemSvg(it.id);
+    if (it.kind === 'outfit' || it.kind === 'head' || it.kind === 'decor' || it.kind === 'handheld') return V25().itemSvg(it.id);
     return '<img src="assets/items/ui_gift_3d.webp?v=25.3.2" alt="">';
   }
   /* v25.3.2 Gift Card composer: sender + optional note travel with the code (registry + URL payload) */
@@ -6120,6 +6180,7 @@
     }
     if (it.kind === 'decor') {
       var d = (V25().HOME_DECOR || []).filter(function (x) { return x.id === it.id; })[0];
+      if (!d && SEASONAL_EXTRA_PRICES[it.id]) return coin(SEASONAL_EXTRA_PRICES[it.id]);
       return d ? coin(d.price) : '';
     }
     if (it.kind === 'coin') {

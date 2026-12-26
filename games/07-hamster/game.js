@@ -275,12 +275,7 @@
   function playRewarded(opts) {
     opts = opts || {};
     var api = heartsApi();
-    if (opts.placement !== 'double' && opts.placement !== 'keep-streak' && api && api.adRemaining() <= 0) {
-      toast(heartText('adCapDone'));
-      if (opts.onCapped) opts.onCapped();
-      else if (opts.onUnavailable) opts.onUnavailable();
-      return;
-    }
+    /* v25.4.1: voluntary rewarded ads always open the 15s simulated ad, no daily-cap block */
     if (api && api.rewardedAd) { api.rewardedAd(opts); return; }
     if (window.Ads) Ads.showRewarded(opts);
   }
@@ -304,7 +299,7 @@
         closeModal();
         if (after && api.canPlay()) after();
       } },
-      { label: left > 0 ? (heartText('heartAd') + ' · ' + heartText('adToday', { n: left })) : heartText('adCapDone'), disabled: left <= 0, onClick: function () {
+      { label: heartText('heartAd'), onClick: function () {
         playRewarded({
           placement: 'hamster-heart',
           onReward: function () {
@@ -747,7 +742,7 @@
       return '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
-      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
+      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
     }
     if (kind === 'coin') {
       return '<img src="assets/items/ui_coin_gold.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
@@ -3962,6 +3957,7 @@
       : L({ 'zh-TW': '差一點點就過關了，再試一次吧！', 'zh-CN': '差一点点就通关了，再试一次吧！', en: 'So close! Give it another try!', ja: 'あと少しだったね！もう一回！', ko: '아깝네요! 다시 도전해 봐요!' });
     var homeTxt = L({ 'zh-TW': '回首頁', 'zh-CN': '回首页', en: 'Home', ja: 'ホーム', ko: '홈' });
     var retryTxt = L({ 'zh-TW': '再試一次', 'zh-CN': '再试一次', en: 'Try Again', ja: 'もう一回', ko: '다시 도전' });
+    var coinStreakTxt = L({ 'zh-TW': '100 金幣保連勝', 'zh-CN': '100 金币保连胜', en: 'Keep Streak · 100', ja: '100コインで連勝保護', ko: '100코인으로 연승 유지' });
     var keepStreakTxt = L({ 'zh-TW': '看廣告保連勝', 'zh-CN': '看广告保连胜', en: 'Keep Streak', ja: '広告で連勝キープ', ko: '광고로 연승 유지' });
 
     host.hidden = false;
@@ -3983,7 +3979,8 @@
         '</div>' +
         '<p class="ham-fail-sub">' + subTxt + '</p>' +
         (hasStreak
-          ? '<button type="button" class="ham-fail-btn is-keep-streak" id="ham-fail-keep-streak">' + gSvg('ad', 20) + ' ' + gSvg('flame', 18) + ' <span>' + keepStreakTxt + '</span></button>'
+          ? '<button type="button" class="ham-fail-btn is-keep-streak" id="ham-fail-keep-streak">' + gSvg('ad', 20) + ' ' + gSvg('flame', 18) + ' <span>' + keepStreakTxt + '</span></button>' +
+            '<button type="button" class="ham-fail-btn is-coin-streak" id="ham-fail-coin-streak">' + gSvg('coin', 22) + ' <span>' + coinStreakTxt + '</span></button>'
           : '') +
         '<div class="ham-fail-acts">' +
           '<button type="button" class="ham-fail-btn is-home is-icon-only" id="ham-fail-home" aria-label="' + homeTxt + '">' + gSvg('home', 32) + '</button>' +
@@ -4013,6 +4010,26 @@
           onDismiss: function () { toast(t('continueMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
         });
+      };
+    }
+    var coinBtn = document.getElementById('ham-fail-coin-streak');
+    if (coinBtn) {
+      coinBtn.onclick = function () {
+        if (!window.Economy || !Economy.canSpend(100)) {
+          toast(L({ 'zh-TW': '金幣不足 100，可以改看廣告保連勝！', 'zh-CN': '金币不足 100，可以改看广告保连胜！', en: 'Need 100 coins. You can watch an ad instead!', ja: 'コインが100足りません。広告でも連勝キープできます！', ko: '코인이 100 부족해요. 광고로 연승을 지킬 수 있어요!' }));
+          return;
+        }
+        Economy.spend(100);
+        settled = true;
+        busyAnim = false;
+        won = false;
+        lost = false;
+        rushing = false;
+        pendingBoost = null;
+        stopCarry();
+        closeModal();
+        load(levelIndex);
+        toast(L({ 'zh-TW': '連勝保住了！重新挑戰本關！', 'zh-CN': '连胜保住了！重新挑战本关！', en: 'Streak saved! Restarting level!', ja: '連勝キープ！ステージ再挑戦！', ko: '연승 유지 완료! 다시 시작합니다!' }));
       };
     }
     document.getElementById('ham-fail-home').onclick = function () {
