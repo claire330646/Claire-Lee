@@ -838,6 +838,9 @@
     var streakToastMsg = '';
     try {
       var openStreak = (window.Economy && Economy.getState().winStreak) || 0;
+      var lvPace = (level() && level().pace) || 'normal';
+      var willHitStreak7 = ((openStreak + 1) > 0 && (openStreak + 1) % 7 === 0);
+      if (state && lvPace !== 'hard' && lvPace !== 'super' && !willHitStreak7) { state.giftCell = null; }
       if (openStreak >= 3 && level().id >= 2 && state && state.columns) {
         var didReveal = false;
         var clearedCount = 0;
@@ -2646,7 +2649,8 @@
     giftCommitted = false;
     giftRerollsLeft = 3;
     var giftHtml = '';
-    if (state && state.giftCollected && window.HamsterSeasonal) {
+    var decoEligible = (paceTier === 'hard' || paceTier === 'super') || (streakNow > 0 && streakNow % 7 === 0);
+    if (decoEligible && window.HamsterSeasonal) {
       pendingGift = window.HamsterSeasonal.rollGift(null);
       giftHtml = '<div class="ham-win-gift" id="ham-win-gift"></div>';
     }

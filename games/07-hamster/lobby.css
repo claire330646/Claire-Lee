@@ -3620,3 +3620,326 @@ html, body {
   .ham-breed-title { font-size: 21px; }
   .ham-breed-check { width: 32px; height: 32px; line-height: 32px; font-size: 20px; }
 }
+
+
+/* ==========================================================================
+   v20: Ornate AAA Gilded Modal Frames + 4 Pixar Hero Banners + Visual Bundle
+        Contents Grids + Jewel-Gloss Buttons + Metallic Rank Crests
+   ========================================================================== */
+
+/* 1. Ornate Beveled Metallic Gold + Deep Royal-Blue Double Frame for .ham-pop */
+.ham-home-modal .ham-pop {
+  border: 4px solid #ffd559 !important;
+  outline: 3px solid #1c3f8f !important;
+  outline-offset: -7px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 250, 224, 0.96), rgba(255, 245, 218, 0.98) 58%, #f8e5ba 100%) !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -4px 0 rgba(196, 128, 18, 0.35),
+    0 0 0 3px #9c5600,
+    0 12px 0 rgba(28, 52, 118, 0.45),
+    0 22px 44px rgba(10, 18, 46, 0.55) !important;
+}
+
+/* Ornate curling 3D title ribbon with golden side tails & specular highlight */
+.ham-home-modal .ham-pop-ribbon {
+  background: linear-gradient(180deg, #ff7ab8 0%, #ea3586 50%, #b51560 100%) !important;
+  border: 3px solid #ffe484 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(120, 8, 56, 0.45),
+    0 5px 0 #7a1044,
+    0 10px 18px rgba(32, 8, 42, 0.38) !important;
+}
+.ham-home-modal .ham-pop-ribbon::before,
+.ham-home-modal .ham-pop-ribbon::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  width: 24px;
+  height: 30px;
+  background: linear-gradient(180deg, #ffd85e 0%, #e5930b 60%, #9c5200 100%);
+  border: 2px solid #fff3b0;
+  z-index: -1;
+  box-shadow: 0 4px 8px rgba(40, 16, 0, 0.35);
+}
+.ham-home-modal .ham-pop-ribbon::before {
+  left: -17px;
+  border-radius: 6px 0 0 6px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 36% 50%);
+}
+.ham-home-modal .ham-pop-ribbon::after {
+  right: -17px;
+  border-radius: 0 6px 6px 0;
+  clip-path: polygon(0 0, 100% 0, 64% 50%, 100% 100%, 0 100%);
+}
+.ham-home-modal .ham-pop-ribbon h2 {
+  text-shadow: 0 2px 0 rgba(110, 10, 54, 0.85), 0 0 10px rgba(255, 232, 160, 0.45) !important;
+}
+
+/* Modal-specific royal ribbon palettes */
+.ham-home-modal .ham-pop.is-race18 .ham-pop-ribbon {
+  background: linear-gradient(180deg, #3fd0ff 0%, #1094e8 52%, #0a5ea8 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.65), 0 5px 0 #073d70, 0 10px 18px rgba(8, 36, 78, .4) !important;
+}
+.ham-home-modal .ham-pop.is-cup18 .ham-pop-ribbon {
+  background: linear-gradient(180deg, #b87dff 0%, #7d3ce8 52%, #4f1ca8 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.6), 0 5px 0 #310e70, 0 10px 18px rgba(34, 10, 72, .45) !important;
+}
+.ham-home-modal .ham-pop.is-noads .ham-pop-ribbon {
+  background: linear-gradient(180deg, #ffe26a 0%, #ff9d1c 55%, #d65c00 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.8), 0 5px 0 #8a3500, 0 10px 18px rgba(80, 28, 0, .42) !important;
+}
+.ham-home-modal .ham-pop.is-noads .ham-pop-ribbon h2 {
+  color: #5a1c00 !important;
+  text-shadow: 0 1px 0 rgba(255, 252, 224, 0.85) !important;
+}
+.ham-home-modal .ham-pop.is-squad18 .ham-pop-ribbon {
+  background: linear-gradient(180deg, #ff994a 0%, #e8531e 55%, #a82808 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.65), 0 5px 0 #6e1604, 0 10px 18px rgba(70, 16, 4, .42) !important;
+}
+
+/* 2. Full-Bleed Pixar Hero Banners for Race, Cup, No-Ads, Squad */
+.ham-podium.is-race {
+  background:
+    linear-gradient(180deg, rgba(10, 48, 92, 0.14) 0%, rgba(10, 48, 92, 0.08) 45%, rgba(8, 34, 72, 0.42) 100%),
+    url('assets/banner-race.webp') center / cover no-repeat !important;
+  border: 3px solid #ffd866 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 6px 16px rgba(10, 44, 90, 0.32) !important;
+  padding: 20px 8px 10px !important;
+  min-height: 206px;
+}
+.ham-podium.is-cup {
+  background:
+    linear-gradient(180deg, rgba(44, 16, 92, 0.18) 0%, rgba(44, 16, 92, 0.12) 45%, rgba(26, 8, 58, 0.5) 100%),
+    url('assets/banner-cup.webp') center / cover no-repeat !important;
+  border: 3px solid #ffd866 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 240, 180, 0.7), 0 6px 18px rgba(36, 12, 76, 0.4) !important;
+  padding: 20px 8px 10px !important;
+  min-height: 206px;
+}
+.ham-pod-name {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 2px solid #ffd56b !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+  color: #3d1e04 !important;
+}
+.ham-pod-score {
+  background: rgba(24, 34, 74, 0.82) !important;
+  color: #fff8c8 !important;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-top: 2px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Metallic Gold / Silver / Bronze 1st/2nd/3rd Podium & Row Crests */
+.ham-pod.is-r1 .ham-pod-block {
+  background: linear-gradient(180deg, #fff3a0 0%, #ffc928 45%, #e08200 100%) !important;
+  border: 2.5px solid #fffbe0 !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.85), 0 4px 0 #944d00 !important;
+}
+.ham-pod.is-r2 .ham-pod-block {
+  background: linear-gradient(180deg, #ffffff 0%, #d2e0f5 48%, #8ea4c8 100%) !important;
+  border: 2.5px solid #f4f8ff !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 4px 0 #566a8c !important;
+}
+.ham-pod.is-r3 .ham-pod-block {
+  background: linear-gradient(180deg, #ffd4a8 0%, #e68c48 48%, #a84d18 100%) !important;
+  border: 2.5px solid #ffebd6 !important;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), 0 4px 0 #6e2d08 !important;
+}
+.ham-pod-block em {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 14px !important;
+  font-weight: 900;
+  color: #fff !important;
+  border: 2px solid #fffbe6;
+  box-shadow: 0 2px 4px rgba(0,0,0,.3);
+}
+.ham-pod.is-r1 .ham-pod-block em { background: linear-gradient(180deg, #ffe266, #d97706); }
+.ham-pod.is-r2 .ham-pod-block em { background: linear-gradient(180deg, #e2e8f0, #64748b); }
+.ham-pod.is-r3 .ham-pod-block em { background: linear-gradient(180deg, #f6ad55, #9c4221); }
+
+.ham-tour-row.is-top1 .ham-tour-rank {
+  background: linear-gradient(180deg, #fff199 0%, #ffb703 55%, #c96f00 100%);
+  border-radius: 50%;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), 0 2px 0 #8a4400;
+}
+.ham-tour-row.is-top2 .ham-tour-rank {
+  background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 55%, #64748b 100%);
+  border-radius: 50%;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 2px 0 #475569;
+}
+.ham-tour-row.is-top3 .ham-tour-rank {
+  background: linear-gradient(180deg, #ffd4a8 0%, #d97736 55%, #8a3a10 100%);
+  border-radius: 50%;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), 0 2px 0 #5c2408;
+}
+
+/* No-Ads Royal Velvet Coin & Gem Hero Backdrop */
+.ham-mega-hero {
+  background:
+    linear-gradient(180deg, rgba(46, 12, 88, 0.22) 0%, rgba(46, 12, 88, 0.34) 100%),
+    url('assets/banner-noads.webp') center / cover no-repeat !important;
+  border: 3px solid #ffd866 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 250, 200, 0.75), 0 8px 18px rgba(40, 10, 80, 0.4) !important;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px 12px !important;
+}
+.ham-mega-rays { opacity: 0.35 !important; }
+.ham-mega-loot-title {
+  margin: 10px 0 6px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #6a2800;
+  letter-spacing: 0.02em;
+}
+
+/* Bakery Guild Hall Hero Backdrop for Squad */
+.ham-sq-hero {
+  background:
+    linear-gradient(90deg, rgba(72, 24, 6, 0.76) 0%, rgba(72, 24, 6, 0.46) 62%, rgba(72, 24, 6, 0.62) 100%),
+    url('assets/banner-squad.webp') center / cover no-repeat !important;
+  border: 3px solid #ffd866 !important;
+  box-shadow: inset 0 2px 0 rgba(255, 244, 196, 0.75), 0 6px 16px rgba(80, 26, 6, 0.38) !important;
+}
+.ham-sq-rays { opacity: 0.28 !important; }
+.ham-sq-hero-txt span {
+  background: rgba(34, 12, 4, 0.56) !important;
+  border: 1px solid rgba(255, 224, 130, 0.55);
+}
+
+/* 3. Visual Bundle Contents Item Card Grid (No-Ads, Daily Deal, Shop Packs) */
+.ham-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+.ham-loot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 4px 6px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff6dd 65%, #ffe6aa 100%);
+  border: 2.5px solid #f7c348;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.95), 0 3px 0 #c97d10, 0 5px 10px rgba(80, 42, 0, 0.16);
+}
+.ham-loot-ico {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-loot-ico img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(60, 28, 0, 0.28));
+}
+.ham-loot-ico svg { width: 30px !important; height: 30px !important; }
+.ham-loot-qty {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6b93 0%, #e11d58 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 0 #8a0c34;
+}
+.ham-loot-card.is-coins .ham-loot-qty {
+  background: linear-gradient(180deg, #ffe266 0%, #e68a00 100%);
+  color: #542400;
+  box-shadow: 0 2px 0 #8c4b00;
+}
+.ham-loot-card.is-heart .ham-loot-qty {
+  background: linear-gradient(180deg, #ff7ab8 0%, #d91c6e 100%);
+}
+.ham-loot-lbl {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #6b3808;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Compact inline visual loot strip inside Shop Pack cards */
+.ham-loot-grid.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 5px 0 0;
+}
+.ham-loot-grid.is-compact .ham-loot-card {
+  flex-direction: row;
+  padding: 3px 6px 3px 4px;
+  gap: 3px;
+  border-radius: 10px;
+  border-width: 2px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 0 rgba(120, 56, 0, 0.35);
+}
+.ham-loot-grid.is-compact .ham-loot-ico { width: 22px; height: 22px; }
+.ham-loot-grid.is-compact .ham-loot-ico img { width: 22px; height: 22px; }
+.ham-loot-grid.is-compact .ham-loot-ico svg { width: 20px !important; height: 20px !important; }
+.ham-loot-grid.is-compact .ham-loot-qty {
+  position: static;
+  min-width: 0;
+  padding: 0 3px;
+  font-size: 10.5px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #5a2a04;
+}
+
+/* 4. Jewel-Gloss 3D CTA Buttons across Modals */
+.ham-mega-cta,
+.ham-home-modal .ham-card-btn.is-primary,
+.ham-price-btn {
+  position: relative;
+  overflow: hidden;
+  border: 2.5px solid #fff6c4 !important;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 5px 0 #177822,
+    0 9px 18px rgba(10, 46, 20, 0.35) !important;
+}
+.ham-mega-cta::before,
+.ham-home-modal .ham-card-btn.is-primary::before {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 3px;
+  height: 36%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.52), rgba(255,255,255,0.04));
+  pointer-events: none;
+}
