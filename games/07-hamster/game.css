@@ -1998,6 +1998,9 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   inset: -12%;
   display: flex;
   align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
 
 /* ===== v25.2: Elder-Friendly Giant Board (92-94% mobile width, zero bottom gap) + Angled Pop-Out Boosters + Icon-Only Home ===== */
 .ham-app {
@@ -2264,14 +2267,15 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 }
 
 /* Peeking gameplay hamsters: plump 3D golden ingot perched neatly between both ears */
+.ham-peek > img.ham-peek-hat.is-gold-ingot,
 .ham-peek-hat.is-gold-ingot {
-  width: 34px !important;
-  height: 34px !important;
-  top: -16px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+  width: 28px !important;
+  height: 28px !important;
+  top: -8px !important;
+  left: 47% !important;
+  transform: translateX(-50%) rotate(-6deg) !important;
   object-fit: contain !important;
-  filter: drop-shadow(0 2px 5px rgba(180, 83, 9, 0.45)) !important;
+  filter: drop-shadow(0 2px 4px rgba(180, 83, 9, 0.42)) !important;
 }
 
 /* Wide, readable Tutorial Popup with 44x44 top-right clickable X! */

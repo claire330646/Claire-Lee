@@ -5,7 +5,7 @@
   'use strict';
 
   var Logic = window.HamsterLogic;
-  var LEVELS = window.HamsterLevels;
+  var LEVELS = window.HamsterLevels || window.HAMSTER_LEVELS;
   var I18n = window.I18n;
   function t(key, vars) {
     // 關卡標示所有語言一律寫成 Level N（比照 Colony Flow!）。
