@@ -3,6 +3,7 @@
  */
 (function () {
   'use strict';
+  var root = (typeof window !== 'undefined') ? window : globalThis;
 
   var Logic = window.HamsterLogic;
   var LEVELS = window.HamsterLevels || window.HAMSTER_LEVELS;
@@ -345,7 +346,7 @@
   var giftCommitted = false;
 
   function peekHatSvg() {
-    return '<img class="ham-peek-hat is-gold-ingot" src="assets/items/hw_ingot_crown.webp?v=25.3" alt="" draggable="false">';
+    return '<img class="ham-peek-hat is-gold-ingot" src="assets/items/hw_ingot_crown.webp?v=25.3.2" alt="" draggable="false">';
   }
 
   function commitPendingGift() {
@@ -512,7 +513,7 @@
       '<div class="ham-bonus-stage">' +
         '<div class="ham-bonus-hud">' +
           '<span class="ham-bonus-title">' + titleTxt + '</span>' +
-          '<span class="ham-bonus-score"><img src="assets/items/ui_coin_gold.webp?v=25.3" width="24" height="24" alt=""><b id="ham-bonus-cnt">0</b> / 100</span>' +
+          '<span class="ham-bonus-score"><img src="assets/items/ui_coin_gold.webp?v=25.3.2" width="24" height="24" alt=""><b id="ham-bonus-cnt">0</b> / 100</span>' +
           '<span class="ham-bonus-time" id="ham-bonus-time">18s</span>' +
         '</div>' +
         '<canvas class="ham-bonus-cv" id="ham-bonus-cv"></canvas>' +
@@ -532,9 +533,9 @@
     resize();
 
     var coinImg = new Image();
-    coinImg.src = 'assets/items/ui_coin_gold.webp?v=25.3';
+    coinImg.src = 'assets/items/ui_coin_gold.webp?v=25.3.2';
     var hamImg = new Image();
-    hamImg.src = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3';
+    hamImg.src = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3.2';
 
     var playerX = 0.5;
     var caught = 0;
@@ -564,7 +565,7 @@
         '<div class="ham-bonus-result">' +
           '<img class="ham-bonus-res-ham" src="' + hamImg.src + '" alt="">' +
           '<h2>' + titleTxt + '</h2>' +
-          '<div class="ham-bonus-res-amt"><img src="assets/items/ui_coin_gold.webp?v=25.3" width="46" height="46" alt=""><b>+' + caught + '</b></div>' +
+          '<div class="ham-bonus-res-amt"><img src="assets/items/ui_coin_gold.webp?v=25.3.2" width="46" height="46" alt=""><b>+' + caught + '</b></div>' +
           '<div class="ham-bonus-res-acts">' +
             '<button type="button" class="ham-bonus-btn is-claim" id="ham-bonus-claim">' + claimLabel + ' +' + caught + '</button>' +
             '<button type="button" class="ham-bonus-btn is-adx2" id="ham-bonus-adx2">' + adLabel + ' (+' + (caught * 2) + ')</button>' +
@@ -740,28 +741,28 @@
     var s = sz || 20;
     var w = 'width="' + s + '" height="' + s + '" class="ham-gsvg is-' + kind + '" aria-hidden="true"';
     if (kind === 'heart') {
-      return '<img src="assets/items/ui_heart_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
-      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
+      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b>∞</b></span>';
     }
     if (kind === 'coin') {
-      return '<img src="assets/items/ui_coin_gold.webp?v=25.3" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_coin_gold.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'gift') {
-      return '<img src="assets/items/ui_gift_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_gift_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'flame') {
-      return '<img src="assets/items/ui_flame_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_flame_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'crown') {
-      return '<img src="assets/items/ui_crown_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_crown_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'star' || kind === 'sparkle') {
-      return '<img src="assets/items/ui_star_3d.webp?v=25.3" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/icons/cheese_star_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'home') {
-      return '<img src="assets/icons/house.png?v=25.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/icons/house.png?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'ad') {
       return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect x="3" y="6" width="26" height="20" rx="6" fill="url(#gAd)" stroke="#1E3A8A" stroke-width="2.2"/><path d="M13 11.2 L22 16 L13 20.8 Z" fill="#FFFDF5" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="10" cy="9.5" rx="4" ry="1.3" fill="#FFF" opacity=".5"/></svg>';
@@ -1650,7 +1651,7 @@
     host.classList.toggle('is-watch', watch);
     host.classList.toggle('is-info-tip', isBoosterInfo);
     if (isBoosterInfo) {
-      var dressSrc = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3';
+      var dressSrc = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3.2';
       host.innerHTML =
         '<div class="ham-coach-card is-info-banner is-ham-speech is-v253-tut" role="dialog" aria-label="Tutorial">' +
           '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">×</button>' +
@@ -3068,6 +3069,20 @@
       : L({ 'zh-TW': '通關金幣', 'zh-CN': '通关金币', en: 'Clear Coins', ja: 'クリア報酬', ko: '클리어 코인' });
     var piggyPctBefore = Math.max(4, Math.min(100, Math.round((piggyBefore / 300) * 100)));
     var starCap = L({ 'zh-TW': '星星獎勵', 'zh-CN': '星星奖励', en: 'Star', ja: 'スター', ko: '별 보상' });
+    var cheeseN = 1;
+    var cheeseBadge = L({
+      'zh-TW': '+' + cheeseN + ' 起司星星',
+      'zh-CN': '+' + cheeseN + ' 起司星星',
+      en: '+' + cheeseN + ' Cheese Star',
+      ja: '+' + cheeseN + ' チーズスター',
+      ko: '+' + cheeseN + ' 치즈 별'
+    });
+    var cheesePop = '<div class="ham-cheese-pop" aria-hidden="true">' +
+      '<span class="ham-cheese-pop-glow"></span>' +
+      '<span class="ham-cheese-pop-spark s1"></span><span class="ham-cheese-pop-spark s2"></span><span class="ham-cheese-pop-spark s3"></span><span class="ham-cheese-pop-spark s4"></span>' +
+      '<img class="ham-cheese-pop-star" src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="">' +
+      '<b class="ham-cheese-pop-badge">' + cheeseBadge + '</b>' +
+    '</div>';
     var pills = '<div class="ham-win-rewards">' +
       '<div class="ham-win-tile is-coin is-' + paceTier + '">' +
         '<div class="ham-win-tile-ico">' + coinIconSvg() + '</div>' +
@@ -3075,7 +3090,7 @@
         '<div class="ham-win-tile-cap">' + tierShort + '</div>' +
       '</div>' +
       '<div class="ham-win-tile is-star">' +
-        '<div class="ham-win-tile-ico ham-win-star-ico" aria-hidden="true">⭐</div>' +
+        '<div class="ham-win-tile-ico ham-win-star-ico" aria-hidden="true"><img src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false"></div>' +
         '<div class="ham-win-tile-val">+1</div>' +
         '<div class="ham-win-tile-cap">' + starCap + '</div>' +
       '</div>' +
@@ -3111,7 +3126,7 @@
       ? '<div class="ham-pure-crown">' + L({ 'zh-TW': '純實力通關', 'zh-CN': '纯实力通关', en: 'Pure Skill Clear', ja: 'ノーアイテム制覇', ko: '노아이템 클리어' }) + '</div>'
       : '';
     var doubleClaimed = false;
-    modal('Level ' + id + ' · ' + clearWord, crownHtml + pills + giftHtml, [
+    modal('Level ' + id + ' · ' + clearWord, crownHtml + cheesePop + pills + giftHtml, [
       { label: t('nextLevel'), primary: true, onClick: function () {
         goNextLevel();
       } },
