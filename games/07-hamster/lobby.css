@@ -8385,3 +8385,35 @@ body.is-viewfinder .home-hamster-actor { pointer-events: auto !important; touch-
     height: 54px !important;
   }
 }
+
+/* ===== v25.5.1: wardrobe / try-on headwear aligned to the Home hamster (percent of hamster box) ===== */
+.ham-ward-ov.is-head {
+  top: -14% !important;
+  left: 50% !important;
+  width: 56% !important;
+  height: 46% !important;
+}
+.ham-ward-ov.is-head.is-hw_berry_beret { left: 60% !important; top: -21% !important; transform: translateX(-50%) rotate(13deg) !important; }
+.ham-ward-ov.is-head.is-hw_daisy_crown { left: 50% !important; top: -16% !important; width: 64% !important; height: 42% !important; transform: translateX(-50%) scaleY(0.55) rotate(-8deg) !important; transform-origin: center bottom !important; }
+.ham-ward-ov.is-head.is-hw_cool_cap { left: 46% !important; top: -27% !important; transform: translateX(-50%) rotate(-10deg) !important; }
+.ham-ward-ov.is-head.is-hw_croissant_band { left: 50% !important; top: -16% !important; transform: translateX(-50%) rotate(-4deg) !important; }
+.ham-ward-ov.is-head.is-hw_bow_chef { left: 50% !important; top: -28% !important; transform: translateX(-50%) rotate(-6deg) !important; }
+.ham-ward-ov.is-head.is-hw_top_hat { left: 52% !important; top: -22% !important; transform: translateX(-50%) rotate(8deg) !important; }
+.ham-ward-ov.is-head.is-hw_peach_ribbon { left: 64% !important; top: -20% !important; transform: translateX(-50%) rotate(12deg) !important; }
+.ham-ward-ov.is-head.is-hw_god_hat { left: 50% !important; top: -14% !important; transform: translateX(-50%) rotate(-6deg) !important; }
+.ham-ward-ov.is-head.is-hw_jokduri { left: 66% !important; top: -18% !important; width: 42% !important; transform: translateX(-50%) rotate(18deg) !important; }
+.ham-ward-ov.is-head.is-hw_ingot_crown { left: 50% !important; top: -12% !important; width: 52% !important; transform: translateX(-50%) rotate(6deg) !important; }
+.ham-ward-ov.is-head.is-lny_lion_hat { left: 50% !important; top: -15% !important; transform: translateX(-50%) rotate(-5deg) !important; }
+
+/* Purchase preview: demo hamster wearing the headwear, same coordinates as Home */
+.ham-buy-art.is-tryon-hero { height: 210px !important; overflow: visible !important; }
+.ham-buy-hero {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  margin-top: 26px;
+}
+.ham-buy-hero .ham-hero-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(64, 34, 8, .22)) !important; }
+.ham-buy-hero .ham-wear-layer { position: absolute; inset: 0; pointer-events: none; }
+.ham-buy-art.is-tryon-hero .ham-buy-hero img { width: 100% !important; height: 100% !important; }
+.ham-buy-art.is-tryon-hero .ham-wear-hat img, .ham-buy-art.is-tryon-hero .ham-wear-hat svg { width: 100% !important; height: 100% !important; }

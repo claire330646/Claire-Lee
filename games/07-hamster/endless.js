@@ -49,8 +49,11 @@
 
   function paceOf(id) {
     if (id % 15 === 0) return 'super';
-    if (id % 7 === 0) return 'hard';
-    if (id % 3 === 1) return 'easy';
+    if (id === 10 || (id >= 22 && (id - 22) % 15 === 0)) return 'hard';
+    if (id <= 2) return 'easy';
+    if (id % 15 === 1 || id % 15 === 2) return 'easy';
+    if (id === 11 || id === 12) return 'easy';
+    if (id >= 23 && ((id - 22) % 15 === 1 || (id - 22) % 15 === 2)) return 'easy';
     return 'normal';
   }
 

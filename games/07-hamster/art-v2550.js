@@ -841,8 +841,187 @@
     ['世界名畫·夜晚露天咖啡座', 'cafe_terrace']
   ];
 
+
+  // ===== v25.6.0: Harmonious 3-Shade Gradient Palettes (incl. Pure White + Soft Gray) & Onion Surrounded-Star Boards =====
+  var GRADIENT_FAMILIES = {
+    green: {
+      name: '三階抹茶綠',
+      shades: ['#1B5E37', '#43A864', '#A8E6B4'],
+      accent: ['#7C3AED', '#C084FC', '#F3E8FF'],
+      mono:   ['#6E7785', '#C6CCD5', '#FFFFFF'],
+      star:   '#FFD43B'
+    },
+    blue: {
+      name: '三階星夜藍',
+      shades: ['#1A3680', '#3B82F6', '#A5D8FF'],
+      accent: ['#B45309', '#F59E0B', '#FDE68A'],
+      mono:   ['#6E7785', '#C6CCD5', '#FFFFFF'],
+      star:   '#FFE066'
+    },
+    pink: {
+      name: '三階玫瑰粉',
+      shades: ['#9B113B', '#EC487A', '#FBC4D6'],
+      accent: ['#14532D', '#22C55E', '#BBF7D0'],
+      mono:   ['#6E7785', '#C6CCD5', '#FFFFFF'],
+      star:   '#FFF2B2'
+    },
+    gold: {
+      name: '三階焦糖金',
+      shades: ['#783F12', '#D4872C', '#F7D799'],
+      accent: ['#1E3A8A', '#3B82F6', '#BFDBFE'],
+      mono:   ['#6E7785', '#C6CCD5', '#FFFFFF'],
+      star:   '#FFF9E0'
+    },
+    mono: {
+      name: '純白淺灰',
+      shades: ['#5E6673', '#BFC6D0', '#FFFFFF'],
+      accent: ['#1D4ED8', '#60A5FA', '#FF5C8A'],
+      mono:   ['#2E3440', '#94A3B8', '#F8FAFC'],
+      star:   '#FFC93C'
+    }
+  };
+
+  // Rich 8-10 color harmonious 3-shade symmetrical palettes for Lv.46-200 & High Difficulty
+  var RICH_SYM_PALETTES = [
+    { name: '抹茶星夜', pal: { 1: '#1B5E37', 2: '#43A864', 3: '#A8E6B4', 4: '#1E3A8A', 5: '#3B82F6', 6: '#A5D8FF', 7: '#FFFFFF', 8: '#BFC6D0', 9: '#FFD43B', 10: '#5E6673' } },
+    { name: '玫瑰金秋', pal: { 1: '#9B113B', 2: '#EC487A', 3: '#FBC4D6', 4: '#783F12', 5: '#D4872C', 6: '#F7D799', 7: '#FFFFFF', 8: '#BFC6D0', 9: '#22C55E', 10: '#5E6673' } },
+    { name: '極光琉璃', pal: { 1: '#1A3680', 2: '#3B82F6', 3: '#A5D8FF', 4: '#5B21B6', 5: '#A855F7', 6: '#E9D5FF', 7: '#FFFFFF', 8: '#BFC6D0', 9: '#FACC15', 10: '#EC487A' } },
+    { name: '翡翠白瓷', pal: { 1: '#14532D', 2: '#22C55E', 3: '#A7F3D0', 4: '#5E6673', 5: '#BFC6D0', 6: '#FFFFFF', 7: '#B45309', 8: '#F59E0B', 9: '#FDE68A', 10: '#EF4444' } },
+    { name: '櫻花茶屋', pal: { 1: '#881337', 2: '#F43F5E', 3: '#FECDD3', 4: '#1B5E37', 5: '#43A864', 6: '#A8E6B4', 7: '#FFFFFF', 8: '#BFC6D0', 9: '#FBBF24', 10: '#783F12' } },
+    { name: '藍瓷向日葵', pal: { 1: '#1E3A8A', 2: '#3B82F6', 3: '#93C5FD', 4: '#854D0E', 5: '#EAB308', 6: '#FEF08A', 7: '#FFFFFF', 8: '#BFC6D0', 9: '#10B981', 10: '#F97316' } }
+  ];
+
+  var STAR_FAM_ORDER = ['green', 'blue', 'pink', 'mono', 'gold'];
+
+  function drawSurroundedStar(family, R, C, targetColors) {
+    var fam = GRADIENT_FAMILIES[family] || GRADIENT_FAMILIES.green;
+    var want = targetColors || 6;
+    var g = makeGrid(R, C, 1);
+    var cr = (R - 1) / 2, cc = (C - 1) / 2;
+    var maxD = Math.max(cr, cc);
+    for (var r = 0; r < R; r++) {
+      for (var c = 0; c < C; c++) {
+        var dy = r - cr, dx = c - cc;
+        var adx = Math.abs(dx), ady = Math.abs(dy);
+        var d = Math.pow(Math.pow(adx, 2.5) + Math.pow(ady, 2.5), 1 / 2.5) / maxD;
+        var v;
+        if (want >= 8) {
+          var isCorner = (adx > maxD * 0.52 && ady > maxD * 0.52);
+          var isAxis = (adx < maxD * 0.24 || ady < maxD * 0.24);
+          if (d > 0.88) v = isCorner ? 6 : 1;
+          else if (d > 0.72) v = isCorner ? 7 : (isAxis ? 2 : 1);
+          else if (d > 0.56) v = isAxis ? 8 : 2;
+          else v = 3;
+        } else if (want >= 6) {
+          var isC6 = (adx > maxD * 0.58 && ady > maxD * 0.58);
+          if (d > 0.84) v = isC6 ? 6 : 1;
+          else if (d > 0.64) v = isC6 ? 7 : 2;
+          else v = 3;
+        } else {
+          if (d > 0.80) v = 1;
+          else if (d > 0.60) v = 2;
+          else v = 3;
+        }
+        var ang = Math.atan2(dy, dx) + Math.PI / 2;
+        var rad = Math.sqrt(dx * dx + dy * dy) / (maxD * 0.54);
+        var k = ((ang % (2 * Math.PI / 5)) + 2 * Math.PI / 5) % (2 * Math.PI / 5);
+        var tri = Math.abs(k - Math.PI / 5) / (Math.PI / 5);
+        var starR = 0.42 + 0.58 * Math.pow(tri, 1.3);
+        if (rad <= starR) v = 5;
+        else if (rad <= starR + 0.18 && d <= 0.64) v = 4;
+        g[r][c] = v;
+      }
+    }
+    enforce4WaySymmetry(g);
+    var raw = {
+      1: fam.shades[0],
+      2: fam.shades[1],
+      3: fam.shades[2],
+      4: fam.accent[0],
+      5: fam.star,
+      6: fam.mono[0],
+      7: fam.mono[1],
+      8: fam.mono[2],
+      9: fam.accent[1]
+    };
+    if (want >= 9) {
+      for (var rr = 1; rr < R - 1; rr++) {
+        for (var cc2 = 1; cc2 < C - 1; cc2++) {
+          if (g[rr][cc2] === 3 && ((Math.abs(rr - cr) + Math.abs(cc2 - cc)) < maxD * 0.72) && (Math.abs(rr - cr) > 1.2 && Math.abs(cc2 - cc) > 1.2)) {
+            g[rr][cc2] = 9;
+          }
+        }
+      }
+      enforce4WaySymmetry(g);
+    }
+    var out = compactPalette(g, raw);
+    out.name = fam.name + '·包圍星星';
+    return out;
+  }
+
+  function drawRichSymmetrical(variant, palIdx, R, C, wantColors) {
+    var pObj = RICH_SYM_PALETTES[palIdx % RICH_SYM_PALETTES.length];
+    var g = makeGrid(R, C, 1);
+    var cr = (R - 1) / 2, cc = (C - 1) / 2;
+    var maxR = Math.max(cr, cc);
+    var maxC = Math.max(8, Math.min(10, wantColors || 8));
+    for (var r = 0; r < R; r++) {
+      for (var c = 0; c < C; c++) {
+        var dy = r - cr, dx = c - cc;
+        var adx = Math.abs(dx) / maxR, ady = Math.abs(dy) / maxR;
+        var dist = Math.sqrt(adx * adx + ady * ady);
+        var cheb = Math.max(adx, ady);
+        var man = (adx + ady) * 0.5;
+        var ang = Math.atan2(dy, dx);
+        var v = 1;
+        var k = variant % 4;
+        if (k === 0) {
+          var petal = Math.abs(Math.cos(4 * ang));
+          if (cheb > 0.88) v = (man > 0.72) ? 7 : 1;
+          else if (dist > 0.78) v = (petal > 0.55) ? 4 : 2;
+          else if (dist > 0.58) v = (petal > 0.50) ? 5 : 3;
+          else if (dist > 0.36) v = (petal > 0.45) ? 8 : 6;
+          else if (dist > 0.16) v = 9;
+          else v = maxC >= 10 ? 10 : 7;
+        } else if (k === 1) {
+          var ring = Math.floor(man * 6);
+          var diag = Math.abs(adx - ady) < 0.14;
+          var axis = adx < 0.13 || ady < 0.13;
+          if (cheb > 0.88) v = (diag ? 8 : 1);
+          else if (ring >= 4) v = axis ? 4 : 2;
+          else if (ring === 3) v = diag ? 5 : 3;
+          else if (ring === 2) v = axis ? 7 : 6;
+          else if (ring === 1) v = 9;
+          else v = maxC >= 10 ? 10 : 7;
+        } else if (k === 2) {
+          var ray = Math.abs(Math.sin(4 * ang));
+          if (cheb > 0.88) v = (ray > 0.75) ? 8 : 1;
+          else if (dist > 0.74) v = (ray > 0.55) ? 4 : 2;
+          else if (dist > 0.52) v = (ray > 0.48) ? 5 : 3;
+          else if (dist > 0.30) v = (ray > 0.45) ? 6 : 7;
+          else if (dist > 0.14) v = 9;
+          else v = maxC >= 10 ? 10 : 7;
+        } else {
+          if (cheb > 0.88) v = 1;
+          else if (adx < 0.13 || ady < 0.13) v = (dist < 0.36) ? 9 : (dist < 0.66 ? 7 : 8);
+          else if (Math.abs(adx - ady) < 0.13) v = (dist < 0.48) ? 6 : 4;
+          else if (dist > 0.68) v = 2;
+          else if (dist > 0.42) v = 3;
+          else v = (maxC >= 10 && dist < 0.25) ? 10 : 5;
+        }
+        g[r][c] = Math.min(maxC, v);
+      }
+    }
+    enforce4WaySymmetry(g);
+    var out = compactPalette(g, pObj.pal);
+    var vNames = ['萬花筒花磚', '彩繪菱格窗', '雙環綻放煙火', '彩繪玻璃花窗'];
+    out.name = pObj.name + '·' + vNames[variant % vNames.length];
+    return out;
+  }
+
   // Unified board picker for any level ID (1..200 and Endless 201+)
   // Strictly caps grid dimensions at MAX 16x16 for elder-friendly big readable tiles!
+  // Progressive color ramp: Lv.1-15 (4-5 colors), Lv.16-45 (6-7 colors), Lv.46-200 (8-10 colors)
   function getBoardSpec(id) {
     var R, C;
     if (id <= 2) { R = 10; C = 10; }
@@ -853,32 +1032,7 @@
     else if (id <= 120) { R = 15; C = 15; }
     else { R = 16; C = 16; }
 
-    // Curated milestone assignments (Lv.1..200)
-    var mpMilestones = {
-      10: 0, 20: 1, 30: 2, 35: 3, 40: 4, 50: 5, 60: 6, 70: 7, 80: 8,
-      100: 0, 110: 1, 120: 2, 125: 3, 130: 4, 140: 5, 150: 6, 160: 7, 170: 8, 190: 0, 200: 1
-    };
-    if (mpMilestones[id] != null) {
-      var mp = MASTERPIECE_CATALOG[mpMilestones[id]];
-      var artM = drawMasterpiece(mp[1], R, C);
-      return { name: mp[0], family: 'masterpiece', artKey: mp[1], grid: artM.grid, palette: artM.palette };
-    }
-    if (id === 15) {
-      var art15 = drawSymmetrical(1, 0, R, C); // 寶石萬花筒花磚 (Royal Jewel)
-      return { name: '寶石萬花筒花磚', family: 'symmetry', artKey: 'sym_1_0', grid: art15.grid, palette: art15.palette };
-    }
-    if (id === 25) {
-      var art25 = drawSymmetrical(0, 1, R, C); // 黃金夜空煙火
-      return { name: '黃金夜空綻放煙火', family: 'symmetry', artKey: 'sym_0_1', grid: art25.grid, palette: art25.palette };
-    }
-    if (id === 45) {
-      var art45 = drawSymmetrical(2, 4, R, C); // 聖母院彩繪玫瑰窗
-      return { name: '聖母院彩繪玫瑰窗', family: 'symmetry', artKey: 'sym_2_4', grid: art45.grid, palette: art45.palette };
-    }
-    if (id === 47) {
-      var art47 = drawSymmetrical(6, 5, R, C); // 櫻花慶典雙環煙火
-      return { name: '櫻花慶典雙環煙火', family: 'symmetry', artKey: 'sym_6_5', grid: art47.grid, palette: art47.palette };
-    }
+    var mod = id % 10;
 
     // Lv.1..5: Iconic crisp foods
     if (id <= 5) {
@@ -887,24 +1041,65 @@
       return { name: f0[0], family: 'food', artKey: f0[1], grid: artF0.grid, palette: artF0.palette };
     }
 
-    // Endless (201+) & remaining levels: rich rotation of World Masterpieces (on multiples of 10),
-    // 4-Way Symmetrical Art (on Hard/Super & half of Normal), and Crisp Pixel Foods!
-    if (id % 10 === 0) {
-      var mpIdx = Math.floor(id / 10) % MASTERPIECE_CATALOG.length;
-      var mpE = MASTERPIECE_CATALOG[mpIdx];
-      var artME = drawMasterpiece(mpE[1], R, C);
-      return { name: mpE[0], family: 'masterpiece', artKey: mpE[1], grid: artME.grid, palette: artME.palette };
+    // Curated World Masterpieces on early Super Hard milestones (Lv.10, 20, 30, 40)
+    var mpMilestones = {
+      10: 0, 20: 1, 30: 2, 40: 4, 50: 5, 60: 6, 70: 7, 80: 8, 90: 3,
+      100: 0, 110: 1, 120: 2, 130: 4, 140: 5, 150: 6, 160: 7, 170: 8, 180: 3, 190: 0, 200: 1
+    };
+    if (mpMilestones[id] != null && id <= 40) {
+      var mp = MASTERPIECE_CATALOG[mpMilestones[id]];
+      var artM = drawMasterpiece(mp[1], R, C);
+      return { name: mp[0], family: 'masterpiece', artKey: mp[1], grid: artM.grid, palette: artM.palette };
     }
-    if (id % 5 === 0 || id % 2 === 1) {
-      var pIdx = (id * 5 + 3) % SYM_NAMES.length;
-      var palIdx = (id * 3 + 1) % SYM_PALETTES.length;
-      var artS = drawSymmetrical(pIdx, palIdx, R, C);
-      return { name: SYM_PALETTES[palIdx].name + '·' + SYM_NAMES[pIdx], family: 'symmetry', artKey: 'sym_' + pIdx + '_' + palIdx, grid: artS.grid, palette: artS.palette };
+
+    // Surrounded-Star Gradient Boards on showcase levels (16, 24, 32, 38, 42, 47, 55, 65) + x8/x9 tension levels
+    var isStarLevel = (id === 16 || id === 24 || id === 32 || id === 38 || id === 42 || id === 47 || id === 55 || id === 65)
+      || (id >= 18 && (mod === 8 || mod === 9) && id % 2 === 0);
+    if (isStarLevel) {
+      var fam = (id === 47 || id === 38) ? 'mono' : STAR_FAM_ORDER[Math.floor(id / 3) % STAR_FAM_ORDER.length];
+      var artStar = drawSurroundedStar(fam, R, C, id >= 46 ? 8 : 6);
+      return { name: artStar.name, family: 'surrounded_star', artKey: 'star_' + fam, grid: artStar.grid, palette: artStar.palette };
     }
-    var foodIdx = (id * 7) % FOOD_CATALOG.length;
-    var f = FOOD_CATALOG[foodIdx];
-    var artF = drawFood(f[1], R, C);
-    return { name: f[0], family: 'food', artKey: f[1], grid: artF.grid, palette: artF.palette };
+
+    // Lv.46+ Super Hard (x0) & Hard (x5): Rich 8-10 Color Symmetrical Mandalas & World Masterpieces
+    if (id >= 46 && (mod === 0 || mod === 5)) {
+      if (mod === 0 && id % 20 === 0 && mpMilestones[id] != null) {
+        var mpHi = MASTERPIECE_CATALOG[mpMilestones[id]];
+        var artMHi = drawMasterpiece(mpHi[1], R, C);
+        return { name: mpHi[0], family: 'masterpiece', artKey: mpHi[1], grid: artMHi.grid, palette: artMHi.palette };
+      }
+      var artR = drawRichSymmetrical(Math.floor(id / 5), Math.floor(id / 5), R, C, mod === 0 ? 10 : 8);
+      return { name: artR.name, family: 'rich_symmetry', artKey: 'rich_' + (id % 4), grid: artR.grid, palette: artR.palette };
+    }
+
+    // Lv.46+ Rising/Tension (x3, x4, x8, x9): Rich 8-color symmetrical tiles & surrounded stars
+    if (id >= 46 && (mod === 3 || mod === 4 || mod === 8 || mod === 9)) {
+      if (mod === 9) {
+        var fam9 = STAR_FAM_ORDER[Math.floor(id / 10) % STAR_FAM_ORDER.length];
+        var artS9 = drawSurroundedStar(fam9, R, C, 8);
+        return { name: artS9.name, family: 'surrounded_star', artKey: 'star_' + fam9, grid: artS9.grid, palette: artS9.palette };
+      }
+      var artR2 = drawRichSymmetrical(id, Math.floor(id / 3), R, C, 8);
+      return { name: artR2.name, family: 'rich_symmetry', artKey: 'rich_' + (id % 4), grid: artR2.grid, palette: artR2.palette };
+    }
+
+    // Breathers (x1, x2, x6, x7): Crisp, joyful pixel foods & vibrant symmetrical tiles
+    if (mod === 1 || mod === 6 || (id < 46 && mod === 2)) {
+      var foodIdx = (id * 7) % FOOD_CATALOG.length;
+      var f = FOOD_CATALOG[foodIdx];
+      var artF = drawFood(f[1], R, C);
+      return { name: f[0], family: 'food', artKey: f[1], grid: artF.grid, palette: artF.palette };
+    }
+
+    if (id >= 46) {
+      var artRB = drawRichSymmetrical(id + 1, id, R, C, 8);
+      return { name: artRB.name, family: 'rich_symmetry', artKey: 'rich_' + ((id + 1) % 4), grid: artRB.grid, palette: artRB.palette };
+    }
+
+    var pIdx = (id * 5 + 3) % SYM_NAMES.length;
+    var palIdx = (id * 3 + 1) % SYM_PALETTES.length;
+    var artS = drawSymmetrical(pIdx, palIdx, R, C);
+    return { name: SYM_PALETTES[palIdx].name + '·' + SYM_NAMES[pIdx], family: 'symmetry', artKey: 'sym_' + pIdx + '_' + palIdx, grid: artS.grid, palette: artS.palette };
   }
 
   return {
@@ -912,6 +1107,8 @@
     drawFood: drawFood,
     drawSymmetrical: drawSymmetrical,
     drawMasterpiece: drawMasterpiece,
+    drawSurroundedStar: drawSurroundedStar,
+    GRADIENT_FAMILIES: GRADIENT_FAMILIES,
     FOOD_CATALOG: FOOD_CATALOG,
     SYM_NAMES: SYM_NAMES,
     MASTERPIECE_CATALOG: MASTERPIECE_CATALOG

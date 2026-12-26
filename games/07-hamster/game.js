@@ -370,18 +370,44 @@
       '<circle cx="18" cy="11" r="2.2" fill="#FFF7B0" stroke="#9A4E00" stroke-width="1.1"/>' +
       '</svg>';
   }
+  function dingDong() {
+    if (!soundOn()) return;
+    try {
+      var c = getSharedAudioCtx();
+      if (!c) return;
+      var t0 = c.currentTime;
+      [[1318.5, 0], [1046.5, 0.16]].forEach(function (n) {
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t0 + n[1]);
+        g.gain.exponentialRampToValueAtTime(0.28, t0 + n[1] + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.42);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.45);
+      });
+    } catch (eD) {}
+  }
+  function popGiftGet() {
+    var peek = document.querySelector('.ham-peek-left') || document.querySelector('.ham-peek-right');
+    if (!peek) return;
+    var old = peek.querySelector('.ham-gift-get');
+    if (old) old.remove();
+    var b = document.createElement('span');
+    b.className = 'ham-gift-get';
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = '<img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false">';
+    peek.appendChild(b);
+    dingDong();
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2000);
+  }
   function collectGiftTile(r, c) {
     if (!state || !state.giftCell || state.giftCollected) return;
     if (state.giftCell.r !== r || state.giftCell.c !== c) return;
     state.giftCollected = true;
     try { burstBits(r, c, '#FFD23A'); burstBits(r, c, '#FF5870'); } catch (eB) {}
-    toast(L({
-      'zh-TW': '撿到新年禮物！過關後開啟！',
-      'zh-CN': '捡到新年礼物！通关后开启！',
-      en: 'New Year Gift collected! Clear to open!',
-      ja: '新年ギフト獲得！クリア後に開封！',
-      ko: '새해 선물을 주웠어요! 클리어 후 열려요!'
-    }));
+    popGiftGet();
+    return;
   }
 
   function goHome() {
@@ -418,11 +444,7 @@
     try { localStorage.setItem(adPlan().storageKey, JSON.stringify(data)); } catch (e) {}
   }
   function noteVoluntaryReward() {
-    var data = readHamAds();
-    data.skipNext = true;
-    data.levelsSince = 0;
-    data.lastAt = Date.now();
-    writeHamAds(data);
+    // v25.5.1: watching a voluntary rewarded ad (e.g. Win 2x) must NOT reset the every-5-levels counter.
   }
   function demoAdsForLang() {
     var lang = I18n ? I18n.lang() : 'zh-TW';
@@ -688,16 +710,10 @@
     if (noAdsOn() || cleared <= plan.freeUntilLevel) { next(); return; }
     var data = readHamAds();
     data.levelsSince += 1;
-    if (data.skipNext) {
-      data.skipNext = false;
-      data.levelsSince = 0;
-      writeHamAds(data);
-      next();
-      return;
-    }
-    var cooled = Date.now() - data.lastAt >= plan.minSecondsBetween * 1000;
+    // v25.5.1: voluntary rewarded ads never postpone the forced interstitial.
+    data.skipNext = false;
     writeHamAds(data);
-    if (data.levelsSince < plan.everyNLevels || !cooled) { next(); return; }
+    if (data.levelsSince < plan.everyNLevels) { next(); return; }
     try {
       Ads.showInterstitial({
         force: true,
@@ -712,15 +728,12 @@
     setTimeout(function () { next(); }, 18000);
   }
   function toast(text) {
+    // v25.5.1: in-level hamster speech bubbles are fully silenced (they blocked the board/queue).
     var el = document.getElementById('ham-toast');
-    if (!el) return;
-    var clean = String(text || '').trim();
-    el.hidden = false;
-    el.innerHTML = '<div class="ham-speech-bubble"><span class="ham-speech-txt"></span>' + hamSpeechHeadSvg() + '</div>';
-    el.querySelector('.ham-speech-txt').textContent = clean;
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { el.hidden = true; }, 2000);
+    if (el) { el.hidden = true; el.innerHTML = ''; }
+    return;
   }
+  
   function closeModal() {
     var host = document.getElementById('ham-modal');
     if (host) {
@@ -760,7 +773,7 @@
       return '<img src="assets/icons/cheese_star_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'home') {
-      return '<img src="assets/icons/house.png?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/icons/house.png?v=25.6.0" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'ad') {
       return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect x="3" y="6" width="26" height="20" rx="6" fill="url(#gAd)" stroke="#1E3A8A" stroke-width="2.2"/><path d="M13 11.2 L22 16 L13 20.8 Z" fill="#FFFDF5" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="10" cy="9.5" rx="4" ry="1.3" fill="#FFF" opacity=".5"/></svg>';
@@ -836,6 +849,7 @@
     });
     row.classList.toggle('is-single', list.length === 1);
     row.hidden = list.length === 0;
+    host.classList.remove('is-2x-claimed');
     list.forEach(function (action) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -845,8 +859,19 @@
       else btn.textContent = action.label;
       btn.disabled = !!action.disabled;
       btn.addEventListener('click', action.onClick);
+      if (action.className === 'is-next-level') {
+        btn.innerHTML = '<span class="ham-next-txt">' + btn.textContent + '</span>' + nextArrowSvg();
+      }
       row.appendChild(btn);
     });
+  }
+  function nextArrowSvg() {
+    return '<svg class="ham-next-arrow" viewBox="0 0 40 32" aria-hidden="true">' +
+      '<path d="M6 12.2c0-2.6 2-4.6 4.6-4.6h9.2V4.9c0-2.6 3-4 5-2.3l11.4 10.1c1.6 1.4 1.6 3.9 0 5.3L24.8 28.1c-2 1.8-5 .4-5-2.3v-2.7h-9.2c-2.6 0-4.6-2-4.6-4.6z" fill="#FFFFFF" stroke="#E8F8D8" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M9 10.2h11.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".0"/>' +
+      '<ellipse cx="13" cy="10.6" rx="4.2" ry="1.5" fill="#FFFFFF" opacity=".95"/>' +
+      '<path d="M6.8 20.8c1 1.4 2.4 2.1 4 2.1h9v2.4c0 1.4 1.6 2.1 2.6 1.2l1.2-1.1c-1.8.6-3.2-.4-3.2-2v-3.2H10.6c-1.6 0-3-.6-3.8-1.6z" fill="#BFE8A8" opacity=".55"/>' +
+      '</svg>';
   }
   function payTool(cost, placement, done) {
     if (Economy.canSpend(cost)) { Economy.spend(cost); done(); return; }
@@ -1028,15 +1053,17 @@
     var lum = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.6 + (n & 255) * 0.1;
     el.classList.toggle('is-light', lum > 170);
   }
-  function keySvg(col) {
+  function keySvg(col, uid) {
     var c = col || '#FFD43B';
+    var gid = 'kGl' + (uid || 'fly');
+    var d = 'M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z';
     return '<svg viewBox="0 0 36 36" aria-hidden="true">' +
-      '<defs><linearGradient id="kGl25" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFDF0"/><stop offset="35%" stop-color="' + c + '"/><stop offset="100%" stop-color="#B45309"/></linearGradient></defs>' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="42%" stop-color="' + c + '"/><stop offset="100%" stop-color="' + c + '"/></linearGradient></defs>' +
       '<g transform="rotate(-45 18 18)">' +
-        '<path d="M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z" fill="url(#kGl25)" stroke="#FFFDF5" stroke-width="2.6" stroke-linejoin="round"/>' +
-        '<path d="M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z" fill="url(#kGl25)" stroke="#5C2800" stroke-width="1.3" stroke-linejoin="round"/>' +
-        '<circle cx="18" cy="12.5" r="3.4" fill="#FFFDF5" stroke="#78350F" stroke-width="1.3"/>' +
-        '<ellipse cx="14.5" cy="9.5" rx="2.6" ry="1.3" transform="rotate(-25 14.5 9.5)" fill="#FFF" opacity=".8"/>' +
+        '<path d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round"/>' +
+        '<path d="' + d + '" fill="url(#' + gid + ')" stroke="#2D1606" stroke-width="1.7" stroke-linejoin="round"/>' +
+        '<circle cx="18" cy="12.5" r="3.3" fill="#FFFFFF" stroke="#2D1606" stroke-width="1.15"/>' +
+        '<ellipse cx="14.6" cy="9.2" rx="2.4" ry="1.2" transform="rotate(-25 14.6 9.2)" fill="#FFFFFF" opacity=".9"/>' +
       '</g>' +
     '</svg>';
   }
@@ -1237,11 +1264,137 @@
     });
     return html + '</div>';
   }
+
+  /* ===== v25.6.0: Top Capsule with SUPER HARD / HARD Pill Badge ===== */
+  function renderLevelCapsule(lv) {
+    var cap = document.getElementById('ham-capsule');
+    if (!cap || !lv) return;
+    var lbl = '<span class="ham-lv-num">' + t('levelPill', { n: lv.id }) + '</span>';
+    if (lv.pace === 'super' || lv.superHard) {
+      lbl += '<span class="ham-pace-pill is-super"><i class="ham-pace-star" aria-hidden="true"></i>SUPER HARD</span>';
+    } else if (lv.pace === 'hard' || lv.hard) {
+      lbl += '<span class="ham-pace-pill is-hard"><i class="ham-pace-star" aria-hidden="true"></i>HARD</span>';
+    }
+    cap.innerHTML = lbl;
+  }
+
+  /* ===== v25.6.0: Silent Pity Assist (100% Invisible Dynamic Difficulty, Preserves Exact 1:1 Board & Color Counts) ===== */
+  var PITY_FAILS_KEY = 'hamster_lvl_fails';
+  function pityTodayDay() {
+    return Math.floor((Date.now() + 8 * 3600000) / 86400000);
+  }
+  function readPityMap() {
+    try { return JSON.parse(localStorage.getItem(PITY_FAILS_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writePityMap(m) {
+    try { localStorage.setItem(PITY_FAILS_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function noteLevelFail(levelId) {
+    var m = readPityMap();
+    var k = String(levelId);
+    var today = pityTodayDay();
+    var rec = m[k] || { totalFails: 0, firstFailDay: today, todayDay: today, todayFails: 0 };
+    if (rec.todayDay !== today) { rec.todayDay = today; rec.todayFails = 0; }
+    rec.totalFails += 1;
+    rec.todayFails += 1;
+    if (!rec.firstFailDay) rec.firstFailDay = today;
+    m[k] = rec;
+    writePityMap(m);
+  }
+  function clearLevelFail(levelId) {
+    var m = readPityMap();
+    if (m[String(levelId)]) { delete m[String(levelId)]; writePityMap(m); }
+  }
+  function getPityTier(levelId) {
+    var m = readPityMap();
+    var rec = m[String(levelId)];
+    if (!rec || !rec.totalFails) return 'none';
+    var today = pityTodayDay();
+    var comebackNextDay = (rec.firstFailDay < today && rec.totalFails >= 1 && rec.todayDay === today && rec.todayFails >= 1);
+    if (rec.totalFails >= 7 || comebackNextDay) return 'strong';
+    if (rec.totalFails >= 5) return 'light';
+    return 'none';
+  }
+  function applySilentPity(lv, tier) {
+    if (!lv || tier === 'none' || !tier) return lv;
+    var clone = JSON.parse(JSON.stringify(lv));
+    var lockedCols = {};
+    if (clone.keys && clone.keys.length) clone.keys.forEach(function (k) { lockedCols[k.col] = true; });
+    else if (clone.key) lockedCols[clone.key.col] = true;
+
+    // Identify currently exposed outer-edge colors on the board
+    var expSet = {};
+    try {
+      var exp = Logic.exposed(clone.grid, clone.crates);
+      exp.forEach(function (rc) { expSet[clone.grid[rc[0]][rc[1]]] = true; });
+    } catch (eExp) {}
+
+    // Step 1 (Light & Strong): split overly huge blocking boxes (> 9) while keeping 1:1 color totals exact
+    for (var c = 0; c < clone.columns.length; c++) {
+      var nextCol = [];
+      for (var r = 0; r < clone.columns[c].length; r++) {
+        var b = clone.columns[c][r];
+        if (b && b.n > 9 && !b.link && !b.linkGroup) {
+          var a = Math.ceil(b.n / 2), rest = b.n - a;
+          nextCol.push({ c: b.c, n: a });
+          nextCol.push({ c: b.c, n: rest });
+        } else {
+          nextCol.push(b);
+        }
+      }
+      clone.columns[c] = nextCol;
+    }
+
+    // Step 2 (Strong): unlink nasty asymmetric linked pairs & reveal '?' mystery boxes silently
+    if (tier === 'strong') {
+      for (var c2 = 0; c2 < clone.columns.length; c2++) {
+        for (var r2 = 0; r2 < clone.columns[c2].length; r2++) {
+          var b2 = clone.columns[c2][r2];
+          if (!b2) continue;
+          delete b2.link;
+          delete b2.linkGroup;
+          delete b2.hidden;
+        }
+      }
+    }
+
+    // Step 3: Bubble outer-edge matching boxes closer to front of unlocked columns (100% same box pool => 1:1 color count invariant!)
+    var swapsLimit = tier === 'strong' ? 99 : 2;
+    var swaps = 0;
+    for (var c3 = 0; c3 < clone.columns.length && swaps < swapsLimit; c3++) {
+      if (lockedCols[c3]) continue;
+      var col = clone.columns[c3];
+      if (!col || col.length < 2) continue;
+      if (tier === 'strong') {
+        col.sort(function (x, y) {
+          var ex = expSet[x.c] ? 0 : 1;
+          var ey = expSet[y.c] ? 0 : 1;
+          if (ex !== ey) return ex - ey;
+          return x.n - y.n;
+        });
+        swaps++;
+      } else {
+        if (!expSet[col[0].c] && !col[0].link) {
+          for (var j = 1; j < col.length; j++) {
+            if (expSet[col[j].c] && !col[j].link) {
+              var tmp = col[0]; col[0] = col[j]; col[j] = tmp;
+              swaps++;
+              break;
+            }
+          }
+        }
+      }
+    }
+    return clone;
+  }
+
   function load(index) {
     syncSpeedForLevel();
     runHeartSettled = false;
     levelIndex = index;
-    state = Logic.fresh(levelById(index + 1), 5);
+    var rawLv = levelById(index + 1);
+    var pityLv = applySilentPity(rawLv, getPityTier(rawLv.id));
+    state = Logic.fresh(pityLv, 5);
     history = [];
     clicks = 0;
     usedBoost = false;
@@ -1315,6 +1468,7 @@
       }
     } catch (eStreakBoost) {}
     render();
+    showPace(rawLv);
     // v24: removed level-start dark brown toast & pace banner so every board opens 100% clean
     maybeUnlockTeach();
     maybeMechTeach();
@@ -1350,12 +1504,20 @@
     if (!lv) return;
     var banner = document.getElementById('ham-banner');
     if (!banner) return;
-    if (lv.pace !== 'hard' && lv.pace !== 'super') { banner.hidden = true; return; }
+    var isSuper = (lv.pace === 'super' || lv.superHard);
+    var isHard = (!isSuper && (lv.pace === 'hard' || lv.hard));
+    if (!isSuper && !isHard) { banner.hidden = true; banner.innerHTML = ''; return; }
     banner.hidden = false;
-    banner.className = 'ham-banner' + (lv.pace === 'super' ? ' is-super' : '');
-    banner.textContent = lv.pace === 'super' ? t('superLevel') : t('hardLevel');
+    banner.className = 'ham-banner' + (isSuper ? ' is-super' : ' is-hard');
+    var enTitle = isSuper ? 'SUPER HARD' : 'HARD';
+    var subTitle = isSuper
+      ? L({ 'zh-TW': '超級困難關卡', 'zh-CN': '超级困难关卡', en: 'Super Hard Level', ja: '超難関ステージ', ko: '초고난도 스테이지' })
+      : L({ 'zh-TW': '困難關卡', 'zh-CN': '困难关卡', en: 'Hard Level', ja: '難関ステージ', ko: '고난도 스테이지' });
+    banner.innerHTML = '<div class="ham-pace-card' + (isSuper ? ' is-super' : ' is-hard') + '"><span class="ham-pace-spark is-left" aria-hidden="true"></span><span class="ham-pace-en">' + enTitle + '</span><span class="ham-pace-spark is-right" aria-hidden="true"></span><span class="ham-pace-sub">' + subTitle + '</span></div>';
     clearTimeout(showPace.timer);
-    showPace.timer = setTimeout(function () { banner.hidden = true; }, 2000);
+    showPace.timer = setTimeout(function () {
+      banner.hidden = true;
+    }, 1500);
   }
   function paintCrateOverlays() {
     var board = document.getElementById('ham-board');
@@ -1392,7 +1554,7 @@
   }
   function render() {
     var lv = level();
-    document.getElementById('ham-capsule').textContent = t('levelPill', { n: lv.id });
+    renderLevelCapsule(lv);
     paintSpeed();
     document.getElementById('ham-pause').setAttribute('aria-label', t('pauseMenu'));
     document.title = t('hamsterTitle');
@@ -1422,7 +1584,8 @@
         var kCell = cell ? keyAtCell(r, c) : null;
         if (kCell) {
           el.classList.add('has-key');
-          el.innerHTML = '<i class="ham-key" style="--key-col:' + (kCell.color || '#F6D848') + '" aria-hidden="true">' + keySvg(kCell.color || '#F6D848') + '</i>';
+          var tileHex1 = softenHex((lv.palette && lv.palette[cell]) || '#FFD43B');
+          el.innerHTML = '<i class="ham-key" aria-hidden="true">' + keySvg(tileHex1, 'b' + r + '_' + c) + '</i>';
         }
         if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
           el.classList.add('has-gift');
@@ -1576,6 +1739,7 @@
     exitVacPick(false);
   }
   function pickProgressiveFtue() {
+    return null; // v25.5.1: zero automatic booster hints
     var id = level().id;
     if (id !== 2 || won || lost) return null;
     if (boostCount('ret') > 0 && !boostTutDone('ret')) return { kind: 'ret', boost: 'ret', step: 1 };
@@ -1608,10 +1772,14 @@
       if (!ftue || ftue.kind !== 'lv1') ftue = { kind: 'lv1', boost: 'slot', step: 1 };
       if (tutorialTaps < 1) ftue.step = 1;
       else if (tutorialTaps < 2) ftue.step = 2;
-      else if (!boostTutDone('slot') && boostCount('slot') > 0 && state.slotCap < 6) ftue.step = 3;
+      else { finishTutorial(); return; } // v25.5.1: no booster hint tips after the 2 intro taps
+      if (false) if (!boostTutDone('slot') && boostCount('slot') > 0 && state.slotCap < 6) ftue.step = 3;
       else if (!boostTutDone('shuffle') && boostCount('shuffle') > 0 && state.columns.some(function (col) { return col.length > 1; })) ftue.step = 4;
       else { finishTutorial(); return; }
       ftue.boost = ftue.step === 4 ? 'shuffle' : 'slot';
+    } else if (ftue && ftue.kind === 'lv1' && ftue.step >= 3) {
+      finishTutorial();
+      return;
     } else {
       if (ftue && ftue.kind === 'lv1') ftue = null;
       if (ftue && ftue.kind !== 'lv1' && (level().id !== ftue.level || boostTutDone(ftue.boost))) ftue = null;
@@ -1997,7 +2165,18 @@
     if (board && app) {
       var br = board.getBoundingClientRect();
       var ar = app.getBoundingClientRect();
-      el.style.top = Math.max(4, br.top - ar.top + 6) + 'px';
+      var er = el.getBoundingClientRect();
+      var h = (er && er.height) ? er.height : 42;
+      var topBar = document.querySelector('.ham-top');
+      var hudBottom = topBar ? topBar.getBoundingClientRect().bottom : ar.top;
+      var spaceAbove = br.top - hudBottom;
+      if (spaceAbove >= h + 12) {
+        // Place cleanly ABOVE the board frame (0 overlap with board tiles)
+        el.style.top = Math.max(4, Math.floor(spaceAbove - h - 8)) + 'px';
+      } else {
+        // Place cleanly BELOW the board frame over non-board dock area (0 overlap with board tiles)
+        el.style.top = Math.ceil(br.bottom - ar.top + 8) + 'px';
+      }
     }
   }
   function enterVacPick(paid) {
@@ -2419,7 +2598,8 @@
     var kCell2 = cell ? keyAtCell(r, c) : null;
     if (kCell2) {
       el.classList.add('has-key');
-      el.innerHTML = '<i class="ham-key" style="--key-col:' + (kCell2.color || '#F6D848') + '" aria-hidden="true">' + keySvg(kCell2.color || '#F6D848') + '</i>';
+      var tileHex2 = softenHex((level().palette && level().palette[cell]) || '#FFD43B');
+      el.innerHTML = '<i class="ham-key" aria-hidden="true">' + keySvg(tileHex2, 'c' + r + '_' + c) + '</i>';
     } else el.innerHTML = '';
     if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
       el.classList.add('has-gift');
@@ -2502,7 +2682,7 @@
       var popEl = slotsHost && slotsHost.children[index];
       if (popEl) popEl.classList.add('is-pop');
     }
-    document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
+    renderLevelCapsule(level());
   }
   function keyAtCell(r, c) {
     var list = (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : null);
@@ -2569,7 +2749,7 @@
     flight.pts = pts;
     flight.t0 = performance.now();
     flight.dur = tripMs(pts);
-    document.getElementById('ham-capsule').textContent = t('levelPill', { n: level().id });
+    renderLevelCapsule(level());
   }
   function landHamster(flight) {
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
@@ -2994,7 +3174,7 @@
     releaseSpentSlots();
     if (Logic.groupReady && !Logic.groupReady(state, index)) {
       shakeLinked(index);
-      pulseLinkedBlockers(index);
+      // v25.5.1: no pulsing hint on blocker boxes
       // v25.5.0: keep gameplay clean without nagging linked-box text toast
       return;
     }
@@ -3028,6 +3208,7 @@
   function showWin() {
     var star = stars();
     var id = level().id;
+    clearLevelFail(id);
     var first = !save.firstReward[id];
     var prev = save.done[id] && save.done[id].stars || 0;
     save.done[id] = { stars: Math.max(prev, star) };
@@ -3134,7 +3315,7 @@
       : '';
     var doubleClaimed = false;
     modal('Level ' + id + ' · ' + clearWord, crownHtml + cheesePop + pills + giftHtml, [
-      { label: 'Level ' + (id + 1), primary: true, onClick: function () {
+      { label: 'Level ' + (id + 1), primary: true, className: 'is-next-level', onClick: function () {
         goNextLevel();
       } },
       { label: adWord, html: adBtnLabel, disabled: false, onClick: function (ev) {
@@ -3159,18 +3340,19 @@
             var extra = Economy.grantDouble(totalCoins, true);
             var doubledTotal = totalCoins + (extra && extra.extra ? extra.extra : totalCoins);
             var title2x = L({ 'zh-TW': '雙倍獎勵已領取！', 'zh-CN': '双倍奖励已领取！', en: '2× Reward Claimed!', ja: '2倍報酬をゲット！', ko: '2배 보상 수령 완료!' });
-            var body2x = '<div class="ham-2x-claimed" style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 6px 4px">' +
-              '<div style="width:74px;height:74px;display:grid;place-items:center">' + coinIconSvg() + '</div>' +
-              '<div style="font-size:32px;font-weight:900;color:#5A2D0C;line-height:1.1">+' + doubledTotal + '</div>' +
+            var body2x = '<div class="ham-2x-claimed">' +
+              '<div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="" draggable="false"></div>' +
+              '<div class="ham-2x-amt">+' + doubledTotal + '</div>' +
             '</div>';
             modal(title2x, body2x, [
-              { label: 'Level ' + (id + 1), primary: true, onClick: function () { goNextLevel(); } },
-              { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.5.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
+              { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } },
+              { label: 'Level ' + (id + 1), primary: true, className: 'is-next-level', onClick: function () { goNextLevel(); } }
             ]);
             try {
               var h2x = document.getElementById('ham-modal');
               if (h2x) {
                 h2x.classList.remove('is-win');
+                h2x.classList.add('is-2x-claimed');
                 var x2x = h2x.querySelector('.ham-pop-x');
                 if (x2x) {
                   x2x.hidden = false;
@@ -3183,7 +3365,7 @@
           onUnavailable: function () { toast(t('noAd')); }
         });
       } },
-      { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.5.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
+      { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } }
     ]);
     try {
       var host = document.getElementById('ham-modal');
@@ -3797,7 +3979,7 @@
             '</button>';
           }).join('') +
         '</div>' +
-        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px"><button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button><button type="button" class="ham-card-btn is-home-icon ham-gacha-home" aria-label="Home" style="width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px" onclick="var m=document.getElementById(\'ham-modal\');if(m)m.hidden=true;window.HamsterPlay&&window.HamsterPlay.goHome&&window.HamsterPlay.goHome()"><img src="assets/icons/house.png?v=25.5.0" alt="" style="width:32px;height:32px;object-fit:contain;display:block"></button></div>' +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px"><button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button><button type="button" class="ham-card-btn is-home-icon ham-gacha-home" aria-label="Home" style="width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px" onclick="var m=document.getElementById(\'ham-modal\');if(m)m.hidden=true;window.HamsterPlay&&window.HamsterPlay.goHome&&window.HamsterPlay.goHome()"><img src="assets/icons/house.png?v=25.6.0" alt="" style="width:32px;height:32px;object-fit:contain;display:block"></button></div>' +
       '</div>';
     document.body.appendChild(ov);
     var picked = false;
@@ -3940,6 +4122,7 @@
 
   function showLose() {
     lost = true;
+    try { noteLevelFail(level().id); } catch (ePity) {}
     paintBoost();
     if (window.HamsterLobby && window.HamsterLobby.noteAttempt) window.HamsterLobby.noteAttempt();
     openOutOfSlotsModal();
@@ -4023,7 +4206,6 @@
             stopCarry();
             closeModal();
             load(levelIndex);
-            toast(L({ 'zh-TW': '連勝保住了！重新挑戰本關！', 'zh-CN': '连胜保住了！重新挑战本关！', en: 'Streak saved! Restarting level!', ja: '連勝キープ！ステージ再挑戦！', ko: '연승 유지 완료! 다시 시작합니다!' }));
           },
           onDismiss: function () { toast(t('continueMiss')); },
           onUnavailable: function () { toast(t('noAd')); }
@@ -4047,7 +4229,6 @@
         stopCarry();
         closeModal();
         load(levelIndex);
-        toast(L({ 'zh-TW': '連勝保住了！重新挑戰本關！', 'zh-CN': '连胜保住了！重新挑战本关！', en: 'Streak saved! Restarting level!', ja: '連勝キープ！ステージ再挑戦！', ko: '연승 유지 완료! 다시 시작합니다!' }));
       };
     }
     document.getElementById('ham-fail-home').onclick = function () {
@@ -4086,9 +4267,9 @@
         '<button type="button" class="ham-pause-link" data-pause="restart">' + gSvg('restart', 18) + '<span>' + t('restart') + '</span></button>' +
         '<button type="button" class="ham-pause-link" data-pause="help">' + gSvg('help', 18) + '<span>' + t('howTo') + '</span></button>' +
         '<button type="button" class="ham-pause-link" data-pause="noads">' + gSvg('noads', 18) + '<span>' + (noAdsOn() ? t('noAdsOn') : t('noAdsOff')) + '</span></button>' +
-        '<button type="button" class="ham-pause-link is-exit-home" data-pause="home">' + gSvg('home', 18) + '<span>' + exitHomeTxt + '</span></button>' +
       '</div></div>';
     modal(t('pause'), body, [
+      { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { closeModal(); goHome(); } },
       { label: '' + t('resume'), primary: true, onClick: closeModal }
     ]);
     var host = document.getElementById('ham-modal');
@@ -4173,6 +4354,10 @@
     if (host && !host.hidden) openPause();
   });
   window.HamsterPlay = {
+    applySilentPity: applySilentPity,
+    getPityTier: getPityTier,
+    noteLevelFail: noteLevelFail,
+    clearLevelFail: clearLevelFail,
     debugOutOfSlots: openOutOfSlotsModal,
     debugLevelFailed: openLevelFailedScreen,
     start: function (index) {
