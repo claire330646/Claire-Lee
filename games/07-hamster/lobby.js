@@ -1954,12 +1954,81 @@
   function squadWeekState() {
     var wk = weekKeyLocal();
     if (lobby.squadWeek !== wk) {
+      if (lobby.squadWeek) {
+        lobby.squadPrevWeek = lobby.squadWeek;
+        lobby.squadPrevWeekClears = Math.max(0, Number(lobby.squadWeekClears) || 0);
+      }
       lobby.squadWeek = wk;
       lobby.squadWeekClears = 0;
       lobby.squadChestClaimed = {};
       write(lobby);
     }
     return Math.max(0, Number(lobby.squadWeekClears) || 0);
+  }
+
+  /* ===== v23: Bakery Squad rewards need a personal contribution of 20 clears ===== */
+  var MIN_SQUAD_CONTRIB = 20;
+  var SQUAD_MATE_CLEARS = [38, 34, 31, 29, 27, 24, 22, 19, 17, 14, 12];
+  function sqT(key, vars) {
+    var M = {
+      'zh-TW': { need: '個人貢獻 {n} / 20 關（滿 20 關才可領獎）', ok: '✓ 已達領獎資格（個人貢獻 {n} 關）', chestNote: '✨ 每位成員本週至少貢獻 20 關，才能領取完整協力寶箱獎勵（不拆分）！', tourNote: '🏆 週末 48 小時 · 20 支小隊比拚隊伍過關數！個人至少貢獻 20 關才能領取完整獎勵', lock: '差 {n} 關解鎖', toast: '個人至少貢獻 20 關才能領獎，你目前 {n} / 20 關，還差 {m} 關', claim: '領取', claimed: '✓ 已領取', tourClaim: '領取錦標賽獎勵', tourNone: '本輪未進入前 5 名', tourTitle: '本輪錦標賽獎勵', tourGot: '20 隊錦標賽獎勵已送達！' },
+      'zh-CN': { need: '个人贡献 {n} / 20 关（满 20 关才可领奖）', ok: '✓ 已达领奖资格（个人贡献 {n} 关）', chestNote: '✨ 每位成员本周至少贡献 20 关，才能领取完整协力宝箱奖励（不拆分）！', tourNote: '🏆 周末 48 小时 · 20 支小队比拼队伍过关数！个人至少贡献 20 关才能领取完整奖励', lock: '差 {n} 关解锁', toast: '个人至少贡献 20 关才能领奖，你目前 {n} / 20 关，还差 {m} 关', claim: '领取', claimed: '✓ 已领取', tourClaim: '领取锦标赛奖励', tourNone: '本轮未进入前 5 名', tourTitle: '本轮锦标赛奖励', tourGot: '20 队锦标赛奖励已送达！' },
+      en: { need: 'Your contribution {n} / 20 levels (reach 20 to claim)', ok: '✓ Eligible to claim (your contribution: {n} levels)', chestNote: '✨ Every member who contributes at least 20 level clears gets the full team chest reward (not split)!', tourNote: '🏆 Weekend 48 hours · 20 squads race on team clears! Contribute at least 20 levels yourself to claim the full reward', lock: '{n} more to unlock', toast: 'Contribute at least 20 levels to claim. You have {n} / 20, {m} to go', claim: 'Claim', claimed: '✓ Claimed', tourClaim: 'Claim tournament reward', tourNone: 'Not in the top 5 this round', tourTitle: 'Tournament reward', tourGot: '20-team tournament reward delivered!' },
+      ja: { need: '個人貢献 {n} / 20 クリア（20クリアで受取可能）', ok: '✓ 受取資格あり（個人貢献 {n} クリア）', chestNote: '✨ 20クリア以上貢献したメンバー全員が、協力宝箱の報酬をまるごと受け取れます（分割なし）！', tourNote: '🏆 週末48時間 · 20チームでクリア数を競います！個人で20クリア以上貢献すると報酬を受け取れます', lock: 'あと{n}クリア', toast: '個人で20クリア以上貢献すると受け取れます。現在 {n} / 20、あと {m} クリア', claim: '受け取る', claimed: '✓ 受取済み', tourClaim: 'トーナメント報酬を受け取る', tourNone: '今回はトップ5圏外', tourTitle: '今回のトーナメント報酬', tourGot: '20チームトーナメントの報酬をお届けしました！' },
+      ko: { need: '개인 기여 {n} / 20 클리어 (20클리어 달성 시 수령 가능)', ok: '✓ 보상 수령 자격 달성 (개인 기여 {n} 클리어)', chestNote: '✨ 20클리어 이상 기여한 모든 멤버가 협력 상자 보상을 전부 받아요 (나누지 않음)!', tourNote: '🏆 주말 48시간 · 20개 팀이 클리어 수로 경쟁해요! 개인적으로 20클리어 이상 기여해야 보상을 받을 수 있어요', lock: '{n}클리어 더 필요', toast: '개인적으로 20클리어 이상 기여해야 받을 수 있어요. 현재 {n} / 20, {m}클리어 남음', claim: '받기', claimed: '✓ 받음', tourClaim: '토너먼트 보상 받기', tourNone: '이번 라운드 상위 5위 밖', tourTitle: '이번 토너먼트 보상', tourGot: '20팀 토너먼트 보상이 지급되었어요!' }
+    };
+    var str = (M[lang()] || M['zh-TW'])[key] || M['zh-TW'][key] || '';
+    if (vars) Object.keys(vars).forEach(function (k) { str = str.split('{' + k + '}').join(String(vars[k])); });
+    return str;
+  }
+  function squadEligBadge(n, scope) {
+    var ok = n >= MIN_SQUAD_CONTRIB;
+    return '<div class="ham-sq-elig ' + (ok ? 'is-ok' : 'is-need') + '" data-sq-elig="' + scope + '">' +
+      (ok ? sqT('ok', { n: n }) : sqT('need', { n: n })) + '</div>';
+  }
+  function squadNeedToast(n) {
+    showLobbyToast(sqT('toast', { n: n, m: Math.max(0, MIN_SQUAD_CONTRIB - n) }));
+  }
+  function squadLockLabel(n) { return '🔒 ' + sqT('lock', { n: Math.max(0, MIN_SQUAD_CONTRIB - n) }); }
+  function squadPad2(n) { return (n < 10 ? '0' : '') + n; }
+  function squadDateKey(d) { return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); }
+  function squadTourWeekend() {
+    var d = new Date(Date.now() + 8 * 3600 * 1000);
+    var dow = d.getUTCDay();
+    var active = dow === 0 || dow === 6;
+    var sat = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    if (dow === 0) sat.setUTCDate(sat.getUTCDate() - 1);
+    else if (dow !== 6) sat.setUTCDate(sat.getUTCDate() - (dow + 1));
+    var mon = new Date(sat); mon.setUTCDate(mon.getUTCDate() - 5);
+    return { key: squadDateKey(sat), week: squadDateKey(mon), active: active, sunday: dow === 0 || !active };
+  }
+  function squadTourContrib(wknd) {
+    var mine = squadWeekState();
+    if (lobby.squadWeek === wknd.week) return mine;
+    if (lobby.squadPrevWeek === wknd.week) return Math.max(0, Number(lobby.squadPrevWeekClears) || 0);
+    return 0;
+  }
+  function squadTourRank(contrib, sunday) {
+    var rnd = seededRand(2026 + (sunday ? 1 : 0));
+    var scores = [];
+    for (var i = 0; i < 20; i++) {
+      var sc = Math.round(20 + rnd() * 160);
+      if (i === 0) sc = contrib + Math.round(SQUAD_MATE_CLEARS.reduce(function (a, b) { return a + b; }, 0) * 0.6);
+      scores.push({ i: i, sc: sc });
+    }
+    scores.sort(function (a, b) { return (b.sc - a.sc) || (a.i === 0 ? -1 : b.i === 0 ? 1 : 0); });
+    for (var k = 0; k < scores.length; k++) if (scores[k].i === 0) return k + 1;
+    return 20;
+  }
+  function squadTourPrize(rank, contrib) {
+    if (rank === 1) {
+      var better = SQUAD_MATE_CLEARS.filter(function (c) { return c > contrib; }).length;
+      return { coins: 50, heart: 60, boost: better < 3 };
+    }
+    if (rank === 2) return { coins: 35, heart: 30, boost: false };
+    if (rank === 3) return { coins: 25, heart: 0, boost: false };
+    if (rank <= 5) return { coins: 15, heart: 0, boost: false };
+    return null;
   }
   function squadShieldSvg() {
     return '<svg class="ham-sq-shield" viewBox="0 0 80 88" aria-hidden="true">' +
@@ -2036,18 +2105,30 @@
         '<div class="ham-sq-bar"><i style="width:' + pct.toFixed(1) + '%"></i>' +
           tiers.map(function (tr) { return '<em class="ham-sq-mark' + (teamWeek >= tr.goal ? ' is-hit' : '') + '" style="left:' + (tr.goal / 600 * 100) + '%">' + tr.goal + '</em>'; }).join('') +
         '</div>' +
-        '<div class="ham-sq-note">✨ 有貢獻至少 1 關即可每人各領一整份（不拆分）！你本週貢獻 <b>' + myWeek + '</b> 關</div>' +
+        squadEligBadge(myWeek, 'chest') +
+        '<div class="ham-sq-note">' + sqT('chestNote') + '</div>' +
         '<div class="ham-sq-tiers">' + tiers.map(function (tr) {
           var reached = teamWeek >= tr.goal;
           var got = !!claimed[tr.n];
           var extra = tr.extra === 'boost' ? '<span class="ham-sq-rw">' + squadBoostImg(['shuffle', 'ret', 'vac', 'slot'][tr.n]) + '隨機道具 ×1</span>' : tr.extra === 'heart' ? '<span class="ham-sq-rw">' + heart3dSvg('sqt' + tr.n, true) + '30 分鐘無限愛心</span>' : '';
-          var btn = got ? '<span class="ham-sq-sent">✓ 已領取</span>' : reached ? '<button type="button" class="ham-sq-btn is-green" data-sq-chest="' + tr.n + '"' + (myWeek < 1 ? ' disabled' : '') + '>' + (myWeek < 1 ? '需貢獻 1 關' : '領取') + '</button>' : '<span class="ham-sq-lock">🔒 ' + tr.goal + ' 關</span>';
+          var btn = got ? '<span class="ham-sq-sent">' + sqT('claimed') + '</span>' : reached ? (myWeek < MIN_SQUAD_CONTRIB ? '<button type="button" class="ham-sq-btn is-green is-sq-locked" data-sq-chest="' + tr.n + '" data-sq-locked="1" aria-disabled="true">' + squadLockLabel(myWeek) + '</button>' : '<button type="button" class="ham-sq-btn is-green" data-sq-chest="' + tr.n + '">' + sqT('claim') + '</button>') : '<span class="ham-sq-lock">🔒 ' + tr.goal + ' 關</span>';
           return '<div class="ham-sq-tier is-t' + tr.n + (reached ? ' is-reached' : '') + '">' +
             '<div class="ham-sq-tier-chest"><svg viewBox="0 0 70 60" aria-hidden="true">' + artChest(35, 32, 0.9) + '</svg><em>' + tr.n + '</em></div>' +
             '<div class="ham-sq-tier-txt"><b>第 ' + tr.n + ' 階 · ' + tr.goal + ' 關</b><span class="ham-sq-rw">' + goldCoinSvg(18) + tr.coins + ' 金幣</span>' + extra + '</div>' +
             btn + '</div>';
         }).join('') + '</div>';
     } else {
+      var wknd = squadTourWeekend();
+      var tourContrib = squadTourContrib(wknd);
+      var tourRank = squadTourRank(tourContrib, wknd.sunday);
+      var tourPrize = squadTourPrize(tourRank, tourContrib);
+      var tourClaimed = !!(lobby.squadTourClaimed && lobby.squadTourClaimed[wknd.key]);
+      var tourBtn;
+      if (tourClaimed) tourBtn = '<span class="ham-sq-sent">' + sqT('claimed') + '</span>';
+      else if (!tourPrize) tourBtn = '<span class="ham-sq-lock">' + sqT('tourNone') + '</span>';
+      else if (tourContrib < MIN_SQUAD_CONTRIB) tourBtn = '<button type="button" class="ham-sq-btn is-green is-sq-locked" id="ham-sq-tour-claim" data-sq-locked="1" aria-disabled="true">' + squadLockLabel(tourContrib) + '</button>';
+      else tourBtn = '<button type="button" class="ham-sq-btn is-green" id="ham-sq-tour-claim">' + sqT('tourClaim') + '</button>';
+      var tourClaimHtml = '<div class="ham-sq-tour-claim" data-sq-tour-rank="' + tourRank + '"><b>' + sqT('tourTitle') + ' · #' + tourRank + ' / 20</b>' + tourBtn + '</div>';
       var d = new Date(Date.now() + 8 * 3600 * 1000);
       var dow = d.getUTCDay();
       var endT = new Date(d); endT.setUTCHours(24, 0, 0, 0);
@@ -2070,7 +2151,9 @@
       var myTeamRank = 1;
       teams.forEach(function (tm, i) { tm.rank = i + 1; if (tm.me) myTeamRank = i + 1; });
       body = '<div class="ham-sq-tour-head"><span class="ham-tour-pill">⏱ <b>' + (active ? hmsLong(left) : '週六開始 ' + hmsLong(untilStart)) + '</b></span><span class="ham-tour-pill is-rank">小隊名次 <b>#' + myTeamRank + '</b> / 20</span></div>' +
-        '<div class="ham-sq-note">🏆 週末 48 小時 · 20 支小隊比拚隊伍過關數！隊內每位成員都領完整獎勵</div>' +
+        squadEligBadge(tourContrib, 'tour') +
+        '<div class="ham-sq-note">' + sqT('tourNote') + '</div>' +
+        tourClaimHtml +
         '<div class="ham-sq-rewards">' +
           '<div class="is-g"><b>🥇 第 1 名</b><span>' + goldCoinSvg(16) + ' 50 金幣 ＋ ' + heart3dSvg('sqg1', true) + ' 1 小時無限愛心</span><small>隊內貢獻前 3 名加碼隨機道具 ×1</small></div>' +
           '<div class="is-s"><b>🥈 第 2 名</b><span>' + goldCoinSvg(16) + ' 35 金幣 ＋ ' + heart3dSvg('sqg2', true) + ' 30 分鐘無限愛心</span></div>' +
@@ -2131,11 +2214,28 @@
         showLobbyToast('送出愛心，+3 金幣');
       };
     });
+    var tourClaim = document.getElementById('ham-sq-tour-claim');
+    if (tourClaim) tourClaim.onclick = function () {
+      var w = squadTourWeekend();
+      var mine = squadTourContrib(w);
+      if (mine < MIN_SQUAD_CONTRIB) { squadNeedToast(mine); return; }
+      lobby.squadTourClaimed = lobby.squadTourClaimed || {};
+      if (lobby.squadTourClaimed[w.key]) return;
+      var prize = squadTourPrize(squadTourRank(mine, w.sunday), mine);
+      if (!prize) return;
+      lobby.squadTourClaimed[w.key] = true;
+      write(lobby);
+      if (root.Economy) Economy.grantBonus(prize.coins);
+      if (prize.heart) grantUnlimitedMinutes(prize.heart);
+      if (prize.boost) addBoost(['shuffle', 'ret', 'vac', 'slot'][Math.floor(Math.random() * 4)], 1);
+      openSquad();
+      showLobbyToast(sqT('tourGot'));
+    };
     host.querySelectorAll('[data-sq-chest]').forEach(function (btn) {
       btn.onclick = function () {
         var n = Number(btn.getAttribute('data-sq-chest'));
         var mine = squadWeekState();
-        if (mine < 1) return;
+        if (mine < MIN_SQUAD_CONTRIB) { squadNeedToast(mine); return; }
         lobby.squadChestClaimed = lobby.squadChestClaimed || {};
         if (lobby.squadChestClaimed[n]) return;
         var team = mine + 267;
