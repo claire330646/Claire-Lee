@@ -127,7 +127,7 @@
       var style = document.createElement('style');
       style.id = 'ham-ad-style';
       style.textContent = [
-        '.ham-ad{position:fixed;inset:0;z-index:90;background:#3d2914;display:flex;flex-direction:column;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Apple SD Gothic Neo",sans-serif}',
+        '.ham-ad{position:fixed;inset:0;z-index:30000;background:#3d2914;display:flex;flex-direction:column;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Apple SD Gothic Neo",sans-serif}',
         '.ham-ad-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-weight:900}',
         '.ham-ad-top b{background:#ffe08a;color:#6a3a08;border-radius:999px;padding:3px 8px;font-size:12px}',
         '.ham-ad-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}',
@@ -203,8 +203,9 @@
           leftEl.textContent = '0';
           bar.style.transform = 'scaleX(1)';
           if (kind === 'reward') {
-            claim.disabled = false;
-            claim.textContent = copy.claim;
+            // v25.3.3: simulated rewarded ad auto-closes at 0 and grants the reward right away.
+            cleanup();
+            onFinish();
           } else {
             cleanup();
             onFinish();

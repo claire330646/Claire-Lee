@@ -4185,3 +4185,33 @@ html, body.ham-page { height: 100%; height: 100dvh; }
     font-size: 28px !important;
   }
 }
+
+/* v25.6.0 balance pass (user t1330/t1333): tall phones — board eases down from Level N,
+   hole / slots / queue spread down into the empty band above the boosters so the lower half is cohesive. */
+@media (max-width: 699px) and (min-height: 741px) {
+  .ham-app > .ham-play {
+    padding-top: 22px !important;
+  }
+  .ham-board {
+    transform: translateY(10px);
+  }
+  .ham-nest {
+    margin-top: 16px !important;
+  }
+  .ham-slots {
+    margin-top: 18px !important;
+  }
+  .ham-app > .ham-cols {
+    margin-top: 12px !important;
+  }
+  .ham-banner {
+    top: calc(58px + clamp(2px, calc((100dvh - 730px) * 0.12), 14px) + 22px + 10px + min(74.4vw, 290px, calc(100dvh - 430px)) / 2) !important;
+  }
+}
+
+/* v25.6.0: in-level peeking hamsters' gold ingot truly petite (~29%) and sitting low between the ears */
+.ham-peek .ham-peek-hat {
+  width: 29% !important;
+  left: 27% !important;
+  top: -2% !important;
+}

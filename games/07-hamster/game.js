@@ -2167,8 +2167,10 @@
       var ar = app.getBoundingClientRect();
       var er = el.getBoundingClientRect();
       var h = (er && er.height) ? er.height : 42;
-      var spaceAbove = br.top - ar.top;
-      if (spaceAbove >= h + 8) {
+      var topBar = document.querySelector('.ham-top');
+      var hudBottom = topBar ? topBar.getBoundingClientRect().bottom : ar.top;
+      var spaceAbove = br.top - hudBottom;
+      if (spaceAbove >= h + 12) {
         // Place cleanly ABOVE the board frame (0 overlap with board tiles)
         el.style.top = Math.max(4, Math.floor(spaceAbove - h - 8)) + 'px';
       } else {
