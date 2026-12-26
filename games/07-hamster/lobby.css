@@ -4137,3 +4137,33 @@ html, body {
 .ham-month-prize-tag { min-width: 58px; }
 .ham-month-prize { grid-template-columns: 64px minmax(0, 1fr) auto !important; }
 .ham-month-prize-art, .ham-month-prize-art svg { width: 64px !important; height: 64px !important; }
+
+/* ===== v23: Bakery Squad 20-clear personal eligibility ===== */
+.ham-sq-elig {
+  text-align: center; font-weight: 900; font-size: 13px; line-height: 1.3;
+  padding: 7px 10px; border-radius: 999px; border: 2px solid #fff;
+  max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere;
+}
+.ham-sq-elig.is-need {
+  color: #8a2a12;
+  background: linear-gradient(180deg, #ffe3b0, #ffb27a 60%, #ff8f8a);
+  box-shadow: 0 0 0 2px #f08a4a, 0 3px 0 #c85a2a;
+}
+.ham-sq-elig.is-ok {
+  color: #fff;
+  background: linear-gradient(180deg, #7ef0a0, #2fcf62 55%, #159a3e);
+  text-shadow: 0 1.5px 0 #0b6e22;
+  box-shadow: 0 0 0 2px #1faa4c, 0 3px 0 #0c7a26;
+}
+.ham-sq-btn.is-sq-locked {
+  filter: grayscale(.55) brightness(.96); opacity: .92;
+  font-size: 12px; padding-left: 8px; padding-right: 8px; white-space: nowrap;
+}
+.ham-sq-tour-claim {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 6px 10px; border-radius: 16px; border: 2px solid #fff;
+  background: linear-gradient(180deg, #fff, #ffe9c4); box-shadow: 0 0 0 2px #e8b878, 0 3px 0 #cf9040;
+  min-width: 0;
+}
+.ham-sq-tour-claim b { font-size: 13px; font-weight: 900; color: #5a3208; min-width: 0; }
+.ham-sq-tour-claim .ham-sq-btn { flex: 0 0 auto; }
