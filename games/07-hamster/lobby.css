@@ -10566,3 +10566,74 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
   height: 100% !important;
   object-fit: contain !important;
 }
+
+
+/* ===== v25.11.4: Invite 2x2 grid 4th card cover — large micro-3D red envelope + single-line label ===== */
+.ham-inv-mile.is-redenv-card {
+  justify-content: center !important;
+  padding: 6px 4px !important;
+}
+.ham-inv-mile.is-redenv-card .ham-inv-mile-ico.is-redenv-ico {
+  width: 72px !important;
+  height: 72px !important;
+}
+.ham-inv-mile.is-redenv-card .ham-inv-mile-ico.is-redenv-ico img.ham-inv-3d {
+  width: 72px !important;
+  height: 72px !important;
+  object-fit: contain !important;
+  display: block;
+}
+.ham-inv-mile.is-redenv-card b.ham-redenv-cover-label {
+  white-space: nowrap !important;
+  max-width: 100%;
+  line-height: 1.15 !important;
+  margin-top: 4px !important;
+  padding: 0 2px !important;
+}
+
+
+/* v25.11.4 cover label: plain dark text, no orange pill; match sibling card frame */
+.ham-inv-mile.is-redenv-card {
+  background: #FFF !important;
+  border: 2px solid #FFD88A !important;
+  box-shadow: 0 3px 0 #E0A84B !important;
+}
+.ham-inv-mile.is-redenv-card b.ham-redenv-cover-label {
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #4a2208 !important;
+  text-shadow: none !important;
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  padding: 0 !important;
+  display: block !important;
+  text-align: center !important;
+}
+
+
+/* v25.11.4 invite 2x2: vertically center all 4 cards, identical icon box */
+.ham-inv-miles > .ham-inv-mile.is-m1,
+.ham-inv-miles > .ham-inv-mile.is-m2,
+.ham-inv-miles > .ham-inv-mile.is-m3,
+.ham-inv-miles > .ham-inv-mile.is-redenv-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px 4px !important;
+}
+.ham-inv-mile.is-m3 .ham-inv-mile-ico.ham-chest-glow3d.is-mini {
+  width: 72px !important;
+  height: 72px !important;
+}
+.ham-inv-mile.is-m3 .ham-inv-mile-ico.ham-chest-glow3d.is-mini img,
+.ham-inv-mile.is-m3 .ham-inv-mile-ico.ham-chest-glow3d.is-mini img.ham-chest-3d-img {
+  width: 72px !important;
+  height: 72px !important;
+  object-fit: contain !important;
+}

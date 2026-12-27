@@ -222,7 +222,7 @@
     return cur === 'en' || cur === 'zh-CN' || cur === 'ja' || cur === 'ko' ? cur : 'zh-TW';
   }
   function logoSrc() {
-    return 'assets/splash-logo-cheeky-flow.png?v=25.11.3';
+    return 'assets/splash-logo-cheeky-flow.png?v=25.11.4';
   }
   var EXTRA = {
     'zh-TW': { piggyTitle: '倉鼠存錢筒', piggyDesc: '已存 {n} / 500 金幣', piggyNeed: '存錢筒存到 250 金幣就能敲開', piggyDone: '敲開存錢筒，拿到 {n} 金幣！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '隨機道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成員', you: '你', soundLabel: '音效', vibrateLabel: '震動', langLabel2: '語言', noAdsLabel: '去廣告' },
@@ -873,7 +873,7 @@
     function ensureAudio() {
       if (!audio) {
         try {
-          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.3');
+          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.4');
           audio.loop = true;
           audio.preload = 'auto';
           audio.volume = TARGET_VOL;
@@ -6131,7 +6131,7 @@
 
     var logoImg = new Image();
     var ready = (async function () {
-      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.3');
+      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.4');
       var liveOk = false;
       try { liveOk = await paintLiveHomeScene(ctx, W, H, 10, 146); } catch (eLive) { liveOk = false; }
       var logo = await logoReady;
@@ -6713,7 +6713,7 @@
       '<div class="ham-inv-mile is-m1"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/ui_coin_gold.webp?v=25.3.2" alt=""></span><b>Lv.5</b><em>+30</em></div>' +
       '<div class="ham-inv-mile is-m2"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/shop_coin_1.webp?v=25.3.2" alt=""></span><b>Lv.10</b><em>+50</em></div>' +
       '<div class="ham-inv-mile is-m3"><span class="ham-inv-mile-ico ham-chest-glow3d is-mini"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""></span><b>Lv.50</b><em>+100</em></div>' +
-      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico">' + redEnvIconSvg(34) + '</span><b>' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Envelope', ja: '友達にお年玉', ko: '친구에게 홍바오' }) + '</b><em>' + L({ 'zh-TW': '最高 500 金幣', 'zh-CN': '最高 500 金币', en: 'Up to 500 Coins', ja: '上限 500コイン', ko: '최대 500 코인' }) + '</em></button>' +
+      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.4" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
       '<div class="ham-inv-mile is-m4">' + inviteFourBoostersStripHtml() + '<b>' + L({ 'zh-TW': '首次全達今日任務', 'zh-CN': '首次全达今日任务', en: '1st Full Daily Tasks', ja: '初回デイリー全達成', ko: '첫 일일미션 올클리어' }) + '</b><em>' + L({ 'zh-TW': '雙方各送 4 道具大禮包！', 'zh-CN': '双方各送 4 道具大礼包！', en: 'Both Get 4-Booster Pack!', ja: '双方に4道具パック！', ko: '양쪽 4아이템팩 증정!' }) + '</em></div>' +
     '</div>';
   }
@@ -6775,16 +6775,11 @@
         return '<span class="ham-fr-pill is-lock">' + m.lbl + '</span>';
       }).join('');
       var reSt = readRedEnvState();
-      var sentToday = reSt.sentFriends.indexOf(String(f.id)) >= 0;
       var incEnv = reSt.incoming.filter(function (e) { return e.fromId === String(f.id); })[0];
-      var reBtn = '<button type="button" class="ham-fr-redenv-btn' + (sentToday ? ' is-sent' : '') + '" data-fr-redenv="' + idx + '">' +
-        redEnvIconSvg(16) + '<span>' + (sentToday
-          ? L({ 'zh-TW': '今日已送', 'zh-CN': '今日已送', en: 'Sent', ja: '送信済', ko: '전송됨' })
-          : L({ 'zh-TW': '送朋友紅包', 'zh-CN': '送朋友红包', en: 'Red Envelope', ja: 'お年玉', ko: '행운 봉투' })) + '</span></button>';
       var incBtn = incEnv
         ? '<button type="button" class="ham-fr-claim-env-btn" data-fr-claim-env="' + esc(incEnv.id) + '">' + redEnvIconSvg(15) + '<span>' + L({ 'zh-TW': '領紅包 +' + incEnv.amount, 'zh-CN': '领红包 +' + incEnv.amount, en: 'Open +' + incEnv.amount, ja: '受取 +' + incEnv.amount, ko: '받기 +' + incEnv.amount }) + '</span></button>'
         : '';
-      return '<div class="ham-fr-row"><div class="ham-fr-top"><img class="ham-fr-ava" src="assets/avatar-hamster-' + (f.ava || 2) + '.webp" alt=""><div class="ham-fr-info"><b>' + esc(f.name) + '</b><span>Lv.' + f.level + '</span></div><div class="ham-fr-env-acts">' + incBtn + reBtn + '</div></div><div class="ham-fr-pills">' + pills + '</div></div>';
+      return '<div class="ham-fr-row"><div class="ham-fr-top"><img class="ham-fr-ava" src="assets/avatar-hamster-' + (f.ava || 2) + '.webp" alt=""><div class="ham-fr-info"><b>' + esc(f.name) + '</b><span>Lv.' + f.level + '</span></div><div class="ham-fr-env-acts">' + incBtn + '</div></div><div class="ham-fr-pills">' + pills + '</div></div>';
     }).join('');
     var html = '<div class="ham-fr-wrap"><div class="ham-fr-hero"><p class="ham-fr-lead">' + L({ 'zh-TW': '邀好友闖關，達標再送 4 道具！', 'zh-CN': '邀好友闯关，达标再送 4 道具！', en: 'Invite friends, earn coins, get 4 boosters!', ja: '友達を誘ってコインGET！', ko: '친구 초대하고 코인 받기!' }) + '</p>' + renderInviteMilestonesHtml() + '<div class="ham-fr-code-row"><span>' + L({ 'zh-TW': '我的邀請碼', 'zh-CN': '我的邀请码', en: 'My Invite Code', ja: '招待コード', ko: '내 초대 코드' }) + '</span><b>' + code + '</b></div><div class="ham-gc-fr-bar"><button type="button" class="ham-gc-fr-btn is-ext" id="ham-fr-gc-ext"><span>' + L({ 'zh-TW': '分享給親友', 'zh-CN': '分享给亲友', en: 'Share Card', ja: '親友へ送る', ko: '지인에게 공유' }) + '</span></button><button type="button" class="ham-gc-fr-btn is-in" id="ham-fr-gc-in"><span>' + L({ 'zh-TW': '寄給遊戲好友', 'zh-CN': '寄给游戏好友', en: 'Send to Friend', ja: 'フレンドへ送る', ko: '게임 친구에게' }) + '</span></button></div><div class="ham-fr-actions"><button type="button" class="ham-fr-act is-photo" id="ham-fr-photo">' + L({ 'zh-TW': '拍倉鼠美照邀好友', 'zh-CN': '拍仓鼠美照邀好友', en: 'Snap Photo to Invite', ja: 'スナップ写真で招待', ko: '스냅 사진으로 초대' }) + '</button><button type="button" class="ham-fr-act is-copy" id="ham-fr-copy">' + L({ 'zh-TW': '複製邀請連結', 'zh-CN': '复制邀请链接', en: 'Copy Invite Link', ja: '招待リンクをコピー', ko: '초대 링크 복사' }) + '</button><button type="button" class="ham-fr-act is-share" id="ham-fr-share">' + L({ 'zh-TW': '直接分享', 'zh-CN': '直接分享', en: 'Share', ja: 'シェア', ko: '공유하기' }) + '</button></div></div><div class="ham-fr-sec-title">' + L({ 'zh-TW': '我的好友進度（本機模擬）', 'zh-CN': '我的好友进度（本机模拟）', en: 'My Friends Progress (Local Sim)', ja: '友達の進捗（模擬）', ko: '내 친구 진행도 (모의)' }) + '</div><div class="ham-fr-list">' + rowsHtml + '</div></div>';
     modal(L({ 'zh-TW': '好友邀請與進度', 'zh-CN': '好友邀请与进度', en: 'Invite Friends & Progress', ja: '友達招待＆進捗', ko: '친구 초대 & 진행도' }), html, []);

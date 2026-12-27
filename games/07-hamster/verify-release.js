@@ -547,6 +547,84 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(cocoaFrames >= 50, 'v25.11.3 Lv.30+ boards use Warm Cocoa Wood Frame (#4C352A) instead of dead black (' + cocoaFrames + ' levels)');
   }
 
+
+  // ===== v25.11.4 REGRESSION LOCKS =====
+  // 1. iOS Safari win SFX: Web Audio decoded buffer on the shared (tap-unlocked) context + synthesized fallback
+  {
+    const winFn = (srcGame.match(/function playWinVictorySfx\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+    const winBytes = fs.existsSync(path.join(GAME_DIR, 'assets/audio/win-sfx.mp3')) ? fs.statSync(path.join(GAME_DIR, 'assets/audio/win-sfx.mp3')).size : 0;
+    assert(winBytes > 0, 'v25.11.4 win-sfx.mp3 exists and is non-empty (' + winBytes + ' bytes)');
+    assert(/decodeAudioData/.test(srcGame) && /_winSfxBuf/.test(srcGame) && /createBufferSource\(\)/.test(winFn) && /getSharedAudioCtx\(\)/.test(winFn) && /gain\.gain\.value = 0\.78/.test(winFn), 'v25.11.4 playWinVictorySfx plays decoded win-sfx via Web Audio createBufferSource on getSharedAudioCtx()');
+    assert(!/new Audio\(/.test(winFn), 'v25.11.4 playWinVictorySfx no longer lazily creates new Audio() (iOS NotAllowedError)');
+    assert(/playWinVictoryFallback\(/.test(winFn) && /\[523\.25, 659\.25, 783\.99, 987\.77, 1046\.5, 1318\.5\]/.test(srcGame) && /'triangle'/.test(srcGame), 'v25.11.4 win SFX has warm synthesized rising arpeggio fallback when buffer not decoded yet');
+    const unlockFn = (srcGame.match(/function unlockAudio\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.4/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
+  }
+  // 2. Mechanic tutorials only on the true debut level (data-driven, no hardcoded ids)
+  {
+    const teachFn = (srcGame.match(/function maybeMechTeach\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+    assert(/function getFirstMechLevels\(\)/.test(srcGame) && /_firstMechLevels/.test(srcGame) && /getFirstMechLevels\(\)/.test(teachFn), 'v25.11.4 maybeMechTeach uses getFirstMechLevels()/firstMap debut scan');
+    assert(/curId === debut/.test(teachFn) && /curId > debut/.test(teachFn) && /save\.mechSeen\[k\] = true/.test(teachFn), 'v25.11.4 tutorials only trigger when curId === debut level; past-debut mechanics silently marked seen');
+    assert(!/id === \d+/.test(teachFn) && !/curId === \d+/.test(teachFn), 'v25.11.4 maybeMechTeach stays data-driven (zero hardcoded level ids)');
+    const vm = require('vm');
+    const ctx = { module: { exports: {} } }; ctx.globalThis = ctx;
+    vm.runInNewContext(fs.readFileSync(path.join(GAME_DIR, 'levels.js'), 'utf8'), ctx);
+    const L = ctx.module.exports;
+    const detSrc = (srcGame.match(/function detectLevelMechanics\(st\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+    const firstSrc = (srcGame.match(/function getFirstMechLevels\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
+    const sandbox = { LEVELS: L };
+    vm.runInNewContext('var _firstMechLevels = null;\n' + detSrc + '\n' + firstSrc + '\nthis.first = getFirstMechLevels();', sandbox);
+    const f = sandbox.first || {};
+    assert(f.mystery === 8 && f.key === 10 && f.link === 10 && f.link3 === 15 && f.crate === 20 && f.sealed === 20, 'v25.11.4 debut levels detected from LEVELS data: ' + JSON.stringify(f));
+  }
+  // 3. Cache busters bumped to v25.11.4
+  {
+    const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
+    assert(!/\?v=25\.11\.3/.test(html) && /game\.js\?v=25\.11\.4/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.4');
+  }
+  // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
+  {
+    const gameCss = fs.readFileSync(path.join(GAME_DIR, 'game.css'), 'utf8');
+    assert(/translate3d\(/.test(srcGame) && /v25\.11\.4 iPad Safari smoothness/.test(gameCss) && /\.ham-runner \{\n  filter: none;/.test(gameCss), 'v25.11.4 iPad perf: carry runners moved via translate3d, stacked drop-shadow removed from moving runner node');
+  }
+
+  // 5. Invite Friends 4th card cover: micro-3D red envelope icon-red-envelope.webp, one plain dark line, no subtitle, no orange pill
+  {
+    const coverLine = (srcLobby.match(/<button type="button" class="ham-inv-mile is-redenv-card"[\s\S]*?<\/button>/) || [''])[0];
+    const redEnvPath = path.join(GAME_DIR, 'assets/icon-red-envelope.webp');
+    assert(coverLine.includes('assets/icon-red-envelope.webp') && !coverLine.includes('lny_fu_envelope') && fs.existsSync(redEnvPath) && fs.statSync(redEnvPath).size > 0, 'v25.11.4 Invite 4th card cover uses micro-3D red envelope assets/icon-red-envelope.webp');
+    assert(coverLine.length > 0 && !coverLine.includes('redEnvIconSvg'), 'v25.11.4 Invite 4th card cover does not use the tiny flat SVG envelope');
+    {
+      let alphaOk = false;
+      try {
+        const buf = fs.readFileSync(redEnvPath);
+        // WebP: VP8X chunk carries the alpha flag (bit 0x10 of flags byte); VP8L/ALPH also imply alpha.
+        if (buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP') {
+          const chunk = buf.slice(12, 16).toString();
+          alphaOk = chunk === 'VP8L' || buf.includes(Buffer.from('ALPH')) || (chunk === 'VP8X' && (buf[20] & 0x10) !== 0);
+        }
+      } catch (eA) {}
+      assert(alphaOk, 'v25.11.4 assets/icon-red-envelope.webp has a transparent background (alpha channel)');
+    }
+    assert(!/最高 500|最高500|Up to 500|上限 500|최대 500/.test(coverLine) && !coverLine.includes('<em>'), 'v25.11.4 Invite 4th card cover has no 最高 500 金幣 subtitle');
+    assert(coverLine.includes('送紅包給朋友') && coverLine.includes('送红包给朋友') && coverLine.includes('Send Red Packet') && coverLine.includes('お年玉を送る') && coverLine.includes('세뱃돈 보내기') && coverLine.includes('ham-redenv-cover-label'), 'v25.11.4 Invite 4th card cover label is the single line 送紅包給朋友 in five languages');
+    const labelCss = (srcCss.match(/\.ham-inv-mile\.is-redenv-card b\.ham-redenv-cover-label \{[\s\S]*?\}/g) || []).join('\n');
+    assert(/background:\s*none\s*!important/.test(labelCss) && /background-image:\s*none\s*!important/.test(labelCss) && /border-radius:\s*0\s*!important/.test(labelCss), 'v25.11.4 Invite 4th card 送紅包給朋友 label has no orange pill background');
+    assert(/color:\s*#4a2208\s*!important/.test(labelCss) && /white-space:\s*nowrap\s*!important/.test(labelCss), 'v25.11.4 Invite 4th card label is plain dark text matching the left cards, single line');
+    assert(/\.ham-inv-mile\.is-redenv-card \.ham-inv-mile-ico\.is-redenv-ico img\.ham-inv-3d \{[\s\S]*?width:\s*72px\s*!important[\s\S]*?height:\s*72px\s*!important/.test(srcCss), 'v25.11.4 Invite 4th card envelope rendered at the same 72px icon box as Lv.5 / Lv.10 / Lv.50');
+  }
+
+
+  // 6. Invite 2x2 vertical balance + remove duplicate friend-row send button
+  {
+    assert(/\.ham-inv-miles > \.ham-inv-mile\.is-m1,[\s\S]*?justify-content:\s*center\s*!important/.test(srcCss) && /\.ham-inv-miles > \.ham-inv-mile\.is-redenv-card \{[\s\S]*?justify-content:\s*center\s*!important/.test(srcCss), 'v25.11.4 Invite 2x2 cards are vertically centered with justify-content: center');
+    assert(/\.ham-inv-mile\.is-m3 \.ham-inv-mile-ico\.ham-chest-glow3d\.is-mini img[\s\S]*?width:\s*72px\s*!important[\s\S]*?height:\s*72px\s*!important/.test(srcCss), 'v25.11.4 Invite Lv.50 chest icon box matches the 72px icons on the other cards');
+    const rowTpl = (srcLobby.match(/return '<div class="ham-fr-row">[\s\S]*?<\/div>';/) || [''])[0];
+    assert(rowTpl.length > 0 && !rowTpl.includes('ham-fr-redenv-btn') && !rowTpl.includes('送朋友紅包') && !rowTpl.includes('data-fr-redenv'), 'v25.11.4 Friend progress row no longer shows the duplicate 送朋友紅包 button');
+    assert(rowTpl.includes('ham-fr-ava') && rowTpl.includes('ham-fr-info') && rowTpl.includes('ham-fr-pills'), 'v25.11.4 Friend progress row keeps avatar, name, Lv and milestone pills');
+  }
+
+
 })();
 
 async function runBrowserE2E() {
