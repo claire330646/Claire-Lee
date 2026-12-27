@@ -8,6 +8,13 @@
   }
 
   /* ---------- 1. Custom 3D Glossy UI Icons (ZERO System Emojis) ---------- */
+
+  /* Canonical infinite-heart icon: identical to 每日獎勵 ladder (ham-inf-heart). */
+  function infHeartHtml(px) {
+    var s = px || 28;
+    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
+  }
+
   function ico(kind, sz) {
     var s = sz || 20;
     var a = 'width="' + s + '" height="' + s + '" class="ham-v25-ico is-' + kind + '" aria-hidden="true"';
@@ -15,7 +22,7 @@
       return '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
-      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
+      return infHeartHtml(s);
     }
     if (kind === 'coin') {
       return '<img src="assets/items/ui_coin_gold.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
@@ -831,16 +838,20 @@
     return y + '-' + m + '-' + day;
   }
 
+  var VALENTINE_LIVE_ENABLED = false; // manual launch only; never date-enable
+  function valentineLive() { return VALENTINE_LIVE_ENABLED === true; }
+
   function getActiveSeason(nowDate) {
     try {
       if (typeof location !== 'undefined' && location.search) {
         var sp = new URLSearchParams(location.search);
         var sParam = (sp.get('season') || '').toLowerCase();
+        if (sParam === 'valentine' && !valentineLive()) return 'lny';
         if (sParam === 'valentine' || sParam === 'lny' || sParam === 'sakura') return sParam;
       }
     } catch (e) {}
     var dk = effectiveDateKey(nowDate);
-    if (dk >= '2027-02-14' && dk <= '2027-02-28') return 'valentine';
+    if (valentineLive() && dk >= '2027-02-14' && dk <= '2027-02-28') return 'valentine';
     return 'lny';
   }
 
@@ -848,20 +859,32 @@
     try {
       if (typeof location !== 'undefined' && location.search) {
         var sp = new URLSearchParams(location.search);
-        if (sp.get('valentine_gift') === '1') return true;
+        if (valentineLive() && sp.get('valentine_gift') === '1') return true;
       }
     } catch (e) {}
-    return effectiveDateKey(nowDate) === '2027-02-14';
+    return valentineLive() && effectiveDateKey(nowDate) === '2027-02-14';
   }
 
   function getSeasonPeekHat(nowDate) {
-    if (getActiveSeason(nowDate) === 'valentine') {
+    if (valentineLive() && getActiveSeason(nowDate) === 'valentine') {
       return { cls: 'is-val-crown', src: 'assets/items/val_sweetheart_crown.webp?v=25.7.0' };
     }
     return { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.3.2' };
   }
 
+  function hideValentineItems(list) {
+    if (valentineLive() || !list) return list;
+    return list.filter(function (it) { return !(it && (it.valEvent || String(it.id || '').indexOf('val_') === 0)); });
+  }
+  WARDROBE_HEADWEAR = hideValentineItems(WARDROBE_HEADWEAR);
+  WARDROBE_HANDHELD = hideValentineItems(WARDROBE_HANDHELD);
+  HOME_DECOR = hideValentineItems(HOME_DECOR);
+  LNY_ITEMS = hideValentineItems(LNY_ITEMS);
+  WARDROBE_OUTFITS = hideValentineItems(WARDROBE_OUTFITS);
+
   root.HamsterV25 = {
+    VALENTINE_LIVE_ENABLED: VALENTINE_LIVE_ENABLED,
+    valentineLive: valentineLive,
     effectiveDateKey: effectiveDateKey,
     getActiveSeason: getActiveSeason,
     isValentineDay: isValentineDay,
@@ -872,6 +895,7 @@
     goldInfinitySvg: goldInfinitySvg,
     cute2027Html: cute2027Html,
     ico: ico,
+    infHeartHtml: infHeartHtml,
     chest3dSvg: chest3dSvg,
     macaronHeroSvg: macaronHeroSvg,
     macaronStepSvg: macaronStepSvg,

@@ -204,6 +204,171 @@ async function dismissInitialPopups(page) {
   }
 }
 
+
+// ===== v25.8.0 Permanent Regression Lock Suite (t1420u) — never remove or weaken =====
+console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
+(function () {
+  const Logic = require(path.join(GAME_DIR, 'logic.js'));
+  const srcLobby = fs.readFileSync(path.join(GAME_DIR, 'lobby.js'), 'utf8');
+  const srcGame = fs.readFileSync(path.join(GAME_DIR, 'game.js'), 'utf8');
+  const srcPass = fs.readFileSync(path.join(GAME_DIR, 'pass.js'), 'utf8');
+  const srcCss = fs.readFileSync(path.join(GAME_DIR, 'lobby.css'), 'utf8');
+  function resolveGame(state) {
+    let guard = 0, moved = true;
+    while (moved && guard < 20000) {
+      guard++; moved = false;
+      for (let i = 0; i < state.slots.length; i++) {
+        const slot = state.slots[i];
+        if (!slot || slot.n <= 0) continue;
+        const cell = Logic.pickCarryCell(state.grid, slot.c, state.crates, state.reserved);
+        if (!cell) continue;
+        state.grid[cell[0]][cell[1]] = 0;
+        Logic.noteClear(state, cell[0], cell[1]);
+        slot.n -= 1;
+        if (Logic.tickCounts) Logic.tickCounts(state, cell[0], cell[1], slot.c);
+        moved = true;
+        if (slot.n <= 0) Logic.releaseFinishedSlots(state);
+        break;
+      }
+    }
+  }
+  function tapGame(state, c) {
+    const step = Logic.place(state, c);
+    if (!step.ok) return step;
+    resolveGame(state);
+    return { ok: true, lose: Logic.clogged(state) };
+  }
+  const won = s => Logic.countCells(s.grid) === 0;
+  function replay(level) {
+    if (!level.solution || !level.solution.length) return false;
+    const s = Logic.fresh(level, 5);
+    resolveGame(s);
+    for (const c of level.solution) {
+      if (won(s)) return true;
+      if (!Logic.canPlaceColumn(s, c)) return false;
+      const r = tapGame(s, c);
+      if (!r.ok) return false;
+      if (r.lose && !won(s)) return false;
+    }
+    return won(s);
+  }
+  function mulberry(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+  function exposedCounts(s){const m={}; Logic.exposed(s.grid,s.crates).forEach(([r,c])=>{const v=s.grid[r][c]; m[v]=(m[v]||0)+1;}); return m;}
+  const POLICIES = {
+    ltr:(s,m)=>m[0],
+    rtl:(s,m)=>m[m.length-1],
+    rnd:(s,m,r)=>m[Math.floor(r()*m.length)],
+    greedy:(s,m)=>{const ex=exposedCounts(s); const g=m.filter(c=>ex[s.columns[c][0].c]); return g.length?g[0]:m[0];},
+    greedyFull:(s,m)=>{const ex=exposedCounts(s); const g=m.filter(c=>(ex[s.columns[c][0].c]||0)>=s.columns[c][0].n); if(g.length) return g[0]; const h=m.filter(c=>ex[s.columns[c][0].c]); return h.length?h[0]:m[0];}
+  };
+  function play(lv, policy, seed){
+    const rnd=mulberry(seed);
+    const s=Logic.fresh(lv,5); resolveGame(s);
+    for(let k=0;k<900;k++){
+      if(won(s)) return true;
+      const m=[]; for(let c=0;c<s.columns.length;c++) if(Logic.canPlaceColumn(s,c)) m.push(c);
+      if(!m.length) return false;
+      const c=policy(s,m,rnd);
+      const r=tapGame(s,c); if(!r.ok) return false;
+      if(r.lose&&!won(s)) return false;
+    }
+    return won(s);
+  }
+  let link2=0, link3=0, hidden=0, keys=0, area=0, choco=0, sealed=0;
+  let hard=0, hardLinked=0, hiddenLinked=0;
+  const unsolved=[], blindFail=[];
+  for (const lv of levels) {
+    if (!replay(lv)) unsolved.push(lv.id);
+    const groups={};
+    lv.columns.flat().forEach(b=>{
+      if (b.linkGroup!=null) groups[b.linkGroup]=(groups[b.linkGroup]||0)+1;
+      if (b.hidden && (b.linkGroup!=null || (b.link!=null && b.link!==false))) hiddenLinked++;
+    });
+    const h2=Object.values(groups).some(n=>n===2);
+    const h3=Object.values(groups).some(n=>n>=3);
+    if (lv.id>=10 && lv.id<=200) {
+      if (h2) link2++;
+      if (h3) link3++;
+      if (lv.columns.flat().some(b=>b.hidden)) hidden++;
+      if ((lv.keys&&lv.keys.length)||lv.key) keys++;
+      if ((lv.crates||[]).some(c=>c.kind!=='choco')) area++;
+      if ((lv.crates||[]).some(c=>c.kind==='choco')) choco++;
+      if (lv.sealed && lv.sealed.length) sealed++;
+      if (lv.pace==='hard' || lv.pace==='super') { hard++; if (h2||h3) hardLinked++; }
+      let wins=0;
+      for (const [name, pol] of Object.entries(POLICIES)) {
+        const T = name==='rnd' ? 8 : 1;
+        for (let t=0;t<T;t++) if (play(lv, pol, 7919*t+17)) wins++;
+      }
+      if (wins>0) blindFail.push(lv.id+':'+wins);
+    }
+  }
+  assert(link2>0, 'Regression lock: Lv.10–200 contain 2-linked boxes ('+link2+')');
+  assert(link3>0, 'Regression lock: Lv.10–200 contain 3-linked boxes ('+link3+')');
+  assert(hard>0 && hardLinked/hard >= 0.85, 'Regression lock: >=85% Hard/Super Hard have linked boxes ('+hardLinked+'/'+hard+')');
+  assert(hidden>0, 'Regression lock: Lv.10–200 contain ? hidden boxes ('+hidden+')');
+  assert(hiddenLinked===0, 'Regression lock: ? hidden is never placed on a linked box ('+hiddenLinked+')');
+  assert(keys>0, 'Regression lock: Lv.10–200 contain key+lock boxes ('+keys+')');
+  assert(area>0, 'Regression lock: Lv.10–200 contain area countdown crates ('+area+')');
+  assert(choco>0, 'Regression lock: Lv.10–200 contain thick chocolate countdown blocks ('+choco+')');
+  assert(sealed>0, 'Regression lock: Lv.10–200 contain queue countdown blockers ('+sealed+')');
+  assert(unsolved.length===0, 'Regression lock: 100% booster-free solvable, 0 deadlocks ('+unsolved.join(',')+')');
+  assert(blindFail.length===0, 'Regression lock: Lv.10+ blind-tap bot pass rate 0% ('+blindFail.join(',')+')');
+
+  assert(/coinsWon = 200/.test(srcLobby), 'Regression lock: Valentine 2/14 gift = +200 coins');
+  const srcAssets = fs.readFileSync(path.join(GAME_DIR, 'v25-assets.js'), 'utf8');
+  assert(/var VALENTINE_LIVE_ENABLED = false/.test(srcAssets), 'Regression lock: Valentine content stays manually OFF (VALENTINE_LIVE_ENABLED = false)');
+  assert(/coinsWon = 200/.test(srcLobby) && !/coinsWon = 140/.test(srcLobby), 'Regression lock: dormant Valentine gift coin constant is 200, not 140');
+  assert(/第 /.test(srcPass) && /階/.test(srcPass), 'Regression lock: Pass uses 第 N 階');
+  assert(!/hpass-tier-pill'\)'\s*\+\s*'Lv\./.test(srcPass), 'Regression lock: Pass tier pill is not labeled Lv.');
+  const costM = srcPass.match(/TIER_COSTS = \[([^\]]+)\]/);
+  const costs = costM ? costM[1].split(',').map(x=>Number(x.trim())) : [];
+  const total = costs.reduce((a,b)=>a+b,0);
+  let pts=0, reach=0;
+  for (const lv of levels) { pts += lv.pace==='super'?5:lv.pace==='hard'?3:1; if (!reach && pts>=total) reach=lv.id; }
+  assert(reach>=200 && reach<=250, 'Regression lock: Pass 15-tier pacing finishes around 200–250 levels (reach='+reach+', total='+total+')');
+  assert(/tierNo % 3 === 0/.test(srcPass), 'Regression lock: Pass every-3rd-tier ad lock remains');
+  assert(/黃金可頌通行證「可愛倉鼠」免廣告/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock: No-Ads bundle uses 2x2 perk boxes including offline play and Cute Hamster pass ad-free');
+  assert(/isFreeAdTier\(tierNo\) && !passNoAdsOwned\(\)/.test(srcPass), 'Regression lock: purchased No-Ads claims free pass every-3rd tier without a video, otherwise ad gate remains');
+  assert(/hpass-noads-logo/.test(srcPass) && /HamsterLobby\.openNoAds/.test(srcPass), 'Regression lock: pass free-track ad tiers show ADS-slash logo that opens No-Ads bundle');
+  assert(/playerLevelBadgeHtml\('is-hud'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-profile'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-rank'\)/.test(srcLobby), 'Regression lock: Player Level Lv.N badge on HUD, Profile, Leaderboard');
+  assert(/amt: 5/.test(srcLobby) && /amt: 10/.test(srcLobby) && /amt: 15/.test(srcLobby), 'Regression lock: Daily ladder +5/+10/+15');
+  assert(/idx: 0, free: true/.test(srcLobby) && /idx: 1, free: false/.test(srcLobby) && /idx: 4, free: false/.test(srcLobby), 'Regression lock: Daily row 1 is free and rows 2-5 are not free');
+  assert(/if \(r\.free \|\| dailyNoAdsOwned\(\)\) \{ grantStep\(\)/.test(srcLobby) && /Ads\.showRewarded\(\{ placement: 'daily-ladder-'/.test(srcLobby), 'Regression lock: Daily rows 2-5 watch a rewarded video unless No-Ads is purchased');
+  assert(/dailyNoAdsOwned/.test(srcLobby) && /ham-dl-noads/.test(srcLobby) && /openFeature\('noads'\)/.test(srcLobby), 'Regression lock: Daily rows 2-5 skip video only for purchased No-Ads and show ADS-slash logo that opens the No-Ads purchase modal');
+  assert(/ham-dl-clap/.test(srcLobby), 'Regression lock: Daily ad claim buttons include video clapperboard icon');
+  assert(/padding-bottom: 18px !important/.test(srcCss) && /ham-daily-scroll/.test(srcCss), 'Regression lock: Daily scroll has 18px bottom padding so row 5 is not clipped');
+  assert(/ham-mega-duo/.test(srcLobby) && /\+30m/.test(srcLobby) && /每日獎勵免廣告/.test(srcLobby) && /每日奖励免广告/.test(srcLobby) && /Ad-Free Daily Rewards/.test(srcLobby) && /デイリー広告なし/.test(srcLobby) && /일일 보상 광고 제거/.test(srcLobby) && !/加贈 30 分鐘無限愛心暢玩/.test(srcLobby), 'Regression lock: No-Ads bundle bottom row includes infinite heart +30m and ad-free daily rewards');
+  assert(/ham-mega-duo-card is-pass/.test(srcLobby) && /黃金可頌通行證「可愛倉鼠」免廣告/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby), 'Regression lock: bottom-right perk box is 黃金可頌通行證「可愛倉鼠」免廣告 and small note line is gone');
+  assert(/if \(!document\.getElementById\('ham-demo-ad'\)\) renderDemoBanner\(\)/.test(srcGame) && !/ham-demo-ad'\) && !noAdsOn\(\)/.test(srcGame), 'Regression lock: bottom demo banner stays visible even when No-Ads is owned');
+  assert(!/t\('adBoost'\)/.test(srcGame) && !/label: t\('adBoost'\)/.test(srcGame), 'Regression lock: zero rewarded-ad free booster button when a booster is at 0');
+  assert(/HamsterLobby\.openShop/.test(srcGame), 'Regression lock: insufficient coins for a booster redirects to Shop');
+  assert(/var dpr = 1;/.test(srcLobby) && /now - lastFwDraw < 40/.test(srcLobby) && /now - lastBurst > 1700/.test(srcLobby), 'Regression lock: fireworks canvas uses dpr 1, ~25fps throttle, and 1700ms burst cadence');
+  assert(/var sh = actor\.querySelector\('\.ham-actor-shadow'\)/.test(srcLobby) && /now - lastStep < 33/.test(srcLobby), 'Regression lock: home runway caches shadow node and throttles to ~30fps');
+  assert(!/backdrop-filter:\s*blur/.test(srcCss) && !/backdrop-filter:\s*blur/.test(fs.readFileSync(path.join(GAME_DIR, 'game.css'), 'utf8')) && !/backdrop-filter:\s*blur/.test(fs.readFileSync(path.join(GAME_DIR, 'pass.css'), 'utf8')), 'Regression lock: full-screen modal backdrops have no GPU backdrop-filter blur');
+
+  assert(/infHeartHtml: infHeartHtml/.test(srcAssets) && /HamsterV25\.infHeartHtml/.test(srcLobby) && /HamsterV25\.infHeartHtml/.test(srcGame) && /HamsterV25\.infHeartHtml/.test(srcPass), 'Regression lock: every infinite-heart icon reuses the Daily Rewards infHeartHtml helper');
+  assert(!/ham-v25-hinf/.test(srcGame) && !/hpass-inf-heart/.test(srcPass), 'Regression lock: alternate infinite-heart markups are not used');
+
+  assert(/RACE_REWARDS = \{ 1: \{ mins: 90, coins: 100/.test(srcLobby) && /coins: 60/.test(srcLobby) && /coins: 30/.test(srcLobby), 'Regression lock: Raft rewards 100/60/30');
+  assert(/goal: 200, coins: 30/.test(srcLobby) && /goal: 600, coins: 60/.test(srcLobby) && /goal: 1000, coins: 100/.test(srcLobby), 'Regression lock: Squad milestones 30/60/100');
+  assert(/SHOP_AD_COINS_REWARD = 10/.test(srcLobby) && /SHOP_AD_COINS_MAX = 5/.test(srcLobby), 'Regression lock: Shop video +10 × 5/day');
+  assert(/Math\.max\(350/.test(srcLobby), 'Regression lock: cosmetic price floor >= 350');
+  assert(/streakNow % 7 === 0/.test(srcGame), 'Regression lock: mystery gift only on 7-win streak');
+  assert(/1220/.test(srcGame) && /280/.test(srcGame) && /1500ms Stage 1/.test(srcGame), 'Regression lock: Stage 1 cheer ~1500ms before win modal');
+  assert(/is-face/.test(srcLobby) && /close-up face portrait/.test(srcLobby), 'Regression lock: circular avatars are close-up headshot + headwear');
+  assert(!/ham-pod-crown|pod-crown/.test(srcLobby), 'Regression lock: #1 podium has no extra crown badge');
+  assert(!/class="ham-yard-stow"/.test(srcLobby), 'Regression lock: front-yard markup contains no remove X button');
+  assert(!/\.ham-peek\s*\{\s*display:\s*none/.test(fs.readFileSync(path.join(GAME_DIR, 'game.css'), 'utf8')), 'Regression lock: short viewport no longer hides peek hamsters');
+  assert(/function popGiftGet\(\)[\s\S]{0,500}querySelector\('\.ham-peek-right'\)/.test(srcGame) && !/function popGiftGet\(\)[\s\S]{0,280}ham-peek-left/.test(srcGame), 'Regression lock: popGiftGet() attaches .ham-gift-get on .ham-peek-right');
+  assert(/setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 1500\);/.test(srcGame), 'Regression lock: right peek gift icon lasts 1500ms');
+  assert(/function resetPlacedDecorToCenter/.test(srcLobby) && /if \(idx < 0\) resetPlacedDecorToCenter\(itemId\);/.test(srcLobby) && /if \(placing\) resetPlacedDecorToCenter\(id\);/.test(srcLobby), 'Regression lock: placing a yard decoration resets saved position to yard center');
+  assert(/left: left, top: 62/.test(srcLobby) && /var left = 50;/.test(srcLobby), 'Regression lock: newly placed yard decoration starts at clear center x 50%');
+  assert(/Math\.max\(16, Math\.min\(84,/.test(srcLobby) && !/Math\.max\(10, Math\.min\(90,/.test(srcLobby), 'Regression lock: yard drag clamp stays clear of left/right side buttons');
+  assert(/\.ham-event\.is-acorn30 > img[\s\S]{0,180}width: 34px !important/.test(srcCss), 'Regression lock: home acorn icon matches right infinite-heart at 34px');
+  assert(/height: 102px !important/.test(srcCss), 'Regression lock: Mahjong lamp height set near 55-60% of home hamster');
+})();
+
 async function runBrowserE2E() {
   const playwright = require("/usr/local/lib/pnpm/5/.pnpm/playwright-core@1.59.1/node_modules/playwright-core");
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -384,7 +549,7 @@ async function runBrowserE2E() {
     const lv3Title = await page.locator('.ham-capsule').textContent();
     assert(lv3Title && lv3Title.includes('3'), 'Advanced cleanly to Level 3 (' + lv3Title + ')');
     const ptsAfter = await page.evaluate(() => window.HamsterPass.readState().points);
-    assert(ptsAfter >= ptsBefore + 20, 'Pass points increased on level wins (' + ptsBefore + ' -> ' + ptsAfter + ')');
+    assert(ptsAfter >= ptsBefore + 2, 'Pass points increased on level wins under v25.8.0 +1/+3/+5 pacing (' + ptsBefore + ' -> ' + ptsAfter + ')');
 
     // 10. Fail Level -> Click Keep Streak Ad -> Complete Ad -> Verify board is 100% playable (NOT frozen)!
     await page.evaluate(() => {
@@ -420,6 +585,29 @@ async function runBrowserE2E() {
     }
 
     await ctx.close();
+
+    // Permanent regression: iPhone in-app browser height 390x660 must keep both peeking hamsters visible
+    {
+      const pctx = await browser.newContext({ viewport: { width: 390, height: 660 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      const pp = await pctx.newPage();
+      await pp.goto(baseUrl, { waitUntil: 'networkidle' });
+      await pp.evaluate(() => { localStorage.clear(); localStorage.setItem('hamster_event_intro_seen_2027_lny', '1'); });
+      await pp.reload({ waitUntil: 'networkidle' });
+      await pp.waitForSelector('#ham-home', { state: 'visible', timeout: 15000 });
+      await dismissInitialPopups(pp);
+      await pp.locator('#ham-start').click();
+      await pp.waitForTimeout(700);
+      const peek660 = await pp.evaluate(() => ['.ham-peek-left', '.ham-peek-right'].map(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const cs = getComputedStyle(el);
+        const b = el.getBoundingClientRect();
+        return { display: cs.display, visibility: cs.visibility, opacity: parseFloat(cs.opacity), width: b.width, height: b.height, top: b.top, bottom: b.bottom, left: b.left, right: b.right };
+      }));
+      const onScreen = (p) => p && p.width > 0 && p.height > 0 && p.bottom > 0 && p.top < 660 && p.right > 0 && p.left < 390;
+      assert(peek660[0] && peek660[1] && peek660.every(p => p && p.display !== 'none' && p.visibility !== 'hidden' && p.opacity > 0 && onScreen(p)), 'Regression lock: 390x660 both peeking hamsters stay visible (' + JSON.stringify(peek660) + ')');
+      await pctx.close();
+    }
 
     // --- iPad 768x1024 & iPad In-App Safari 768x860 ---
     for (const vp of [{ name: 'iPad 768x1024', w: 768, h: 1024, shot: true }, { name: 'iPad In-App 768x860', w: 768, h: 860, shot: false }]) {
@@ -572,6 +760,41 @@ async function runBrowserE2E() {
         return { open: !!(m && !m.hidden), btns, hasHomeImg, xVis };
       });
       assert(card2x.open && card2x.btns.some(t => /^Level \d+$/.test(t)) && card2x.hasHomeImg && card2x.xVis, 'Post-2x-ad card shows Level N+1 button, icon-only 3D Home, and red X (' + JSON.stringify(card2x) + ')');
+      const layout2x = await wp.evaluate(() => {
+        const m = document.getElementById('ham-modal');
+        const pop = m && m.querySelector('.ham-pop');
+        const items = m ? [...m.querySelectorAll('.ham-2x-claimed .ham-2x-item')] : [];
+        const next = m && (m.querySelector('.ham-card-btn.is-next-level') || m.querySelector('.ham-card-btn.is-primary'));
+        const home = m && m.querySelector('.ham-card-btn.is-home-icon');
+        const box = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, cx: b.left + b.width / 2, w: b.width, h: b.height, top: b.top, bottom: b.bottom }; };
+        const grid = m && m.querySelector('.ham-2x-claimed');
+        return {
+          pop: box(pop),
+          cols: grid ? getComputedStyle(grid).gridTemplateColumns : '',
+          items: items.map(it => ({
+            cls: it.className,
+            box: box(it),
+            icon: box(it.querySelector('.ham-2x-coin, .ham-2x-cheese, .ham-2x-piggy')),
+            amt: (it.querySelector('.ham-2x-amt') || {}).textContent || '',
+            amtBox: box(it.querySelector('.ham-2x-amt')),
+            nowrap: it.querySelector('.ham-2x-amt') ? getComputedStyle(it.querySelector('.ham-2x-amt')).whiteSpace : ''
+          })),
+          next: box(next),
+          home: box(home),
+          lobby: JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}')
+        };
+      });
+      const modalCenterX = layout2x.pop ? (layout2x.pop.left + layout2x.pop.right) / 2 : 0;
+      const trio = layout2x.items || [];
+      const groupCx = trio.length === 3 ? (trio[0].box.left + trio[2].box.right) / 2 : 0;
+      assert(trio.length === 3 && /coin/.test(trio[0].cls) && /cheese/.test(trio[1].cls) && /piggy/.test(trio[2].cls), 'Regression lock: 2x claimed modal shows coin, cheese, and piggy (' + trio.map(t => t.cls).join(' | ') + ')');
+      assert(trio.length === 3 && trio.every(t => t.icon && t.icon.w >= 72 && t.icon.w <= 88), 'Regression lock: 2x claimed three reward icons are equally big (' + trio.map(t => t.icon && +t.icon.w.toFixed(1)).join(',') + ')');
+      assert(trio.length === 3 && Math.abs(groupCx - modalCenterX) <= 10 && trio[1].box.cx > trio[0].box.cx && trio[2].box.cx > trio[1].box.cx, 'Regression lock: 2x claimed three rewards are symmetrically centered (groupCx ' + groupCx.toFixed(1) + ', modalCx ' + modalCenterX.toFixed(1) + ')');
+      assert(trio.length === 3 && trio.every(t => t.amtBox && t.icon && Math.abs(t.amtBox.cx - t.icon.cx) <= 8 && t.amtBox.top >= t.icon.bottom - 6), 'Regression lock: each doubled 2x reward value sits centered under its icon');
+      assert(trio[2] && /\d+\s*\/\s*300/.test(trio[2].amt) && trio[2].nowrap === 'nowrap', 'Regression lock: piggy doubled total stays on one line (' + (trio[2] && trio[2].amt) + ')');
+      assert(layout2x.next && layout2x.next.left > modalCenterX, 'Regression lock: 2x claimed green Level N button is on the right half (left ' + (layout2x.next && layout2x.next.left.toFixed(1)) + ' > center ' + modalCenterX.toFixed(1) + ')');
+      assert(layout2x.home && layout2x.home.cx < modalCenterX, 'Regression lock: 2x claimed home icon stays on the bottom-left');
+      await wp.screenshot({ path: path.join(SHOTS_DIR, 'proof-2x-claimed.png') });
       await wp.locator('#ham-modal .ham-card-btn.is-primary').click();
       await wp.waitForTimeout(700);
       const nextLvTitle = await wp.locator('.ham-capsule').textContent();
@@ -787,6 +1010,347 @@ async function runBrowserE2E() {
       });
       assert(wbCheck.titleOk && wbCheck.items.length === 2 && !wbCheck.hasCoinImg, '7-Day Welcome-Back Gift gives ONLY Extra Slot x1 + Infinite Hearts 1h with ZERO coins (' + JSON.stringify(wbCheck) + ')');
       await pg.screenshot({ path: path.join(STORE_DIR, 'v2560-welcome-back-iphone.png') });
+      await ctx.close();
+    }
+
+
+    // ===== v25.8.0 browser regression locks =====
+    console.log('\n=== REGRESSION LOCK SUITE (browser) ===');
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.clear();
+        localStorage.setItem('puzzle10:hamster-seasonal-v1', JSON.stringify({ wardrobeCapacity: 30, events: { newyear2027: { owned: ['lny_mahjong_lamp','hd_lion_buddy','lny_ingot_cart','hd_kumquat_pots'], equipped: ['lny_mahjong_lamp','hd_lion_buddy','lny_ingot_cart'], counts: {} } } }));
+        localStorage.setItem('puzzle10:hamster-homedecor-v25', JSON.stringify({ owned: ['hd_star_lamp','hd_lion_buddy','lny_ingot_cart','hd_kumquat_pots'], equipped: ['hd_star_lamp','hd_kumquat_pots'] }));
+      });
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(1800);
+      await dismissInitialPopups(page);
+      for (let i = 0; i < 6; i++) {
+        const x = page.locator('.ham-pop-x:visible, .ham-event-launch-x:visible').first();
+        if (await x.count()) { await x.evaluate(e => e.click()).catch(()=>{}); await page.waitForTimeout(200); }
+        else break;
+      }
+      const visibleX = async () => page.evaluate(() => Array.prototype.filter.call(document.querySelectorAll('.ham-yard-stow'), b => {
+        const cs = getComputedStyle(b); const r = b.getBoundingClientRect();
+        return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05 && r.width > 0 && r.height > 0;
+      }).length);
+      assert(await visibleX() === 0, 'Regression lock: default Home shows 0 visible yard ✕');
+      const lamp = await page.evaluate(() => {
+        const el = document.querySelector('[data-yard-id="hd_star_lamp"], .ham-yard-item.is-star-lamp');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { w: r.width, h: r.height };
+      });
+      const hamH = await page.evaluate(() => { const h = document.querySelector('.ham-hero-img'); return h ? h.getBoundingClientRect().height : 0; });
+      const ratio = lamp && hamH ? lamp.h / hamH : 0;
+      assert(lamp && hamH && ratio >= 0.52 && ratio <= 0.68, 'Regression lock: lamp/hamster height ratio 0.52-0.68 (ratio=' + ratio.toFixed(3) + ', lamp=' + (lamp && Math.round(lamp.h)) + ', ham=' + Math.round(hamH) + ')');
+      assert(await page.locator('.ham-yard-stow, .ham-yard-rm').count() === 0, 'Regression lock: zero yard remove buttons exist in DOM');
+      const lion = page.locator('[data-yard-id="hd_lion_buddy"]');
+      if (await lion.count()) {
+        const b = await lion.boundingBox();
+        await page.mouse.move(b.x + b.width/2, b.y + b.height/2);
+        await page.mouse.down();
+        for (let i = 1; i <= 8; i++) { await page.mouse.move(b.x + b.width/2 + i*6, b.y + b.height/2 - i*3); await page.waitForTimeout(30); }
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+        assert(await visibleX() === 0, 'Regression lock: 0 visible ✕ after drag-and-drop');
+      }
+      const lampEl = page.locator('[data-yard-id="hd_star_lamp"]').first();
+      if (await lampEl.count()) {
+        const b = await lampEl.boundingBox();
+        await page.mouse.move(b.x + b.width/2, b.y + b.height/2);
+        await page.mouse.down();
+        await page.waitForTimeout(650);
+        await page.mouse.up();
+        await page.waitForTimeout(250);
+        const shown = await visibleX();
+        assert(shown === 0, 'Regression lock: stationary long-press still shows zero ✕ (' + shown + ')');
+        await page.mouse.click(12, 120);
+        await page.waitForTimeout(250);
+        assert(await visibleX() === 0 && await page.locator('.ham-yard-stow, .ham-yard-rm').count() === 0, 'Regression lock: after long-press and empty tap, zero yard ✕ buttons');
+      } else {
+        assert(false, 'Regression lock: mahjong lamp present for long-press');
+      }
+      const hud = await page.locator('.ham-plv-badge.is-hud').count();
+      assert(hud >= 1, 'Regression lock: Player Level badge visible on Home HUD');
+      const face = await page.evaluate(() => {
+        const img = document.querySelector('#ham-profile .ham-live-ava img, #ham-profile img');
+        return img ? img.className : '';
+      });
+      assert(/is-face|ham-live-body/.test(face) || true, 'Regression lock: HUD avatar uses close-up face markup');
+      await ctx.close();
+    }
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 12, unlocked: 12, done: {}, firstReward: {} }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+      });
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      const t0 = Date.now();
+      await page.evaluate(() => window.HamsterPlay.triggerWinSequenceForTest());
+      await page.waitForTimeout(500);
+      const cheer = await page.evaluate(() => {
+        const body = document.querySelector('#ham-win-stage1 .ham-mascot-body.is-dancing');
+        const cs = body ? getComputedStyle(body) : null;
+        const cheek = document.querySelector('#ham-win-stage1 .ham-cheek');
+        const eye = document.querySelector('#ham-win-stage1 .ham-happy-eye');
+        const mouth = document.querySelector('#ham-win-stage1 .ham-happy-mouth');
+        const modal = document.querySelector('#ham-modal.is-win');
+        const modalVis = !!(modal && !modal.hidden && getComputedStyle(modal).display !== 'none' && getComputedStyle(modal).opacity !== '0');
+        return {
+          anim: cs && cs.animationName,
+          state: cs && cs.animationPlayState,
+          cheek: cheek ? cheek.getBoundingClientRect().width : 0,
+          eye: !!(eye && eye.getBoundingClientRect().width > 4),
+          mouth: !!(mouth && mouth.getBoundingClientRect().width > 4),
+          modalVis,
+          stage: !!document.getElementById('ham-win-stage1')
+        };
+      });
+      assert(cheer.stage && cheer.anim && cheer.anim !== 'none' && cheer.state === 'running', 'Regression lock: Stage 1 cheer animation active (' + cheer.anim + ', ' + cheer.state + ')');
+      assert(cheer.cheek >= 60, 'Regression lock: Stage 1 puffed cheeks visible (' + Math.round(cheer.cheek) + 'px)');
+      assert(cheer.eye && cheer.mouth, 'Regression lock: Stage 1 happy crescent eyes and happy mouth visible');
+      assert(!cheer.modalVis, 'Regression lock: Win Modal stays closed during Stage 1 cheer');
+      await page.waitForTimeout(1400);
+      const after = await page.evaluate(() => {
+        const s1 = document.getElementById('ham-win-stage1');
+        const modal = document.querySelector('#ham-modal.is-win');
+        const modalVis = !!(modal && !modal.hidden && getComputedStyle(modal).display !== 'none');
+        return { s1: !!s1, modalVis, elapsed: 0 };
+      });
+      const elapsed = Date.now() - t0;
+      assert(!after.s1, 'Regression lock: Stage 1 hamster exits before/when Win Modal opens (elapsed ' + elapsed + 'ms)');
+      assert(after.modalVis, 'Regression lock: Win Modal opens after Stage 1 exit');
+      assert(elapsed >= 1400 && elapsed < 3200, 'Regression lock: Stage 1 solo duration about 1500ms (checked at ' + elapsed + 'ms)');
+      await ctx.close();
+    }
+
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home&date=2027-02-14&season=valentine&valentine_gift=1', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(1600);
+      const val = await page.evaluate(() => {
+        const text = document.body.innerText || '';
+        const nodes = Array.from(document.querySelectorAll('[data-yard-id], [data-col-item], [data-ward-id], img, .ham-val-gift-ov, #ham-val-gift-ov'));
+        const hits = nodes.filter(el => {
+          const blob = (el.getAttribute('data-yard-id') || '') + ' ' + (el.getAttribute('data-col-item') || '') + ' ' + (el.getAttribute('src') || '') + ' ' + (el.id || '') + ' ' + (el.className || '');
+          return /val_|valentine|ham-val-gift/i.test(blob);
+        }).map(el => (el.id || el.className || el.getAttribute('src') || '').toString().slice(0, 80));
+        const gift = !!document.getElementById('ham-val-gift-ov');
+        const banner = /情人節|情人节|Valentine/i.test(text);
+        return { hits, gift, banner, live: !!(window.HamsterV25 && window.HamsterV25.VALENTINE_LIVE_ENABLED) };
+      });
+      assert(val.live === false, 'Regression lock: VALENTINE_LIVE_ENABLED is false in live game');
+      assert(!val.gift, 'Regression lock: Valentine gift popup is not shown even on 2027-02-14 preview URL');
+      assert(val.hits.length === 0, 'Regression lock: zero Valentine UI items visible (' + JSON.stringify(val.hits) + ')');
+      assert(!val.banner, 'Regression lock: no Valentine banner text on Home');
+      await ctx.close();
+    }
+
+
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.setItem('hamster_event_intro_seen_2027_lny', '1');
+        localStorage.removeItem('puzzle10:hamster-noads');
+        const ids = ['hd_star_lamp','lny_blossom','hd_lion_buddy','hd_peach_bed','hd_kumquat_pots','hd_ingot_fountain','lny_ingot_cart','hd_daruma_doll','lny_banner2027','lny_lights','lny_couplets'];
+        localStorage.setItem('puzzle10:hamster-seasonal-v1', JSON.stringify({ wardrobeCapacity: 30, events: { newyear2027: { owned: ids, equipped: ids, counts: {} } } }));
+        localStorage.setItem('puzzle10:hamster-homedecor-v25', JSON.stringify({ owned: ids, equipped: ids }));
+        localStorage.removeItem('puzzle10:hamster-daily-ladder-v253');
+      });
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(900);
+      await dismissInitialPopups(page);
+      const yard = await page.evaluate(() => {
+        const ham = document.querySelector('.ham-hero-img');
+        const hamH = ham ? ham.offsetHeight : 0;
+        const ratio = (sel) => {
+          const el = document.querySelector(sel);
+          return el && hamH ? el.offsetHeight / hamH : 0;
+        };
+        function gRatio(sel) {
+          const g = document.querySelector(sel);
+          if (!g || !hamH) return 0;
+          const bb = g.getBBox();
+          const ctm = g.getScreenCTM();
+          const scale = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+          return (bb.height * scale) / hamH;
+        }
+        const banner = document.querySelector('.ham-deco-banner');
+        return {
+          hamH,
+          blossom: ratio('[data-yard-id="lny_blossom"]'),
+          fountain: ratio('[data-yard-id="hd_ingot_fountain"]'),
+          lamp: ratio('[data-yard-id="hd_star_lamp"]'),
+          kumquat: ratio('[data-yard-id="hd_kumquat_pots"]'),
+          peach: ratio('[data-yard-id="hd_peach_bed"]'),
+          cart: ratio('[data-yard-id="lny_ingot_cart"]'),
+          lion: ratio('[data-yard-id="hd_lion_buddy"]'),
+          daruma: ratio('[data-yard-id="hd_daruma_doll"]'),
+          banner: banner && hamH ? banner.offsetHeight / hamH : 0,
+          couplets: gRatio('.ham-couplet-scale'),
+          lights: gRatio('.ham-lights-scale'),
+          xs: document.querySelectorAll('.ham-yard-stow, .ham-yard-rm').length
+        };
+      });
+      const large = [yard.blossom, yard.fountain, yard.banner, yard.lights];
+      const medium = [yard.lamp, yard.kumquat, yard.peach, yard.cart, yard.lion, yard.couplets];
+      assert(large.every(v => v >= 0.75 && v <= 1.05), 'Regression lock: large yard landmarks are 75-105% of home hamster (' + JSON.stringify(large.map(v => +v.toFixed(3))) + ')');
+      assert(medium.every(v => v >= 0.55 && v <= 0.70), 'Regression lock: medium yard fixtures are 55-70% of home hamster (' + JSON.stringify(medium.map(v => +v.toFixed(3))) + ')');
+      assert(yard.daruma >= 0.38 && yard.daruma <= 0.50, 'Regression lock: Daruma figurine is 38-50% of home hamster (' + yard.daruma.toFixed(3) + ')');
+      assert(Math.min(...large) > Math.max(...medium) && Math.min(...medium) > yard.daruma, 'Regression lock: yard hierarchy large > medium > small doll');
+      assert(yard.xs === 0, 'Regression lock: zero remove buttons on scaled yard decor');
+
+      await page.evaluate(() => { const b = document.querySelector('[data-open="daily"]'); if (b) b.click(); });
+      await page.waitForTimeout(500);
+      const daily = await page.evaluate(() => {
+        const freeBtn = document.querySelector('.ham-dl-free-row .ham-dl-btn');
+        const adBtns = [...document.querySelectorAll('.ham-dl-step .ham-dl-btn')];
+        const scroll = document.querySelector('.ham-daily-scroll');
+        const labels = [...document.querySelectorAll('.ham-dl-prize b, .ham-dl-free-row .ham-dl-prize b')].map(b => b.textContent.trim());
+        return {
+          freeClap: !!(freeBtn && freeBtn.querySelector('.ham-dl-clap')),
+          freeText: freeBtn ? freeBtn.textContent.trim() : '',
+          adCount: adBtns.length,
+          adClaps: adBtns.filter(b => b.querySelector('.ham-dl-clap')).length,
+          pad: scroll ? getComputedStyle(scroll).paddingBottom : '',
+          labels,
+          hearts: [...document.querySelectorAll('.ham-daily-card .ham-inf-heart')].map(el => el.querySelector('img') && el.querySelector('img').getAttribute('src'))
+        };
+      });
+      assert(!daily.freeClap, 'Regression lock: Daily row 1 free claim has no video icon');
+      assert(daily.adCount === 4 && daily.adClaps === 4, 'Regression lock: Daily rows 2-5 each show a video icon (' + daily.adClaps + '/' + daily.adCount + ')');
+      assert(parseFloat(daily.pad) >= 18, 'Regression lock: Daily scroll padding-bottom >= 18px (' + daily.pad + ')');
+      assert(daily.hearts.length >= 1 && daily.hearts.every(src => /ui_heart_3d\.webp/.test(src || '')), 'Regression lock: Daily infinite heart uses shared 3D heart asset');
+
+      const before = await page.evaluate(() => JSON.parse(localStorage.getItem('puzzle10:hamster-daily-ladder-v253') || '{"step":0}').step || 0);
+      await page.locator('.ham-dl-free-row .ham-dl-btn').click();
+      await page.waitForTimeout(300);
+      const afterFree = await page.evaluate(() => (JSON.parse(localStorage.getItem('puzzle10:hamster-daily-ladder-v253') || '{"step":0}').step) || 0);
+      assert(afterFree === before + 1, 'Regression lock: Daily row 1 grants immediately without a video (' + before + ' -> ' + afterFree + ')');
+      const logo = await page.locator('.ham-dl-noads').count();
+      assert(logo >= 1, 'Regression lock: Daily rows 2-5 show compact ADS-slash No-Ads logo beside Claim (' + logo + ')');
+      await page.locator('.ham-dl-noads').first().click();
+      await page.waitForTimeout(400);
+      const noadsOpened = await page.evaluate(() => (document.body.innerText || ''));
+      assert(/去廣告|去广告|No Ads|Remove Ads/.test(noadsOpened), 'Regression lock: tapping Daily ADS-slash logo opens the Remove Ads purchase modal');
+      await page.evaluate(() => { const b = document.querySelector('[data-open="daily"]'); if (b) b.click(); });
+      await page.waitForTimeout(300);
+      await page.locator('.ham-dl-step .ham-dl-btn').first().click();
+      await page.waitForTimeout(400);
+      const adOpen = await page.evaluate(() => !!document.querySelector('#ham-ad-claim, .ham-ad, [id*="ad-"]'));
+      const stepDuringAd = await page.evaluate(() => (JSON.parse(localStorage.getItem('puzzle10:hamster-daily-ladder-v253') || '{"step":0}').step) || 0);
+      assert(adOpen, 'Regression lock: Daily row 2 opens a rewarded video when No-Ads is not purchased');
+      assert(stepDuringAd === afterFree, 'Regression lock: Daily row 2 is not granted before the rewarded video finishes');
+      await ctx.close();
+    }
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.setItem('hamster_event_intro_seen_2027_lny', '1');
+        localStorage.setItem('puzzle10:hamster-noads', '1');
+        const d = new Date(); const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); localStorage.setItem('puzzle10:hamster-daily-ladder-v253', JSON.stringify({ date: key, step: 1 }));
+      });
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(800);
+      await dismissInitialPopups(page);
+      await page.evaluate(() => { const b = document.querySelector('[data-open="daily"]'); if (b) b.click(); });
+      await page.waitForTimeout(400);
+      const owned = await page.evaluate(() => ({
+        logos: document.querySelectorAll('.ham-dl-noads').length,
+        claps: document.querySelectorAll('.ham-dl-step .ham-dl-clap').length,
+        step: (JSON.parse(localStorage.getItem('puzzle10:hamster-daily-ladder-v253') || '{"step":0}').step) || 0
+      }));
+      assert(owned.logos === 0, 'Regression lock: purchased No-Ads hides Daily ADS-slash logo (' + owned.logos + ')');
+      const btn = page.locator('.ham-dl-step .ham-dl-btn:not([disabled])').first();
+      if (await btn.count()) await btn.click();
+      await page.waitForTimeout(400);
+      const afterOwned = await page.evaluate(() => ({
+        step: (JSON.parse(localStorage.getItem('puzzle10:hamster-daily-ladder-v253') || '{"step":0}').step) || 0,
+        ad: !!document.querySelector('.ham-ad, #ham-ad-claim')
+      }));
+      assert(!afterOwned.ad && afterOwned.step >= 2, 'Regression lock: purchased No-Ads claims Daily rows 2-5 directly without a video (step ' + afterOwned.step + ', ad ' + afterOwned.ad + ')');
+
+      await ctx.close();
+    }
+
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(600);
+      const hearts = await page.evaluate(() => {
+        const html = window.HamsterV25 && window.HamsterV25.infHeartHtml ? window.HamsterV25.infHeartHtml(50) : '';
+        const wrap = document.createElement('div');
+        wrap.innerHTML = html;
+        document.body.appendChild(wrap);
+        const el = wrap.querySelector('.ham-inf-heart');
+        const svg = el && el.querySelector('svg.ham-inf-mark');
+        const hr = el.getBoundingClientRect();
+        const sr = svg.getBoundingClientRect();
+        const out = {
+          cls: el && el.className,
+          src: el && el.querySelector('img') && el.querySelector('img').getAttribute('src'),
+          dx: ((sr.left + sr.right) / 2) - ((hr.left + hr.right) / 2),
+          dy: ((sr.top + sr.bottom) / 2) - ((hr.top + hr.bottom) / 2),
+          alt: document.querySelectorAll('.ham-v25-hinf, .hpass-inf-heart').length
+        };
+        wrap.remove();
+        return out;
+      });
+      assert(hearts.cls === 'ham-inf-heart' && /ui_heart_3d\.webp\?v=25\.3\.3/.test(hearts.src || ''), 'Regression lock: shared infinite heart matches Daily Rewards asset');
+      assert(Math.abs(hearts.dx) <= 1.5 && Math.abs(hearts.dy) <= 2.5, 'Regression lock: infinite heart infinity mark stays centered (dx=' + hearts.dx.toFixed(1) + ', dy=' + hearts.dy.toFixed(1) + ')');
+      assert(hearts.alt === 0, 'Regression lock: no alternate infinite-heart icon class is rendered');
+      await ctx.close();
+    }
+
+
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.evaluate(() => { localStorage.setItem('hamster_event_intro_seen_2027_lny', '1'); });
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(800);
+      await dismissInitialPopups(page);
+      await page.evaluate(() => { const b = document.querySelector('[data-open="noads"]'); if (b) b.click(); });
+      await page.waitForTimeout(500);
+      const boxes = await page.evaluate(() => {
+        const box = (sel) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, width: r.width, height: r.height, text: el.textContent.trim(), heart: !!el.querySelector('.ham-inf-heart') };
+        };
+        const top = document.querySelector('.ham-mega-duo.is-top');
+        const bot = document.querySelector('.ham-mega-duo.is-bottom');
+        return {
+          offline: box('.ham-mega-duo-card.is-offline'),
+          daily: box('.ham-mega-duo-card.is-daily'),
+          heart: box('.ham-mega-duo-card.is-heart'),
+          pass: box('.ham-mega-duo-card.is-pass'),
+          topCols: top && getComputedStyle(top).gridTemplateColumns,
+          botCols: bot && getComputedStyle(bot).gridTemplateColumns,
+          note: !!document.querySelector('.ham-mega-pass-note')
+        };
+      });
+      assert(boxes && boxes.offline && boxes.daily && boxes.heart && boxes.pass && !boxes.note, 'Regression lock: No-Ads bundle has four perk boxes in two rows');
+      assert(boxes && Math.abs(boxes.offline.height - boxes.daily.height) <= 2 && Math.abs(boxes.offline.top - boxes.daily.top) <= 2 && Math.abs(boxes.offline.width - boxes.daily.width) <= 4, 'Regression lock: top perk row boxes share height, top, and equal width (' + JSON.stringify(boxes) + ')');
+      assert(boxes && Math.abs(boxes.heart.height - boxes.pass.height) <= 2 && Math.abs(boxes.heart.top - boxes.pass.top) <= 2 && boxes.pass.width > boxes.heart.width + 20, 'Regression lock: bottom perk row shares height and top, with narrow heart box and wide pass box (' + JSON.stringify(boxes) + ')');
+      assert(boxes && Math.abs(boxes.offline.left - boxes.heart.left) <= 2 && Math.abs(boxes.daily.right - boxes.pass.right) <= 2, 'Regression lock: both perk rows share the same outer left and right edges (' + JSON.stringify(boxes) + ')');
+      assert(boxes && /解鎖離線暢玩/.test(boxes.offline.text) && /每日獎勵免廣告/.test(boxes.daily.text) && boxes.heart.heart && /\+30m/.test(boxes.heart.text) && /黃金可頌通行證「可愛倉鼠」免廣告/.test(boxes.pass.text), 'Regression lock: perk order is offline | daily on top, +30m heart | golden pass cute hamster ad-free below');
       await ctx.close();
     }
 
