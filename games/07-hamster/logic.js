@@ -85,6 +85,10 @@
       sealed: cloneSealed(state.sealed),
       crates: cloneCrates(state.crates),
       dualNest: !!state.dualNest,
+      giftCell: state.giftCell ? { r: state.giftCell.r, c: state.giftCell.c } : null,
+      giftCollected: !!state.giftCollected,
+      _boxSeq: state._boxSeq || 1,
+      _slotLinkSeq: state._slotLinkSeq || 0,
       reserved: state.reserved ? state.reserved.map(function (row) { return row.slice(); }) : null
     };
   }
@@ -383,30 +387,84 @@
     return 0;
   }
 
-  /** 把槽裡的倉鼠能搬的都搬走。搬完的槽清空。每搬走一格，計數蓋箱倒數 1。 */
-  function resolve(state) {
-    var guard = 0;
+  /**
+   * 把槽裡的倉鼠能搬的都搬走。搬完的槽清空。每搬走一格，計數蓋箱倒數 1。
+   * v25.11.0：這是整個遊戲唯一的搬運規則（由下往上、同列由中央往兩側）。
+   * 畫面動畫、解題器、出關驗證都用同一份結果，不會再因為動畫快慢而搬到不同的格子。
+   * log 有給時，依序記下每一格由哪個箱子搬走：{ r, c, boxId }。
+   */
+  function resolve(state, log) {
+    var grid = state.grid;
+    var h = grid.length;
+    var w = grid[0].length;
+    var mid = holeCenter(grid);
+    var air = new Uint8Array(h * w);
+    var stack = [];
+    function edge(r, c) { return r === 0 || c === 0 || r === h - 1 || c === w - 1; }
+    function touchesAir(r, c) {
+      return edge(r, c) || !!(air[(r - 1) * w + c] || air[(r + 1) * w + c] || air[r * w + c - 1] || air[r * w + c + 1]);
+    }
+    function flood(r, c) {
+      stack.push(r * w + c);
+      air[r * w + c] = 1;
+      while (stack.length) {
+        var at = stack.pop();
+        var cr = (at / w) | 0;
+        var cc = at - cr * w;
+        if (cr > 0 && !grid[cr - 1][cc] && !air[at - w]) { air[at - w] = 1; stack.push(at - w); }
+        if (cr < h - 1 && !grid[cr + 1][cc] && !air[at + w]) { air[at + w] = 1; stack.push(at + w); }
+        if (cc > 0 && !grid[cr][cc - 1] && !air[at - 1]) { air[at - 1] = 1; stack.push(at - 1); }
+        if (cc < w - 1 && !grid[cr][cc + 1] && !air[at + 1]) { air[at + 1] = 1; stack.push(at + 1); }
+      }
+    }
+    for (var r0 = 0; r0 < h; r0++) {
+      for (var c0 = 0; c0 < w; c0++) {
+        if (edge(r0, c0) && !grid[r0][c0] && !air[r0 * w + c0]) flood(r0, c0);
+      }
+    }
+    function pick(color) {
+      for (var r = h - 1; r >= 0; r--) {
+        var row = grid[r];
+        var bestC = -1;
+        var bestD = Infinity;
+        for (var c = 0; c < w; c++) {
+          if (row[c] !== color) continue;
+          var d = Math.abs(c - mid);
+          if (d >= bestD || !touchesAir(r, c)) continue;
+          if (state.crates && crateCovering(state.crates, r, c)) continue;
+          bestD = d;
+          bestC = c;
+        }
+        if (bestC >= 0) return r * w + bestC;
+      }
+      return -1;
+    }
+    var guard = h * w + 1;
+    var total = 0;
     var moved = true;
-    while (moved && guard < 2500) {
-      guard += 1;
+    while (moved && guard-- > 0) {
       moved = false;
       for (var i = 0; i < state.slots.length; i++) {
         var slot = state.slots[i];
         if (!slot || slot.n <= 0) continue;
-        var cell = firstExposed(state.grid, slot.c, state.crates, state.reserved);
-        if (!cell) continue;
-        var clearedCol = state.grid[cell[0]][cell[1]];
-        state.grid[cell[0]][cell[1]] = 0;
-        noteClear(state, cell[0], cell[1]);
+        var at = pick(slot.c);
+        if (at < 0) continue;
+        var r1 = (at / w) | 0;
+        var c1 = at - r1 * w;
+        grid[r1][c1] = 0;
+        flood(r1, c1);
+        noteClear(state, r1, c1);
         slot.n -= 1;
-        tickCounts(state, cell[0], cell[1], clearedCol);
+        tickCounts(state, r1, c1, slot.c);
+        if (log) log.push({ r: r1, c: c1, boxId: slot.boxId });
+        total += 1;
         moved = true;
         if (slot.n <= 0) releaseFinishedSlots(state);
         break;
       }
     }
+    return total;
   }
-
 
   function releaseFinishedSlots(state) {
     var released = [];
@@ -821,11 +879,99 @@
     var state = fresh(level, 5);
     var clicks = level.solution || [];
     for (var i = 0; i < clicks.length; i++) {
+      if (countCells(state.grid) === 0) break; // 連體箱一次帶走多箱，解法可能提早走完
       var step = tap(state, clicks[i]);
       if (!step.ok) return { ok: false, at: i, reason: step.reason };
       if (step.lose) return { ok: false, at: i, reason: 'lose' };
     }
     return { ok: countCells(state.grid) === 0, state: state };
+  }
+
+  /**
+   * v25.11.0 解題器：從任意盤面找一條走得完的路。找到就回傳點欄順序，時間內找不到回傳 null。
+   * 用在洗牌、隱形輔助、無盡關：凡是會改動箱子順序的功能，都要先確定還有解才放行。
+   */
+  function findSolution(start, opts) {
+    opts = opts || {};
+    var width = opts.width || 6;
+    var limit = opts.ms || 250;
+    var seed = (opts.seed || 1) >>> 0;
+    var t0 = Date.now();
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    function score(s) {
+      var used = 0;
+      var stuckLeft = 0;
+      s.slots.forEach(function (slot) { if (slot) { used += 1; if (slot.n > 0) stuckLeft += slot.n; } });
+      var locked = 0;
+      for (var c = 0; c < s.columns.length; c++) if (s.columns[c].length && columnLocked(s, c)) locked += 1;
+      return countCells(s.grid) + used * used * 9 + stuckLeft * 0.5 + locked * 25;
+    }
+    var first = cloneState(start);
+    resolve(first);
+    if (countCells(first.grid) === 0) return [];
+    for (var round = 0; round < 40; round++) {
+      var noise = round === 0 ? 0 : 12 + round * 12;
+      var beam = [{ s: first, path: [], v: 0 }];
+      while (beam.length) {
+        var next = [];
+        var seen = {};
+        for (var b = 0; b < beam.length; b++) {
+          var tried = {};
+          for (var c = 0; c < beam[b].s.columns.length; c++) {
+            if (!canPlaceColumn(beam[b].s, c)) continue;
+            var lead = linkedCols(beam[b].s, c)[0];
+            var tag = linkedCols(beam[b].s, c).length > 1 ? 'g' + lead : 'c' + c;
+            if (tried[tag]) continue;
+            tried[tag] = true;
+            var s = cloneState(beam[b].s);
+            if (!place(s, c).ok) continue;
+            resolve(s);
+            var path = beam[b].path.concat(c);
+            if (countCells(s.grid) === 0) return path;
+            if (!canAnyPlace(s)) continue;
+            var sig = s.columns.map(function (col) { return col.length; }).join(',') + '|' +
+              s.slots.map(function (x) { return x ? x.c + ':' + x.n : ''; }).sort().join(',');
+            if (seen[sig]) continue;
+            seen[sig] = true;
+            next.push({ s: s, path: path, v: score(s) + (noise ? rnd() * noise : 0) });
+          }
+          if (Date.now() - t0 > limit) return null;
+        }
+        next.sort(function (x, y) { return x.v - y.v; });
+        beam = next.slice(0, width);
+      }
+      width = Math.min(48, Math.round(width * 1.6));
+    }
+    return null;
+  }
+
+  /** 洗牌後保證還有解；試幾次都不行就回到原順序（回傳 false，呼叫端不扣道具）。 */
+  function shuffleSolvable(state, rng, ms) {
+    var t0 = Date.now();
+    var limit = ms || 600;
+    var before = state.columns.map(function (col) { return col.slice(); });
+    var key = function () { return state.columns.map(function (col) { return col.map(function (b) { return b.c + ':' + b.n; }).join(','); }).join('|'); };
+    var orig = key();
+    for (var i = 0; i < 24 && Date.now() - t0 < limit; i++) {
+      state.columns = before.map(function (col) { return col.slice(); });
+      shuffleColumns(state, rng);
+      if (key() === orig) continue;
+      if (findSolution(state, { ms: Math.min(200, limit - (Date.now() - t0)), seed: i + 1 })) return true;
+    }
+    state.columns = before;
+    return false;
+  }
+
+  /** 用掉「大口吸」後的保險：一定留一條活路。先看現況，不行就重排箱子，再不行就把剩下的鎖打開。 */
+  function ensureSolvable(state, rng, ms) {
+    var limit = ms || 500;
+    if (findSolution(state, { ms: limit })) return 'ok';
+    if (shuffleSolvable(state, rng, limit)) return 'shuffled';
+    (state.keys || []).forEach(function (k) { k.got = true; });
+    (state.sealed || []).forEach(function (x) { x.n = 0; });
+    syncLocks(state);
+    if (findSolution(state, { ms: limit })) return 'unlocked';
+    return shuffleSolvable(state, rng, limit * 2) ? 'unlocked' : 'unknown';
   }
 
   function boxSupply(columns) {
@@ -868,7 +1014,6 @@
     if (state.slotCap >= 6) return false;
     state.slotCap = 6;
     state.slots.push(null);
-    resolve(state);
     return true;
   }
 
@@ -916,7 +1061,8 @@
   function vacuum(state, color) {
     for (var r = 0; r < state.grid.length; r++) {
       for (var c = 0; c < state.grid[r].length; c++) {
-        if (state.grid[r][c] === color && !crateCovering(state.crates, r, c)) {
+        // v25.11.0：木箱底下的同色格也一起吸掉。以前只吸看得到的，箱子卻整批作廢，剩下的格子永遠沒人搬 → 死局。
+        if (state.grid[r][c] === color) {
           state.grid[r][c] = 0;
           noteClear(state, r, c);
           tickCounts(state, r, c, color);
@@ -1010,6 +1156,9 @@
     clogged: clogged,
     tap: tap,
     replay: replay,
+    findSolution: findSolution,
+    ensureSolvable: ensureSolvable,
+    shuffleSolvable: shuffleSolvable,
     boxSupply: boxSupply,
     validateLevel: validateLevel,
     addSlot: addSlot,
