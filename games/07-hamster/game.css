@@ -5783,3 +5783,35 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
 @media (max-width: 699px) and (max-height: 730px) and (min-height: 691px) {
   .ham-boost-btn img { margin-top: 6px !important; transform: none !important; }
 }
+
+/* ===== v25.11.4 iPad Safari smoothness (no visual change) =====
+   - Carry runners: drop the stacked drop-shadow filter on the moving node; the single soft
+     shadow moves onto the sprite so the waddle transform reuses one cached filtered layer.
+   - Runners are promoted to their own GPU layer and moved with translate3d (see moveRunner).
+   - Containment limits layout/paint invalidation to the board. Paint containment is only used
+     where nothing intentionally overflows (keys are 300% tall and may rise above the board edge,
+     so .ham-board / .ham-play use layout+style containment instead of paint). */
+.ham-runner {
+  filter: none;
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.ham-runner .ham-pet {
+  filter: drop-shadow(0 0 1.2px #fff) drop-shadow(0 1px 0 rgba(40, 18, 8, .45));
+}
+.ham-bit {
+  will-change: transform, opacity;
+}
+.ham-board {
+  contain: layout style;
+}
+.ham-play {
+  contain: layout style;
+}
+.ham-cell:not(.has-key) {
+  contain: layout paint;
+}
+.ham-cell.has-key {
+  contain: layout style;
+}

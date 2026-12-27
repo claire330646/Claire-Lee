@@ -1555,15 +1555,53 @@
     if (st.sealed && st.sealed.some(function (s) { return s && s.n > 0; })) found.push('sealed');
     return found;
   }
+  // v25.11.4: tutorials only on the TRUE first-appearance (debut) level of each mechanic.
+  // Fully data-driven: scans LEVELS once with detectLevelMechanics (works on raw LEVELS[i]: columns/keys/crates/sealed).
+  var _firstMechLevels = null;
+  function getFirstMechLevels() {
+    if (_firstMechLevels) return _firstMechLevels;
+    var map = {};
+    var list = (typeof LEVELS !== 'undefined' && LEVELS && LEVELS.length) ? LEVELS : [];
+    for (var i = 0; i < list.length; i++) {
+      var lv = list[i];
+      if (!lv) continue;
+      var id = (lv.id != null) ? lv.id : (i + 1);
+      var mechs = detectLevelMechanics(lv);
+      for (var j = 0; j < mechs.length; j++) {
+        if (map[mechs[j]] == null) map[mechs[j]] = id;
+      }
+    }
+    _firstMechLevels = map;
+    return map;
+  }
   function maybeMechTeach() {
+    var cur = level();
+    var curId = cur && cur.id;
+    var firstMap = getFirstMechLevels();
     var present = detectLevelMechanics(state);
     if (!present.length) return;
     save.mechSeen = save.mechSeen || {};
-    var unseen = present.filter(function (k) { return !save.mechSeen[k]; });
+    var unseen = [];
+    var changed = false;
+    present.forEach(function (k) {
+      var debut = firstMap[k];
+      if (debut == null) debut = curId; // mechanic not in LEVELS (e.g. endless-only): treat current as debut
+      if (curId > debut) {
+        // Returning player already past the debut level: never spam, just remember it silently.
+        if (!save.mechSeen[k]) { save.mechSeen[k] = true; changed = true; }
+        return;
+      }
+      if (!save.mechSeen[k] && curId === debut) unseen.push(k);
+    });
+    if (unseen.length) {
+      unseen.forEach(function (k) { save.mechSeen[k] = true; });
+      changed = true;
+    }
+    if (changed) {
+      Progress.save('hamster', save);
+      writeMeta();
+    }
     if (!unseen.length) return;
-    unseen.forEach(function (k) { save.mechSeen[k] = true; });
-    Progress.save('hamster', save);
-    writeMeta();
     var qi = 0;
     function showNext() {
       if (qi >= unseen.length) return;
@@ -2774,8 +2812,9 @@
   }
   var HAS_TRANSLATE = 'translate' in document.documentElement.style;
   function moveRunner(el, pt) {
-    if (HAS_TRANSLATE) el.style.translate = pt.x.toFixed(1) + 'px ' + pt.y.toFixed(1) + 'px';
-    else { el.style.left = pt.x + 'px'; el.style.top = pt.y + 'px'; }
+    // v25.11.4 iPad perf: GPU-composited translate3d keeps carry flights off the paint path on large Retina screens.
+    el.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px, ' + pt.y.toFixed(1) + 'px, 0)';
+    el.style.webkitTransform = el.style.transform;
   }
   function paintCarrySlot(index) {
     var slots = document.getElementById('ham-slots');
@@ -2828,9 +2867,10 @@
       if (r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
     }
   }
+  var liveBits = 0;
   function burstBits(r, c, hex) {
     var host = document.getElementById('ham-swarm');
-    if (!host || host.querySelectorAll('.ham-bit').length > 36) return;
+    if (!host || liveBits > 36) return; // v25.11.4 iPad perf: counter instead of querySelectorAll on every bite
     var pt = cellPoint(r, c);
     var bitN = (state && state.grid[0].length >= 26) ? 3 : 6;
     for (var i = 0; i < bitN; i++) {
@@ -2842,7 +2882,8 @@
       bit.style.setProperty('--dx', ((i % 3) - 1) * 10 + 'px');
       bit.style.setProperty('--dy', (i < 3 ? -12 : 10) + 'px');
       host.appendChild(bit);
-      setTimeout(function (node) { return function () { if (node.parentNode) node.parentNode.removeChild(node); }; }(bit), 400);
+      liveBits += 1;
+      setTimeout(function (node) { return function () { liveBits = Math.max(0, liveBits - 1); if (node.parentNode) node.parentNode.removeChild(node); }; }(bit), 400);
     }
   }
   function spawnHamster(index, cell, now) {
@@ -2869,7 +2910,7 @@
     var straightUp = { x: from.x, y: g.bottom + 6 };
     var walk = findWalkPath(Math.round((from.x - g.a.x) / Math.max(1, g.dx)), cell[0], cell[1]);
     var pts = [from, straightUp].concat(curvePoints(walk, straightUp, to, 0).slice(1));
-    if (HAS_TRANSLATE) { el.style.left = '0'; el.style.top = '0'; }
+    el.style.left = '0'; el.style.top = '0'; // v25.11.4: position via translate3d in moveRunner
     moveRunner(el, from);
     host.appendChild(el);
     flights.push({
@@ -3295,6 +3336,7 @@
     try {
       var c = getSharedAudioCtx();
       if (!c) return;
+      if (_winSfxRaw && !_winSfxBuf) decodeWinSfx(); // v25.11.4: decode win SFX once the shared context is unlocked
       if (!audioPrimed) {
         audioPrimed = true;
         try {
@@ -4232,20 +4274,97 @@
   /* ===== v25.7.0: 2-Stage Victory Choreography (t1345u) =====
      Stage 1 (~1.5s total, t1418u): ONLY the celebrating hamster dances/wiggles with puffed cheeks & floating hearts (NO modal).
      Stage 2: Hamster exits cleanly, THEN the spotless Win Modal pops up with ZERO hamster overlap. */
-  var _winSfxAudio = null;
+  /* ===== v25.11.4: iOS Safari-safe victory SFX =====
+     iOS Safari rejects HTMLAudioElement.play() that is not called directly inside a user tap.
+     The win sound is therefore pre-fetched as an ArrayBuffer, decoded once into a cached
+     AudioBuffer (_winSfxBuf) on the shared AudioContext (already unlocked by gameplay taps),
+     and played through createBufferSource(). If the buffer is not decoded yet, a warm
+     synthesized rising celebratory arpeggio plays through the same context, so a win is never silent. */
+  var _winSfxRaw = null;
+  var _winSfxBuf = null;
+  var _winSfxDecoding = false;
+  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.4';
+  function prefetchWinSfx() {
+    if (_winSfxRaw || typeof fetch !== 'function') return;
+    try {
+      fetch(WIN_SFX_URL, { cache: 'force-cache' }).then(function (res) {
+        if (!res || !res.ok) return null;
+        return res.arrayBuffer();
+      }).then(function (ab) {
+        if (!ab) return;
+        _winSfxRaw = ab;
+        if (window.__hamsterAudioCtx) decodeWinSfx();
+      }).catch(function () {});
+    } catch (ePre) {}
+  }
+  function decodeWinSfx() {
+    if (_winSfxBuf || _winSfxDecoding || !_winSfxRaw) return;
+    try {
+      var ctx = getSharedAudioCtx();
+      if (!ctx || typeof ctx.decodeAudioData !== 'function') return;
+      _winSfxDecoding = true;
+      var copy = _winSfxRaw.slice(0); // decodeAudioData detaches its input; keep the original for retries
+      var done = function (buf) { _winSfxDecoding = false; if (buf) _winSfxBuf = buf; };
+      var fail = function () { _winSfxDecoding = false; };
+      var ret = ctx.decodeAudioData(copy, done, fail);
+      if (ret && typeof ret.then === 'function') ret.then(done, fail);
+    } catch (eDec) { _winSfxDecoding = false; }
+  }
+  function playWinVictoryFallback(ctx) {
+    if (!ctx) return;
+    try {
+      var notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5];
+      var t0 = ctx.currentTime + 0.01;
+      notes.forEach(function (freq, i) {
+        var st = t0 + i * 0.075;
+        var last = i === notes.length - 1;
+        var dur = last ? 0.62 : 0.34;
+        // Soft triangle body
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, st);
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(last ? 0.2 : 0.15, st + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(st); o.stop(st + dur + 0.03);
+        // Gentle sine bell shimmer (one octave up, quiet)
+        var b = ctx.createOscillator(), bg = ctx.createGain();
+        b.type = 'sine';
+        b.frequency.setValueAtTime(freq * 2, st);
+        bg.gain.setValueAtTime(0.0001, st);
+        bg.gain.exponentialRampToValueAtTime(0.05, st + 0.012);
+        bg.gain.exponentialRampToValueAtTime(0.0001, st + dur * 0.7);
+        b.connect(bg); bg.connect(ctx.destination);
+        b.start(st); b.stop(st + dur * 0.7 + 0.03);
+      });
+    } catch (eFb) {}
+  }
   function playWinVictorySfx() {
     if (!soundOn()) return;
     try {
-      if (!_winSfxAudio) {
-        _winSfxAudio = new Audio('assets/audio/win-sfx.mp3?v=25.11.3');
-        _winSfxAudio.preload = 'auto';
-        _winSfxAudio.volume = 0.62;
+      var ctx = getSharedAudioCtx();
+      if (ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+        try { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); } catch (eRs) {}
       }
-      _winSfxAudio.currentTime = 0;
-      var p = _winSfxAudio.play();
-      if (p && p.catch) p.catch(function () {});
-    } catch (eWinSfx) {}
+      if (!_winSfxBuf) { if (!_winSfxRaw) prefetchWinSfx(); else decodeWinSfx(); }
+      if (_winSfxBuf && ctx) {
+        var src = ctx.createBufferSource();
+        src.buffer = _winSfxBuf;
+        var gain = ctx.createGain();
+        gain.gain.value = 0.78;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(0);
+        return;
+      }
+      playWinVictoryFallback(ctx);
+    } catch (eWinSfx) {
+      try { playWinVictoryFallback(window.__hamsterAudioCtx); } catch (e2) {}
+    }
   }
+
+  prefetchWinSfx(); // v25.11.4: pre-fetch win-sfx.mp3 ArrayBuffer on load (after WIN_SFX_URL is initialised)
 
   function playStage1WinCheer(onDone) {
     window._hamWinSfxPlayed = true; playWinVictorySfx();
