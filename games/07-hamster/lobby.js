@@ -1722,6 +1722,7 @@
         var input = document.getElementById('ham-nick');
         lobby.nick = (input && input.value.trim()) || lobby.nick;
         write(lobby);
+        closeModal();
         renderHome('home');
       } },
       { label: t('close'), onClick: closeModal }
