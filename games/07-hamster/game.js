@@ -363,9 +363,7 @@
     if (!pendingGift || giftCommitted || !window.HamsterSeasonal) return;
     giftCommitted = true;
     var res = window.HamsterSeasonal.commitGift(pendingGift.item.id);
-    if (res && !res.isNew && window.Economy && Economy.grantBonus) {
-      Economy.grantBonus(5);
-    }
+    // v25.11.1：7 連勝禮物盒抽到重複裝飾不再贈送金幣。
     pendingGift = null;
   }
 
@@ -572,7 +570,7 @@
     var playerX = 0.5;
     var caught = 0;
     var spawned = 0;
-    var MAX_COINS = 100;
+    var MAX_COINS = 50;
     var coins = [];
     var duration = 18000;
     var startAt = performance.now();
@@ -625,14 +623,14 @@
       var rem = Math.max(0, Math.ceil((duration - elapsed) / 1000));
       if (timeEl) timeEl.textContent = rem + 's';
 
-      // Spawn 100 croissant coins over ~15.5 seconds (tuned so average player catches ~30-50)
-      if (spawned < MAX_COINS && now - lastSpawn >= 152) {
+      // Spawn 50 croissant coins (v25.11.1 cap; tuned so average player catches ~20-35)
+      if (spawned < MAX_COINS && now - lastSpawn >= 240) {
         lastSpawn = now;
         spawned += 1;
         coins.push({
-          x: 0.08 + Math.random() * 0.84,
+          x: 0.04 + Math.random() * 0.92,
           y: -0.05,
-          vy: 0.0062 + Math.random() * 0.0046,
+          vy: 0.0084 + Math.random() * 0.0056,
           r: 18 * dpr,
           rot: Math.random() * Math.PI * 2,
           vr: (Math.random() - 0.5) * 0.12
@@ -660,7 +658,7 @@
         c.y += c.vy;
         c.rot += c.vr;
         var cx = c.x * W, cy = c.y * H;
-        if (Math.abs(cy - (py - 12 * dpr)) < 32 * dpr && Math.abs(cx - px) < catchW * 0.58) {
+        if (Math.abs(cy - (py - 12 * dpr)) < 32 * dpr && Math.abs(cx - px) < catchW * 0.46) {
           caught = Math.min(MAX_COINS, caught + 1);
           if (cntEl) cntEl.textContent = String(caught);
           if (root.Feel && Feel.coin) Feel.coin();
@@ -956,8 +954,15 @@
       else h = (r - g) / d + 4;
       h /= 6;
     }
-    s = s * 0.80;
-    if (l > 0.16 && l < 0.56) l = Math.min(0.60, l + 0.045);
+    // v25.11.1: rich candy/jewel saturation without neon. Keep charcoal outlines and near-white tiles.
+    if (l >= 0.22 && !(l > 0.90 && s < 0.28)) {
+      if (s > 0.08 && s < 0.66) s = s + (0.70 - s) * 0.78;
+      else if (s >= 0.66 && s < 0.74) s = s + (0.76 - s) * 0.35;
+      if (s > 0.88) s = 0.84 + (s - 0.88) * 0.30;
+      if (l > 0.72 && l < 0.90) l = 0.66 + (l - 0.72) * 0.45;
+      else if (l > 0.68) l = Math.min(l, 0.70);
+      if (l < 0.40 && s > 0.12) l = 0.40 - (0.40 - l) * 0.55;
+    }
     function hue2rgb(p, q, t) {
       if (t < 0) t += 1;
       if (t > 1) t -= 1;
@@ -1091,9 +1096,9 @@
     var c = col || '#FFD43B';
     var gid = 'kGl' + (uid || 'fly');
     var d = 'M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z';
-    return '<svg viewBox="0 0 36 36" aria-hidden="true">' +
+    return '<svg viewBox="0 0 36 36" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="42%" stop-color="' + c + '"/><stop offset="100%" stop-color="' + c + '"/></linearGradient></defs>' +
-      '<g transform="translate(18 18) scale(0.84) rotate(-45) translate(-18 -18)">' +
+      '<g transform="translate(18 18) scale(0.92) translate(-18 -19.5)">' +
         '<path d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round"/>' +
         '<path d="' + d + '" fill="url(#' + gid + ')" stroke="#2D1606" stroke-width="1.7" stroke-linejoin="round"/>' +
         '<circle cx="18" cy="12.5" r="3.3" fill="#FFFFFF" stroke="#2D1606" stroke-width="1.15"/>' +
@@ -1150,7 +1155,7 @@
     var raw = palette && palette[box.c];
     return raw ? softenHex(raw) : '#FFB703';
   }
-  function dualTubeSvgSegment(x1, y1, x2, y2, colA, colB, mystA, mystB) {
+  function dualTubeSvgSegment(x1, y1, x2, y2, colA, colB, mystA, mystB, reachEnd) {
     var dx = x2 - x1, dy = y2 - y1;
     var dist = Math.hypot(dx, dy);
     if (dist < 4) return '';
@@ -1158,7 +1163,9 @@
     var inset = isMostlyVert ? Math.min(23.5, dist * 0.43) : Math.min(21, dist * 0.38);
     var ux = dx / dist, uy = dy / dist;
     var sx = x1 + ux * inset, sy = y1 + uy * inset;
-    var ex = x2 - ux * inset, ey = y2 - uy * inset;
+    // Offscreen partner pipes must keep full length through to the column bottom.
+    var endInset = reachEnd ? 0 : inset;
+    var ex = x2 - ux * endInset, ey = y2 - uy * endInset;
     var mx = (sx + ex) / 2, my = (sy + ey) / 2;
     var px = -uy * 3.2, py = ux * 3.2;
     var thick = isMostlyVert ? 16 : 15;
@@ -1217,14 +1224,10 @@
         var targetWrap = cols.children[oFirst.ci];
         if (pV && targetWrap) {
           var twRect = targetWrap.getBoundingClientRect();
-          var tx = twRect.left + twRect.width / 2 - host.left;
-          var ty = host.height + 4;
-          var dx = tx - pV.x, dy = ty - pV.y;
-          var d = Math.hypot(dx, dy) || 1;
-          var stubLen = Math.min(28, d);
-          var ex = pV.x + (dx / d) * stubLen;
-          var ey = pV.y + (dy / d) * stubLen;
-          segs.push(dualTubeSvgSegment(pV.x, pV.y, ex, ey, boxPipeColor(vLast.box, pal), boxPipeColor(oFirst.box, pal), !!vLast.box.hidden, true));
+          // v25.11.1: offscreen partner (row >= 3) gets a full-thickness pipe down to the bottom of its column, never a tiny corner stub.
+          var ex = twRect.left + twRect.width / 2 - host.left;
+          var ey = host.height - 2;
+          segs.push(dualTubeSvgSegment(pV.x, pV.y, ex, ey, boxPipeColor(vLast.box, pal), boxPipeColor(oFirst.box, pal), !!vLast.box.hidden, true, true));
         }
       }
     });
@@ -1475,6 +1478,7 @@
     lost = false;
     busyAnim = false;
     rushing = false;
+    hideVictoryFinaleCheer();
     resetFtueForLoad();
     pendingBoost = null;
     vacPicking = false;
@@ -1485,62 +1489,11 @@
     Progress.save('hamster', save);
     writeMeta();
     closeModal();
-    // v15: 3 / 5 / 7 Win-Streak Opening Boosters (strictly preserves tile-count === box-capacity invariant!)
-    var streakToastMsg = '';
+    // v25.11.1：永久取消 3／5／7 連勝開局自動翻開 ? 神秘箱；只保留 7 連勝盤面禮物格。
     try {
       var openStreak = (window.Economy && Economy.getState().winStreak) || 0;
-      var lvPace = (level() && level().pace) || 'normal';
       var willHitStreak7 = ((openStreak + 1) > 0 && (openStreak + 1) % 7 === 0);
       if (state && !willHitStreak7) { state.giftCell = null; }
-      if (openStreak >= 3 && level().id >= 2 && state && state.columns) {
-        var didReveal = false;
-        var clearedCount = 0;
-        if (openStreak >= 3) {
-          // Reveal 1 shallowest hidden '?' box
-          outerRev: for (var rr = 0; rr < 8; rr++) {
-            for (var cc = 0; cc < state.columns.length; cc++) {
-              var bx = state.columns[cc][rr];
-              if (bx && bx.hidden) { bx.hidden = false; didReveal = true; break outerRev; }
-            }
-          }
-        }
-        if (openStreak >= 5 && state && state.columns) {
-          // v25.4.0: Preserve 100% full rectangular board (never erase Row 0 cells!); reveal extra hidden '?' boxes instead!
-          var revLimit = openStreak >= 7 ? 3 : 2;
-          var revDone = 0;
-          for (var rr5 = 0; rr5 < 12 && revDone < revLimit; rr5++) {
-            for (var cc5 = 0; cc5 < state.columns.length && revDone < revLimit; cc5++) {
-              var bx5 = state.columns[cc5][rr5];
-              if (bx5 && bx5.hidden) { bx5.hidden = false; didReveal = true; revDone++; }
-            }
-          }
-        }
-        if (openStreak >= 7 && (didReveal || clearedCount > 0)) {
-          streakToastMsg = L({
-            'zh-TW': '' + openStreak + ' 連勝滿級加成：揭曉盲盒＋開局掃光 ' + clearedCount + ' 格！',
-            'zh-CN': '' + openStreak + ' 连胜满级加成：揭晓盲盒＋开局扫光 ' + clearedCount + ' 格！',
-            en: '' + openStreak + '-Streak Bonus: Revealed 1 ? box + cleared ' + clearedCount + ' tiles!',
-            ja: '' + openStreak + '連勝ボーナス：？箱を1つ開放＋' + clearedCount + 'マス消去！',
-            ko: '' + openStreak + '연승 보너스: ? 상자 공개 + ' + clearedCount + '칸 제거!'
-          });
-        } else if (openStreak >= 5 && clearedCount > 0) {
-          streakToastMsg = L({
-            'zh-TW': '' + openStreak + ' 連勝加成：開局自動清掉外緣 ' + clearedCount + ' 格！',
-            'zh-CN': '' + openStreak + ' 连胜加成：开局自动清掉外缘 ' + clearedCount + ' 格！',
-            en: '' + openStreak + '-Streak Bonus: Auto-cleared ' + clearedCount + ' outer tiles!',
-            ja: '' + openStreak + '連勝ボーナス：外周' + clearedCount + 'マスを自動消去！',
-            ko: '' + openStreak + '연승 보너스: 외곽 ' + clearedCount + '칸 자동 제거!'
-          });
-        } else if (didReveal) {
-          streakToastMsg = L({
-            'zh-TW': '' + openStreak + ' 連勝加成：已揭曉 1 個盲盒！',
-            'zh-CN': '' + openStreak + ' 连胜加成：已揭晓 1 个盲盒！',
-            en: '' + openStreak + '-Streak Bonus: Revealed 1 hidden ? box!',
-            ja: '' + openStreak + '連勝ボーナス：？箱を1つ開放しました！',
-            ko: '' + openStreak + '연승 보너스: 숨겨진 ? 상자 1개 공개!'
-          });
-        }
-      }
     } catch (eStreakBoost) {}
     adoptState();
     render();
@@ -1678,11 +1631,10 @@
         if (cell) decorateCell(el, deco, r, c, lv.grid[r][c]);
         if (cell && reserved && reserved[r] && reserved[r][c]) el.classList.add('is-reserved');
         var kCell = cell ? keyAtCell(r, c) : null;
-        if (kCell) {
+        if (kCell && !keyCoveredByCrate(r, c)) {
           el.classList.add('has-key');
           var tileHex1 = softenHex((lv.palette && lv.palette[cell]) || '#FFD43B');
-          el.style.setProperty('--key-glow', tileHex1);
-          el.innerHTML = '<i class="ham-key" aria-hidden="true">' + keySvg(tileHex1, 'b' + r + '_' + c) + '</i>';
+          el.innerHTML = boardKeyHtml(tileHex1, 'b' + r + '_' + c);
         }
         if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
           el.classList.add('has-gift');
@@ -1743,7 +1695,8 @@
         for (var n = 0; n < show; n++) {
           var box = col[n];
           var mystery = !!box.hidden;
-          var locked = n === 0 && Logic.columnLocked(state, index);
+          var keyLockHere = !!(Logic.boxKeyLockActive && Logic.boxKeyLockActive(state, box)) && n <= 2;
+          var locked = (n === 0 && Logic.columnLocked(state, index)) || (n > 0 && keyLockHere);
           var ready = n === 0 && !locked && !(box.count > 0) && columnReachable(index) && (!Logic.groupReady || Logic.groupReady(state, index));
           var el = document.createElement(n === 0 ? 'button' : 'div');
           if (n === 0) el.type = 'button';
@@ -1755,7 +1708,7 @@
             var lum = ((tone >> 16) & 255) * 0.3 + ((tone >> 8) & 255) * 0.6 + (tone & 255) * 0.1;
             if (lum < 140) el.classList.add('is-dark-box');
           }
-          var lockCol = locked && Logic.columnLockColor ? softenHex(Logic.columnLockColor(state, index)) : null;
+          var lockCol = locked ? softenHex((keyLockHere && box.lockColor) || (Logic.columnLockColor && Logic.columnLockColor(state, index)) || '#E8404A') : null;
           var sealN = locked && Logic.columnSealCount ? Logic.columnSealCount(state, index) : 0;
           var lockHtml = locked ? ('<span class="ham-padlock' + (sealN > 0 ? ' is-seal' : '') + '"" aria-hidden="true">' + padlockSvg(lockCol, sealN) + '</span>') : '';
           var cntColHex = (box.countColor && lv.palette && lv.palette[box.countColor]) ? lv.palette[box.countColor] : '';
@@ -2423,15 +2376,19 @@
     e.preventDefault();
     applyVacuumColor(color);
   }
+  var victoryFinale = false;
   function speedScale() {
     // v10：整體搬運節奏加快約 15%，大螢幕 iPad 上更俐落（仍維持單列節奏）。
     // v16：1x 比 v15（1.15）放慢約 32%（→ 0.78）；2x = 1.64，約為 1x 的 2.1 倍。
+    // v25.11.1：規則結果已確定過關時，剩下的搬運動畫加速約 3 倍（只改播放速度，不改搬哪一格）。
+    if (victoryFinale) return (speed === 2 ? 1.64 : 0.78) * 3;
     if (rushing) return 2.35;
     if (speed === 2) return 1.64;
     return 0.78;
   }
   function paceMs() {
     var beat = 300;
+    if (victoryFinale) return Math.round(beat / ((speed === 2 ? 1.64 : 0.78) * 3));
     if (rushing) return Math.round(beat / 2.35);
     if (speed === 2) return Math.round(beat / 1.64);
     return Math.round(beat / 0.78);
@@ -2529,17 +2486,12 @@
     } catch (eForce) {}
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
   }
-  // 拿到鑰匙：鑰匙飛過去後，鎖頭馬上打開（以前要等全部倉鼠搬完才會消失）。
+  // v25.11.1：咬掉鑰匙那一格的同一瞬間，下方對應鎖頭同步消失（零延遲，不再等 420ms 或下一次點擊）。
   function openKeyLocks(keys) {
     if (!keys || !keys.length) return;
-    keys.forEach(flyKeyUnlock);
-    var forState = state;
-    setTimeout(function () {
-      if (state !== forState || !playMounted || won || lost) return;
-      popSound();
-      paintColumns();
-      maybeTutorial();
-    }, 420);
+    popSound();
+    paintColumns();
+    maybeTutorial();
   }
 
   // ===== 規則結果（truth）與畫面（state）=====
@@ -2817,11 +2769,10 @@
     if (cell) decorateCell(el, decoPlan(level()), r, c, level().grid[r][c]);
     if (cell && reserved && reserved[r][c]) el.classList.add('is-reserved');
     var kCell2 = cell ? keyAtCell(r, c) : null;
-    if (kCell2) {
+    if (kCell2 && !keyCoveredByCrate(r, c)) {
       el.classList.add('has-key');
       var tileHex2 = softenHex((level().palette && level().palette[cell]) || '#FFD43B');
-      el.style.setProperty('--key-glow', tileHex2);
-      el.innerHTML = '<i class="ham-key" aria-hidden="true">' + keySvg(tileHex2, 'c' + r + '_' + c) + '</i>';
+      el.innerHTML = boardKeyHtml(tileHex2, 'c' + r + '_' + c);
     } else el.innerHTML = '';
     if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
       el.classList.add('has-gift');
@@ -2940,6 +2891,13 @@
     return released;
   }
 
+  // v25.11.1：Colony Flow! 風格 3D 直立鑰匙（尖端朝下、立在目標格中心上方）
+  function boardKeyHtml(hex, uid) {
+    return '<i class="ham-key" aria-hidden="true"><b class="ham-key-shadow"></b><span class="ham-key-tilt"><span class="ham-key-spin">' + keySvg(hex, uid) + '</span></span></i>';
+  }
+  function keyCoveredByCrate(r, c) {
+    return !!(state && state.crates && Logic.crateCovering && Logic.crateCovering(state.crates, r, c));
+  }
   function keyAtCell(r, c) {
     var list = (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : null);
     if (!list) return null;
@@ -3038,6 +2996,7 @@
 
   function tickCarry() {
     if (!carryActive || !state) return;
+    maybeVictoryFinale();
     // Unified monotonic clock: performance.now() everywhere (never mix rAF timestamp on iOS Safari!)
     var now = performance.now();
     ensureSlotBoxIds();
@@ -3164,15 +3123,64 @@
     if (!truth || Logic.countCells(state.grid) === 0) return;
     if (Logic.queuesEmpty(truth) || Logic.countCells(truth.grid) === 0) rushing = true;
   }
+  // 必勝加速掃場：truth 已經清空、畫面還在播剩下的搬運 → 加速 + 同步慶祝小倉鼠。
+  function maybeVictoryFinale() {
+    if (victoryFinale || !truth || !state || won) return;
+    if (Logic.countCells(truth.grid) !== 0) return;
+    if (Logic.countCells(state.grid) === 0) return;
+    victoryFinale = true;
+    // 已經在路上的倉鼠也一起加速：把剩餘路程按比例縮短。
+    var now = performance.now();
+    flights.forEach(function (f) {
+      if (!f || !f.dur) return;
+      var prog = Math.min(1, Math.max(0, (now - f.t0) / f.dur));
+      var nd = Math.max(60, f.dur / 2.2);
+      f.dur = nd;
+      f.t0 = now - prog * nd;
+    });
+    paintSpeed();
+    showVictoryFinaleCheer();
+  }
+  function showVictoryFinaleCheer() {
+    try {
+      if (document.getElementById('ham-victory-rush')) return;
+      var ov = document.createElement('div');
+      ov.id = 'ham-victory-rush';
+      ov.className = 'ham-victory-rush';
+      ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML =
+        '<div class="ham-win-stage1-actor">' +
+          '<div class="ham-mascot-body is-dancing">' +
+            '<img class="ham-cheer-face" src="assets/hamster-win-cheeks.webp" alt="">' +
+            '<i class="ham-happy-eye is-left" aria-hidden="true"></i>' +
+            '<i class="ham-happy-eye is-right" aria-hidden="true"></i>' +
+            '<i class="ham-happy-mouth" aria-hidden="true"></i>' +
+            '<i class="ham-cheer-spark is-a">✦</i>' +
+            '<i class="ham-cheer-spark is-b">★</i>' +
+            '<i class="ham-cheer-spark is-c">✦</i>' +
+          '</div>' +
+          winHearts() +
+        '</div>';
+      document.body.appendChild(ov);
+      requestAnimationFrame(function () { ov.classList.add('is-in'); });
+    } catch (e) {}
+  }
+  function hideVictoryFinaleCheer() {
+    victoryFinale = false;
+    var ov = document.getElementById('ham-victory-rush');
+    if (ov) ov.remove();
+  }
   function finishCarry() {
+    var finaleShown = victoryFinale;
     flushFlights();
     rushing = false;
+    hideVictoryFinaleCheer();
     if (Logic.countCells(state.grid) === 0) {
       for (var si0 = 0; si0 < state.slots.length; si0++) state.slots[si0] = null;
       pendingBoost = null;
       won = true;
       try { render(); } catch (eRender) {}
-      try { closeModal(); closeBoostConfirm(); playStage1WinCheer(function () { if (!playMounted) return; try { showWin(); } catch (eW2) { console.error(eW2); } }); } catch (eWin) {
+      try { closeModal(); closeBoostConfirm(); if (finaleShown) { showWin(); } else { playStage1WinCheer(function () { if (!playMounted) return; try { showWin(); } catch (eW2) { console.error(eW2); } }); } } catch (eWin) {
         try {
           modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-banner-clear">' + t('nextLevel') + '</div>', [
             { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
@@ -3556,7 +3564,7 @@
     '</div>';
     pendingGift = null;
     giftCommitted = false;
-    giftRerollsLeft = 3;
+    giftRerollsLeft = 1; // v25.11.1：禮物盒最多看廣告重抽 1 次，重抽不額外送金幣
     var giftHtml = '';
     var decoEligible = (streakNow > 0 && streakNow % 7 === 0);
     if (decoEligible && window.HamsterSeasonal) {
@@ -3694,8 +3702,8 @@
       /* v25.7.0: hamster dances solo in Stage 1 before Win Modal opens */
     } catch (eMascot) {}
     try { runWinCelebration(0, piggyBefore, piggyNow); } catch (eCel) {}
-    // 7-Win-Streak interactive 3-Card Mystery Gacha Flip modal!
-    if (streakNow > 0 && streakNow % 7 === 0 && save.lastGachaStreak !== streakNow) {
+    // 15-Win-Streak interactive 3-Card Mystery Gacha Flip modal!
+    if (streakNow > 0 && streakNow % 15 === 0 && save.lastGachaStreak !== streakNow) {
       save.lastGachaStreak = streakNow;
       Progress.save('hamster', save);
       writeMeta();
@@ -3811,9 +3819,9 @@
         var isNew = pendingGift.isNew;
         var itemName = window.HamsterSeasonal.label(it.name);
         var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
-        var dupBadge = L({ 'zh-TW': '重複收藏 · +5 金幣', 'zh-CN': '重复收藏 · +5 金币', en: 'Duplicate · +5 Coins', ja: '重複 · +5コイン', ko: '중복 · +5 코인' });
+        var dupBadge = L({ 'zh-TW': '重複收藏', 'zh-CN': '重复收藏', en: 'Duplicate', ja: '重複', ko: '중복' });
         var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
-        var rerollTxt = L({ 'zh-TW': '看廣告再抽一次 +5 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '看广告再抽一次 +5 金币 (剩 ' + giftRerollsLeft + '/3)', en: 'Ad Re-roll +5 Coins (' + giftRerollsLeft + '/3)', ja: '広告で引き直し +5 (残' + giftRerollsLeft + '/3)', ko: '광고 다시뽑기 +5 (' + giftRerollsLeft + '/3)' });
+        var rerollTxt = L({ 'zh-TW': '看廣告重抽 1 次', 'zh-CN': '看广告重抽 1 次', en: 'Watch Ad · Reroll (1 left)', ja: '広告で引き直し 1 回', ko: '광고 보고 다시 뽑기 1회' });
         var okTxt = L({ 'zh-TW': '收下新年禮物', 'zh-CN': '收下新年礼物', en: 'Collect Gift', ja: '受け取る', ko: '선물 받기' });
         wrap.innerHTML =
           '<div class="ham-dg-back"></div>' +
@@ -3825,10 +3833,10 @@
               '<div class="ham-dg-prize-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
               '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
               '<b class="ham-dg-prize-name">' + itemName + '</b>' +
-              (!isNew ? '<small class="ham-wg-ask">' + dupAsk + '</small>' : '') +
+              '' +
             '</div>' +
             '<div class="ham-dg-actions">' +
-              (!isNew && giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-dg-reroll">' + rerollTxt + '</button>' : '') +
+              (giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-dg-reroll">' + rerollTxt + '</button>' : '') +
               '<button type="button" class="ham-dg-ok" id="ham-dg-ok">' + okTxt + '</button>' +
             '</div>' +
           '</div>';
@@ -3838,12 +3846,11 @@
           playRewarded({
             placement: 'gift_reroll',
             onReward: function () {
-              if (window.Economy && Economy.grantBonus) Economy.grantBonus(5);
-              giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
+                            giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
               pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
               giftRevealed = false;
               paintUnopened();
-              toast(L({ 'zh-TW': '獲得 +10 金幣！快再次拆開神秘禮物！', 'zh-CN': '获得 +10 金币！快再次拆开神秘礼物！', en: '+10 Coins! Tap to open your re-rolled gift!', ja: '+10コイン！もう一度開封しよう！', ko: '+10 코인! 다시 선물함을 열어보세요!' }));
+              toast(L({ 'zh-TW': '已重抽！快再次拆開神秘禮物！', 'zh-CN': '已重抽！快再次拆开神秘礼物！', en: 'Rerolled! Tap to open your gift!', ja: '引き直しました！もう一度開封しよう！', ko: '다시 뽑았어요! 선물을 열어보세요!' }));
             },
             onDismiss: function () { toast(t('doubleMiss')); },
             onUnavailable: function () { toast(t('noAd')); }
@@ -3875,27 +3882,26 @@
       var isNew = pendingGift.isNew;
       var itemName = window.HamsterSeasonal.label(it.name);
       var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
-      var dupBadge = L({ 'zh-TW': '重複收藏 · +10 金幣', 'zh-CN': '重复收藏 · +10 金币', en: 'Duplicate · +10 Coins', ja: '重複 · +10コイン', ko: '중복 · +10 코인' });
+      var dupBadge = L({ 'zh-TW': '重複收藏', 'zh-CN': '重复收藏', en: 'Duplicate', ja: '重複', ko: '중복' });
       var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
-      var rerollTxt = L({ 'zh-TW': '看廣告重抽 +10 金幣 (剩 ' + giftRerollsLeft + '/3)', 'zh-CN': '看广告重抽 +10 金币 (剩 ' + giftRerollsLeft + '/3)', en: 'Ad Re-roll +10 Coins (' + giftRerollsLeft + '/3)', ja: '広告で引き直し +10 (残' + giftRerollsLeft + '/3)', ko: '광고 다시뽑기 +10 (' + giftRerollsLeft + '/3)' });
+      var rerollTxt = L({ 'zh-TW': '看廣告重抽 1 次', 'zh-CN': '看广告重抽 1 次', en: 'Watch Ad · Reroll (1 left)', ja: '広告で引き直し 1 回', ko: '광고 보고 다시 뽑기 1회' });
       box.innerHTML =
         '<div class="ham-wg-row">' +
           '<div class="ham-wg-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
           '<div class="ham-wg-info">' +
             '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
             '<b>' + itemName + '</b>' +
-            (!isNew ? '<small class="ham-wg-ask">' + dupAsk + '</small>' : '') +
+            '' +
           '</div>' +
         '</div>' +
-        (!isNew && giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
+        (giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
       var btn = document.getElementById('ham-wg-reroll');
       if (btn) btn.onclick = function () {
         if (giftRerollsLeft <= 0 || !pendingGift) return;
         playRewarded({
           placement: 'gift_reroll',
           onReward: function () {
-            if (window.Economy && Economy.grantBonus) Economy.grantBonus(10);
-            giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
+                        giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
             pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
             giftRevealed = false;
             openDecoGachaModal();
@@ -3919,6 +3925,13 @@
       '<path d="M32 7.5 39.4 23l17 2.2-12.5 11.8 3.2 16.9L32 45.6 16.9 53.9l3.2-16.9L7.6 25.2l17-2.2z" fill="url(#' + g + ')" stroke="#c46a00" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M32 13.5 36.6 23.6l-3.2 1.4-3.4-6.2z" fill="#fffbe0" opacity=".95"/>' +
       '<ellipse cx="24" cy="24" rx="4.2" ry="2.4" transform="rotate(-35 24 24)" fill="#fff" opacity=".85"/></svg>';
+  }
+  function piggyHammerSvg() {
+    return '<svg class="ham-piggy-hammer-svg" viewBox="0 0 48 48" aria-hidden="true">' +
+      '<rect x="20" y="18" width="7" height="24" rx="3" transform="rotate(-38 23.5 30)" fill="#C9843A" stroke="#7A3E12" stroke-width="2"/>' +
+      '<rect x="8" y="8" width="26" height="14" rx="4" transform="rotate(-38 21 15)" fill="#F6C453" stroke="#8A4B12" stroke-width="2.2"/>' +
+      '<rect x="11" y="10" width="10" height="4" rx="2" transform="rotate(-38 16 12)" fill="#FFF4C2" opacity=".85"/>' +
+      '</svg>';
   }
   function piggySvg() {
     return '<svg viewBox="0 0 48 40" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d6"/><stop offset=".55" stop-color="#ff6fb0"/><stop offset="1" stop-color="#e23f8c"/></linearGradient></defs>' +

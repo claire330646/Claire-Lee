@@ -10207,3 +10207,17 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
   background: linear-gradient(180deg, #FFFDF5, #FFF2D6);
   border-color: #F0C97A;
 }
+
+/* v25.11.1: New Year gift outfit deep-link highlight */
+.ham-ward-card.is-ny-gift-focus {
+  position: relative;
+  z-index: 3;
+  animation: ham-ny-gift-pulse 1.1s ease-in-out 3;
+  box-shadow: 0 0 0 3px #FFD24A, 0 0 0 7px rgba(255, 196, 64, 0.45), 0 8px 18px rgba(180, 110, 10, 0.28) !important;
+  border-radius: 16px;
+}
+@keyframes ham-ny-gift-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #FFD24A, 0 0 0 7px rgba(255, 196, 64, 0.35), 0 8px 18px rgba(180, 110, 10, 0.22); }
+  50% { box-shadow: 0 0 0 4px #FFE38A, 0 0 0 10px rgba(255, 210, 74, 0.7), 0 10px 22px rgba(180, 110, 10, 0.34); }
+}
+.ham-event-launch-hi[role="button"] { text-decoration: underline; text-underline-offset: 3px; }

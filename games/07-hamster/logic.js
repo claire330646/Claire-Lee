@@ -27,6 +27,8 @@
     if (box.linkGroup != null) out.linkGroup = box.linkGroup;
     if (box.slotLinkGroup != null) out.slotLinkGroup = box.slotLinkGroup;
     if (box.boxId) out.boxId = box.boxId;
+    if (box.keyLock != null) out.keyLock = box.keyLock;
+    if (box.lockColor) out.lockColor = box.lockColor;
     return out;
   }
 
@@ -100,6 +102,33 @@
     });
   }
 
+  function keyListOf(state) {
+    return (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : []);
+  }
+  /** 這顆箱子上的鑰匙鎖是否仍有效（對應鑰匙還沒被吃掉）。 */
+  function boxKeyLockActive(state, box) {
+    if (!box || box.keyLock == null) return false;
+    var k = keyListOf(state)[box.keyLock];
+    return !!(k && !k.got);
+  }
+  /** 把每把鑰匙的鎖蓋到它指定深度的箱子上（lockRow 省略 = 第 0 排，與舊版相同）。 */
+  function stampKeyLocks(state, level) {
+    var keys = keyListOf(state);
+    if (!keys.length) return;
+    var raw = (level && level.keys && level.keys.length) ? level.keys : (level && level.key ? [level.key] : []);
+    keys.forEach(function (k, ki) {
+      var col = state.columns[k.col];
+      if (!col || !col.length) return;
+      var row = 0;
+      var src = raw[ki];
+      if (src && typeof src.lockRow === 'number' && isFinite(src.lockRow)) row = Math.floor(src.lockRow);
+      row = Math.max(0, Math.min(col.length - 1, row));
+      var box = col[row];
+      if (!box || box.keyLock != null) return;
+      box.keyLock = ki;
+      box.lockColor = k.color || '#ffd23a';
+    });
+  }
   function syncLocks(state) {
     var len = state.columns.length;
     var any = (state.keys && state.keys.length) || (state.sealed && state.sealed.length);
@@ -107,13 +136,13 @@
     var locks = [];
     var colors = [];
     for (var i = 0; i < len; i++) { locks.push(false); colors.push(null); }
-    if (state.keys) {
-      state.keys.forEach(function (k) {
-        if (!k.got && k.col >= 0 && k.col < len) {
-          locks[k.col] = true;
-          if (!colors[k.col]) colors[k.col] = k.color || '#ffd23a';
-        }
-      });
+    // v25.11.1：鎖跟著箱子走。只有鎖箱浮到該欄第一排時，這一欄才被鎖住；上方還有箱子時照常可點。
+    for (var ci = 0; ci < len; ci++) {
+      var front = state.columns[ci] && state.columns[ci][0];
+      if (boxKeyLockActive(state, front)) {
+        locks[ci] = true;
+        colors[ci] = front.lockColor || '#ffd23a';
+      }
     }
     if (state.sealed) {
       state.sealed.forEach(function (s) {
@@ -171,7 +200,7 @@
     var keys = rawKeys.length ? rawKeys.map(function (k) {
       var cellCid = (level.grid && level.grid[k.r]) ? level.grid[k.r][k.c] : 0;
       var exactColor = (level.palette && cellCid && level.palette[cellCid]) || k.color || '#ffd23a';
-      return { r: k.r, c: k.c, col: k.col, color: exactColor, got: false };
+      return { r: k.r, c: k.c, col: k.col, color: exactColor, got: false, lockRow: (typeof k.lockRow === 'number' ? k.lockRow : 0) };
     }) : null;
     var sealed = cloneSealed(level.sealed);
     var state = {
@@ -190,6 +219,7 @@
       giftCollected: false,
       reserved: null
     };
+    stampKeyLocks(state, level);
     syncLocks(state);
     revealTops(state.columns);
     return state;
@@ -372,10 +402,17 @@
   }
 
   function columnLocked(state, colIndex) {
-    return !!(state.locks && state.locks[colIndex]);
+    if (columnSealCount(state, colIndex) > 0) return true;
+    var front = state.columns && state.columns[colIndex] && state.columns[colIndex][0];
+    if (boxKeyLockActive(state, front)) return true;
+    // 舊資料若沒有把鎖蓋在箱子上，仍沿用欄位鎖。
+    if (front && front.keyLock == null && state.locks && state.locks[colIndex] && !keyListOf(state).length) return true;
+    return false;
   }
 
   function columnLockColor(state, colIndex) {
+    var front = state.columns && state.columns[colIndex] && state.columns[colIndex][0];
+    if (front && front.keyLock != null && front.lockColor) return front.lockColor;
     return (state.lockColors && state.lockColors[colIndex]) || null;
   }
 
@@ -1176,6 +1213,7 @@
     groupMembers: groupMembers,
     linkMates: linkMates,
     columnLocked: columnLocked,
+    boxKeyLockActive: boxKeyLockActive,
     columnLockColor: columnLockColor,
     columnSealCount: columnSealCount,
     syncLocks: syncLocks,
