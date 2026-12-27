@@ -15,8 +15,8 @@
   justify-content: center;
   padding: max(18px, env(safe-area-inset-top, 0px)) 12px max(18px, env(safe-area-inset-bottom, 0px));
   background: rgba(34, 16, 4, 0.66);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-sizing: border-box;
   font-family: 'Fredoka', 'M PLUS Rounded 1c', 'Jua', 'PingFang TC', 'Noto Sans TC', sans-serif;
 }
@@ -1136,3 +1136,32 @@
 }
 
 .hpass-help-btn { z-index: 9999 !important; top: -12px !important; left: -4px !important; width: 38px !important; height: 38px !important; }
+
+/* v25.8.0 thermal: warm translucent dim, no backdrop blur */
+.hpass-overlay,
+.hpass-draw-overlay,
+.hpass-gift-overlay,
+.hpass-offline-overlay,
+.hpass-help-overlay,
+.hpass-confirm-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(32, 18, 10, 0.56) !important;
+}
+.hpass-noads-logo {
+  position: absolute;
+  top: -10px;
+  right: 58px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 4;
+  cursor: pointer;
+}
+.hpass-noads-logo svg { width: 28px; height: 28px; display: block; }
+.hpass-tile.is-ad-gate:not(.is-claimable) .hpass-noads-logo {
+  top: 4px;
+  right: 32px;
+}

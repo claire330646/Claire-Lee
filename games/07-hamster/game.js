@@ -331,7 +331,7 @@
         ]);
       } }
     ];
-    var hhtml = '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + heart3dSvg('gh', unlimited) + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
+    var hhtml = '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited && window.HamsterV25 && window.HamsterV25.infHeartHtml ? window.HamsterV25.infHeartHtml(88) : (heart3dSvg('gh', unlimited) + '<b>' + meta.hearts + '</b>')) + '</span>' +
       '<span class="ham-heart-status">' + status + (unlimited || meta.hearts >= 5 ? '' : '') + '</span></div>' +
       '<p class="ham-heart-rule">' + heartText('heartRule') + '</p></div>';
     modal(out ? heartText('heartsOut') : heartText('heartsTitle'), hhtml, actions);
@@ -401,17 +401,17 @@
     } catch (eD) {}
   }
   function popGiftGet() {
-    var peek = document.querySelector('.ham-peek-left') || document.querySelector('.ham-peek-right');
+    var peek = document.querySelector('.ham-peek-right');
     if (!peek) return;
-    var old = peek.querySelector('.ham-gift-get');
+    var old = document.querySelector('.ham-gift-get');
     if (old) old.remove();
     var b = document.createElement('span');
     b.className = 'ham-gift-get';
     b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = '<img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false">';
+    b.innerHTML = '<span class="ham-gift-get-glow" aria-hidden="true"></span><img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false">';
     peek.appendChild(b);
     dingDong();
-    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2000);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1500);
   }
   function collectGiftTile(r, c) {
     if (!state || !state.giftCell || state.giftCollected) return;
@@ -767,7 +767,8 @@
       return '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
-      return '<span class="ham-v25-hinf" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" width="' + s + '" height="' + s + '" alt="" draggable="false"><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
+      if (window.HamsterV25 && window.HamsterV25.infHeartHtml) return window.HamsterV25.infHeartHtml(s);
+      return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
     }
     if (kind === 'coin') {
       return '<img src="assets/items/ui_coin_gold.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
@@ -1582,7 +1583,7 @@
     paintSpeed();
     document.getElementById('ham-pause').setAttribute('aria-label', t('pauseMenu'));
     document.title = t('hamsterTitle');
-    if (!document.getElementById('ham-demo-ad') && !noAdsOn()) renderDemoBanner();
+    if (!document.getElementById('ham-demo-ad')) renderDemoBanner();
     var board = document.getElementById('ham-board');
     var colsN = state.grid[0].length, rowsN = state.grid.length;
     board.className = 'ham-board' + (colsN >= 26 ? ' is-dense is-ultra-dense' : (colsN >= 22 ? ' is-dense' : '')) + (vacPicking ? ' is-vac-pick' : '');
@@ -2060,18 +2061,17 @@
     var priceTag = '<span class="ham-coin-inline">' + coinIconSvg() + '<span>' + cost + ' ' + t('coinUnit') + '</span></span>';
     modal(t('buyBoost'), '<p>' + t(id === 'slot' ? 'slotDesc' : id === 'shuffle' ? 'shuffleDesc' : id === 'ret' ? 'returnDesc' : 'vacuumDesc') + '</p><p>' + priceTag + '</p>', [
       { label: t('buyBoost') + ' · ' + cost + ' ' + t('coinUnit'), html: t('buyBoost') + ' · ' + priceTag, primary: true, onClick: function () {
-        if (!Economy.canSpend(cost)) { toast(t('coinsShort')); return; }
+        if (!Economy.canSpend(cost)) {
+          closeModal();
+          toast(t('coinsShort'));
+          if (window.HamsterLobby && HamsterLobby.showHome) HamsterLobby.showHome();
+          if (window.HamsterLobby && HamsterLobby.openShop) HamsterLobby.openShop();
+          else if (window.HamsterLobby && HamsterLobby.openFeature) HamsterLobby.openFeature('shop');
+          return;
+        }
         Economy.spend(cost);
         closeModal();
         done();
-      } },
-      { label: t('adBoost'), onClick: function () {
-        playRewarded({
-          placement: placement,
-          onReward: function () { Economy.noteRewarded(placement); noteVoluntaryReward(); closeModal(); done(); },
-          onDismiss: function () { toast(t('adUnused')); },
-          onUnavailable: function () { toast(t('noAd')); }
-        });
       } },
       { label: t('cancel'), onClick: closeModal }
     ]);
@@ -3290,7 +3290,7 @@
     Progress.save('hamster', save);
     writeMeta();
     try { if (window.HamsterLobby) window.HamsterLobby.noteClear(1); } catch (eClear) {}
-    try { if (window.HamsterPass && window.HamsterPass.onLevelWin) window.HamsterPass.onLevelWin(); } catch (ePass) {}
+    try { if (window.HamsterPass && window.HamsterPass.onLevelWin) window.HamsterPass.onLevelWin((level() && level().pace) || 'normal'); } catch (ePass) {}
     var grant = { pay: { coins: 0 }, streak: (window.Economy && Economy.getState().winStreak) || 0 };
     try {
       var beforeCoins = Economy.getState().coins;
@@ -3410,10 +3410,21 @@
             noteVoluntaryReward();
             var extra = Economy.grantDouble(totalCoins, true);
             var doubledTotal = totalCoins + (extra && extra.extra ? extra.extra : totalCoins);
+            var cheeseBase = 1;
+            var piggyBase = 15;
+            var doubledCheese = cheeseBase * 2;
+            var piggyAfter = piggyNow;
+            try {
+              if (window.HamsterLobby && window.HamsterLobby.grantDoubleWinExtras) {
+                var extraRewards = window.HamsterLobby.grantDoubleWinExtras(cheeseBase, piggyBase) || {};
+                piggyAfter = Math.max(0, Math.min(300, Number(extraRewards.piggy) || 0));
+              }
+            } catch (eDbl) {}
             var title2x = L({ 'zh-TW': '雙倍獎勵已領取！', 'zh-CN': '双倍奖励已领取！', en: '2× Reward Claimed!', ja: '2倍報酬をゲット！', ko: '2배 보상 수령 완료!' });
             var body2x = '<div class="ham-2x-claimed">' +
-              '<div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="" draggable="false"></div>' +
-              '<div class="ham-2x-amt">+' + doubledTotal + '</div>' +
+              '<div class="ham-2x-item is-coin"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledTotal + '</div></div>' +
+              '<div class="ham-2x-item is-cheese"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-cheese" src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledCheese + '</div></div>' +
+              '<div class="ham-2x-item is-piggy"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><span class="ham-2x-piggy" aria-hidden="true">' + piggySvg() + '</span></div><div class="ham-2x-amt ham-2x-piggy-amt">' + piggyAfter + ' / 300</div></div>' +
             '</div>';
             modal(title2x, body2x, [
               { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } },
@@ -3959,7 +3970,7 @@
   }
 
   /* ===== v25.7.0: 2-Stage Victory Choreography (t1345u) =====
-     Stage 1 (~3.0s total, t1384u): ONLY the celebrating hamster dances/wiggles with puffed cheeks & floating hearts (NO modal).
+     Stage 1 (~1.5s total, t1418u): ONLY the celebrating hamster dances/wiggles with puffed cheeks & floating hearts (NO modal).
      Stage 2: Hamster exits cleanly, THEN the spotless Win Modal pops up with ZERO hamster overlap. */
   function playStage1WinCheer(onDone) {
     try {
@@ -3972,15 +3983,23 @@
       ov.innerHTML =
         '<div class="ham-win-stage1-actor">' +
           '<div class="ham-mascot-body is-dancing">' +
-            '<img src="' + ((window.HamsterAvatar && window.HamsterAvatar().heroSrc) || 'assets/hamster-win-cheeks.png') + '" alt="">' +
+            '<img class="ham-cheer-face" src="assets/hamster-win-cheeks.png" alt="">' +
             '<i class="ham-cheek is-left"></i>' +
             '<i class="ham-cheek is-right"></i>' +
+            '<i class="ham-blush is-left"></i>' +
+            '<i class="ham-blush is-right"></i>' +
+            '<i class="ham-happy-eye is-left" aria-hidden="true"></i>' +
+            '<i class="ham-happy-eye is-right" aria-hidden="true"></i>' +
+            '<i class="ham-happy-mouth" aria-hidden="true"></i>' +
+            '<i class="ham-cheer-spark is-a">✦</i>' +
+            '<i class="ham-cheer-spark is-b">★</i>' +
+            '<i class="ham-cheer-spark is-c">✦</i>' +
           '</div>' +
           winHearts() +
         '</div>';
       document.body.appendChild(ov);
       requestAnimationFrame(function () { ov.classList.add('is-in'); });
-      // t1384u: 2720ms cheer + 280ms exit fade = ~3000ms Stage 1, then Stage 2 win modal.
+      // t1384u: 1220ms cheer + 280ms exit fade = ~1500ms Stage 1 (t1418u), then Stage 2 win modal.
       setTimeout(function () {
         ov.classList.remove('is-in');
         ov.classList.add('is-out');
@@ -3988,7 +4007,7 @@
           if (ov.parentNode) ov.remove();
           if (typeof onDone === 'function') onDone();
         }, 280);
-      }, 2720);
+      }, 1220);
     } catch (e) {
       if (typeof onDone === 'function') onDone();
     }

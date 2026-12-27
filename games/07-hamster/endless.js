@@ -431,6 +431,42 @@
     }
     if (!foundKeys.length) delete level.keys;
 
+    // v25.8.0: linked boxes, queue countdown seal, chocolate block. Never mark linked boxes hidden.
+    (function () {
+      function tryKeep(mut) {
+        var snap = JSON.stringify({ columns: level.columns, sealed: level.sealed || null, crates: level.crates || null });
+        mut();
+        if (!replayReal(level).ok) {
+          var back = JSON.parse(snap);
+          level.columns = back.columns;
+          if (back.sealed) level.sealed = back.sealed; else delete level.sealed;
+          if (back.crates) level.crates = back.crates; else delete level.crates;
+          return false;
+        }
+        return true;
+      }
+      tryKeep(function () {
+        if (level.columns[0][0] && level.columns[1][0]) {
+          level.columns[0][0].linkGroup = 1; level.columns[0][0].link = 'g'; level.columns[0][0].hidden = false;
+          level.columns[1][0].linkGroup = 1; level.columns[1][0].link = 'g'; level.columns[1][0].hidden = false;
+        }
+      });
+      tryKeep(function () {
+        if (level.columns[2][1] && level.columns[3][1] && level.columns[4][1]) {
+          [2,3,4].forEach(function (ci) {
+            level.columns[ci][1].linkGroup = 2; level.columns[ci][1].link = 'g'; level.columns[ci][1].hidden = false;
+          });
+        }
+      });
+      tryKeep(function () { level.sealed = [{ col: 4, n: 18 }]; });
+      tryKeep(function () {
+        level.crates = (level.crates || []).concat([{ r: 2, c: 2, h: 2, w: 2, n: 16, kind: 'choco' }]);
+      });
+      level.columns.forEach(function (col) {
+        col.forEach(function (b) { if (b && (b.linkGroup != null || b.link != null)) b.hidden = false; });
+      });
+    })();
+
     cache[id] = level;
     return level;
   }

@@ -347,8 +347,23 @@
 
   function equippedHeadId() {
     var w = readWardrobe();
-    return (w && w.headwear) || (seasonalHas('lny_lion_hat') ? 'lny_lion_hat' : '');
+    var id = (w && w.headwear) || (seasonalHas('lny_lion_hat') ? 'lny_lion_hat' : '');
+    if (!valentineContentLive() && String(id).indexOf('val_') === 0) return '';
+    return id;
   }
+  /* ===== v25.8.0: Pikmin-style Player Level badge (independent from Pass tiers) ===== */
+  function playerLevelInfo() {
+    var pr = root.Progress ? Progress.load('hamster') : { unlocked: 1 };
+    var cleared = Math.max(0, (Number(pr.unlocked) || 1) - 1);
+    var lv = 1, need = 3, rem = cleared;
+    while (rem >= need) { rem -= need; lv++; need = 3 + Math.floor(lv / 2); }
+    return { level: lv, cleared: cleared, into: rem, need: need };
+  }
+  function playerLevelBadgeHtml(extra) {
+    var info = playerLevelInfo();
+    return '<span class="ham-plv-badge' + (extra ? ' ' + extra : '') + '" data-player-level="' + info.level + '" aria-label="Lv.' + info.level + '">Lv.' + info.level + '</span>';
+  }
+
   function renderLivePlayerAvatarHtml() {
     var head = equippedHeadId();
     var hat = head ? '<i class="ham-live-hat is-' + head + '">' + V25().itemSvg(head) + '</i>' : '';
@@ -360,6 +375,7 @@
 
   function eco() { return root.Economy ? Economy.getState() : { coins: 0, winStreak: 0, streakCharms: 0 }; }
 
+  function valentineContentLive() { var v = root.HamsterV25; return !!(v && v.VALENTINE_LIVE_ENABLED === true); }
   function V25() { return root.HamsterV25 || { ico: function () { return ''; }, chest3dSvg: function () { return ''; }, macaronHeroSvg: function () { return ''; }, macaronStepSvg: function () { return ''; }, LNY_ITEMS: [], WARDROBE_HEADWEAR: [], WARDROBE_OUTFITS: [], HOME_DECOR: [], COIN_PACKS: [], coinPackSvg: function () { return ''; }, BADGES: { monthly: [], career: [], social: [], secret: [] }, badgeSvg: function () { return ''; }, itemSvg: function () { return ''; } }; }
   function vIco(k, s) { return V25().ico(k, s || 18); }
 
@@ -582,7 +598,7 @@
     } catch (e) {}
   }
   function noAdsKey() { return root.ECONOMY_CONFIG && ECONOMY_CONFIG.hamsterAds ? ECONOMY_CONFIG.hamsterAds.noAdsKey : 'puzzle10:hamster-noads'; }
-  function noAdsPermOn() { try { return localStorage.getItem(noAdsKey()) === '1' || !!lobby.adsPackOwned; } catch (e) { return !!lobby.adsPackOwned; } }
+  function noAdsPermOn() { try { return localStorage.getItem(noAdsKey()) === '1' || localStorage.getItem('puzzle10:hamster-noads') === '1' || localStorage.getItem('puzzle10:hamster-no-ads') === '1' || !!lobby.adsPackOwned; } catch (e) { return !!lobby.adsPackOwned; } }
   function noAdsUntilMs() { try { return Math.max(Number(lobby.noAdsUntil) || 0, Number(localStorage.getItem('puzzle10:hamster-noads-until') || 0)); } catch (e) { return Number(lobby.noAdsUntil) || 0; } }
   function noAdsOn() { return noAdsPermOn() || noAdsUntilMs() > Date.now(); }
   function soundOn() { return !root.Feel || Feel.read().sound; }
@@ -827,6 +843,7 @@
     return { date: today, step: 0 };
   }
   function writeDailyLadder(st) { try { localStorage.setItem(DAILY_LADDER_KEY, JSON.stringify(st)); } catch (e) {} }
+  function dailyNoAdsOwned() { return noAdsPermOn() || !!lobby.adsPackOwned; }
   function openDaily(preserveScroll) {
     var prevScroll = 0;
     var prevEl = document.querySelector('#ham-home-modal .ham-daily-scroll');
@@ -872,7 +889,7 @@
           '<div class="ham-dl-prize is-big-pop">' + art + '<b>' + r.label + '</b></div>' +
           '<div class="ham-dl-act">' +
             (done ? checkSvg
-              : '<button type="button" class="ham-dl-btn ' + (active ? 'is-green' : 'is-locked') + '" data-dl-step="' + r.idx + '"' + (locked ? ' disabled' : '') + '>' + clapSvg + '<span>' + claimTxt + '</span>' + (locked ? lockSvg : '') + '</button>') +
+              : '<button type="button" class="ham-dl-btn ' + (active ? 'is-green' : 'is-locked') + '" data-dl-step="' + r.idx + '"' + (locked ? ' disabled' : '') + '>' + (dailyNoAdsOwned() ? '' : clapSvg) + '<span>' + claimTxt + '</span>' + (locked ? lockSvg : '') + '</button>' + (dailyNoAdsOwned() ? '' : '<button type="button" class="ham-dl-noads" data-dl-noads="1" aria-label="去廣告">' + icon('noads') + '</button>')) +
           '</div>' +
         '</div>' +
       '</div>';
@@ -896,6 +913,9 @@
       if (sc) sc.scrollTop = prevScroll;
     }
     document.getElementById('ham-daily-x').onclick = closeModal;
+    host.querySelectorAll('[data-dl-noads]').forEach(function (btn) {
+      btn.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openFeature('noads'); };
+    });
     host.querySelectorAll('[data-dl-step]').forEach(function (btn) {
       btn.onclick = function () {
         var idx = Number(btn.getAttribute('data-dl-step'));
@@ -935,10 +955,10 @@
             openDaily(true);
           }
         }
-        if (r.free) { grantStep(); return; }
+        if (r.free || dailyNoAdsOwned()) { grantStep(); return; }
         if (root.Ads && Ads.showRewarded) {
           Ads.showRewarded({ placement: 'daily-ladder-' + idx, onReward: grantStep });
-        } else { grantStep(); }
+        }
       };
     });
     function bindBadgeWallInPlace() {
@@ -1227,6 +1247,7 @@
       '</svg>';
   }
   function infHeartHtml(px) {
+    if (window.HamsterV25 && window.HamsterV25.infHeartHtml) return window.HamsterV25.infHeartHtml(px);
     var s = px || 28;
     return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
   }
@@ -1324,7 +1345,7 @@
       : (meta.hearts + '/' + getHeartsMax() + (meta.hearts < getHeartsMax() ? ' · ' + mmss(nextHeartMs(meta)) : ''));
     var left = adRemaining();
     var html = renderDailyFreeHeartCardHtml() + '<div class="ham-heart-modal">' +
-      '<div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + heart3dSvg('hero', unlimited) + '<b>' + (unlimited ? '∞' : meta.hearts) + '</b></span>' +
+      '<div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited && window.HamsterV25 && window.HamsterV25.infHeartHtml ? window.HamsterV25.infHeartHtml(88) : (heart3dSvg('hero', unlimited) + '<b>' + meta.hearts + '</b>')) + '</span>' +
       '<span class="ham-heart-status" id="ham-heart-status">' + status + '</span></div>' +
       '<p class="ham-heart-rule">' + t('heartRule') + '</p>' +
       '</div>';
@@ -1467,7 +1488,7 @@
           '</div>' +
         '</div>' +
         '<div class="ham-home-top">' +
-          '<button type="button" class="ham-avatar' + (root.HamsterPass && root.HamsterPass.hasGoldPass && root.HamsterPass.hasGoldPass() ? ' is-gold-pass' : '') + '" id="ham-profile" aria-label="' + t('profile') + '">' + renderLivePlayerAvatarHtml() + '</button>' +
+          '<button type="button" class="ham-avatar' + (root.HamsterPass && root.HamsterPass.hasGoldPass && root.HamsterPass.hasGoldPass() ? ' is-gold-pass' : '') + '" id="ham-profile" aria-label="' + t('profile') + '">' + renderLivePlayerAvatarHtml() + playerLevelBadgeHtml('is-hud') + '</button>' +
           '<div class="ham-status-row">' +
             '<button type="button" class="ham-coin" id="ham-coin-btn">' + icon('coin') + '<b id="ham-coin-n">' + ecoState.coins + '</b><span class="ham-plus" id="ham-coin-plus" aria-hidden="true">+</span></button>' +
             '<button type="button" class="ham-heart-pill" id="ham-heart-btn" aria-label="' + t('heartsTitle') + '"><span>' + heartPillHtml(loadHearts()) + '</span></button>' +
@@ -1615,7 +1636,7 @@
   function openProfile() {
     var cur = normAvatarId(lobby.avatarId);
     var html = '<div class="ham-prof-head"><span class="ham-prof-ava">' + renderLivePlayerAvatarHtml() + '</span>' +
-      '<div class="ham-prof-nick"><label for="ham-nick">' + t('nick') + '</label><input id="ham-nick" maxlength="12" value="' + lobby.nick.replace(/"/g, '') + '"></div></div>' +
+      '<div class="ham-prof-nick">' + playerLevelBadgeHtml('is-profile') + '<label for="ham-nick">' + t('nick') + '</label><input id="ham-nick" maxlength="12" value="' + lobby.nick.replace(/"/g, '') + '"></div></div>' +
       '<div class="ham-breed-title">' + L({ 'zh-TW': '選擇你的主廚倉鼠', 'zh-CN': '选择你的主厨仓鼠', en: 'Pick your chef hamster', ja: 'シェフハムスターを選ぼう', ko: '셰프 햄스터를 골라요' }) + '</div>' +
       '<div class="ham-breed-grid" role="radiogroup">';
     for (var i = 1; i <= 6; i++) {
@@ -2637,7 +2658,7 @@
       return '<div class="ham-rank-row' + tier + (me ? ' is-me' : '') + '">' +
         '<span class="ham-rank-medal">' + medals[i] + '</span>' +
         '<span class="ham-rank-ava">' + (me ? renderLivePlayerAvatarHtml() : '<img src="' + rowAvatarSrc(me, row[0], i) + '" alt="">') + '</span>' +
-        '<b class="ham-rank-name"><span class="ham-rank-nick">' + String(row[0]).replace(/</g, '&lt;') + '</span>' + (me ? '<small class="ham-rank-you">' + t('you') + '</small>' : '') + '</b>' +
+        '<b class="ham-rank-name"><span class="ham-rank-nick">' + String(row[0]).replace(/</g, '&lt;') + '</span>' + (me ? playerLevelBadgeHtml('is-rank') : '') + (me ? '<small class="ham-rank-you">' + t('you') + '</small>' : '') + '</b>' +
         (row[2] >= 2 ? '<span class="ham-rank-streak">' + row[2] + '</span>' : '<span class="ham-rank-streak is-empty" aria-hidden="true"></span>') +
         '<em class="ham-rank-score">' + row[1] + ' ' + t('rankPts') + '</em>' +
       '</div>';
@@ -3178,7 +3199,7 @@
       return '<div class="ham-tour-row' + (r.rank <= 3 ? ' is-top' + r.rank : '') + (r.me ? ' is-me' : '') + '">' +
         '<span class="ham-tour-rank">' + medal + '</span>' +
         '<span class="ham-tour-ava">' + (r.me ? renderLivePlayerAvatarHtml() : '<img src="' + rowAvatarSrc(r.me, r.name, r.rank) + '" alt="" style="background:' + r.tint + '">') + '</span>' +
-        '<b class="ham-tour-name">' + esc(r.name) + (r.me ? ' <small>你</small>' : '') + '</b>' +
+        '<b class="ham-tour-name">' + esc(r.name) + (r.me ? ' <small>你</small>' + playerLevelBadgeHtml('is-rank') : '') + '</b>' +
         '<em class="ham-tour-score">' + (isRace ? ' ' + r.score + ' 關' : '' + r.score) + '</em>' +
       '</div>';
     }).join('') + '</div>';
@@ -3277,8 +3298,14 @@
           ], false) +
           '<div class="ham-mega-perks">' +
             '<div class="ham-mega-perk is-pink"><b>' + L({ 'zh-TW': '移除強制插頁廣告', 'zh-CN': '移除强制插页广告', en: 'Removes forced interstitial ads', ja: '強制インタースティシャル広告をオフ', ko: '강제 전면 광고 제거' }) + '</b></div>' +
-            '<div class="ham-mega-perk is-blue"><b>解鎖無限離線暢玩</b></div>' +
-            '<div class="ham-mega-perk is-gold"><b>加贈 30 分鐘無限愛心暢玩</b></div>' +
+            '<div class="ham-mega-duo is-top">' +
+              '<div class="ham-mega-duo-card is-offline">' + '<svg class="ham-mega-offline-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 40c-6 0-10-4-10-9 0-5 4-9 9-9 1-7 7-12 14-12 6 0 11 3 13 8 6 0 11 4 11 10 0 6-5 11-11 11H18z" fill="#7dd3fc" stroke="#0369a1" stroke-width="3"/><path d="M22 46 L46 22" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/></svg>' + '<b>' + L({ 'zh-TW': '解鎖離線暢玩', 'zh-CN': '解锁离线畅玩', en: 'Unlock Offline Play', ja: 'オフラインプレイ解放', ko: '오프라인 플레이 해제' }) + '</b></div>' +
+              '<div class="ham-mega-duo-card is-daily">' + icon('noads') + '<b>' + L({ 'zh-TW': '每日獎勵免廣告', 'zh-CN': '每日奖励免广告', en: 'Ad-Free Daily Rewards', ja: 'デイリー広告なし', ko: '일일 보상 광고 제거' }) + '</b></div>' +
+            '</div>' +
+            '<div class="ham-mega-duo is-bottom">' +
+              '<div class="ham-mega-duo-card is-heart">' + infHeartHtml(42) + '<b>+30m</b></div>' +
+              '<div class="ham-mega-duo-card is-pass"><img src="assets/icons/croissant_gold_3d.webp?v=25.3.2" alt="" draggable="false"><b>' + L({ 'zh-TW': '黃金可頌通行證「可愛倉鼠」免廣告', 'zh-CN': '黄金可颂通行证「可爱仓鼠」免广告', en: 'Golden Croissant Pass Cute Hamster Ad-Free', ja: '黄金クロワッサンパス「かわいいハム」広告なし', ko: '황금 크루아상 패스 「귀여운 햄스터」 광고 제거' }) + '</b></div>' +
+            '</div>' +
           '</div>' +
           (noAdsPermOn()
             ? '<div class="ham-mega-owned">' + L({ 'zh-TW': '已永久去除強制廣告', 'zh-CN': '已永久去除强制广告', en: 'Permanent No-Ads Active', ja: '永久広告オフ適用中', ko: '영구 광고 제거 적용 중' }) + '</div>'
@@ -3554,6 +3581,17 @@
     // 7-win-streak reward is now presented as the interactive 3-Card Mystery Gacha Flip modal in game.js
   }
 
+  function grantDoubleWinExtras(cheeseAdd, piggyAdd) {
+    lobby = read();
+    var cheese = Math.max(0, Number(cheeseAdd) || 0);
+    var piggy = Math.max(0, Number(piggyAdd) || 0);
+    lobby.stars = (Number(lobby.stars) || 0) + cheese;
+    lobby.cup = (Number(lobby.cup) || 0) + cheese;
+    lobby.piggyCoins = Math.min(300, (Number(lobby.piggyCoins) || 0) + piggy);
+    write(lobby);
+    return { stars: lobby.stars, cup: lobby.cup, piggy: lobby.piggyCoins };
+  }
+
   function noteClear(stars) {
     lobby = read();
     lobby.piggyCoins = Math.min(300, (lobby.piggyCoins || 0) + 15);
@@ -3698,6 +3736,7 @@
     var data = readSeasonal();
     var ev = data.events.newyear2027;
     var i = ev.equipped.indexOf(id);
+    var newlyOn = on && i < 0;
     if (on && i < 0) ev.equipped.push(id);
     if (!on && i >= 0) ev.equipped.splice(i, 1);
     if (id === 'lny_mahjong_lamp') {
@@ -3705,6 +3744,7 @@
       if (!on && j >= 0) ev.equipped.splice(j, 1);
     }
     writeSeasonal(data);
+    if (newlyOn) resetPlacedDecorToCenter(id);
   }
 
   function seasonalTotalOwned() {
@@ -3766,8 +3806,53 @@
   var MOVABLE_LAWN_IDS = ['lny_blossom', 'lny_mahjong_lamp', 'hd_star_lamp', 'hd_lion_buddy', 'hd_peach_bed', 'hd_kumquat_pots', 'hd_ingot_fountain', 'lny_ingot_cart', 'hd_daruma_doll', 'val_heart_fountain', 'val_rose_arch'];
   function isSeasonalWearable(id) { return SEASONAL_WEAR_IDS.indexOf(id) >= 0; }
   function placedLawnHint() {
-    return L({ 'zh-TW': '已放置！可拖曳移動位置，長按右上角 ✕ 可收回', 'zh-CN': '已放置！可拖曳移动位置，长按右上角 ✕ 可收回', en: 'Placed! Drag to move it, or long-press the ✕ to put it away', ja: '置きました！ドラッグで移動、右上の ✕ を長押しでしまえます', ko: '배치했어요! 드래그해서 옮기고, 오른쪽 위 ✕를 길게 눌러 치울 수 있어요' });
+    return L({ 'zh-TW': '已放置！可拖曳移動位置，長按裝飾才會出現 ✕ 可收回', 'zh-CN': '已放置！可拖曳移动位置，长按装饰才会出现 ✕ 可收回', en: 'Placed! Drag to move it, or long-press it to show ✕ and put it away', ja: '置きました！ドラッグで移動、右上の ✕ を長押しでしまえます', ko: '배치했어요! 드래그해서 옮기고, 오른쪽 위 ✕를 길게 눌러 치울 수 있어요' });
   }
+
+  function yardDecorPosKey(id) {
+    return id === 'lny_mahjong_lamp' ? 'hd_star_lamp' : id;
+  }
+  function isMovableLawnDecor(id) {
+    return MOVABLE_LAWN_IDS.indexOf(id) >= 0 || MOVABLE_LAWN_IDS.indexOf(yardDecorPosKey(id)) >= 0;
+  }
+  function resetPlacedDecorToCenter(id) {
+    if (!id || !isMovableLawnDecor(id)) return;
+    var key = yardDecorPosKey(id);
+    var map = readDecorPos();
+    var occupied = [];
+    function noteLeft(v) {
+      v = Number(v);
+      if (isFinite(v)) occupied.push(v);
+    }
+    document.querySelectorAll('.ham-yard-item[data-yard-id]').forEach(function (el) {
+      var yid = el.getAttribute('data-yard-id');
+      if (!yid || yid === key || yid === id) return;
+      var left = parseFloat(el.style.left);
+      if (!isFinite(left) && map[yid]) left = Number(map[yid].left);
+      noteLeft(left);
+    });
+    Object.keys(map).forEach(function (yid) {
+      if (yid === key || yid === id) return;
+      var placed = false;
+      try { placed = homeDecorHas(yid) || seasonalHas(yid) || (yid === 'hd_star_lamp' && (homeDecorHas('lny_mahjong_lamp') || seasonalHas('lny_mahjong_lamp'))); } catch (eP) {}
+      if (placed && map[yid]) noteLeft(map[yid].left);
+    });
+    function taken(v) {
+      return occupied.some(function (o) { return Math.abs(o - v) < 0.51; });
+    }
+    var left = 50;
+    if (taken(50)) {
+      var opts = [53, 47];
+      left = 53;
+      for (var i = 0; i < opts.length; i++) {
+        if (!taken(opts[i])) { left = opts[i]; break; }
+      }
+    }
+    map[key] = { left: left, top: 62 };
+    if (id !== key) map[id] = { left: left, top: 62 };
+    saveDecorPos(map);
+  }
+
   function toggleSeasonalEquip(itemId) {
     var data = readSeasonal();
     var ev = data.events.newyear2027;
@@ -3788,6 +3873,7 @@
       ev.equipped.push(itemId);
     }
     writeSeasonal(data);
+    if (idx < 0) resetPlacedDecorToCenter(itemId);
     // v25.7.0 fix: keep 家園裝飾 placement state in sync so 刪除 really removes a friend-gifted decor.
     try {
       var hdT = readHomeDecor();
@@ -3856,9 +3942,9 @@
     if (seasonalHas('lny_red_envelope')) html += '<div class="ham-wear-hand is-fu-env" aria-hidden="true">' + V25().itemSvg('lny_red_envelope') + '</div>';
     else if (seasonalHas('lny_kr_pouch')) html += '<div class="ham-wear-hand is-kr-pouch" aria-hidden="true">' + V25().itemSvg('lny_kr_pouch') + '</div>';
     if (seasonalHas('lny_jp_fan')) html += '<div class="ham-wear-fan" aria-hidden="true">' + V25().itemSvg('lny_jp_fan') + '</div>';
-    if (w && w.handheld === 'val_cupid_wings') html += '<div class="ham-wear-wings" aria-hidden="true">' + V25().itemSvg('val_cupid_wings') + '</div>';
-    if (w && w.handheld === 'val_heart_bow') html += '<div class="ham-wear-hand is-val-bow" aria-hidden="true">' + V25().itemSvg('val_heart_bow') + '</div>';
-    if (w && w.handheld === 'val_rose_bouquet') html += '<div class="ham-wear-hand is-val-bouquet" aria-hidden="true">' + V25().itemSvg('val_rose_bouquet') + '</div>';
+    if (valentineContentLive() && w && w.handheld === 'val_cupid_wings') html += '<div class="ham-wear-wings" aria-hidden="true">' + V25().itemSvg('val_cupid_wings') + '</div>';
+    if (valentineContentLive() && w && w.handheld === 'val_heart_bow') html += '<div class="ham-wear-hand is-val-bow" aria-hidden="true">' + V25().itemSvg('val_heart_bow') + '</div>';
+    if (valentineContentLive() && w && w.handheld === 'val_rose_bouquet') html += '<div class="ham-wear-hand is-val-bouquet" aria-hidden="true">' + V25().itemSvg('val_rose_bouquet') + '</div>';
     return html;
   }
 
@@ -3946,13 +4032,15 @@
           '<radialGradient id="fairyHalo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFE680" stop-opacity=".85"/><stop offset="55%" stop-color="#FFB326" stop-opacity=".35"/><stop offset="100%" stop-color="#FFB326" stop-opacity="0"/></radialGradient>' +
           '<radialGradient id="fairyCore" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFFDF5"/><stop offset="50%" stop-color="#FFE680"/><stop offset="100%" stop-color="#F59E0B"/></radialGradient>' +
         '</defs>' +
+        '<g class="ham-lights-scale" transform="translate(524 462) scale(0.58) translate(-524 -462)">' +
         '<path d="M398 562 L518 362 L650 558" fill="none" stroke="#5A2E0E" stroke-width="3" opacity=".75"/>' +
         '<path d="M462 556 Q530 518 598 556" fill="none" stroke="#5A2E0E" stroke-width="2.4" opacity=".7"/>' +
-        bSvg + '</svg>';
+        bSvg + '</g></svg>';
     }
     if (isDecorPlaced('lny_couplets')) {
       html += '<svg class="ham-deco-lights ham-cottage-anchored-svg is-couplets-svg" viewBox="0 0 720 1280" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' +
         '<defs><linearGradient id="cplRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient></defs>' +
+        '<g class="ham-couplet-scale" transform="translate(530 614) scale(0.60) translate(-530 -614)">' +
         '<rect x="478" y="538" width="104" height="22" rx="4" fill="url(#cplRed)" stroke="#FBBF24" stroke-width="2.5"/>' +
         '<text x="530" y="555" text-anchor="middle" font-size="14" font-weight="900" fill="#FEF08A" letter-spacing="3">新春大吉</text>' +
         '<rect x="467" y="576" width="22" height="114" rx="4" fill="url(#cplRed)" stroke="#FBBF24" stroke-width="2.5"/>' +
@@ -3965,6 +4053,7 @@
         '<text x="584" y="626" text-anchor="middle" font-size="15" font-weight="900" fill="#FEF08A">事</text>' +
         '<text x="584" y="652" text-anchor="middle" font-size="15" font-weight="900" fill="#FEF08A">如</text>' +
         '<text x="584" y="678" text-anchor="middle" font-size="15" font-weight="900" fill="#FEF08A">意</text>' +
+      '</g>' +
       '</svg>';
     }
     if (isDecorPlaced('lny_banner2027') || isDecorPlaced('ny_banner')) {
@@ -3978,7 +4067,7 @@
       var z = 4 + Math.round((p.top - 45) * 0.6);
       return '<div class="ham-lny-slot ham-yard-item ' + cls + '" data-yard-id="' + id + '" data-decor-tap="' + tapKind + '" style="left:' + p.left + '%;top:' + p.top + '%;z-index:' + z + '" role="button" tabindex="0" aria-label="' + label + '">' +
         (extraHtml || '') + V25().itemSvg(id) +
-        '<button type="button" class="ham-yard-stow" data-stow-id="' + id + '" aria-label="Remove">×</button>' +
+        
       '</div>';
     }
     if (isDecorPlaced('lny_mahjong_lamp') || isDecorPlaced('hd_star_lamp')) {
@@ -4005,10 +4094,10 @@
     if (isDecorPlaced('hd_daruma_doll')) {
       html += lawnSlot('hd_daruma_doll', 'is-daruma is-tap-decor', 'daruma', 'Lucky Daruma');
     }
-    if (isDecorPlaced('val_heart_fountain')) {
+    if (valentineContentLive() && isDecorPlaced('val_heart_fountain')) {
       html += lawnSlot('val_heart_fountain', 'is-val-fountain is-tap-decor', 'fountain', 'Heart Marble Fountain');
     }
-    if (isDecorPlaced('val_rose_arch')) {
+    if (valentineContentLive() && isDecorPlaced('val_rose_arch')) {
       html += lawnSlot('val_rose_arch', 'is-val-arch is-tap-decor', 'blossom', 'Rose Heart Arch');
     }
     if (V25().getActiveSeason && V25().getActiveSeason() === 'valentine') {
@@ -4021,7 +4110,7 @@
         html += '<div class="ham-lny-slot ham-yard-item is-fw-tube' + (tb.popped ? ' is-popped' : ' is-fresh-coin') + '" data-yard-id="' + tb.id + '" data-fw-tube="' + tb.id + '" style="left:' + tb.left + '%;top:' + tb.top + '%;z-index:' + z + '" role="button" tabindex="0" aria-label="Firework Tube">' +
           '<span class="ham-fw-tube-glow" aria-hidden="true"></span>' +
           V25().itemSvg('lny_ground_firework') +
-          '<button type="button" class="ham-yard-stow" data-stow-fw="' + tb.id + '" aria-label="Remove">×</button>' +
+          
         '</div>';
       });
       html += '<button type="button" class="ham-light-all-fw" id="ham-light-all-fw">' + '<span>' + L({ 'zh-TW': '一起放煙火', 'zh-CN': '一起放烟花', en: 'Light All Fireworks', ja: 'みんなで花火', ko: '함께 불꽃놀이' }) + '</span></button>';
@@ -4338,6 +4427,7 @@
           markSeasonalOwned(id);
           markSeasonalEquipped(id, placing);
           writeHomeDecor(hd);
+          if (placing) resetPlacedDecorToCenter(id);
           syncHomeSeasonalDom();
           openCollectionModal('homedecor');
           if (placing && MOVABLE_LAWN_IDS.indexOf(id) >= 0) showLobbyToast(placedLawnHint());
@@ -4350,10 +4440,12 @@
         }
         Economy.spend(it.price);
         if (hd.owned.indexOf(id) < 0) hd.owned.push(id);
+        var wasPlacedBuy = hd.equipped.indexOf(id) >= 0 || seasonalHas(id);
         if (hd.equipped.indexOf(id) < 0) hd.equipped.push(id);
         markSeasonalOwned(id);
         markSeasonalEquipped(id, true);
         writeHomeDecor(hd);
+        if (!wasPlacedBuy) resetPlacedDecorToCenter(id);
         syncHomeSeasonalDom();
         showLobbyToast(L({ 'zh-TW': '已布置於家園：', 'zh-CN': '已布置于家园：', en: 'Placed in yard: ', ja: 'おうちに配置：', ko: '집에 배치 완료: ' }) + L(it.name));
         openCollectionModal('homedecor');
@@ -4510,6 +4602,8 @@
       var last = performance.now();
       var face = 1;
       var segLen = 1, segDone = 0;
+      var sh = actor.querySelector('.ham-actor-shadow');
+      var lastStep = 0;
       var yMin = spots[0].y, yMax = spots[0].y;
       spots.forEach(function (sp) { if (sp.y < yMin) yMin = sp.y; if (sp.y > yMax) yMax = sp.y; });
       function depthScale(yy) {
@@ -4518,9 +4612,24 @@
         if (t < 0) t = 0; if (t > 1) t = 1;
         return 0.78 + t * 0.32;
       }
+      function homeFxPaused() {
+        if (document.hidden) return true;
+        var home = document.getElementById('ham-home');
+        if (!home || home.hidden || getComputedStyle(home).display === 'none') return true;
+        var hm = document.getElementById('ham-home-modal');
+        if (hm && !hm.hidden) return true;
+        var gm = document.getElementById('ham-modal');
+        if (gm && !gm.hidden) return true;
+        if (document.querySelector('#ham-home-modal.is-open, .ham-pop-ov, #hpass-overlay, .ham-ov.is-open, .ham-ad, .hpass-overlay')) return true;
+        return false;
+      }
       function tickRunway(now) {
         if (!document.getElementById('home-hamster-actor')) { root.__hamRunwayRaf = 0; return; }
-        var dt = Math.min(0.05, (now - last) / 1000);
+        root.__hamRunwayRaf = requestAnimationFrame(tickRunway);
+        if (now - lastStep < 33) return;
+        lastStep = now;
+        if (homeFxPaused()) { last = now; return; }
+        var dt = Math.min(0.08, (now - last) / 1000);
         last = now;
         if (mode === 'pause') {
           body.classList.remove('is-walk');
@@ -4561,9 +4670,7 @@
         flip.style.transform = 'scaleX(' + face + ')';
         }
         actor.style.zIndex = String(3 + Math.round(sc * 3));
-        var sh = actor.querySelector('.ham-actor-shadow');
         if (sh) sh.style.transform = 'translateX(-50%) scale(' + (0.75 + sc * 0.35).toFixed(3) + ')';
-        root.__hamRunwayRaf = requestAnimationFrame(tickRunway);
       }
       root.__hamRunwayRaf = requestAnimationFrame(tickRunway);
     }
@@ -4619,7 +4726,7 @@
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
-    var dpr = Math.min(2, root.devicePixelRatio || 1);
+    var dpr = 1;
     function resize() {
       if (!canvas.parentNode) return;
       canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
@@ -4633,7 +4740,7 @@
       var cx = w * (normX != null ? normX : (0.14 + Math.random() * 0.72));
       var cy = h * (normY != null ? normY : (0.11 + Math.random() * 0.25));
       var col = colors[Math.floor(Math.random() * colors.length)];
-      var count = big ? 36 : 26;
+      var count = big ? 24 : 18;
       for (var i = 0; i < count; i++) {
         var ang = (Math.PI * 2 * i / count) + (Math.random() * 0.14);
         var spd = (big ? 2.6 : 1.95) * dpr * (0.55 + Math.random() * 0.85);
@@ -4645,13 +4752,27 @@
     spawnBurst(0.74, 0.22, true);
     setTimeout(function () { if (document.getElementById('ham-fw-canvas')) spawnBurst(0.50, 0.15, true); }, 360);
     var lastBurst = performance.now();
+    var lastFwDraw = 0;
+    function fwPaused() {
+      if (document.hidden) return true;
+      var home = document.getElementById('ham-home');
+      if (!home || home.hidden || getComputedStyle(home).display === 'none') return true;
+      var hm = document.getElementById('ham-home-modal');
+      if (hm && !hm.hidden) return true;
+      var gm = document.getElementById('ham-modal');
+      if (gm && !gm.hidden) return true;
+      if (document.querySelector('#ham-home-modal.is-open, .ham-pop-ov, #hpass-overlay, .ham-ov.is-open, .ham-ad, .hpass-overlay')) return true;
+      return false;
+    }
     function tick(now) {
       if (!document.getElementById('ham-fw-canvas')) { fwRaf = 0; return; }
       fwRaf = requestAnimationFrame(tick);
-      if (document.hidden) return;
+      if (now - lastFwDraw < 40) return;
+      lastFwDraw = now;
+      if (fwPaused()) return;
       if (canvas.width !== Math.floor(canvas.clientWidth * dpr)) resize();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (now - lastBurst > 950) { lastBurst = now; spawnBurst(); }
+      if (now - lastBurst > 1700) { lastBurst = now; spawnBurst(); }
       for (var i = sparks.length - 1; i >= 0; i--) {
         var s = sparks[i];
         s.px = s.x; s.py = s.y;
@@ -6070,12 +6191,15 @@
       return;
     }
     if (it.kind === 'decor') {
+      var wasPlacedShop = homeDecorHas(it.id) || seasonalHas(it.id);
       markSeasonalOwned(it.id);
       markSeasonalEquipped(it.id, true);
       var hd = readHomeDecor();
       if (hd.owned.indexOf(it.id) < 0) hd.owned.push(it.id);
       if (hd.equipped.indexOf(it.id) < 0) hd.equipped.push(it.id);
-      writeHomeDecor(hd); return;
+      writeHomeDecor(hd);
+      if (!wasPlacedShop) resetPlacedDecorToCenter(it.id);
+      return;
     }
     if (it.kind === 'pack') {
       if (it.id === 'starter') { if (root.Economy) Economy.grantBonus(500); grantPackBoosts({ slot: 2, shuffle: 2, ret: 2, vac: 2 }); }
@@ -6594,7 +6718,7 @@
         opened = true;
         try { if (!forcePreview) localStorage.setItem(VAL_GIFT_KEY, '1'); } catch (eS) {}
         var heartsWon = 2 + Math.floor(Math.random() * 3);
-        var coinsWon = 80 + Math.floor(Math.random() * 11) * 10;
+        var coinsWon = 200; // v25.8.0 (t1401u): Valentine surprise gift = fixed +200 coins
         try {
           if (root.Economy && Economy.grantBonus) Economy.grantBonus(coinsWon);
           var st = read();
@@ -7030,30 +7154,51 @@
 
   
   /* ===== v25.3: FREE-PLACEMENT LAWN MODE + GROUND FIREWORK COIN BURSTS + SURPRISE GIFT POPUP ===== */
+  /* ===== v25.7.1: yard X only on stationary long-press of ONE decoration (t1403u-t1405u) ===== */
   var yardEditMode = false;
-  function setYardEditMode(on) {
-    yardEditMode = !!on;
+  var yardEditTarget = null;
+  var yardSuppressClickUntil = 0;
+  function clearYardDeleteButtons() {
+    yardEditMode = false;
+    yardEditTarget = null;
     var home = document.getElementById('ham-home');
-    if (home) home.classList.toggle('is-yard-edit', yardEditMode);
+    if (home) home.classList.remove('is-yard-edit');
+    document.querySelectorAll('.ham-yard-item.is-editing').forEach(function (n) { n.classList.remove('is-editing'); });
     var oldBar = document.getElementById('ham-yard-edit-bar');
     if (oldBar) oldBar.remove();
-    if (yardEditMode && home) {
-      var bar = document.createElement('div');
-      bar.id = 'ham-yard-edit-bar';
-      bar.className = 'ham-yard-edit-bar';
-      bar.innerHTML =
-        '<button type="button" class="ham-ye-btn is-reset" id="ham-ye-reset">' + L({ 'zh-TW': '重設', 'zh-CN': '重设', en: 'Reset', ja: 'リセット', ko: '초기화' }) + '</button>' +
-        '<span class="ham-ye-hint">' + L({ 'zh-TW': '拖曳擺放草地裝飾', 'zh-CN': '拖拽摆放草地装饰', en: 'Drag to arrange lawn', ja: 'ドラッグで配置', ko: '드래그하여 배치' }) + '</span>' +
-        '<button type="button" class="ham-ye-btn is-done" id="ham-ye-done">' + L({ 'zh-TW': '完成', 'zh-CN': '完成', en: 'Done', ja: '完了', ko: '완료' }) + '</button>';
-      home.appendChild(bar);
-      document.getElementById('ham-ye-reset').onclick = function () {
-        saveDecorPos({});
-        syncHomeSeasonalDom();
-        bindYardInteractions();
-        setYardEditMode(true);
-      };
-      document.getElementById('ham-ye-done').onclick = function () { setYardEditMode(false); };
-    }
+  }
+  function showYardDeleteFor(el) {
+    clearYardDeleteButtons();
+    if (!el || !el.isConnected) return;
+    yardEditMode = true;
+    yardEditTarget = el;
+    el.classList.add('is-editing');
+    if (root.Feel && Feel.tap) { try { Feel.tap(); } catch (e) {} }
+  }
+  function setYardEditMode(on) {
+    // Kept for API compatibility. Global edit mode (which showed every X) is retired;
+    // the X now appears only on the decoration that was long-pressed.
+    if (!on) clearYardDeleteButtons();
+  }
+  if (!root.__hamYardDismissBound) {
+    root.__hamYardDismissBound = true;
+    // Tap anywhere outside the visible X hides it.
+    document.addEventListener('pointerdown', function (e) {
+      if (!document.querySelector('.ham-yard-item.is-editing')) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('.ham-yard-stow')) return;
+      clearYardDeleteButtons();
+    }, true);
+    // Swallow the synthetic click iOS/Safari fires after a drag or long-press.
+    document.addEventListener('click', function (e) {
+      if (Date.now() < yardSuppressClickUntil) {
+        var t = e.target;
+        if (t && t.closest && t.closest('.ham-yard-item, .ham-yard-stow, #ham-scene')) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+    }, true);
   }
 
   function flyCoinsToHud(originEl, amount) {
@@ -7172,37 +7317,50 @@
           bindYardInteractions();
         };
       }
-      var lpTimer = 0, dragging = false, moved = false;
+      var lpTimer = 0, dragging = false, moved = false, longPressed = false, activePid = null;
+      el.oncontextmenu = function (e) { e.preventDefault(); };
       el.onpointerdown = function (e) {
         if (e.target && e.target.closest('.ham-yard-stow')) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
         e.stopPropagation();
-        moved = false;
+        clearTimeout(lpTimer);
+        moved = false; dragging = false; longPressed = false;
+        activePid = e.pointerId;
         var startX = e.clientX, startY = e.clientY;
-        function startDrag() {
-          dragging = true;
-          setYardEditMode(true);
-          try { el.setPointerCapture(e.pointerId); } catch (err) {}
-        }
-        if (yardEditMode) { startDrag(); }
-        else { lpTimer = setTimeout(startDrag, 450); }
+        // Stationary long-press (~450ms) on THIS decoration shows only its own X.
+        lpTimer = setTimeout(function () {
+          lpTimer = 0;
+          if (!moved && !dragging) { longPressed = true; clearYardDeleteButtons(); }
+        }, 450);
         var onMove = function (ev) {
+          if (activePid !== null && ev.pointerId !== activePid) return;
+          var dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
           if (!dragging) {
-            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) { clearTimeout(lpTimer); startDrag(); }
-            else return;
+            if (dist > 6) {
+              // Any real movement cancels the long-press: dragging never shows an X.
+              clearTimeout(lpTimer); lpTimer = 0;
+              longPressed = false;
+              dragging = true;
+              clearYardDeleteButtons();
+              try { el.setPointerCapture(ev.pointerId); } catch (err) {}
+            } else return;
           }
           moved = true;
           var sr = scene.getBoundingClientRect();
-          var lx = Math.max(10, Math.min(90, ((ev.clientX - sr.left) / Math.max(1, sr.width)) * 100));
+          var lx = Math.max(16, Math.min(84, ((ev.clientX - sr.left) / Math.max(1, sr.width)) * 100));
           var ty = Math.max(48, Math.min(71, ((ev.clientY - sr.top) / Math.max(1, sr.height)) * 100));
           el.style.left = lx.toFixed(1) + '%';
           el.style.top = ty.toFixed(1) + '%';
           el.style.zIndex = String(4 + Math.round((ty - 45) * 0.6));
         };
-        var onUp = function () {
-          clearTimeout(lpTimer);
+        var onUp = function (ev) {
+          if (ev && activePid !== null && ev.pointerId !== undefined && ev.pointerId !== activePid) return;
+          clearTimeout(lpTimer); lpTimer = 0;
+          activePid = null;
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onUp);
+          var cancelled = ev && ev.type === 'pointercancel';
           if (dragging && moved) {
             var lx = parseFloat(el.style.left) || 50;
             var ty = parseFloat(el.style.top) || 62;
@@ -7217,7 +7375,12 @@
               map[yId] = { left: lx, top: ty };
               saveDecorPos(map);
             }
-          } else if (!dragging) {
+            clearYardDeleteButtons();
+            yardSuppressClickUntil = Date.now() + 450;
+          } else if (longPressed) {
+            // Released after a stationary long-press: keep this item's X visible.
+            yardSuppressClickUntil = Date.now() + 450;
+          } else if (!cancelled) {
             var fwId2 = el.getAttribute('data-fw-tube');
             if (fwId2) igniteGroundFirework(fwId2, el);
             else {
@@ -7228,7 +7391,7 @@
               if (root.Feel && Feel.tap) Feel.tap();
             }
           }
-          dragging = false;
+          dragging = false; moved = false; longPressed = false;
         };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -7299,9 +7462,11 @@
     openQuickSnap: openQuickSnapModal,
     showHome: function () { renderHome('home'); },
     noteClear: noteClear,
+    grantDoubleWinExtras: grantDoubleWinExtras,
     noteLoseRound: noteLoseRound,
     openInviteFriends: openInviteFriendsModal,
     openNoAds: function () { openFeature('noads'); },
+    openShop: openShop,
     openFeature: openFeature,
     refreshPassUi: function () {
       paintHeartPill();

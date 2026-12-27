@@ -4,7 +4,13 @@
 
   var STORAGE_KEY = 'hamster_pass_v1';
   var META_KEY = 'puzzle10:hamster-meta';
-  var PTS_PER_TIER = 20;
+  var PTS_PER_TIER = 20; // legacy v25.7 scale (migration only)
+  /* v25.8.0 Royal Match pacing: normal +1, hard +3, super +5; front-fast back-slow tier costs.
+     Total 230 points to finish all 15 tiers (~200-250 clears). */
+  var TIER_COSTS = [4, 5, 6, 7, 10, 12, 15, 17, 19, 22, 24, 27, 32, 36, 44];
+  var TIER_CUM = (function () { var a = [0]; for (var i = 0; i < TIER_COSTS.length; i++) a.push(a[i] + TIER_COSTS[i]); return a; })();
+  var TOTAL_POINTS = TIER_CUM[TIER_CUM.length - 1];
+  function tierCost(t) { return TIER_COSTS[Math.max(0, Math.min(TIER_COSTS.length - 1, t))]; }
   var TOTAL_TIERS = 15;
   var SEASON_DAYS = 30;
 
@@ -60,7 +66,7 @@
   function defaultState() {
     return {
       seasonId: currentSeasonId(),
-      points: 0,
+      points: 0, scale: 258,
       goldUnlocked: false,
       lastCheckIn: '',
       claimedFree: {},
@@ -76,6 +82,14 @@
       if (raw && typeof raw === 'object') {
         st.seasonId = raw.seasonId || st.seasonId;
         st.points = Math.max(0, Number(raw.points) || 0);
+        if (raw.scale !== 258) {
+          // Migrate v25.7 saves (10 pts per clear, 20 pts per tier) to the v25.8 point scale.
+          var oldT = Math.min(TOTAL_TIERS, Math.floor(st.points / 20));
+          var oldInto = oldT >= TOTAL_TIERS ? 0 : (st.points % 20) / 20;
+          st.points = oldT >= TOTAL_TIERS ? TOTAL_POINTS : Math.round(TIER_CUM[oldT] + oldInto * TIER_COSTS[oldT]);
+        }
+        st.scale = 258;
+        if (raw.scale !== 258) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (eM) {} }
         st.goldUnlocked = !!raw.goldUnlocked;
         st.lastCheckIn = typeof raw.lastCheckIn === 'string' ? raw.lastCheckIn : '';
         st.claimedFree = (raw.claimedFree && typeof raw.claimedFree === 'object') ? Object.assign({}, raw.claimedFree) : {};
@@ -87,7 +101,7 @@
     /* Season rollover protection: preserve ALL unclaimed reached rewards (especially paid Gold Pass!) into pendingOffline */
     var nowSeason = currentSeasonId();
     if (st.seasonId !== nowSeason) {
-      var reached = Math.min(TOTAL_TIERS, Math.floor(st.points / PTS_PER_TIER));
+      var reached = reachedTier(st);
       var missed = [];
       for (var i = 0; i < reached; i++) {
         var row = TIERS[i];
@@ -128,7 +142,24 @@
   }
 
   function reachedTier(st) {
-    return Math.min(TOTAL_TIERS, Math.floor((st.points || 0) / PTS_PER_TIER));
+    var p = st.points || 0, t = 0;
+    while (t < TOTAL_TIERS && p >= TIER_CUM[t + 1]) t++;
+    return t;
+  }
+  function tierProgress(st) {
+    var t = reachedTier(st);
+    if (t >= TOTAL_TIERS) return { tier: t, into: 0, need: 0, pct: 100 };
+    var into = Math.max(0, (st.points || 0) - TIER_CUM[t]);
+    var need = TIER_COSTS[t];
+    return { tier: t, into: into, need: need, pct: Math.round((into / need) * 100) };
+  }
+  function addPassPoints(st, n) {
+    st.points = Math.min(TOTAL_POINTS, (st.points || 0) + n);
+  }
+  function advanceOneTier(st) {
+    var t = reachedTier(st);
+    if (t >= TOTAL_TIERS) return;
+    st.points = TIER_CUM[t + 1];
   }
 
   function hasGoldPass() {
@@ -243,7 +274,8 @@
       return '<div class="hpass-ico-wrap"><img src="assets/items/ui_coin_gold.webp?v=25.4.0" alt="" draggable="false"></div>';
     }
     if (r.kind === 'heart') {
-      return '<div class="hpass-ico-wrap"><span class="hpass-inf-heart"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt="" draggable="false"><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span></div>';
+      var inf = (typeof window !== 'undefined' && window.HamsterV25 && window.HamsterV25.infHeartHtml) ? window.HamsterV25.infHeartHtml(52) : '<span class="ham-inf-heart" style="width:52px;height:52px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""></span>';
+      return '<div class="hpass-ico-wrap">' + inf + '</div>';
     }
     if (r.kind === 'chest') {
       return '<div class="hpass-ico-wrap is-chest"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>';
@@ -489,7 +521,7 @@
       title: { 'zh-TW': '黃金可頌通行證說明', 'zh-CN': '黄金可颂通行证说明', en: 'Golden Croissant Pass Guide', ja: '黄金クロワッサンパス説明', ko: '황금 크루아상 패스 안내' },
       bullets: [
         { 'zh-TW': '每天點擊「今日簽到」獲得 20 積分，直接前進 1 階。', 'zh-CN': '每天点击「今日签到」获得 20 积分，直接前进 1 阶。', en: 'Tap Daily Check-in for +20 pts (1 full tier every day).', ja: '毎日のチェックインで20pt獲得、1段階アップ。', ko: '매일 출석 체크로 20점(1단계)을 바로 올려요.' },
-        { 'zh-TW': '每成功過 1 關可獲得 10 積分，集滿 20 積分升 1 階。', 'zh-CN': '每成功过 1 关可获得 10 积分，集满 20 积分升 1 阶。', en: 'Clear any level for +10 pts. Every 20 pts unlocks 1 tier.', ja: '1ステージクリアで10pt獲得。20ptごとに報酬解放。', ko: '스테이지 1회 클리어 시 10점, 20점마다 1단계 상승.' },
+        { 'zh-TW': '每過 1 個普通關 +1 分、困難關 +3 分、極度困難關 +5 分，分數集滿該階門檻就升 1 階；越後面的階數需要越多分數。', 'zh-CN': '每过 1 个普通关 +1 分、困难关 +3 分、极度困难关 +5 分，分数集满该阶门槛就升 1 阶；越后面的阶数需要越多分数。', en: 'Clear any level for +10 pts. Every 20 pts unlocks 1 tier.', ja: '1ステージクリアで10pt獲得。20ptごとに報酬解放。', ko: '스테이지 1회 클리어 시 10점, 20점마다 1단계 상승.' },
         { 'zh-TW': '解鎖 $4.99 黃金倉鼠可同時領取可愛倉鼠與黃金倉鼠，並享愛心上限 8 顆與補發保障。', 'zh-CN': '解锁 $4.99 黄金仓鼠可同时领取可爱仓鼠与黄金仓鼠，并享爱心上限 8 颗与补发保障。', en: 'Unlock Gold Pass ($4.99) to claim both tracks, get 8 max hearts & offline protection.', ja: '$4.99の黄金パスで両方の報酬・最大ハート8・オフライン補填を解放。', ko: '$4.99 황금 패스로 양쪽 보상, 최대 하트 8개, 오프라인 보장을 받아요.' }
       ]
     },
@@ -606,6 +638,13 @@
 
   /* ===== v25.7.0: Golden Croissant Pass Free-Track Every-3rd-Tier Ad Gate & Sequential Blocking (t1355u-t1357u) ===== */
   var VIDEO_AD_SVG = '<svg viewBox="0 0 28 22" width="18" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="19" rx="6" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/><path d="M11 6.6v8.8c0 .9 1 1.4 1.7.9l6.6-4.4c.7-.4.7-1.4 0-1.8l-6.6-4.4c-.7-.5-1.7 0-1.7.9z" fill="#16A34A"/></svg>';
+  function passNoAdsOwned() {
+    try {
+      if (localStorage.getItem('puzzle10:hamster-noads') === '1' || localStorage.getItem('puzzle10:hamster-no-ads') === '1') return true;
+      var lobby = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}');
+      return !!lobby.adsPackOwned;
+    } catch (e) { return false; }
+  }
   function isFreeAdTier(tierNo) {
     return tierNo > 0 && (tierNo % 3 === 0);
   }
@@ -621,9 +660,10 @@
     if (existing) existing.remove();
 
     var st = readState();
-    var tier = reachedTier(st);
-    var into = st.points % PTS_PER_TIER;
-    var pct = tier >= TOTAL_TIERS ? 100 : Math.round((into / PTS_PER_TIER) * 100);
+    var tp = tierProgress(st);
+    var tier = tp.tier;
+    var into = tp.into;
+    var pct = tp.pct;
     var canCheck = canCheckInToday(st);
 
     var claimWord = L({ 'zh-TW': '領取', 'zh-CN': '领取', en: 'Claim', ja: '受取', ko: '받기' });
@@ -633,7 +673,7 @@
       var reached = tier >= row.tier;
       var claimed = isGold ? !!st.claimedGold[row.tier] : !!st.claimedFree[row.tier];
       var lockedGold = isGold && !st.goldUnlocked;
-      var isAdGate = !isGold && isFreeAdTier(row.tier);
+      var isAdGate = !isGold && isFreeAdTier(row.tier) && !passNoAdsOwned();
       var blockedBy = !isGold ? firstBlockingFreeAdTier(st, row.tier) : 0;
       var claimable = reached && !claimed && !lockedGold && !blockedBy;
 
@@ -645,6 +685,9 @@
       else if (claimable) badgeHtml = '<span class="hpass-claim-pill">' + claimWord + '</span>';
       else if (isAdGate) badgeHtml = '<span class="hpass-ad-corner-badge" aria-label="Ad">' + VIDEO_AD_SVG + '</span>';
       else if (lockedGold) badgeHtml = '<span class="hpass-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>';
+      if (isAdGate && !claimed && !blockedBy) {
+        badgeHtml += '<button type="button" class="hpass-noads-logo" data-pass-noads="1" aria-label="去廣告"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="27" fill="#7D091D"/><circle cx="32" cy="31" r="26" fill="#FFFDF5" stroke="#E6193E" stroke-width="7"/><path d="M15 47 L49 15" stroke="#E6193E" stroke-width="6.5" stroke-linecap="round"/><text x="32" y="38.5" text-anchor="middle" font-size="21" font-weight="900" fill="#FFFDF2" stroke="#3D1206" stroke-width="4.5" paint-order="stroke fill">ADS</text></svg></button>';
+      }
 
       return '<div class="' + cls + '" data-track="' + (isGold ? 'gold' : 'free') + '" data-tier="' + row.tier + '"' + (isAdGate ? ' data-ad-gate="1"' : '') + (blockedBy ? ' data-blocked-by="' + blockedBy + '"' : '') + '>' +
         badgeHtml +
@@ -676,10 +719,10 @@
             '<div class="hpass-ribbon"><h2>' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Pass', ja: '黄金パス', ko: '황금 패스' }) + '</h2></div>' +
           '</div>' +
           '<div class="hpass-prog-wrap">' +
-            '<span class="hpass-tier-pill">Lv.' + tier + '</span>' +
+            '<span class="hpass-tier-pill">' + L({ 'zh-TW': '第 ', 'zh-CN': '第 ', en: 'Tier ', ja: '第', ko: '' }) + tier + L({ 'zh-TW': ' 階', 'zh-CN': ' 阶', en: '', ja: '段階', ko: '단계' }) + '</span>' +
             '<div class="hpass-bar-box">' +
               '<div class="hpass-bar-fill" style="width:' + pct + '%"></div>' +
-              '<span class="hpass-bar-txt">' + (tier >= TOTAL_TIERS ? 'MAX' : (into + ' / ' + PTS_PER_TIER)) + '</span>' +
+              '<span class="hpass-bar-txt">' + (tier >= TOTAL_TIERS ? 'MAX' : (into + ' / ' + tp.need)) + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="hpass-actions is-centered">' +
@@ -712,7 +755,7 @@
           var c2 = readState();
           if (!canCheckInToday(c2)) return;
           c2.lastCheckIn = todayKey();
-          c2.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (c2.points || 0) + PTS_PER_TIER);
+          advanceOneTier(c2);
           writeState(c2);
           playChime(659.25, 0.24);
           syncHud();
@@ -725,7 +768,7 @@
         }
         return;
         cur.lastCheckIn = todayKey();
-        cur.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (cur.points || 0) + PTS_PER_TIER);
+        advanceOneTier(cur);
         writeState(cur);
         playChime(659.25, 0.24);
         syncHud();
@@ -740,6 +783,16 @@
       };
     }
 
+    ov.querySelectorAll('[data-pass-noads]').forEach(function (btn) {
+      btn.onclick = function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var passOv = document.getElementById('hpass-overlay');
+        if (passOv) passOv.remove();
+        if (window.HamsterLobby && HamsterLobby.openNoAds) HamsterLobby.openNoAds();
+        else if (window.HamsterLobby && HamsterLobby.openFeature) HamsterLobby.openFeature('noads');
+      };
+    });
     ov.querySelectorAll('.hpass-tile').forEach(function (tile) {
       tile.onclick = function () {
         var track = tile.getAttribute('data-track');
@@ -798,7 +851,7 @@
 
         // Paid Gold track (黃金倉鼠) NEVER requires an ad — instant claim!
         // Free track every 3rd tier (3, 6, 9, 12, 15) ALWAYS requires watching a rewarded ad (even with No-Ads)!
-        if (track === 'free' && isFreeAdTier(tierNo)) {
+        if (track === 'free' && isFreeAdTier(tierNo) && !passNoAdsOwned()) {
           if (window.HamsterLobby && HamsterLobby.rewardedAd) {
             HamsterLobby.rewardedAd({ placement: 'pass_free_ad_tier_' + tierNo, onReward: executeClaim });
           } else if (window.Ads && Ads.showRewarded) {
@@ -811,9 +864,10 @@
     });
   }
 
-  function onLevelWin() {
+  function onLevelWin(pace) {
     var st = readState();
-    st.points = Math.min(TOTAL_TIERS * PTS_PER_TIER, (st.points || 0) + 10);
+    var add = pace === 'super' ? 5 : (pace === 'hard' ? 3 : 1);
+    addPassPoints(st, add);
     writeState(st);
     syncHud();
   }
