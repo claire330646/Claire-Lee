@@ -1165,3 +1165,14 @@
   top: 4px;
   right: 32px;
 }
+
+/* v25.9.0-I18N-LINEBREAK */
+.ham-nowrap { white-space: nowrap !important; }
+.ham-mega-duo-card b, .ham-pop h2, .ham-pop p, .ham-card-btn, .ham-home-modal button, .ham-home-modal h2, .ham-home-modal p, .hpass-tier-name, .hpass-head h2, .hpass-sub {
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham-card-btn, html:lang(en) .ham-mega-duo-card b, html:lang(en) .ham-pop p, html:lang(en) .ham-card-btn {
+  word-break: keep-all;
+}

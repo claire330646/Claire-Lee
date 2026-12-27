@@ -4835,7 +4835,9 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   min-width: 108px !important;
 }
 
-/* v25.8.0: gift pickup pops above the RIGHT peeking hamster for 1.5s */
+/* v25.9.0: BOTH left and right peeking hamsters sit symmetrically ON TOP of .ham-dock (z-index: 8) */
+.ham-peek,
+.ham-peek-left,
 .ham-peek-right {
   overflow: visible !important;
   z-index: 8 !important;
@@ -4930,4 +4932,568 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 #ham-modal.is-2x-claimed .ham-2x-piggy-amt {
   font-size: 18px !important;
   white-space: nowrap !important;
+}
+
+/* ===== v25.9.0: Clickable Win Modal & Post-2x-Ad Piggy Bank ===== */
+.ham-win-tile.is-piggy.is-clickable,
+.ham-2x-item.is-piggy.is-clickable {
+  cursor: pointer;
+  transition: transform .14s cubic-bezier(.34,1.56,.64,1), filter .14s ease;
+}
+.ham-win-tile.is-piggy.is-clickable:hover,
+.ham-2x-item.is-piggy.is-clickable:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.04);
+}
+.ham-win-tile.is-piggy.is-clickable:active,
+.ham-2x-item.is-piggy.is-clickable:active {
+  transform: scale(0.96);
+}
+
+/* ===== v25.9.0: Stage 1 Victory Hamster — Complete Hamster First, Soft Blush 100ms After Load ===== */
+#ham-win-stage1 .ham-cheek {
+  display: none !important;
+}
+#ham-win-stage1 .ham-blush {
+  width: 34px !important;
+  height: 20px !important;
+  background: radial-gradient(ellipse at center, rgba(255, 118, 148, 0.78) 0%, rgba(255, 148, 172, 0.35) 55%, rgba(255, 148, 172, 0) 78%) !important;
+  opacity: 0 !important;
+  transition: opacity 220ms ease !important;
+  animation: none !important;
+}
+#ham-win-stage1 .ham-blush.is-left { left: 32px !important; top: 108px !important; }
+#ham-win-stage1 .ham-blush.is-right { right: 32px !important; top: 108px !important; }
+#ham-win-stage1 .ham-mascot-body.is-blush-in .ham-blush {
+  opacity: 0.85 !important;
+}
+#ham-win-stage1 .ham-happy-eye,
+#ham-win-stage1 .ham-happy-mouth {
+  opacity: 0 !important;
+  transition: opacity 180ms ease !important;
+}
+#ham-win-stage1 .ham-mascot-body.is-blush-in .ham-happy-eye,
+#ham-win-stage1 .ham-mascot-body.is-blush-in .ham-happy-mouth {
+  opacity: 0.92 !important;
+}
+
+/* ===== v25.9.0: Candy Crush / Royal Match 「雙倍獎勵已領取！」 Redesign + Zero-Clipping X + Full Piggy Hammer ===== */
+#ham-modal.is-2x-claimed .ham-pop {
+  position: relative !important;
+  overflow: visible !important;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF4D6 56%, #FFE3A8 100%) !important;
+  border: 4px solid #E59824 !important;
+  box-shadow: 0 16px 40px rgba(120, 48, 12, 0.38), inset 0 3px 0 rgba(255, 255, 255, 0.96), 0 0 0 4px #FFF9E6, 0 0 0 7px rgba(245, 158, 11, 0.36) !important;
+  border-radius: 28px !important;
+  padding: 28px 16px 16px !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-x {
+  position: absolute !important;
+  top: -14px !important;
+  right: -14px !important;
+  width: 38px !important;
+  height: 38px !important;
+  z-index: 40 !important;
+  border-radius: 50% !important;
+  border: 3px solid #FFFDF5 !important;
+  background: linear-gradient(180deg, #FF77A8 0%, #F43F7A 52%, #D91B5C 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 0 #8F103D, inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 6px 14px rgba(143, 16, 61, 0.38) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* Sculpted Curved Berry-Pink & Metallic Gold Celebratory Ribbon Banner (NEVER a blue button!) */
+#ham-modal.is-2x-claimed .ham-pop-ribbon {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: -48px auto 10px !important;
+  padding: 10px 28px 11px !important;
+  min-height: 46px !important;
+  border-radius: 24px 24px 18px 18px / 16px 16px 14px 14px !important;
+  background: linear-gradient(180deg, #FF85B3 0%, #F2437E 48%, #C91A59 100%) !important;
+  border: 3px solid #FFE484 !important;
+  box-shadow: 0 5px 0 #8C113E, 0 10px 20px rgba(140, 17, 62, 0.36), inset 0 3px 0 rgba(255, 245, 200, 0.78), inset 0 -2px 0 rgba(140, 17, 62, 0.35) !important;
+  pointer-events: none !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon::before,
+#ham-modal.is-2x-claimed .ham-pop-ribbon::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 10px !important;
+  width: 24px !important;
+  height: 32px !important;
+  background: linear-gradient(180deg, #C91A59 0%, #8C113E 100%) !important;
+  border: 2px solid #F7CA4C !important;
+  z-index: -1 !important;
+  box-shadow: 0 3px 6px rgba(90, 10, 38, 0.3) !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon::before {
+  left: -18px !important;
+  transform: rotate(-6deg) !important;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 34% 50%) !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon::after {
+  right: -18px !important;
+  transform: rotate(6deg) !important;
+  clip-path: polygon(0 0, 100% 0, 66% 50%, 100% 100%, 0 100%) !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon h2 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em !important;
+  color: #FFFDF5 !important;
+  text-shadow: 0 2px 0 #7E1038, 0 0 12px rgba(255, 236, 150, 0.58) !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon h2::before,
+#ham-modal.is-2x-claimed .ham-pop-ribbon h2::after {
+  content: "✦" !important;
+  display: inline-block !important;
+  margin: 0 7px !important;
+  color: #FFF099 !important;
+  font-size: 14px !important;
+  vertical-align: 1px !important;
+  text-shadow: 0 1px 3px rgba(140, 17, 62, 0.5) !important;
+}
+/* Rich Candy-Bakery Card Backdrop (diagonal pastel stripes + luminous sunburst + cream-cloud scallops) */
+#ham-modal.is-2x-claimed .ham-2x-stage {
+  position: relative !important;
+  width: 100% !important;
+  padding: 14px 6px 14px !important;
+  border-radius: 20px !important;
+  box-sizing: border-box !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-bg-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  border: 2px solid rgba(245, 176, 65, 0.45) !important;
+  background: linear-gradient(180deg, #FFF7E0 0%, #FFEBC2 100%) !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-stripes {
+  position: absolute !important;
+  inset: 0 !important;
+  background: repeating-linear-gradient(
+    -35deg,
+    rgba(255, 255, 255, 0.42) 0px,
+    rgba(255, 255, 255, 0.42) 12px,
+    rgba(255, 214, 153, 0.16) 12px,
+    rgba(255, 214, 153, 0.16) 24px
+  ) !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-sunburst {
+  position: absolute !important;
+  inset: -45% !important;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 245, 180, 0.85) 0%, rgba(255, 216, 110, 0.25) 52%, transparent 74%),
+    repeating-conic-gradient(from 0deg, rgba(255, 250, 200, 0.46) 0deg 14deg, rgba(255, 215, 100, 0) 14deg 30deg) !important;
+  opacity: 0.78 !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-clouds {
+  position: absolute !important;
+  left: -8px !important;
+  right: -8px !important;
+  bottom: -10px !important;
+  height: 28px !important;
+  background:
+    radial-gradient(circle at 10% 100%, #FFFDF8 0 18px, transparent 19px),
+    radial-gradient(circle at 26% 100%, #FFFDF8 0 22px, transparent 23px),
+    radial-gradient(circle at 44% 100%, #FFFDF8 0 19px, transparent 20px),
+    radial-gradient(circle at 62% 100%, #FFFDF8 0 23px, transparent 24px),
+    radial-gradient(circle at 80% 100%, #FFFDF8 0 20px, transparent 21px),
+    radial-gradient(circle at 94% 100%, #FFFDF8 0 17px, transparent 18px) !important;
+  opacity: 0.85 !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-sp {
+  position: absolute !important;
+  font-style: normal !important;
+  color: #FFCC33 !important;
+  text-shadow: 0 1px 0 #FFFDF0, 0 2px 5px rgba(217, 119, 6, 0.45) !important;
+  font-size: 15px !important;
+  animation: ham-2x-twinkle 1.8s ease-in-out infinite !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-sp.s1 { left: 5%; top: 7%; animation-delay: 0s; }
+#ham-modal.is-2x-claimed .ham-2x-sp.s2 { right: 6%; top: 8%; font-size: 17px !important; animation-delay: 0.35s; }
+#ham-modal.is-2x-claimed .ham-2x-sp.s3 { left: 32%; top: 3%; font-size: 13px !important; animation-delay: 0.7s; }
+#ham-modal.is-2x-claimed .ham-2x-sp.s4 { right: 31%; top: 4%; font-size: 14px !important; animation-delay: 1.05s; }
+#ham-modal.is-2x-claimed .ham-2x-sp.s5 { left: 4%; bottom: 14%; font-size: 13px !important; animation-delay: 0.5s; }
+#ham-modal.is-2x-claimed .ham-2x-sp.s6 { right: 5%; bottom: 15%; font-size: 14px !important; animation-delay: 1.2s; }
+@keyframes ham-2x-twinkle {
+  0%, 100% { transform: scale(0.84); opacity: 0.65; }
+  50% { transform: scale(1.24); opacity: 1; }
+}
+/* 3 Radiant Candy-Gold Reward Medallions */
+#ham-modal.is-2x-claimed .ham-2x-claimed {
+  position: relative !important;
+  z-index: 1 !important;
+  gap: 8px !important;
+  margin: 2px auto 0 !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-item {
+  position: relative !important;
+  overflow: visible !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF7DC 58%, #FFE5A5 100%) !important;
+  border: 2.5px solid #F5A623 !important;
+  border-radius: 20px !important;
+  padding: 10px 4px 10px !important;
+  box-shadow: 0 5px 0 #CE7A12, inset 0 2px 0 rgba(255, 255, 255, 0.98), 0 8px 16px rgba(180, 96, 12, 0.18) !important;
+  box-sizing: border-box !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-coin-wrap {
+  width: 74px !important;
+  height: 74px !important;
+  margin: 2px auto 6px !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-coin,
+#ham-modal.is-2x-claimed .ham-2x-cheese,
+#ham-modal.is-2x-claimed .ham-2x-piggy,
+#ham-modal.is-2x-claimed .ham-2x-piggy svg {
+  width: 68px !important;
+  height: 68px !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-amt {
+  display: inline-block !important;
+  width: auto !important;
+  min-width: 58px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #FFFDF4 0%, #FFE8A3 100%) !important;
+  border: 1.5px solid #E59824 !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 0 rgba(180, 96, 12, 0.22) !important;
+  margin-top: 2px !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+  color: #6B2F08 !important;
+  line-height: 1.15 !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-piggy-amt {
+  font-size: 13.5px !important;
+  padding: 3px 7px !important;
+}
+#ham-modal.is-2x-claimed .ham-card-btn.is-next-level,
+#ham-modal.is-2x-claimed .ham-card-actions .ham-card-btn.is-primary {
+  background: linear-gradient(180deg, #74E86E 0%, #37C446 52%, #1E9E33 100%) !important;
+  border: 2.5px solid #E9FFD9 !important;
+  box-shadow: 0 5px 0 #146B22, inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 8px 16px rgba(20, 107, 34, 0.3) !important;
+  border-radius: 999px !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 1.5px 0 #12621F !important;
+  font-weight: 900 !important;
+}
+/* Cute 3D Swinging Hammer Badge when Piggy Bank is FULL (>= 500) */
+.ham-win-tile-ico.ham-piggy-face,
+#ham-modal.is-2x-claimed .ham-2x-coin-wrap {
+  position: relative !important;
+  overflow: visible !important;
+}
+.ham-piggy-hammer-badge {
+  position: absolute !important;
+  top: -15px !important;
+  right: -13px !important;
+  width: 38px !important;
+  height: 38px !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+  transform-origin: 72% 82% !important;
+  filter: drop-shadow(0 3px 5px rgba(120, 48, 8, 0.38)) !important;
+  animation: ham-piggy-hammer-swing 1.05s ease-in-out infinite !important;
+}
+.ham-piggy-hammer-badge.is-2x {
+  top: -18px !important;
+  right: -12px !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+.ham-piggy-tap-cue {
+  position: absolute !important;
+  top: -22px !important;
+  left: 50% !important;
+  transform: translateX(-56%) !important;
+  padding: 1px 6px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #FF6FA8 0%, #E11D62 100%) !important;
+  border: 1.5px solid #FFFDF5 !important;
+  color: #FFFFFF !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  box-shadow: 0 2px 5px rgba(140, 16, 62, 0.35) !important;
+  z-index: 7 !important;
+  pointer-events: none !important;
+}
+.ham-piggy-hammer-svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+@keyframes ham-piggy-hammer-swing {
+  0%, 100% { transform: rotate(-10deg) translateY(0); }
+  35% { transform: rotate(16deg) translateY(-4px); }
+  55% { transform: rotate(-18deg) translateY(2px); }
+  75% { transform: rotate(8deg) translateY(-2px); }
+}
+
+/* ===== v25.9.0 FINAL POLISH: Dead-Center Ribbon, Strictly Aligned Equal-Height 3 Cards, Horizontal Level N -> Pill ===== */
+#ham-modal.is-2x-claimed .ham-pop {
+  padding: 24px 14px 12px !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon {
+  position: relative !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: fit-content !important;
+  max-width: 72% !important;
+  margin: -44px 0 8px 0 !important;
+  padding: 8px 20px 9px !important;
+  min-height: 42px !important;
+  box-sizing: border-box !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon h2 {
+  font-size: 18px !important;
+  white-space: nowrap !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon h2::before,
+#ham-modal.is-2x-claimed .ham-pop-ribbon h2::after {
+  margin: 0 5px !important;
+  font-size: 12px !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon::before,
+#ham-modal.is-2x-claimed .ham-pop-ribbon::after {
+  width: 18px !important;
+  height: 28px !important;
+  top: 9px !important;
+}
+#ham-modal.is-2x-claimed .ham-pop-ribbon::before { left: -14px !important; }
+#ham-modal.is-2x-claimed .ham-pop-ribbon::after { right: -14px !important; }
+
+#ham-modal.is-2x-claimed .ham-2x-stage {
+  padding: 16px 8px 12px !important;
+  margin: 0 !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-claimed {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  justify-items: stretch !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-item {
+  height: 126px !important;
+  min-height: 126px !important;
+  max-height: 126px !important;
+  margin: 0 !important;
+  padding: 10px 4px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  box-sizing: border-box !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-coin-wrap {
+  width: 68px !important;
+  height: 68px !important;
+  margin: 0 auto !important;
+  flex: 0 0 68px !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-coin,
+#ham-modal.is-2x-claimed .ham-2x-cheese,
+#ham-modal.is-2x-claimed .ham-2x-piggy,
+#ham-modal.is-2x-claimed .ham-2x-piggy svg {
+  width: 64px !important;
+  height: 64px !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-amt {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  margin: 0 !important;
+  padding: 0 8px !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-piggy-amt {
+  font-size: 13px !important;
+  padding: 0 6px !important;
+}
+#ham-modal.is-2x-claimed .ham-piggy-hammer-badge.is-2x {
+  position: absolute !important;
+  top: -17px !important;
+  right: -11px !important;
+  width: 38px !important;
+  height: 38px !important;
+  margin: 0 !important;
+}
+#ham-modal.is-2x-claimed .ham-piggy-tap-cue {
+  position: absolute !important;
+  top: -21px !important;
+  left: 50% !important;
+  transform: translateX(-56%) !important;
+  margin: 0 !important;
+}
+#ham-modal.is-2x-claimed .ham-card-actions,
+#ham-modal.is-2x-claimed .ham-card-actions:has(.is-home-icon) {
+  padding: 6px 4px 2px !important;
+  margin-top: 4px !important;
+  align-items: center !important;
+}
+#ham-modal.is-2x-claimed .ham-card-btn.is-next-level,
+#ham-modal.is-2x-claimed .ham-card-actions .ham-card-btn.is-primary {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  font-size: 18px !important;
+  white-space: nowrap !important;
+}
+#ham-modal.is-2x-claimed .ham-card-btn.is-next-level::after {
+  display: none !important;
+  content: none !important;
+}
+.ham-next-lbl { display: inline-block; line-height: 1; font-weight: 900; }
+.ham-next-arrow-svg { width: 20px; height: 20px; flex: 0 0 20px; display: block; }
+
+/* ===== v25.9.0: Colony Flow! Strict Linked-Group Slot-Hold Visual Chain ===== */
+.ham-slot.is-slot-linked {
+  box-shadow: 0 0 0 2.5px #F59E0B, inset 0 2px 0 rgba(255, 255, 255, 0.7) !important;
+}
+.ham-slot.is-slot-linked.is-link-next::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -12px;
+  width: 14px;
+  height: 7px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFE484 0%, #E59824 55%, #A15C08 100%);
+  border: 1.5px solid #FFFDF5;
+  box-shadow: 0 2px 4px rgba(120, 56, 8, 0.42);
+  z-index: 12;
+  pointer-events: none;
+}
+.ham-slot.is-link-done {
+  opacity: 0.62 !important;
+  filter: saturate(0.45) !important;
+  border-color: #D97706 !important;
+}
+
+/* v25.9.0-WIN-2X-TOPLEFT-HOME-POLISH */
+#ham-modal.is-win .ham-pop, #ham-modal.is-2x-claimed .ham-pop { position: relative !important; overflow: visible !important; }
+#ham-modal.is-win .ham-card-btn.is-home-icon, #ham-modal.is-2x-claimed .ham-card-btn.is-home-icon {
+  position: absolute !important; top: -15px !important; left: -14px !important;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important;
+  padding: 0 !important; margin: 0 !important; z-index: 42 !important; border-radius: 50% !important;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFE8B0 100%) !important;
+  border: 3px solid #E59824 !important;
+  box-shadow: 0 4px 0 #A8640A, 0 6px 14px rgba(120, 56, 8, 0.32), inset 0 2px 0 #FFFFFF !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
+#ham-modal.is-win .ham-card-btn.is-home-icon img, #ham-modal.is-2x-claimed .ham-card-btn.is-home-icon img {
+  width: 28px !important; height: 28px !important; object-fit: contain !important; display: block !important; margin: 0 !important;
+}
+#ham-modal.is-win .ham-pop-ribbon {
+  position: relative !important; left: 50% !important; transform: translateX(-50%) !important;
+  width: fit-content !important; max-width: 68% !important; margin: -42px 0 8px 0 !important; padding: 8px 26px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; pointer-events: none !important;
+}
+#ham-modal.is-win .ham-pop-ribbon h2 { display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; margin: 0 !important; }
+#ham-modal.is-win .ham-card-actions, #ham-modal.is-win .ham-card-actions:has(.is-home-icon) {
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 8px !important; width: 100% !important; padding: 6px 8px 4px !important; margin-top: 4px !important;
+}
+#ham-modal.is-win .ham-card-btn.is-ad-2x, #ham-modal.is-win .ham-card-actions .ham-card-btn.is-primary {
+  width: 82% !important; max-width: 254px !important; height: 46px !important; margin: 0 auto !important;
+}
+#ham-modal.is-win .ham-card-btn.is-next-level, #ham-modal.is-2x-claimed .ham-card-btn.is-next-level, #ham-modal.is-2x-claimed .ham-card-actions .ham-card-btn.is-primary {
+  display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
+  gap: 8px !important; height: 52px !important; min-width: 184px !important; padding: 0 26px !important; margin: 0 auto !important; border-radius: 999px !important;
+}
+#ham-modal.is-2x-claimed .ham-card-actions, #ham-modal.is-2x-claimed .ham-card-actions:has(.is-home-icon) {
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
+  width: 100% !important; padding: 4px 4px 2px !important; margin-top: 2px !important;
+}
+#ham-modal.is-win .ham-win-tiles, #ham-modal.is-win .ham-win-rewards {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 8px !important;
+}
+#ham-modal.is-win .ham-win-tile {
+  border: 2.5px solid #F5A623 !important; border-radius: 18px !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: space-between !important;
+  min-height: 112px !important; padding: 8px 4px !important; box-sizing: border-box !important;
+}
+#ham-modal.is-win .ham-win-star-badge, #ham-modal.is-win .ham-win-cheese-amt, #ham-modal.is-win .ham-win-tile-val {
+  position: static !important; transform: none !important; margin: 4px auto 0 !important; text-align: center !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-bg-layer { border: none !important; }
+#ham-modal.is-2x-claimed .ham-2x-stage { padding: 10px 6px 6px !important; }
+#ham-modal.is-2x-claimed .ham-pop { padding: 22px 14px 10px !important; }
+.ham-skip-tutor { top: 66px !important; right: 12px !important; z-index: 65 !important; }
+.ham-ftue-scrim { background: rgba(18, 12, 6, 0.40) !important; }
+
+/* v25.9.0-BOOST-CONFIRM */
+.ham-boost-confirm {
+  position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 16px 96px; background: rgba(24, 14, 6, 0.34);
+}
+.ham-boost-confirm-card {
+  width: 100%; max-width: 316px; border-radius: 22px; padding: 14px 16px 12px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF1CC 100%);
+  border: 3px solid #E59824; box-shadow: 0 12px 28px rgba(90, 40, 8, 0.34), inset 0 2px 0 #FFFFFF;
+}
+.ham-boost-confirm-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ham-boost-confirm-ico { width: 46px; height: 46px; object-fit: contain; flex: 0 0 46px; }
+.ham-boost-confirm-txt { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.ham-boost-confirm-txt strong { font-size: 16px; font-weight: 900; color: #6B2F08; }
+.ham-boost-confirm-txt span { font-size: 12.5px; font-weight: 700; color: #8A531E; line-height: 1.3; }
+.ham-boost-confirm-acts { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
+.ham-boost-confirm-btn { height: 44px; border-radius: 999px; font-size: 15px; font-weight: 900; border: 2px solid #FFFDF5; cursor: pointer; }
+.ham-boost-confirm-btn.is-cancel { background: linear-gradient(180deg, #F3E5CE, #E2CBA6); color: #6B421B; box-shadow: 0 3px 0 #B69567; }
+.ham-boost-confirm-btn.is-ok { background: linear-gradient(180deg, #6CE466 0%, #2EB83E 56%, #1D942E 100%); color: #FFFFFF; box-shadow: 0 3px 0 #146B22; text-shadow: 0 1px 0 #125E1D; }
+
+/* v25.9.0-WIN-2X-FINAL-ALIGN */
+#ham-modal.is-win .ham-card-actions, #ham-modal.is-2x-claimed .ham-card-actions {
+  position: static !important;
+}
+#ham-modal.is-win .ham-win-hero, #ham-modal.is-win .ham-win-star-stage {
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important;
+}
+#ham-modal.is-win .ham-next-arrow-svg, #ham-modal.is-2x-claimed .ham-next-arrow-svg {
+  width: 22px !important; height: 22px !important; flex: 0 0 22px !important; display: block !important;
+}
+#ham-modal.is-win .ham-card-btn.is-next-level img, #ham-modal.is-win .ham-card-btn.is-next-level svg {
+  width: 22px !important; height: 22px !important; max-width: 22px !important; max-height: 22px !important;
+}
+#ham-modal.is-win .ham-win-tile.is-piggy {
+  border-color: #F5A623 !important;
+}
+
+/* v25.9.0-I18N-LINEBREAK */
+.ham-nowrap { white-space: nowrap !important; }
+.ham-mega-duo-card b, .ham-pop h2, .ham-pop p, .ham-card-btn, .ham-home-modal button, .ham-home-modal h2, .ham-home-modal p, .hpass-tier-name, .hpass-head h2, .hpass-sub {
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham-card-btn, html:lang(en) .ham-mega-duo-card b, html:lang(en) .ham-pop p, html:lang(en) .ham-card-btn {
+  word-break: keep-all;
+}
+
+/* v25.9.0 PERMANENT: 0 CSS blush/cheek circles */
+.ham-cheek, .ham-blush, #ham-win-stage1 .ham-cheek, #ham-win-stage1 .ham-blush {
+  display: none !important;
 }

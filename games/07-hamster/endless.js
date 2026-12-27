@@ -347,7 +347,7 @@
       });
       if (overlap) continue;
       var safeN = Math.min(110, Math.max(24, cand.minAt - 8));
-      var trial = chosenCrates.concat([{ r: cand.r, c: cand.c, h: cand.h, w: cand.w, n: safeN, kind: 'crate', global: true, color: (chosenCrates.length % 4) + 1 }]);
+      var trial = chosenCrates.concat([{ r: cand.r, c: cand.c, h: cand.h, w: cand.w, n: safeN, kind: 'crate', global: true, color: 0, bindColor: 0 }]);
       level.crates = trial;
       if (replayReal(level).ok) chosenCrates = trial;
       else level.crates = chosenCrates.length ? chosenCrates : undefined;

@@ -5109,15 +5109,6 @@ html, body {
   height: 78px;
   z-index: 2;
 }
-/* Compact festive firecracker garland tucked neatly at upper door eaves (NEVER covers couplets) */
-.ham-lny-slot.is-firecracker {
-  left: 50%;
-  top: 34.5%;
-  transform: translateX(-50%);
-  width: 68px;
-  height: 42px;
-  z-index: 3;
-}
 /* Far outer LEFT & RIGHT cottage flanks: Palace Lanterns (completely clear of couplets!) */
 .ham-lny-slot.is-lantern-l {
   left: 14%;
@@ -5402,13 +5393,6 @@ html, body {
   transform: translateX(-50%) !important;
   width: 60px !important;
   height: 60px !important;
-}
-.ham-lny-slot.is-firecracker {
-  left: 73% ;
-  top: 41.2% ;
-  transform: translateX(-50%) !important;
-  width: 50px !important;
-  height: 32px !important;
 }
 /* Outer left & right flanks of the cottage, 100% clear of couplets AND clear of HUD side buttons */
 .ham-lny-slot.is-lantern-l {
@@ -5814,10 +5798,6 @@ html, body {
 .ham-lny-slot.is-blossom,
 .ham-lny-slot.is-lantern-l,
 .ham-lny-slot.is-lantern-r,
-.ham-lny-slot.is-firecracker {
-  transform-origin: 50% 15%;
-  animation: hamCozyBreeze 5.6s ease-in-out infinite 1.2s;
-}
 .ham-lny-slot.is-kumquat, .ham-lny-slot.is-blossom { transform-origin: 50% 90%; animation-duration: 6.2s; }
 
 /* Lamp soft warm breathing outer halo -> tap illuminates whole lightbox brightly! */
@@ -9523,4 +9503,391 @@ body.ham-large-text .ham-home-modal .ham-daily-scroll {
 .ham-event.is-acorn30 .ham-claim.is-heart20 svg.ham-inf-heart {
   width: 34px !important;
   height: 34px !important;
+}
+
+/* ===== v25.9.0: No-Ads $9.99 Badge Polish (Zero Overlap + Bold Title) ===== */
+.ham-pop.is-noads .ham-noads-tier {
+  padding: 20px 8px 11px !important;
+  min-height: 82px !important;
+  overflow: visible !important;
+}
+.ham-pop.is-noads .ham-noads-hot {
+  top: -11px !important;
+  right: 2px !important;
+  left: auto !important;
+  padding: 1.5px 7px !important;
+  font-size: 9.5px !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0.02em !important;
+  border-width: 1.5px !important;
+  pointer-events: none !important;
+}
+.ham-pop.is-noads .ham-noads-tname {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1.2 !important;
+  margin-top: 2px !important;
+}
+
+/* ===== v25.9.0: Original Bakery-Themed Player Level Crest (Bronze / Silver / Pure Gold) + Profile XP Bar ===== */
+.ham-plv-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 2px 7px 2px 4px !important;
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.ham-plv-badge em { font-style: normal; font-weight: 900; }
+.ham-plv-badge .ham-plv-crest { width: 16px; height: 16px; flex: 0 0 16px; display: block; }
+.ham-plv-badge.is-tier-bronze {
+  background: linear-gradient(180deg, #E89D5A 0%, #B86324 58%, #8A4310 100%) !important;
+  border: 2px solid #FFE5C4 !important;
+  box-shadow: 0 2px 0 #5C2908, 0 3px 6px rgba(92,41,8,.28) !important;
+  color: #FFFDF5 !important;
+}
+.ham-plv-badge.is-tier-silver {
+  background: linear-gradient(180deg, #F5FAFF 0%, #B5CBE2 55%, #758FA9 100%) !important;
+  border: 2px solid #FFFFFF !important;
+  box-shadow: 0 2px 0 #425870, 0 3px 8px rgba(66,88,112,.32) !important;
+  color: #1E3248 !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.7) !important;
+}
+.ham-plv-badge.is-tier-gold {
+  background: linear-gradient(180deg, #FFF59D 0%, #F7C331 52%, #C98206 100%) !important;
+  border: 2px solid #FFFCE0 !important;
+  box-shadow: 0 2px 0 #7A4800, 0 0 10px rgba(255,215,64,.55) !important;
+  color: #5A2D00 !important;
+  text-shadow: 0 1px 0 rgba(255,252,220,.8) !important;
+}
+.ham-plv-badge.is-hud {
+  position: absolute !important;
+  left: 50% !important;
+  bottom: -10px !important;
+  transform: translateX(-50%) !important;
+  z-index: 3 !important;
+  font-size: 10.5px !important;
+  padding: 1.5px 6px 1.5px 3px !important;
+  pointer-events: none !important;
+}
+.ham-plv-badge.is-hud .ham-plv-crest { width: 14px; height: 14px; flex: 0 0 14px; }
+.ham-plv-badge.is-profile { font-size: 13.5px !important; padding: 3px 10px 3px 5px !important; }
+.ham-plv-badge.is-profile .ham-plv-crest { width: 20px; height: 20px; flex: 0 0 20px; }
+.ham-plv-badge.is-rank { margin-left: 5px !important; font-size: 10.5px !important; padding: 1.5px 6px 1.5px 3px !important; vertical-align: middle !important; }
+.ham-plv-badge.is-rank .ham-plv-crest { width: 14px; height: 14px; flex: 0 0 14px; }
+.ham-plv-badge.is-ceremony { font-size: 24px !important; padding: 8px 18px 8px 10px !important; }
+.ham-plv-badge.is-ceremony .ham-plv-crest { width: 34px; height: 34px; flex: 0 0 34px; }
+
+.ham-prof-lv-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+.ham-prof-tier-lbl { font-size: 11.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: #FFF2D6; color: #7C4112; border: 1.5px solid #E5B274; }
+.ham-prof-tier-lbl.is-tier-silver { background: #EEF5FC; color: #334E68; border-color: #9FB3C8; }
+.ham-prof-tier-lbl.is-tier-gold { background: #FFF8C4; color: #7A4800; border-color: #F5B82E; }
+.ham-plv-xp-box { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; }
+.ham-plv-xp-bar { flex: 1; height: 10px; border-radius: 999px; background: #E9D8BE; overflow: hidden; box-shadow: inset 0 1px 3px rgba(80,40,10,.22); }
+.ham-plv-xp-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFB830, #F97316); transition: width .35s ease; }
+.ham-plv-xp-txt { font-size: 11px; font-weight: 900; color: #7C4112; white-space: nowrap; }
+
+/* Blue (你) Pill BEFORE player's real profile name (ZERO duplicate 你 (你)) */
+.ham-you-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-right: 5px !important;
+  padding: 1.5px 6px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #4FB4FF 0%, #1D7AE5 100%) !important;
+  border: 1.5px solid #FFFFFF !important;
+  color: #FFFFFF !important;
+  font-size: 10.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  box-shadow: 0 1.5px 0 #104E9E !important;
+  vertical-align: middle !important;
+}
+
+/* Tiered Level-Up Ceremony (3D Gold-Foil Card Flip) */
+.ham-lvup-ov {
+  position: fixed; inset: 0; z-index: 9996;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(35, 16, 4, 0.56); padding: 18px;
+}
+.ham-lvup-card {
+  position: relative; width: min(320px, 90vw); padding: 26px 20px 20px;
+  border-radius: 26px; text-align: center;
+  background: linear-gradient(180deg, #FFFDF4 0%, #FFEBB5 100%);
+  border: 4px solid #F59E0B;
+  box-shadow: 0 16px 40px rgba(80, 32, 0, 0.42), inset 0 2px 0 #FFFFFF;
+  animation: hamLvCardFlip 0.58s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes hamLvCardFlip {
+  0% { transform: perspective(700px) rotateY(90deg) scale(0.72); opacity: 0; }
+  65% { transform: perspective(700px) rotateY(-8deg) scale(1.04); opacity: 1; }
+  100% { transform: perspective(700px) rotateY(0deg) scale(1); opacity: 1; }
+}
+.ham-lvup-title { font-size: 22px; font-weight: 900; color: #7A3600; margin-bottom: 12px; }
+.ham-lvup-badge-wrap { margin: 8px 0; }
+.ham-lvup-tier { font-size: 14px; font-weight: 900; color: #9A4A0A; margin-bottom: 12px; }
+.ham-lvup-gift {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin: 8px 0 14px; padding: 8px 12px; border-radius: 14px;
+  background: #FFFDF8; border: 2px solid #F5B82E; color: #6B2F08; font-size: 13px;
+}
+.ham-lvup-gift img { width: 34px; height: 34px; object-fit: contain; }
+.ham-lvup-ok {
+  padding: 10px 30px; border-radius: 999px; border: 2.5px solid #E9FFD9;
+  background: linear-gradient(180deg, #6CE366, #28B43C); color: #fff;
+  font-size: 16px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 0 #157423;
+}
+
+/* Standalone Piggy Bank Overlay (clickable from Win Modal & 2x Modal) */
+.ham-piggy-ov {
+  position: fixed; inset: 0; z-index: 9998;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(30, 12, 6, 0.58); padding: 18px;
+}
+.ham-piggy-ov-card {
+  position: relative; width: min(330px, 90vw); padding: 26px 18px 18px;
+  border-radius: 26px; text-align: center; overflow: visible;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFE4EC 100%);
+  border: 4px solid #F472B6;
+  box-shadow: 0 16px 38px rgba(120, 20, 60, 0.36), inset 0 2px 0 #FFFFFF;
+}
+.ham-piggy-ov-x {
+  position: absolute; top: -13px; right: -13px; width: 36px; height: 36px;
+  border-radius: 50%; border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #FF6B8B, #E11D48); color: #fff;
+  font-size: 20px; font-weight: 900; cursor: pointer;
+  box-shadow: 0 3px 0 #881337;
+}
+.ham-piggy-ov-ribbon {
+  display: inline-block; margin: -42px auto 10px; padding: 7px 22px;
+  border-radius: 999px; background: linear-gradient(180deg, #FF74B1, #DB2777);
+  border: 2.5px solid #FFE484; color: #FFFDF5; font-size: 18px; font-weight: 900;
+  box-shadow: 0 4px 0 #9D174D;
+}
+.ham-piggy-ov-art { width: 108px; height: 92px; margin: 4px auto 8px; }
+.ham-piggy-ov-art svg { width: 100%; height: 100%; }
+.ham-piggy-ov-bar {
+  position: relative; height: 22px; border-radius: 999px;
+  background: #FAD1E0; border: 2px solid #F472B6; overflow: hidden; margin: 6px 8px 10px;
+}
+.ham-piggy-ov-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #F472B6, #EC4899); }
+.ham-piggy-ov-bar > span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 900; color: #7A123E; text-shadow: 0 1px 0 rgba(255,255,255,.7);
+}
+.ham-piggy-ov-desc { margin: 0 4px 14px; font-size: 13.5px; font-weight: 800; color: #6B2140; line-height: 1.4; }
+.ham-piggy-ov-acts { display: flex; gap: 10px; justify-content: center; }
+.ham-piggy-ov-buy {
+  display: inline-flex; align-items: center; gap: 5px; padding: 10px 18px;
+  border-radius: 999px; border: 2.5px solid #FFF8DC;
+  background: linear-gradient(180deg, #FFE055, #F59E0B); color: #5A2600;
+  font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #B45309;
+}
+.ham-piggy-ov-close {
+  padding: 10px 18px; border-radius: 999px; border: 2px solid #FBCFE8;
+  background: #FFFDF8; color: #831843; font-size: 14px; font-weight: 900; cursor: pointer;
+}
+
+/* ===== v25.9.0: Baking Squad Join / Create Hub ===== */
+.ham-sq-hub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ham-sq-hub-tab {
+  padding: 9px 10px; border-radius: 14px; border: 2px solid #F3D19C;
+  background: #FFF7E6; color: #7C4112; font-size: 14.5px; font-weight: 900; cursor: pointer;
+}
+.ham-sq-hub-tab.is-on {
+  background: linear-gradient(180deg, #FFB830, #F07A00); border-color: #FFF6D6;
+  color: #FFFFFF; box-shadow: 0 3px 0 #9E4200;
+}
+.ham-sq-search-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.ham-sq-search-inp {
+  flex: 1; min-width: 0; padding: 8px 11px; border-radius: 12px;
+  border: 2px solid #E5C28E; background: #FFFDF8; font-size: 13px; font-weight: 700; color: #5A2D0C;
+}
+.ham-sq-dir-list { display: grid; gap: 8px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+.ham-sq-dir-card {
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px;
+  border-radius: 16px; background: #FFFDF8; border: 2px solid #F3D4A0;
+  box-shadow: 0 2px 0 rgba(180,110,30,.15);
+}
+.ham-sq-dir-info { flex: 1; min-width: 0; text-align: left; }
+.ham-sq-dir-info b { display: block; font-size: 14px; color: #5A2D0C; }
+.ham-sq-dir-info span { display: block; font-size: 11.5px; font-weight: 800; color: #9A5B22; }
+.ham-sq-emblem {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 14px; border: 2px solid #FFFDF5; box-shadow: 0 3px 0 rgba(90,40,0,.22); flex-shrink: 0;
+}
+.ham-sq-emblem img, .ham-sq-emblem svg { width: 76%; height: 76%; object-fit: contain; }
+.ham-sq-create-box { display: grid; gap: 8px; text-align: left; padding: 4px 2px; }
+.ham-sq-create-lbl { font-size: 13px; font-weight: 900; color: #6B3208; }
+.ham-sq-create-inp {
+  width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 12px;
+  border: 2px solid #E5C28E; background: #FFFDF8; font-size: 14px; font-weight: 800; color: #5A2D0C;
+}
+.ham-sq-emblem-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ham-sq-emblem-pick {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px;
+  border-radius: 12px; border: 2px solid #EED5AE; background: #FFFDF8; cursor: pointer;
+  font-size: 10.5px; font-weight: 800; color: #6B3208;
+}
+.ham-sq-emblem-pick.is-on { border-color: #F59E0B; background: #FFF3C4; box-shadow: 0 2px 0 #D97706; }
+.ham-sq-create-hint { margin: 2px 0 4px; font-size: 12px; font-weight: 700; color: #8A511D; line-height: 1.35; }
+.ham-sq-hero-right { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ham-sq-switch-btn {
+  padding: 3px 8px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.85);
+  background: rgba(90, 36, 0, 0.32); color: #FFFDF5; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+}
+.ham-sq-back-btn {
+  justify-self: start; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #E5C28E;
+  background: #FFF7E6; color: #7C4112; font-size: 12px; font-weight: 900; cursor: pointer;
+}
+.ham-sq-rank-num { width: 22px; text-align: center; font-weight: 900; color: #8A4F14; font-size: 13px; }
+.ham-sq-member-name { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.ham-sq-btn.is-gold { background: linear-gradient(180deg, #FFD85A, #F59E0B); color: #5A2600; border: 2px solid #FFF8DC; box-shadow: 0 3px 0 #B45309; }
+
+/* ===== v25.9.0: Silky iOS Safari Touch Drag + Full-Screen Yard Layer + House-Attached Fixed Tap Glow ===== */
+html.is-yard-dragging,
+html.is-yard-dragging body,
+#ham-home.is-yard-dragging {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+.ham-yard-item,
+.ham-yard-item * {
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none !important;
+}
+.ham-yard-item.is-dragging {
+  cursor: grabbing !important;
+  transform: translate(-50%, -56%) scale(1.1) !important;
+  filter: drop-shadow(0 14px 18px rgba(45, 22, 6, 0.34)) !important;
+  transition: none !important;
+}
+.ham-house-fixed-tap {
+  pointer-events: visiblePainted !important;
+  cursor: pointer !important;
+}
+.ham-deco-banner.ham-house-fixed-tap {
+  pointer-events: auto !important;
+}
+.ham-house-fixed-tap.is-tapped {
+  filter: brightness(1.38) drop-shadow(0 0 14px rgba(255, 230, 110, 0.96)) !important;
+  transition: filter .22s ease !important;
+}
+/* Fountain tap water-spray arcs + ripples */
+.ham-lny-slot.is-fountain.is-tapped .ham-fountain-spray i,
+.ham-lny-slot.is-val-fountain.is-tapped .ham-fountain-spray i {
+  opacity: 1 !important;
+  animation: hamFountainArc 0.85s cubic-bezier(.2, .8, .3, 1) forwards !important;
+}
+@keyframes hamFountainArc {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0.95; }
+  55% { transform: translate(var(--fx, 16px), -28px) scale(1.15); opacity: 0.9; }
+  100% { transform: translate(calc(var(--fx, 16px) * 1.6), 6px) scale(0.4); opacity: 0; }
+}
+.ham-fountain-spray i:nth-child(1) { --fx: -18px; }
+.ham-fountain-spray i:nth-child(2) { --fx: -7px; }
+.ham-fountain-spray i:nth-child(3) { --fx: 7px; }
+.ham-fountain-spray i:nth-child(4) { --fx: 18px; }
+
+/* ===== v25.9.0: Compact Floating Layer-Order Pill ("移到最上層" / "移到最下層") ===== */
+.ham-yard-layer-pill {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 29;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(255, 252, 242, 0.96);
+  border: 2px solid #F59E0B;
+  box-shadow: 0 5px 14px rgba(90, 40, 6, 0.28);
+  pointer-events: auto !important;
+  white-space: nowrap;
+}
+.ham-yl-btn {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #FFE4A8;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  line-height: 1.15;
+}
+.ham-yl-btn.is-front {
+  background: linear-gradient(180deg, #FFD85A, #F59E0B);
+  color: #5A2600;
+  box-shadow: 0 2px 0 #B45309;
+}
+.ham-yl-btn.is-back {
+  background: #FFF6E0;
+  color: #7C4112;
+  border-color: #E5C28E;
+}
+
+/* v25.9.0-UI-AUDIT-FIXES */
+.ham-mega-duo, .ham-mega-duo.is-top, .ham-mega-duo.is-bottom {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+.ham-mega-perk.is-pink {
+  box-shadow: none !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
+  pointer-events: none !important;
+}
+.ham-deal-top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+.ham-deal-badge {
+  transform: none !important;
+  rotate: 0deg !important;
+}
+
+/* v25.9.0-I18N-LINEBREAK */
+.ham-nowrap { white-space: nowrap !important; }
+.ham-mega-duo-card b, .ham-pop h2, .ham-pop p, .ham-card-btn, .ham-home-modal button, .ham-home-modal h2, .ham-home-modal p, .hpass-tier-name, .hpass-head h2, .hpass-sub {
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham-card-btn, html:lang(en) .ham-mega-duo-card b, html:lang(en) .ham-pop p, html:lang(en) .ham-card-btn {
+  word-break: keep-all;
+}
+
+/* v25.9.0-NOADS-3FIXES */
+.ham-pop.is-noads .ham-mega-hero, .ham-mega-hero {
+  min-height: 158px !important; height: 158px !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
+  padding-top: 8px !important; box-sizing: border-box !important;
+}
+.ham-mega-badge {
+  position: relative !important; top: 0 !important; left: auto !important; transform: none !important;
+  width: 96px !important; height: 96px !important; margin: 0 auto !important; z-index: 2 !important;
+}
+.ham-mega-badge b { font-size: 27px !important; line-height: 0.96 !important; }
+.ham-mega-ribbon2 {
+  position: relative !important; top: auto !important; bottom: auto !important; left: auto !important; transform: none !important;
+  margin: 6px auto 0 !important; padding: 4px 18px 5px !important; font-size: 15.5px !important; line-height: 1.2 !important; z-index: 3 !important;
+}
+.ham-mega-duo-card.is-pass b { font-size: 12.5px !important; line-height: 1.32 !important; }
+.ham-noads-tiers { overflow: visible !important; margin-top: 12px !important; }
+.ham-noads-tier { padding: 20px 8px 11px !important; overflow: visible !important; }
+.ham-noads-hot {
+  position: absolute !important; top: -12px !important; right: 2px !important; left: auto !important; transform: none !important;
+  font-size: 9.5px !important; font-weight: 900 !important; padding: 2px 7px !important; line-height: 1.25 !important; white-space: nowrap !important; z-index: 6 !important;
 }
