@@ -11,10 +11,13 @@
      Tiers 6-15: 5-12 levels/tier [8,10,11,13,14,16,17,18,19,20] (146 pts)
      Tiers 16-30: 15-30 levels/tier [24,25,27,29,30,32,34,35,37,39,41,42,44,46,48] (533 pts)
      Total = 696 pts (~400-435 level clears across 30 tiers, ~3 weeks of steady play). */
+  /* v25.11.2 Anti-Inflation Pacing: BOTH Free & Gold tracks stay 30/30 FULL.
+     Day-1 typical play (~10-20 levels = 16-32 pts) unlocks ~2-3 tiers (max ~4 tiers/day).
+     Total = 714 pts (~446 levels across 30 tiers, ~3 weeks steady play). */
   var TIER_COSTS = [
-    2, 3, 3, 4, 5,
-    8, 10, 11, 13, 14, 16, 17, 18, 19, 20,
-    24, 25, 27, 29, 30, 32, 34, 35, 37, 39, 41, 42, 44, 46, 48
+    6, 8, 10, 12, 14,
+    15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+    25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 35, 36, 36, 37
   ];
   var LEGACY_COSTS_258 = [4, 5, 6, 7, 10, 12, 15, 17, 19, 22, 24, 27, 32, 36, 44];
   var TIER_CUM = (function () { var a = [0]; for (var i = 0; i < TIER_COSTS.length; i++) a.push(a[i] + TIER_COSTS[i]); return a; })();
@@ -395,6 +398,13 @@
         setTimeout(function () {
           slot.classList.remove('is-wiggle');
           slot.classList.add('is-flipped');
+          // v25.11.2 Safari 3D backface fix: explicitly hide card-back croissant coin once flipped
+          var backFace = slot.querySelector('.hpass-card-back');
+          if (backFace) {
+            backFace.style.opacity = '0';
+            backFace.style.visibility = 'hidden';
+            setTimeout(function () { if (slot.classList.contains('is-flipped') && backFace) backFace.style.display = 'none'; }, 240);
+          }
           playChime(783.99 + idx * 90, 0.28);
           if (count === 1) {
             slots.forEach(function (s, i) { if (i !== idx) s.classList.add('is-dim'); });

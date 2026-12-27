@@ -1405,22 +1405,7 @@
       }
     }
 
-    // Step 2: Reveal at most 1 (nudge2) or 2 (gentle) shallowest '?' hidden mystery boxes
-    var maxReveal = tier === 'nudge2' ? 1 : (tier === 'gentle' ? 2 : 0);
-    if (maxReveal > 0) {
-      var hiddenList = [];
-      for (var ch = 0; ch < clone.columns.length; ch++) {
-        for (var rh = 0; rh < clone.columns[ch].length; rh++) {
-          if (clone.columns[ch][rh] && clone.columns[ch][rh].hidden) {
-            hiddenList.push({ r: rh, c: ch, box: clone.columns[ch][rh] });
-          }
-        }
-      }
-      hiddenList.sort(function (a, b) { return a.r - b.r || a.c - b.c; });
-      for (var hi = 0; hi < Math.min(maxReveal, hiddenList.length); hi++) {
-        delete hiddenList[hi].box.hidden;
-      }
-    }
+    // v25.11.2: Never auto-reveal '?' hidden mystery boxes at level start (preserves Lv.5/Lv.8+ mystery boxes 100%).
 
     // Step 3 (gentle only, >= 10 fails): Unlink at most 1 deepest blocking linked group, leaving all other links intact
     if (tier === 'gentle') {
@@ -1502,10 +1487,32 @@
     maybeUnlockTeach();
     maybeMechTeach();
   }
-  function showMechIntro(kind) {
-    var key = kind === 'mystery' ? 'teachMystery' : kind === 'link' ? 'teachLink' : kind === 'key' ? 'teachKey' : 'teachCrate';
-    modal('', '<div class="ham-guide is-airy"><img src="assets/avatar-hamster.webp" alt=""><p>' + t(key) + '</p></div>', [
-      { label: 'GO', primary: true, onClick: closeModal }
+  var MECH_EXTRA_COPY = {
+    teachLink3: {
+      'zh-TW': '三個連在一起的三連體箱會同時出發，記得先留出三個等候槽空位，點任一個就能一起上陣喔！',
+      'zh-CN': '三个连在一起的三连体箱会同时出发，记得先留出三个等候槽空位，点任一个就能一起上阵喔！',
+      en: 'Three linked boxes launch together! Leave 3 open waiting slots, then tap any one of them to send all three!',
+      ja: '3つつながった連結箱は一緒に出発するよ！待機スロットを3つ空けてからタップしてね！',
+      ko: '3개가 연결된 상자는 함께 출발해요! 대기 슬롯 3칸을 비운 뒤 아무거나 눌러 보세요!'
+    },
+    teachSealed: {
+      'zh-TW': '封印欄上寫著數字，每從盤面消掉一格就會減 1，歸零解鎖後那一欄就能點擊出動囉！',
+      'zh-CN': '封印栏上写着数字，每从盘面消掉一格就会减 1，归零解锁后那一栏就能点击出动啰！',
+      en: 'A sealed column counts down with every tile cleared on the board. Reach 0 to break the seal and unlock that column!',
+      ja: '封印された列の数字は、盤面のマスを1つ消すごとに減っていくよ。0になるとロックが外れるよ！',
+      ko: '봉인된 줄의 숫자는 보드 타일을 하나 지울 때마다 줄어들어요. 0이 되면 봉인이 풀려요!'
+    }
+  };
+  function showMechIntro(kind, onDone) {
+    var key = kind === 'mystery' ? 'teachMystery'
+      : kind === 'link' ? 'teachLink'
+      : kind === 'link3' ? 'teachLink3'
+      : kind === 'key' ? 'teachKey'
+      : kind === 'sealed' ? 'teachSealed'
+      : 'teachCrate';
+    var copy = MECH_EXTRA_COPY[key] ? L(MECH_EXTRA_COPY[key]) : t(key);
+    modal('', '<div class="ham-guide is-airy"><img src="assets/avatar-hamster.webp" alt=""><p>' + copy + '</p></div>', [
+      { label: 'GO', primary: true, onClick: function () { closeModal(); if (typeof onDone === 'function') onDone(); } }
     ]);
     var host = document.getElementById('ham-modal');
     if (host) {
@@ -1518,16 +1525,50 @@
       if (goBtn) goBtn.classList.add('is-go');
     }
   }
+  function detectLevelMechanics(st) {
+    var found = [];
+    if (!st) return found;
+    var hasMystery = false, hasLink2 = false, hasLink3 = false;
+    var grpCounts = {};
+    var cols = st.columns || [];
+    for (var ci = 0; ci < cols.length; ci++) {
+      var col = cols[ci] || [];
+      for (var ri = 0; ri < col.length; ri++) {
+        var bx = col[ri];
+        if (!bx) continue;
+        if (bx.hidden) hasMystery = true;
+        if (bx.linkGroup != null) grpCounts[bx.linkGroup] = (grpCounts[bx.linkGroup] || 0) + 1;
+        else if (bx.link != null && bx.link !== false) hasLink2 = true;
+      }
+    }
+    Object.keys(grpCounts).forEach(function (gk) {
+      if (grpCounts[gk] >= 3) hasLink3 = true;
+      else if (grpCounts[gk] === 2) hasLink2 = true;
+    });
+    if (hasMystery) found.push('mystery');
+    if (st.keys && st.keys.length > 0) found.push('key');
+    if (hasLink2) found.push('link');
+    if (hasLink3) found.push('link3');
+    if (st.crates && st.crates.length > 0) found.push('crate');
+    if (st.sealed && st.sealed.some(function (s) { return s && s.n > 0; })) found.push('sealed');
+    return found;
+  }
   function maybeMechTeach() {
-    var id = level().id;
-    var kind = id === 8 ? 'mystery' : id === 12 ? 'key' : id === 14 ? 'link' : id === 18 ? 'crate' : id === 28 ? 'link3' : '';
-    if (!kind) return;
+    var present = detectLevelMechanics(state);
+    if (!present.length) return;
     save.mechSeen = save.mechSeen || {};
-    if (save.mechSeen[kind]) return;
-    save.mechSeen[kind] = true;
+    var unseen = present.filter(function (k) { return !save.mechSeen[k]; });
+    if (!unseen.length) return;
+    unseen.forEach(function (k) { save.mechSeen[k] = true; });
     Progress.save('hamster', save);
     writeMeta();
-    showMechIntro(kind);
+    var qi = 0;
+    function showNext() {
+      if (qi >= unseen.length) return;
+      var k = unseen[qi++];
+      showMechIntro(k, showNext);
+    }
+    showNext();
   }
   function showPace(lv) {
     if (!lv) return;
@@ -3817,11 +3858,13 @@
       function paintRevealed() {
         var it = pendingGift.item;
         var isNew = pendingGift.isNew;
+        var isDuplicate = !isNew;
+        var canReroll = isDuplicate && giftRerollsLeft > 0;
         var itemName = window.HamsterSeasonal.label(it.name);
         var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
         var dupBadge = L({ 'zh-TW': '重複收藏', 'zh-CN': '重复收藏', en: 'Duplicate', ja: '重複', ko: '중복' });
-        var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
-        var rerollTxt = L({ 'zh-TW': '看廣告重抽 1 次', 'zh-CN': '看广告重抽 1 次', en: 'Watch Ad · Reroll (1 left)', ja: '広告で引き直し 1 回', ko: '광고 보고 다시 뽑기 1회' });
+        var dupAsk = L({ 'zh-TW': '喔喔！這個你已經有了，要看廣告重新再抽一次嗎？', 'zh-CN': '喔喔！这个你已经有了，要看广告重新再抽一次吗？', en: 'Oops! You already own this — watch an ad to re-roll once?', ja: 'あっ！これはもう持っているよ。広告を見て引き直す？', ko: '어머! 이미 가지고 있어요. 광고 보고 다시 뽑을까요?' });
+        var rerollTxt = L({ 'zh-TW': '看廣告再抽一次', 'zh-CN': '看广告再抽一次', en: 'Watch Ad · Reroll Once', ja: '広告でもう一度引く', ko: '광고 보고 다시 뽑기' });
         var okTxt = L({ 'zh-TW': '收下新年禮物', 'zh-CN': '收下新年礼物', en: 'Collect Gift', ja: '受け取る', ko: '선물 받기' });
         wrap.innerHTML =
           '<div class="ham-dg-back"></div>' +
@@ -3833,10 +3876,10 @@
               '<div class="ham-dg-prize-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
               '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
               '<b class="ham-dg-prize-name">' + itemName + '</b>' +
-              '' +
+              (canReroll ? '<p class="ham-dg-dup-ask" style="margin:6px 0 0;font-size:13px;font-weight:700;color:#7C3A16;line-height:1.4">' + dupAsk + '</p>' : '') +
             '</div>' +
             '<div class="ham-dg-actions">' +
-              (giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-dg-reroll">' + rerollTxt + '</button>' : '') +
+              (canReroll ? '<button type="button" class="ham-wg-reroll" id="ham-dg-reroll">' + rerollTxt + '</button>' : '') +
               '<button type="button" class="ham-dg-ok" id="ham-dg-ok">' + okTxt + '</button>' +
             '</div>' +
           '</div>';
@@ -3880,21 +3923,23 @@
       }
       var it = pendingGift.item;
       var isNew = pendingGift.isNew;
+      var isDuplicate = !isNew;
+      var canReroll = isDuplicate && giftRerollsLeft > 0;
       var itemName = window.HamsterSeasonal.label(it.name);
       var newBadge = L({ 'zh-TW': 'NEW! 獲得新年收藏', 'zh-CN': 'NEW! 获得新年收藏', en: 'NEW! New Year Collectible', ja: 'NEW! 新年コレクション獲得', ko: 'NEW! 새해 컬렉션 획득' });
       var dupBadge = L({ 'zh-TW': '重複收藏', 'zh-CN': '重复收藏', en: 'Duplicate', ja: '重複', ko: '중복' });
-      var dupAsk = L({ 'zh-TW': '你已經有了！要看廣告再抽一次嗎？', 'zh-CN': '你已经有了！要看广告再抽一次吗？', en: 'Already owned! Watch ad to re-roll?', ja: '所持済み！広告を見て引き直す？', ko: '이미 있어요! 광고 보고 다시 뽑을까요?' });
-      var rerollTxt = L({ 'zh-TW': '看廣告重抽 1 次', 'zh-CN': '看广告重抽 1 次', en: 'Watch Ad · Reroll (1 left)', ja: '広告で引き直し 1 回', ko: '광고 보고 다시 뽑기 1회' });
+      var dupAsk = L({ 'zh-TW': '喔喔！這個你已經有了，要看廣告重新再抽一次嗎？', 'zh-CN': '喔喔！这个你已经有了，要看广告重新再抽一次吗？', en: 'Oops! You already own this — watch an ad to re-roll once?', ja: 'あっ！これはもう持っているよ。広告を見て引き直す？', ko: '어머! 이미 가지고 있어요. 광고 보고 다시 뽑을까요?' });
+      var rerollTxt = L({ 'zh-TW': '看廣告再抽一次', 'zh-CN': '看广告再抽一次', en: 'Watch Ad · Reroll Once', ja: '広告でもう一度引く', ko: '광고 보고 다시 뽑기' });
       box.innerHTML =
         '<div class="ham-wg-row">' +
           '<div class="ham-wg-ico">' + window.HamsterSeasonal.itemSvg(it.id) + '</div>' +
           '<div class="ham-wg-info">' +
             '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
             '<b>' + itemName + '</b>' +
-            '' +
+            (canReroll ? '<small style="display:block;color:#7C3A16;font-weight:700;margin-top:2px">' + dupAsk + '</small>' : '') +
           '</div>' +
         '</div>' +
-        (giftRerollsLeft > 0 ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
+        (canReroll ? '<button type="button" class="ham-wg-reroll" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
       var btn = document.getElementById('ham-wg-reroll');
       if (btn) btn.onclick = function () {
         if (giftRerollsLeft <= 0 || !pendingGift) return;
