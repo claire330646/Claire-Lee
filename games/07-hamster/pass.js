@@ -125,7 +125,9 @@
         }
         st.scale = 2510;
         if (raw.scale !== 2510) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (eM) {} }
-        st.goldUnlocked = !!raw.goldUnlocked;
+        st.goldPermanent = !!raw.goldPermanent;
+        st.goldExpiresAt = Number(raw.goldExpiresAt) || 0;
+        st.goldUnlocked = st.goldPermanent || (!!raw.goldUnlocked && (!st.goldExpiresAt || st.goldExpiresAt > Date.now()));
         st.lastCheckIn = typeof raw.lastCheckIn === 'string' ? raw.lastCheckIn : '';
         st.claimedFree = (raw.claimedFree && typeof raw.claimedFree === 'object') ? Object.assign({}, raw.claimedFree) : {};
         st.claimedGold = (raw.claimedGold && typeof raw.claimedGold === 'object') ? Object.assign({}, raw.claimedGold) : {};
@@ -148,7 +150,7 @@
       }
       st.seasonId = nowSeason;
       st.points = 0;
-      st.goldUnlocked = false;
+      st.goldUnlocked = !!(st.goldPermanent || (st.goldExpiresAt && st.goldExpiresAt > Date.now()));
       st.lastCheckIn = '';
       st.claimedFree = {};
       st.claimedGold = {};
@@ -198,7 +200,39 @@
   }
 
   function hasGoldPass() {
-    return !!readState().goldUnlocked;
+    var st = readState();
+    if (st.goldPermanent) return true;
+    if (!st.goldUnlocked) return false;
+    if (st.goldExpiresAt && st.goldExpiresAt <= Date.now()) {
+      st.goldUnlocked = false;
+      writeState(st);
+      return false;
+    }
+    return true;
+  }
+  var GOLD_PASS_90D_MS = 90 * 24 * 60 * 60 * 1000;
+  function grantGoldPass3Months() {
+    var st = readState();
+    var base = Math.max(Date.now(), Number(st.goldExpiresAt) || 0);
+    st.goldExpiresAt = base + GOLD_PASS_90D_MS;
+    st.goldUnlocked = true;
+    writeState(st);
+    if (root.HamsterLobby && root.HamsterLobby.hearts && root.HamsterLobby.hearts.refillFull) {
+      root.HamsterLobby.hearts.refillFull();
+    }
+    syncHud();
+    return st;
+  }
+  function grantGoldPassPermanent() {
+    var st = readState();
+    st.goldPermanent = true;
+    st.goldUnlocked = true;
+    writeState(st);
+    if (root.HamsterLobby && root.HamsterLobby.hearts && root.HamsterLobby.hearts.refillFull) {
+      root.HamsterLobby.hearts.refillFull();
+    }
+    syncHud();
+    return st;
   }
 
   function canCheckInToday(st) {
@@ -562,17 +596,35 @@
     pass: {
       title: { 'zh-TW': '黃金可頌通行證說明', 'zh-CN': '黄金可颂通行证说明', en: 'Golden Croissant Pass Guide', ja: '黄金クロワッサンパス説明', ko: '황금 크루아상 패스 안내' },
       bullets: [
-        { 'zh-TW': '每天點擊「今日簽到」獲得 20 積分，直接前進 1 階。', 'zh-CN': '每天点击「今日签到」获得 20 积分，直接前进 1 阶。', en: 'Tap Daily Check-in for +20 pts (1 full tier every day).', ja: '毎日のチェックインで20pt獲得、1段階アップ。', ko: '매일 출석 체크로 20점(1단계)을 바로 올려요.' },
-        { 'zh-TW': '每過 1 個普通關 +1 分、困難關 +3 分、極度困難關 +5 分，分數集滿該階門檻就升 1 階；越後面的階數需要越多分數。', 'zh-CN': '每过 1 个普通关 +1 分、困难关 +3 分、极度困难关 +5 分，分数集满该阶门槛就升 1 阶；越后面的阶数需要越多分数。', en: 'Clear any level for +10 pts. Every 20 pts unlocks 1 tier.', ja: '1ステージクリアで10pt獲得。20ptごとに報酬解放。', ko: '스테이지 1회 클리어 시 10점, 20점마다 1단계 상승.' },
-        { 'zh-TW': '解鎖 $4.99 黃金倉鼠可同時領取可愛倉鼠與黃金倉鼠，並享愛心上限 8 顆與補發保障。', 'zh-CN': '解锁 $4.99 黄金仓鼠可同时领取可爱仓鼠与黄金仓鼠，并享爱心上限 8 颗与补发保障。', en: 'Unlock Gold Pass ($4.99) to claim both tracks, get 8 max hearts & offline protection.', ja: '$4.99の黄金パスで両方の報酬・最大ハート8・オフライン補填を解放。', ko: '$4.99 황금 패스로 양쪽 보상, 최대 하트 8개, 오프라인 보장을 받아요.' }
+        {
+          'zh-TW': '每過 1 個普通關 +1 分、困難關 +3 分、極度困難關 +5 分，分數集滿該階門檻即升 1 階（越後期每階門檻越高）。',
+          'zh-CN': '每过 1 个普通关 +1 分、困难关 +3 分、极度困难关 +5 分，分数集满该阶门槛即升 1 阶（越后期每阶门槛越高）。',
+          en: 'Clear levels to earn points: Normal +1, Hard +3, Super Hard +5. Reach each tier threshold to advance (later tiers require more points).',
+          ja: 'クリアでポイント獲得：通常+1、ハード+3、スーパーハード+5。必要pt達成で段階アップ（後半ほど必要pt増加）。',
+          ko: '클리어 시 포인트 획득: 일반 +1, 어려움 +3, 초고난도 +5. 단계별 목표치를 채우면 승급해요(후반일수록 목표치 증가).'
+        },
+        {
+          'zh-TW': '單買黃金可頌通行證為 US$4.99（效期 3 個月／90 天），可同時領取可愛倉鼠與黃金倉鼠雙軌獎勵、愛心上限升級為 8 顆並享離線補發保障。',
+          'zh-CN': '单买黄金可颂通行证为 US$4.99（效期 3 个月／90 天），可同时领取可爱仓鼠与黄金仓鼠双轨奖励、爱心上限升级为 8 颗并享离线补发保障。',
+          en: 'Standalone Golden Croissant Pass is US$4.99 (valid for 3 months / 90 days): unlocks both tracks, 8 max hearts & offline reward protection.',
+          ja: '黄金クロワッサンパス単体は US$4.99（有効期間3ヶ月／90日間）。両トラック報酬・最大ハート8・オフライン補填を解放。',
+          ko: '황금 크루아상 패스 단품은 US$4.99(유효기간 3개월/90일)이며 양쪽 트랙 보상, 최대 하트 8개, 오프라인 보장을 제공해요.'
+        },
+        {
+          'zh-TW': '購買 US$9.99「永久去強制廣告大禮包」可直接升級為「永久黃金可頌通行證」，終身免續期！',
+          'zh-CN': '购买 US$9.99「永久去强制广告大礼包」可直接升级为「永久黄金可颂通行证」，终身免续期！',
+          en: 'Or buy the US$9.99 Remove Forced Ads Forever Mega Bundle to upgrade to a Lifetime Golden Croissant Pass!',
+          ja: 'US$9.99「強制広告を永久オフ大パック」購入で、黄金クロワッサンパスが永久版にアップグレード！',
+          ko: 'US$9.99 「강제 광고 영구 제거 대패키지」를 구매하면 영구 황금 크루아상 패스로 바로 업그레이드돼요!'
+        }
       ]
     },
     ranks: {
       title: { 'zh-TW': '起司月度排行說明', 'zh-CN': '起司月度排行说明', en: 'Monthly Cheese Ranks Guide', ja: '月間チーズランキング説明', ko: '월간 치즈 랭킹 안내' },
       bullets: [
         { 'zh-TW': '過關即可累積起司積分，連勝越高單關加分越多。', 'zh-CN': '过关即可累积起司积分，连胜越高单关加分越多。', en: 'Clear levels to earn cheese points. Higher win streaks give bigger bonuses.', ja: 'クリアでポイント獲得。連勝するほどボーナスアップ。', ko: '클리어할 때마다 치즈 점수가 쌓이고 연승할수록 보너스가 커져요.' },
-        { 'zh-TW': '每月 1 號重置賽季，月底前 3 名免費獲得商城大禮包。', 'zh-CN': '每月 1 号重置赛季，月底前 3 名免费获得商城大礼包。', en: 'Resets on the 1st of each month. Top 3 receive free shop gift packs.', ja: '毎月1日リセット。月末トップ3に豪華ギフト進呈。', ko: '매월 1일 초기화되며 월말 상위 3명에게 무료 선물을 드려요.' },
-        { 'zh-TW': '點上方禮物小按鈕可直接查看前 3 名大獎內容。', 'zh-CN': '点上方礼物小按钮可直接查看前 3 名大奖内容。', en: 'Tap the gift icon above to jump straight to the Top 3 prizes.', ja: '上のギフトボタンでトップ3賞品をすぐ確認できます。', ko: '위 선물 버튼을 누르면 상위 3위 보상으로 바로 이동해요.' }
+        { 'zh-TW': '每月 1 號重置賽季，月底前 3 名免費獲得商城大禮包，第 4～10 名也能領取免費獎勵！', 'zh-CN': '每月 1 号重置赛季，月底前 3 名免费获得商城大礼包，第 4～10 名也能领取免费奖励！', en: 'Resets on the 1st of each month. Top 3 win free shop gift packs, and ranks 4–10 also receive free rewards!', ja: '毎月1日リセット。月末トップ3に豪華ギフト、4〜10位にも無料報酬を進呈！', ko: '매월 1일 초기화! 월말 상위 3명에게 무료 상점 선물팩, 4~10위에게도 무료 보상을 드려요!' },
+        { 'zh-TW': '點上方禮物小按鈕可直接查看前 3 名大獎與第 4～10 名獎勵內容。', 'zh-CN': '点上方礼物小按钮可直接查看前 3 名大奖与第 4～10 名奖励内容。', en: 'Tap the gift icon above to view Top 3 grand prizes and ranks 4–10 rewards.', ja: '上のギフトボタンでトップ3賞品と4〜10位報酬をすぐ確認できます。', ko: '위 선물 버튼을 누르면 상위 3위 및 4~10위 보상을 바로 확인할 수 있어요.' }
       ]
     },
     cup: {
@@ -592,15 +644,17 @@
     macaron: {
       title: { 'zh-TW': '馬卡龍連勝說明', 'zh-CN': '马卡龙连胜说明', en: 'Macaron Win Streak Guide', ja: 'マカロン連勝説明', ko: '마카롱 연승 안내' },
       bullets: [
-        { 'zh-TW': '連續過關不斷線，每升一階開局免費獲得更多強力開場加成。', 'zh-CN': '连续过关不断线，每升一阶开局免费获得更多强力开场加成。', en: 'Win levels in a row to unlock stronger free starting bonuses.', ja: '連続クリアでスタート時の無料ボーナスが豪華になります。', ko: '연속으로 클리어할수록 시작 시 무료 보너스가 강해져요.' },
-        { 'zh-TW': '若不小心失敗，可使用保留連勝功能保住最高馬卡龍塔。', 'zh-CN': '若不小心失败，可使用保留连胜功能保住最高马卡龙塔。', en: 'If a level fails, you can protect your streak to keep your macaron tower.', ja: '失敗しても連勝キープでマカロンタワーを守れます。', ko: '실패해도 연승 유지 기능으로 마카롱 타워를 지킬 수 있어요.' }
+        { 'zh-TW': '連勝 1 關起免費啟用「2× 加速」。', 'zh-CN': '连胜 1 关起免费启用「2× 加速」。', en: 'From a 1-win streak, enjoy free "2× Speed" boost.', ja: '1連勝から「2×スピード」が無料で有効になります。', ko: '1연승부터 「2× 가속」을 무료로 사용할 수 있어요.' },
+        { 'zh-TW': '每 7 連勝盤面出現禮物盒，收集送免費裝飾（抽到重複可看廣告重抽 1 次）。', 'zh-CN': '每 7 连胜盘面出现礼物盒，收集送免费装饰（抽到重复可看广告重抽 1 次）。', en: 'Every 7-win streak spawns a board Gift Box with a free decoration (watch an ad for 1 reroll on duplicates).', ja: '7連勝ごとに盤面にギフト箱が出現し無料デコ獲得（重複時は広告で1回引き直し可）。', ko: '매 7연승마다 보드에 선물 상자가 등장해 무료 장식을 드려요(중복 시 광고 보고 1회 다시 뽑기 가능).' },
+        { 'zh-TW': '每 15 連勝觸發「神秘三選一」大獎抽獎。', 'zh-CN': '每 15 连胜触发「神秘三选一」大奖抽奖。', en: 'Every 15-win streak triggers the Mystery 3-Choice Grand Prize draw.', ja: '15連勝ごとに「ミステリー3択」大当たり抽選が発動！', ko: '매 15연승마다 「미스터리 3택 1」 대박 추첨이 열려요.' },
+        { 'zh-TW': '若不小心失敗，可動用「保留連勝」功能保住連勝紀錄。', 'zh-CN': '若不小心失败，可动用「保留连胜」功能保住连胜纪录。', en: 'If a level fails, use "Keep Streak" to protect your win streak.', ja: '失敗しても「連勝キープ」機能で連勝記録を守れます。', ko: '실패하더라도 「연승 유지」 기능으로 연승 기록을 지킬 수 있어요.' }
       ]
     },
     squad: {
       title: { 'zh-TW': '烘焙小隊說明', 'zh-CN': '烘焙小队说明', en: 'Baking Squad Guide', ja: 'ベーキング隊説明', ko: '베이킹 팀 안내' },
       bullets: [
         { 'zh-TW': '加入或建立小隊，隊友之間可以每天免費互送愛心。', 'zh-CN': '加入或建立小队，队友之间可以每天免费互送爱心。', en: 'Join or create a squad to send and receive free hearts every day.', ja: 'チームに入って仲間と毎日無料でハートを贈り合おう。', ko: '팀에 가입해 팀원들과 매일 무료로 하트를 주고받아요.' },
-        { 'zh-TW': '全隊一起闖關累積星星，達標即可共同開啟協力大寶箱。', 'zh-CN': '全队一起闯关累积星星，达标即可共同开启协力大宝箱。', en: 'Clear levels together to fill the team star bar and open the co-op chest.', ja: 'みんなで星を集めて協力宝箱を開けよう。', ko: '함께 별을 모아 협동 보물함을 열어 보세요.' }
+        { 'zh-TW': '全隊每週一起累積過關數開啟協力寶箱，並參加週末小隊賽贏大獎。', 'zh-CN': '全队每周一起累积过关数开启协力宝箱，并参加周末小队赛赢大奖。', en: 'Clear levels together each week to unlock Team Chests and win weekend Squad Tournaments.', ja: '毎週みんなでクリア数を貯めて協力宝箱を開け、週末チーム戦に挑もう。', ko: '매주 함께 클리어해 협동 상자를 열고 주말 팀전 보상을 받아보세요.' }
       ]
     }
   };
@@ -647,27 +701,29 @@
         '<div class="hpass-confirm-inner">' +
           '<h3 class="hpass-confirm-title">' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Croissant Pass', ja: '黄金クロワッサンパス', ko: '황금 크루아상 패스' }) + '</h3>' +
           '<div class="hpass-confirm-hero"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>' +
-          '<div class="hpass-price-stage"><span class="hpass-price-num">$4.99</span></div>' +
+          '<div class="hpass-price-stage"><span class="hpass-price-num">US$4.99</span><span class="hpass-price-term">' + L({ 'zh-TW': '效期 3 個月／90 天', 'zh-CN': '效期 3 个月／90 天', en: 'Valid 3 Months / 90 Days', ja: '有効期間 3ヶ月／90日間', ko: '유효기간 3개월 / 90일' }) + '</span></div>' +
           '<div class="hpass-perks">' +
             '<div class="hpass-perk"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '愛心上限升級為 8 顆', 'zh-CN': '爱心上限升级为 8 颗', en: 'Max Hearts upgraded to 8', ja: '最大ハート上限 8 にアップ', ko: '최대 하트 8개로 업그레이드' }) + '</span></div>' +
             '<div class="hpass-perk"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '專屬黃金主廚頭像框', 'zh-CN': '专属黄金主厨头像框', en: 'Exclusive Golden Chef Frame', ja: '限定ゴールドシェフ枠', ko: '전용 황금 셰프 프레임' }) + '</span></div>' +
             '<div class="hpass-perk"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '立即補領全部已達階梯黃金獎品', 'zh-CN': '立即补领全部已达阶梯黄金奖品', en: 'Instant retroactive Gold track rewards', ja: '達成済みの黄金報酬をすぐ受取', ko: '달성한 모든 황금 보상 즉시 수령' }) + '</span></div>' +
           '</div>' +
           '<button type="button" class="hpass-buy-btn" id="hpass-cf-buy">' +
-            L({ 'zh-TW': '$4.99 確認解鎖（模擬）', 'zh-CN': '$4.99 确认解锁（模拟）', en: '$4.99 Confirm Unlock (Sim)', ja: '$4.99 解放する（模擬）', ko: '$4.99 잠금 해제 (모의)' }) +
+            L({ 'zh-TW': 'US$4.99 解鎖 3 個月（模擬）', 'zh-CN': 'US$4.99 解锁 3 个月（模拟）', en: 'US$4.99 Unlock 3 Months (Sim)', ja: 'US$4.99 3ヶ月解放（模擬）', ko: 'US$4.99 3개월 잠금 해제 (모의)' }) +
           '</button>' +
+          '<p class="hpass-validity-note is-confirm">' + L({
+            'zh-TW': '單買效期 3 個月（90 天） · 購買 US$9.99 永久去強制廣告大禮包可直接升級永久！',
+            'zh-CN': '单买效期 3 个月（90 天） · 购买 US$9.99 永久去强制广告大礼包可直接升级永久！',
+            en: 'Standalone lasts 3 months (90 days) · Buy US$9.99 Remove Forced Ads Mega Bundle to upgrade to Lifetime!',
+            ja: '単体は3ヶ月（90日間）有効 · US$9.99 強制広告を永久オフ大パックで永久版に昇格！',
+            ko: '단품 유효기간 3개월(90일) · US$9.99 강제 광고 영구 제거 대패키지 구매 시 영구 업그레이드!'
+          }) + '</p>' +
         '</div>' +
       '</div>';
 
     document.body.appendChild(ov);
     document.getElementById('hpass-cf-x').onclick = function () { ov.remove(); };
     document.getElementById('hpass-cf-buy').onclick = function () {
-      var st = readState();
-      st.goldUnlocked = true;
-      writeState(st);
-      if (root.HamsterLobby && root.HamsterLobby.hearts && root.HamsterLobby.hearts.refillFull) {
-        root.HamsterLobby.hearts.refillFull();
-      }
+      grantGoldPass3Months();
       playChime(659.25, 0.2);
       setTimeout(function () { playChime(987.77, 0.3); }, 110);
       ov.remove();
@@ -768,9 +824,18 @@
             '</div>' +
           '</div>' +
           '<div class="hpass-actions is-centered">' +
-            (st.goldUnlocked
-              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + L({ 'zh-TW': '黃金倉鼠已開啟', 'zh-CN': '黄金仓鼠已开启', en: 'Gold Active', ja: '黄金解放済', ko: '황금 활성' }) + '</span>'
-              : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金倉鼠 $4.99', 'zh-CN': '解锁黄金仓鼠 $4.99', en: 'Unlock Gold Hamster $4.99', ja: 'ゴールドハム解放 $4.99', ko: '황금 햄스터 잠금 해제 $4.99' }) + '</button>') +
+            (hasGoldPass()
+              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + (st.goldPermanent
+                  ? L({ 'zh-TW': '永久黃金倉鼠已開啟', 'zh-CN': '永久黄金仓鼠已开启', en: 'Lifetime Gold Active', ja: '永久ゴールド解放済', ko: '영구 황금 활성' })
+                  : L({ 'zh-TW': '黃金倉鼠已開啟（剩 ' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + ' 天）', 'zh-CN': '黄金仓鼠已开启（剩 ' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + ' 天）', en: 'Gold Active (' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + 'd left)', ja: '黄金解放済（残り' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + '日）', ko: '황금 활성 (' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + '일 남음)' })) + '</span>'
+              : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金倉鼠 US$4.99', 'zh-CN': '解锁黄金仓鼠 US$4.99', en: 'Unlock Gold Hamster US$4.99', ja: 'ゴールドハム解放 US$4.99', ko: '황금 햄스터 잠금 해제 US$4.99' }) + '</button>' +
+                '<div class="hpass-validity-note">' + L({
+                  'zh-TW': 'US$4.99（效期 3 個月／90 天）· 買 US$9.99 永久去強制廣告大禮包直升永久',
+                  'zh-CN': 'US$4.99（效期 3 个月／90 天）· 买 US$9.99 永久去强制广告大礼包直升永久',
+                  en: 'US$4.99 (Valid 3 months / 90 days) · Upgrade to Lifetime via US$9.99 No-Ads Mega Bundle',
+                  ja: 'US$4.99（有効期間3ヶ月／90日間）· US$9.99 永久広告オフ大パックで永久版へ',
+                  ko: 'US$4.99 (유효기간 3개월 / 90일) · US$9.99 영구 광고 제거 대패키지로 영구 업그레이드'
+                }) + '</div>') +
           '</div>' +
         '</div>' +
         '<div class="hpass-col-heads">' +
@@ -978,6 +1043,8 @@
   root.HamsterPass = {
     open: openPassModal,
     hasGoldPass: hasGoldPass,
+    grantGoldPass3Months: grantGoldPass3Months,
+    grantGoldPassPermanent: grantGoldPassPermanent,
     getBadgeCount: getBadgeCount,
     onLevelWin: onLevelWin,
     openChestDraw: openChestDraw,

@@ -181,6 +181,7 @@
   var playMounted = false;
   function mountPlay() {
     playMounted = true;
+    try { if (window.HamsterBGM && window.HamsterBGM.setInGameplay) window.HamsterBGM.setInGameplay(true); } catch (eBgm) {}
     app.innerHTML =
       '<div class="ham-app">' +
         '<header class="ham-top">' +
@@ -431,6 +432,7 @@
     if (heartsApi() && heartsApi().touch) heartsApi().touch();
     playMounted = false;
     stopCarry();
+    try { if (window.HamsterBGM && window.HamsterBGM.setInGameplay) window.HamsterBGM.setInGameplay(false); } catch (eBgm) {}
     if (window.HamsterLobby) window.HamsterLobby.showHome();
     else location.href = '../../index.html';
   }
@@ -473,7 +475,7 @@
         { icon: 'assets/icons/croissant.png', title: '可颂烘焙派对', sub: '收集金黄面包，打造梦幻甜点小屋', cta: '立即免费试玩' }
       ],
       en: [
-        { icon: 'assets/avatar-hamster.webp', title: 'Hamster Flow', sub: 'Cozy pixel treat puzzle! Tap & clear!', cta: 'Play Free' },
+        { icon: 'assets/avatar-hamster.webp', title: 'Cheeky Flow', sub: 'Cozy pixel treat puzzle! Tap & clear!', cta: 'Play Free' },
         { icon: 'assets/icons/macaron.png', title: 'Macaron Shelf Match', sub: 'Sort sweet treats & trigger combos!', cta: 'Play Free' },
         { icon: 'assets/icons/croissant.png', title: 'Bakery Rush', sub: 'Collect golden pastries & build your cafe', cta: 'Play Free' }
       ],
@@ -3517,6 +3519,7 @@
     return usedBoost ? 2 : 3;
   }
   function showWin() {
+    if (!window._hamWinSfxPlayed) playWinVictorySfx(); window._hamWinSfxPlayed = false;
     var star = stars();
     var id = level().id;
     clearLevelFail(id);
@@ -4229,7 +4232,23 @@
   /* ===== v25.7.0: 2-Stage Victory Choreography (t1345u) =====
      Stage 1 (~1.5s total, t1418u): ONLY the celebrating hamster dances/wiggles with puffed cheeks & floating hearts (NO modal).
      Stage 2: Hamster exits cleanly, THEN the spotless Win Modal pops up with ZERO hamster overlap. */
+  var _winSfxAudio = null;
+  function playWinVictorySfx() {
+    if (!soundOn()) return;
+    try {
+      if (!_winSfxAudio) {
+        _winSfxAudio = new Audio('assets/audio/win-sfx.mp3?v=25.11.3');
+        _winSfxAudio.preload = 'auto';
+        _winSfxAudio.volume = 0.62;
+      }
+      _winSfxAudio.currentTime = 0;
+      var p = _winSfxAudio.play();
+      if (p && p.catch) p.catch(function () {});
+    } catch (eWinSfx) {}
+  }
+
   function playStage1WinCheer(onDone) {
+    window._hamWinSfxPlayed = true; playWinVictorySfx();
     try {
       var old = document.getElementById('ham-win-stage1');
       if (old) old.remove();
