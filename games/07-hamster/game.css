@@ -4215,3 +4215,425 @@ html, body.ham-page { height: 100%; height: 100dvh; }
   left: 27% !important;
   top: -2% !important;
 }
+
+
+/* ===== v25.7.0: Real iPhone In-App Browser (390x700) & Tall Phone (390x844) Airy Balance (t1347u-t1349u) ===== */
+@media (max-width: 699px) {
+  /* Board cleanly ~78-80% phone width with airy side margins & generous breathing below Level N */
+  .ham-board {
+    width: min(80vw, 316px, calc(100dvh - 355px)) !important;
+    max-width: min(80vw, 316px, calc(100dvh - 355px)) !important;
+    transform: none !important;
+  }
+  .ham-app > .ham-play {
+    padding-top: clamp(12px, calc((100dvh - 640px) * 0.10), 22px) !important;
+    padding-bottom: 4px !important;
+  }
+  /* Push Hole + Slots + Queue down cleanly toward the bottom booster bar (zero giant empty lower desert!) */
+  .ham-nest {
+    margin-top: clamp(6px, calc((100dvh - 660px) * 0.08), 16px) !important;
+  }
+  .ham-slots {
+    margin-top: clamp(6px, calc((100dvh - 660px) * 0.06), 14px) !important;
+  }
+  .ham-app > .ham-cols {
+    margin-top: clamp(6px, calc((100dvh - 660px) * 0.05), 12px) !important;
+    margin-bottom: clamp(10px, calc((100dvh - 660px) * 0.06), 18px) !important;
+  }
+  .ham-banner {
+    top: calc(56px + clamp(12px, calc((100dvh - 640px) * 0.10), 22px) + min(80vw, 316px, calc(100dvh - 355px)) / 2) !important;
+  }
+}
+
+/* ===== v25.7.0: 30x30-35x35 Ultra-Dense 60fps Board Optimization ===== */
+.ham-board.is-ultra-dense {
+  contain: layout style paint;
+  gap: 0 !important;
+  padding: 5px !important;
+  border-radius: 14px !important;
+}
+.ham-board.is-ultra-dense .ham-cell {
+  border-radius: 1.5px !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22) !important;
+}
+.ham-board.is-ultra-dense .ham-cell::after {
+  display: none !important;
+}
+
+/* ===== v25.7.0: True Colony Flow! Linked-Slot Retention Visual State (t1351u) ===== */
+.ham-slot.is-link-done {
+  opacity: 0.56 !important;
+  filter: saturate(0.55) !important;
+}
+.ham-slot.is-link-done::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+/* ===== v25.7.0: 2-Stage Victory Sequence Stage 1 Solo Dancing Hamster (t1345u) ===== */
+.ham-win-stage1-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(255, 245, 214, 0.72), rgba(45, 22, 6, 0.35));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.ham-win-stage1-ov.is-in { opacity: 1; }
+.ham-win-stage1-ov.is-out { opacity: 0; }
+.ham-win-stage1-actor {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-mascot-body.is-dancing {
+  position: relative;
+  width: 196px;
+  height: 196px;
+  animation: ham-cheer-wiggle 0.55s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.ham-mascot-body.is-dancing img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(90, 45, 12, 0.35));
+}
+.ham-mascot-body.is-dancing .ham-cheek {
+  animation: ham-cheek-puff 0.55s ease-in-out infinite;
+}
+@keyframes ham-cheer-wiggle {
+  0%, 100% { transform: translateY(0) rotate(-6deg) scale(1, 1); }
+  25% { transform: translateY(-14px) rotate(5deg) scale(1.06, 0.96); }
+  50% { transform: translateY(-2px) rotate(-4deg) scale(0.98, 1.04); }
+  75% { transform: translateY(-12px) rotate(6deg) scale(1.05, 0.97); }
+}
+@keyframes ham-cheek-puff {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50% { transform: scale(1.32); opacity: 1; }
+}
+
+/* ===== v25.7.0: Win Modal & ALL Modals Viewport Safety + 3-Card Polish + Frameless Bottom-Left Home Icon (t1343u-t1350u) ===== */
+#ham-modal .ham-pop,
+#ham-modal.is-win .ham-pop,
+#ham-modal.is-2x-claimed .ham-pop {
+  max-height: calc(100dvh - 28px) !important;
+  overflow-y: auto !important;
+  position: relative !important;
+}
+#ham-modal.is-win .ham-win-stage {
+  max-height: calc(100dvh - 20px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 12px !important;
+  box-sizing: border-box !important;
+}
+#ham-modal.is-win .ham-pop {
+  width: min(92vw, 376px) !important;
+  padding: 16px 16px 18px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+/* Compact Cheese Star so top header & close button NEVER get pushed off-screen on iPad (768x860) or iPhone (390x700) */
+#ham-modal.is-win .ham-cheese-pop {
+  margin: 2px auto 8px !important;
+  padding: 2px 0 !important;
+  min-height: 0 !important;
+}
+#ham-modal.is-win .ham-cheese-pop-star {
+  width: clamp(68px, 14dvh, 96px) !important;
+  height: clamp(68px, 14dvh, 96px) !important;
+  object-fit: contain !important;
+}
+#ham-modal.is-win .ham-cheese-pop-glow {
+  width: clamp(92px, 18dvh, 130px) !important;
+  height: clamp(92px, 18dvh, 130px) !important;
+}
+#ham-modal.is-win .ham-cheese-pop-badge {
+  margin-top: 2px !important;
+  font-size: 14px !important;
+}
+
+/* Win Modal 3 Reward Cards: equal chunky 52-56px icons, big bold 22px #5A2D0C numbers, single-line 300 / 300, compact height (t1346u + t1350u) */
+#ham-modal.is-win .ham-win-rewards {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+  margin: 8px 0 12px !important;
+  align-items: stretch !important;
+}
+#ham-modal.is-win .ham-win-tile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 6px 10px !important;
+  min-height: 112px !important;
+  max-height: 126px !important;
+  box-sizing: border-box !important;
+  gap: 2px !important;
+}
+#ham-modal.is-win .ham-win-tile-ico,
+#ham-modal.is-win .ham-win-tile-ico img,
+#ham-modal.is-win .ham-win-tile-ico svg {
+  width: 54px !important;
+  height: 54px !important;
+  max-width: 54px !important;
+  max-height: 54px !important;
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+  margin: 0 auto 2px !important;
+}
+#ham-modal.is-win .ham-win-tile-val {
+  font-size: 22px !important;
+  font-weight: 900 !important;
+  color: #5A2D0C !important;
+  line-height: 1.1 !important;
+  margin: 2px 0 2px !important;
+}
+#ham-modal.is-win .ham-win-tile.is-piggy .ham-win-tile-val {
+  margin-top: 0 !important;
+  margin-bottom: 3px !important;
+}
+#ham-modal.is-win .ham-win-tile-cap {
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+}
+#ham-modal.is-win .ham-piggy-bar-wrap {
+  width: 100% !important;
+  padding: 0 2px !important;
+  margin-top: 1px !important;
+}
+#ham-modal.is-win .ham-piggy-bar-num {
+  white-space: nowrap !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em !important;
+  margin-top: 2px !important;
+}
+/* 2x Claimed Modal big chunky coin & bold quantity */
+#ham-modal.is-2x-claimed .ham-2x-coin {
+  width: 86px !important;
+  height: 86px !important;
+}
+#ham-modal.is-2x-claimed .ham-2x-amt {
+  font-size: 32px !important;
+  font-weight: 900 !important;
+  color: #5A2D0C !important;
+}
+
+/* ALL Dialogs (Win, 2x Claim, Lose, Pause): Frameless 3D Home House Icon in Bottom-Left Corner — ZERO blue/colored background or border! (t1343u + t1346u) */
+#ham-modal .ham-card-actions {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding-bottom: 2px !important;
+}
+#ham-modal .ham-card-actions:has(.is-home-icon) {
+  padding-left: 56px !important;
+  min-height: 54px !important;
+  justify-content: center !important;
+}
+#ham-modal .ham-card-btn.is-home-icon {
+  position: absolute !important;
+  left: 4px !important;
+  bottom: 2px !important;
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  min-height: 46px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 3 !important;
+}
+#ham-modal .ham-card-btn.is-home-icon::before,
+#ham-modal .ham-card-btn.is-home-icon::after {
+  display: none !important;
+}
+#ham-modal .ham-card-btn.is-home-icon .ham-home-3d-ico {
+  width: 40px !important;
+  height: 40px !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: drop-shadow(0 3px 5px rgba(70, 35, 8, 0.28)) !important;
+}
+/* Ensure Valentine peeking crown fits snugly at 29% between ears just like gold ingot */
+.ham-peek .ham-peek-hat.is-val-crown {
+  width: 30% !important;
+  left: 26.5% !important;
+  top: -3% !important;
+}
+
+/* ===== v25.7.0: iOS Safari CJK Font Unification (t1361u — fixes mismatched 「黃」 glyph!) ===== */
+:lang(zh-Hant),
+:lang(zh-Hant) body,
+:lang(zh-Hant) button,
+:lang(zh-Hant) input,
+:lang(zh-Hant) h1,
+:lang(zh-Hant) h2,
+:lang(zh-Hant) h3,
+:lang(zh-Hant) .hpass-modal,
+:lang(zh-Hant) .hpass-modal *,
+:lang(zh-Hant) .ham-home,
+:lang(zh-Hant) .ham-home *,
+:lang(zh-Hant) .ham-app,
+:lang(zh-Hant) .ham-app * {
+  font-family: 'Fredoka', 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans TC', 'Microsoft JhengHei', sans-serif !important;
+}
+:lang(zh-Hans),
+:lang(zh-Hans) body,
+:lang(zh-Hans) button {
+  font-family: 'Fredoka', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif !important;
+}
+
+/* ===== v25.7.0: Bulletproof Game Modal X Layering (t1369u, t1370u) ===== */
+.ham-modal .ham-pop {
+  overflow: visible !important;
+  max-height: calc(100dvh - 38px) !important;
+}
+.ham-modal .ham-pop-x {
+  z-index: 9999 !important;
+  top: -12px !important;
+  right: -4px !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+
+/* ===== v25.7.0: Lose Modal Keep-Streak Buttons & Viewport Fit (t1380u) ===== */
+.ham-fail-card {
+  max-height: calc(100dvh - 24px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+  padding: 14px 16px 14px !important;
+}
+.ham-fail-cry-stage {
+  width: 164px !important;
+  height: 132px !important;
+  margin: 0 auto 4px !important;
+}
+.ham-fail-heart-wrap {
+  height: 44px !important;
+  margin-bottom: 2px !important;
+}
+.ham-fail-heart-l, .ham-fail-heart-r {
+  width: 28px !important;
+  height: 42px !important;
+}
+.ham-fail-sub {
+  margin: 0 0 10px !important;
+  font-size: 13.5px !important;
+  line-height: 1.35 !important;
+}
+.ham-fail-btn.is-keep-streak,
+.ham-fail-btn.is-coin-streak {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 11px 14px !important;
+  margin: 0 0 9px !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  box-sizing: border-box !important;
+}
+.ham-fail-btn.is-keep-streak {
+  background: linear-gradient(180deg, #A855F7 0%, #7C3AED 55%, #5B21B6 100%) !important;
+  color: #FFFFFF !important;
+  text-shadow: 0 2px 0 rgba(59, 7, 100, 0.7) !important;
+  box-shadow: 0 5px 0 #3B0764, 0 8px 16px rgba(124, 58, 237, 0.32) !important;
+}
+.ham-fail-btn.is-coin-streak {
+  background: linear-gradient(180deg, #FFE26A 0%, #F59E0B 62%, #D97706 100%) !important;
+  color: #5A2D0C !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 5px 0 #92400E, 0 8px 16px rgba(217, 119, 6, 0.28) !important;
+  margin-bottom: 10px !important;
+}
+.ham-fail-btn.is-keep-streak:active,
+.ham-fail-btn.is-coin-streak:active {
+  transform: translateY(3px) scale(0.98);
+}
+.ham-fail-acts {
+  display: grid !important;
+  grid-template-columns: auto 1fr !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+.ham-fail-btn.is-home.is-icon-only {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 2px !important;
+  width: 52px !important;
+  height: 52px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  justify-self: start !important;
+}
+.ham-fail-btn.is-retry {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  font-weight: 900 !important;
+  padding: 12px 14px !important;
+}
+
+/* ===== v25.7.0: Win Modal Clean Ribbon & No Close X ===== */
+.ham-modal.is-win .ham-pop-x {
+  display: none !important;
+}
+.ham-modal.is-win .ham-pop {
+  overflow: visible !important;
+  padding-top: 22px !important;
+}
+.ham-modal.is-win .ham-pop-ribbon {
+  position: relative !important;
+  top: 0 !important;
+  margin: -36px auto 10px !important;
+  z-index: 6 !important;
+  overflow: visible !important;
+}
+.ham-modal.is-win .ham-pop-scroll {
+  overflow: visible !important;
+  padding-top: 6px !important;
+}
+
+/* ===== v25.7.0: ID-specificity Win Modal Ribbon & Hidden X Override ===== */
+#ham-modal.is-win .ham-pop-x { display: none !important; }
+#ham-modal.is-win .ham-pop { overflow: visible !important; padding-top: 24px !important; }
+#ham-modal.is-win .ham-pop-ribbon { position: relative !important; top: 0 !important; margin: -38px auto 12px !important; z-index: 6 !important; overflow: visible !important; }
+#ham-modal.is-win .ham-pop-scroll { overflow: visible !important; padding-top: 6px !important; }
