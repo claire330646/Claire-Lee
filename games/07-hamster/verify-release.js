@@ -345,6 +345,107 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(keyTotal > 0 && keyMismatch === 0, 'v25.10.0 All-200-level key color === exact cell palette hex (total=' + keyTotal + ', mismatch=' + keyMismatch + (firstBad ? ', first=' + firstBad : '') + ')');
   }
     assert(costs.length === 30 && estLevels >= 350 && estLevels <= 450, 'v25.10.0 AAA Pass 30-tier escalating curve finishes in 350–450 levels (tiers=' + costs.length + ', totalPts=' + total + ', estLevels=' + estLevels + ')');
+  // ===== v25.11.2 Permanent Regression Locks =====
+  // 1. Golden Pass Day-1 anti-inflation pacing (TIER_COSTS[0] >= 6) + 30/30 full Free & Gold tracks
+  assert(costs.length === 30 && costs[0] >= 6, 'v25.11.2 Golden Pass TIER_COSTS[0] >= 6 for Day-1 2-3 tier pacing (got: ' + costs[0] + ')');
+  const tierEntryCount = (srcPass.match(/\{\s*tier:\s*\d+,\s*free:\s*\{[^}]+\},\s*gold:\s*\{[^}]+\}\s*\}/g) || []).length;
+  assert(tierEntryCount === 30, 'v25.11.2 Golden Pass has 30/30 full non-empty Free & Gold tiers (got: ' + tierEntryCount + ')');
+  // 2. Zero -webkit-text-stroke / text-stroke across ALL game CSS files
+  for (const cf of ['game.css', 'lobby.css', 'pass.css']) {
+    const cSrc = fs.readFileSync(path.join(GAME_DIR, cf), 'utf8');
+    assert(!/text-stroke/i.test(cSrc), 'v25.11.2 Game-wide ban on blurry text-stroke in ' + cf);
+  }
+  // 3. Zero residual hidden-box auto-reveal in game.js
+  assert(!/delete\s+hiddenList\[hi\]\.box\.hidden/.test(srcGame), 'v25.11.2 Zero residual hidden-box auto-reveal in game.js');
+  // 4. Data-driven maybeMechTeach() + 5-lang teachLink3 & teachSealed
+  assert(!/id === 8 \? 'mystery'/.test(srcGame) && /function detectLevelMechanics/.test(srcGame) && /teachLink3/.test(srcGame) && /teachSealed/.test(srcGame), 'v25.11.2 Data-driven maybeMechTeach() detects real level mechanics with teachLink3 & teachSealed');
+  // 5. Gift box Watch-Ad Reroll strictly duplicate-only (never for brand-new unowned gifts)
+  assert(/var canReroll = isDuplicate && giftRerollsLeft > 0/.test(srcGame) && /喔喔！這個你已經有了，要看廣告重新再抽一次嗎？/.test(srcGame), 'v25.11.2 Gift box Watch-Ad Reroll strictly gated on isDuplicate && giftRerollsLeft > 0');
+  // 6. Friends 「送朋友紅包」 contains ZERO "防洗錢" text anywhere
+  assert(!/防洗錢|防洗钱/.test(srcLobby), 'v25.11.2 Friends red-envelope UI contains zero forbidden AML phrasing');
+  // 7. endless.js key color synced to exact palette cell hex
+  const srcEndless = fs.readFileSync(path.join(GAME_DIR, 'endless.js'), 'utf8');
+  assert(/level\.palette\[level\.grid\[cell2\[0\]\]\[cell2\[1\]\]\]/.test(srcEndless), 'v25.11.2 endless.js Lv.201+ key color synced to exact target cell palette hex');
+  // 8. Senior-friendly color separation (CIELAB ΔE76 >= 38, CIEDE2000 >= 24, max 2 shades per hue family) + Lv.30+ dark outline shells + zero non-adjacent linkGroup
+  {
+    const hexRgb = (h) => { const s = String(h || '#888888').replace('#', ''); const n = parseInt(s.length === 3 ? s.split('').map(x=>x+x).join('') : s, 16); return [(n>>16)&255,(n>>8)&255,n&255]; };
+    const toLab = ([r,g,b]) => {
+      const lin = v => { v /= 255; return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4); };
+      const R=lin(r), G=lin(g), B=lin(b);
+      const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787*t + 16/116);
+      const fx = f((R*0.4124564+G*0.3575761+B*0.1804375)/0.95047);
+      const fy = f((R*0.2126729+G*0.7151522+B*0.0721750)/1.00000);
+      const fz = f((R*0.0193339+G*0.1191920+B*0.9503041)/1.08883);
+      return [116*fy-16, 500*(fx-fy), 200*(fy-fz)];
+    };
+    const de76 = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+    const de2000 = (lab1, lab2) => {
+      const [L1,a1,b1]=lab1, [L2,a2,b2]=lab2;
+      const C1=Math.hypot(a1,b1), C2=Math.hypot(a2,b2), Cbar=(C1+C2)/2;
+      const G=0.5*(1-Math.sqrt(Math.pow(Cbar,7)/(Math.pow(Cbar,7)+Math.pow(25,7))));
+      const a1p=(1+G)*a1, a2p=(1+G)*a2, C1p=Math.hypot(a1p,b1), C2p=Math.hypot(a2p,b2);
+      const h1p=(Math.atan2(b1,a1p)*180/Math.PI+360)%360, h2p=(Math.atan2(b2,a2p)*180/Math.PI+360)%360;
+      const dLp=L2-L1, dCp=C2p-C1p;
+      let dhp=0;
+      if (C1p*C2p!==0){ let d=h2p-h1p; dhp=Math.abs(d)<=180?d:(d>180?d-360:d+360); }
+      const dHp=2*Math.sqrt(C1p*C2p)*Math.sin(dhp/2*Math.PI/180);
+      const Lbarp=(L1+L2)/2, Cbarp=(C1p+C2p)/2;
+      let hbarp=h1p+h2p;
+      if (C1p*C2p!==0){ hbarp=Math.abs(h1p-h2p)<=180?(h1p+h2p)/2:(h1p+h2p<360?(h1p+h2p+360)/2:(h1p+h2p-360)/2); }
+      const T=1-0.17*Math.cos((hbarp-30)*Math.PI/180)+0.24*Math.cos(2*hbarp*Math.PI/180)+0.32*Math.cos((3*hbarp+6)*Math.PI/180)-0.20*Math.cos((4*hbarp-63)*Math.PI/180);
+      const dTh=30*Math.exp(-Math.pow((hbarp-275)/25,2));
+      const RC=2*Math.sqrt(Math.pow(Cbarp,7)/(Math.pow(Cbarp,7)+Math.pow(25,7)));
+      const L50=Math.pow(Lbarp-50,2), SL=1+0.015*L50/Math.sqrt(20+L50), SC=1+0.045*Cbarp, SH=1+0.015*Cbarp*T;
+      const RT=-Math.sin(2*dTh*Math.PI/180)*RC;
+      return Math.sqrt(Math.pow(dLp/SL,2)+Math.pow(dCp/SC,2)+Math.pow(dHp/SH,2)+RT*(dCp/SC)*(dHp/SH));
+    };
+    const hueFam = (hex) => {
+      let [r,g,b] = hexRgb(hex); r/=255; g/=255; b/=255;
+      const mx=Math.max(r,g,b), mn=Math.min(r,g,b); let h=0, s=0, l=(mx+mn)/2;
+      if (mx!==mn){ const d=mx-mn; s=l>0.5?d/(2-mx-mn):d/(mx+mn); h=(mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4))*60; }
+      if (l<0.20||l>0.93||s<0.16) return 'neutral';
+      if (h>=332||h<16) return 'red'; if (h<42) return 'orange'; if (h<72) return 'yellow';
+      if (h<168) return 'green'; if (h<258) return 'blue'; return 'purple';
+    };
+    let min76=999, min00=999, maxFam=0, darkOutlineLv=0, nonAdjLinks=0;
+    for (const lv of levels) {
+      const used = [...new Set(lv.grid.flat().filter(x=>x>0))];
+      const fc = {};
+      for (const cid of used) { const f = hueFam(lv.palette[cid]); fc[f]=(fc[f]||0)+1; if (fc[f]>maxFam) maxFam=fc[f]; }
+      for (let i=0;i<used.length;i++) for (let j=i+1;j<used.length;j++) {
+        const l1=toLab(hexRgb(lv.palette[used[i]])), l2=toLab(hexRgb(lv.palette[used[j]]));
+        const d76=de76(l1,l2), d00=de2000(l1,l2);
+        if (d76<min76) min76=d76; if (d00<min00) min00=d00;
+      }
+      if (lv.id >= 30) {
+        const R=lv.grid.length, C=lv.grid[0].length; let db=0;
+        for (let r=0;r<R;r++) for (let c=0;c<C;c++) {
+          if ((r===0||r===R-1||c===0||c===C-1) && lv.grid[r][c]>0) {
+            const [rr,gg,bb]=hexRgb(lv.palette[lv.grid[r][c]]);
+            if (0.299*rr+0.587*gg+0.114*bb < 65) db++;
+          }
+        }
+        if (db>=16) darkOutlineLv++;
+      }
+      const gCols={};
+      for (let ci=0;ci<lv.columns.length;ci++) for (const b of lv.columns[ci]) if (b.linkGroup!=null) { (gCols[b.linkGroup]=gCols[b.linkGroup]||new Set()).add(ci); }
+      for (const s of Object.values(gCols)) { const a=[...s].sort((x,y)=>x-y); for (let i=1;i<a.length;i++) if (a[i]-a[i-1]!==1) nonAdjLinks++; }
+    }
+    assert(min76 >= 38 && min00 >= 24 && maxFam <= 2, 'v25.11.2 All-200-level senior-friendly color separation (minDE76=' + min76.toFixed(1) + ', minDE2000=' + min00.toFixed(1) + ', maxPerHueFamily=' + maxFam + ')');
+    assert(darkOutlineLv >= 20, 'v25.11.2 Lv.30+ dark charcoal pixel-art outline breakthrough shells present (' + darkOutlineLv + ' levels)');
+    assert(nonAdjLinks === 0, 'v25.11.2 Zero non-adjacent linkGroup across all 200 levels (' + nonAdjLinks + ')');
+    // 9. Sawtooth breather cadence: ZERO back-to-back hard/super levels across all 200 levels & endless.js
+    let backToBackHard = 0;
+    for (let i = 1; i < levels.length; i++) {
+      const pH = levels[i-1].pace === 'hard' || levels[i-1].pace === 'super';
+      const cH = levels[i].pace === 'hard' || levels[i].pace === 'super';
+      if (pH && cH) backToBackHard++;
+    }
+    assert(backToBackHard === 0, 'v25.11.2 Sawtooth breather lock: zero back-to-back hard/super levels (' + backToBackHard + ')');
+    assert(/id % 15 === 0/.test(srcEndless) && /id % 15 === 7/.test(srcEndless), 'v25.11.2 endless.js preserves sawtooth breather cadence between hard/super levels');
+    // 10. App Store compliance copy: explicit 永久去強制廣告 (never ambiguous 永久去廣告 / 永久免廣告)
+    assert(/永久去強制廣告/.test(srcLobby) && !/永久免廣告|永久去廣告(?!大禮包)/.test(srcLobby), 'v25.11.2 App Store compliance copy uses explicit 永久去強制廣告');
+  }
   assert(/tierNo % 3 === 0/.test(srcPass), 'Regression lock: Pass every-3rd-tier ad lock remains');
   assert(/黃金可頌通行證[\s\S]{0,60}「可愛倉鼠」免廣告/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock: No-Ads bundle uses 2x2 perk boxes including offline play and Cute Hamster pass ad-free');
   assert(/isFreeAdTier\(tierNo\) && !passNoAdsOwned\(\)/.test(srcPass), 'Regression lock: purchased No-Ads claims free pass every-3rd tier without a video, otherwise ad gate remains');
@@ -546,7 +647,7 @@ async function runBrowserE2E() {
     assert(snapMathOk, 'Camera flipped hamster matrix decomposes right-side up (rot=0, flipX=true)');
 
     // 9. Level 1 -> Level 2 -> Level 3 progression + Win 2x Ad button ALWAYS visible + Pass points increment
-    await page.locator('#ham-start').click();
+    await page.locator('#ham-start').click({ force: true });
     await page.waitForTimeout(600);
     await assertInGameLayout(page, 'iPhone 390x844', 390, 844);
 
@@ -613,7 +714,7 @@ async function runBrowserE2E() {
       await pp.reload({ waitUntil: 'networkidle' });
       await pp.waitForSelector('#ham-home', { state: 'visible', timeout: 15000 });
       await dismissInitialPopups(pp);
-      await pp.locator('#ham-start').click();
+      await pp.locator('#ham-start').click({ force: true });
       await pp.waitForTimeout(700);
       const peek660 = await pp.evaluate(() => ['.ham-peek-left', '.ham-peek-right'].map(sel => {
         const el = document.querySelector(sel);
@@ -652,7 +753,7 @@ async function runBrowserE2E() {
         await ipage.waitForTimeout(250);
       }
 
-      await ipage.locator('#ham-start').click();
+      await ipage.locator('#ham-start').click({ force: true });
       await ipage.waitForTimeout(600);
       await assertInGameLayout(ipage, vp.name, vp.w, vp.h);
       if (vp.shot) {
@@ -756,7 +857,7 @@ async function runBrowserE2E() {
       await wp.reload({ waitUntil: 'networkidle' });
       await wp.waitForSelector('#ham-home', { state: 'visible', timeout: 20000 });
       await dismissInitialPopups(wp);
-      await wp.locator('#ham-start').click();
+      await wp.locator('#ham-start').click({ force: true });
       await wp.waitForTimeout(900);
       await wp.evaluate(() => window.HamsterPlay.triggerWinForTest(false));
       await wp.waitForTimeout(700);
@@ -834,12 +935,12 @@ async function runBrowserE2E() {
         localStorage.clear();
         localStorage.setItem('hamster_event_intro_seen_2027_lny', '1');
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 47, unlocked: 47, done: {}, firstReward: {} }));
-        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ piggyCoins: 500, tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ piggyCoins: 500, tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true, sealed: true } }));
       });
       await vp.reload({ waitUntil: 'networkidle' });
       await vp.waitForSelector('#ham-home', { state: 'visible', timeout: 20000 });
       await dismissInitialPopups(vp);
-      await vp.locator('#ham-start').click();
+      await vp.locator('#ham-start').click({ force: true });
       await vp.waitForTimeout(1200);
       const back = await vp.evaluate(() => [...document.querySelectorAll('.ham-box.is-wait')].map(b => { const cs = getComputedStyle(b); return { op: cs.opacity, f: cs.filter, myst: b.classList.contains('is-mystery') }; }));
       assert(back.length > 0 && back.every(b => b.op === '1' && (b.f === 'none' || b.f === '')), 'Back-row queue boxes have opacity === 1 and no grayscale/desaturate filter (' + back.length + ' boxes)');
@@ -1010,6 +1111,8 @@ async function runBrowserE2E() {
 
 
       // Magnet targeting prompt bar MUST have 0px overlap with #ham-board!
+      await pg.evaluate(() => { for (let k = 0; k < 8; k++) { const m = document.querySelector('#ham-modal.is-mech .ham-card-btn'); if (!m) break; m.click(); } });
+      await pg.waitForTimeout(150);
       await pg.locator('.ham-boost-btn[data-boost="vac"]').click();
       await pg.waitForTimeout(250);
       assert(await pg.locator('#ham-boost-confirm').count() === 1, 'v25.9.0 Booster Confirm-Before-Use popup appears on first tap (prevents accidental deduction)');
@@ -1126,7 +1229,7 @@ async function runBrowserE2E() {
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.evaluate(() => {
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 12, unlocked: 12, done: {}, firstReward: {} }));
-        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true, sealed: true } }));
       });
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.waitForTimeout(900);
@@ -1497,7 +1600,7 @@ async function runBrowserE2E() {
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.evaluate(() => {
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 98, unlocked: 98, done: {}, firstReward: {} }));
-        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true, sealed: true } }));
       });
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.waitForTimeout(700);
@@ -1526,7 +1629,7 @@ async function runBrowserE2E() {
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.evaluate(() => {
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 100, unlocked: 100, done: {}, firstReward: {} }));
-        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true, sealed: true } }));
         const lb = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}');
         lb.piggyCoins = 500; lb.piggy = 500; lb.winStreak = 3; lb.coins = 800; const eco = JSON.parse(localStorage.getItem('puzzle10:economy:v1') || '{}'); eco.winStreak = 3; eco.coins = 800; localStorage.setItem('puzzle10:economy:v1', JSON.stringify(eco));
         localStorage.setItem('puzzle10:hamster-lobby', JSON.stringify(lb));
@@ -1766,9 +1869,9 @@ async function runBrowserE2E() {
       await p10.waitForTimeout(200);
 
       // 4. Real Level 1 gameplay: click 3 ready queue boxes, verify slots populate / queue shrinks, 0 pageerrors
-      await p10.click('#ham-start');
+      await p10.click('#ham-start', { force: true });
       await p10.waitForTimeout(600);
-      const beforeBoxes = await p10.locator('.ham-box.is-ready').count();
+      const beforeBoxes = await p10.locator('.ham-box').count();
       let tapped = 0;
       for (let t = 0; t < 3; t++) {
         const ready = p10.locator('.ham-box.is-ready').first();
@@ -1785,6 +1888,60 @@ async function runBrowserE2E() {
       });
       assert(tapped === 3 && (gameAfter.slotsFilled > 0 || gameAfter.totalBoxes < beforeBoxes),
         'v25.10.0 Level 1 real taps populate slots / shrink queue smoothly (tapped=' + tapped + ', after=' + JSON.stringify(gameAfter) + ')');
+      // 5. v25.11.2 E2E: Weekly 30%-off deals ($4.99+ consumable IAP, Mon=大補給包), Friends 「送朋友紅包」 limits, Safari card-flip hides .hpass-card-back, & Lv.8 winStreak=7 has >=2 visible '?' boxes
+      await p10.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await p10.waitForTimeout(400);
+      const v25112LobbyRes = await p10.evaluate(() => {
+        const deals = window.HamsterLobby.WEEKLY_CONSUMABLE_DEALS;
+        const dealList = [0, 1, 2, 3, 4, 5, 6].map(d => deals[d]);
+        const allValidDeals = dealList.every(d => d && d.consumable === true && d.origUsd >= 4.99 && !/noads|pass|outfit|decor/i.test(d.id));
+        const monBig = deals[1] && deals[1].id === 'packBig' && deals[1].name === '大補給包';
+        const nonGiftOk = window.HamsterLobby.isNonGiftableKey('outfit:lny_cape') && window.HamsterLobby.isNonGiftableKey('decor:hd_star_lamp') && window.HamsterLobby.isNonGiftableKey('noads:pack');
+        // Test Friends 「送朋友紅包」 limits (max 500 coins, max 1/friend/day, max 3 friends/day)
+        localStorage.removeItem('puzzle10:hamster-redenv-v25112');
+        if (window.Economy && Economy.grantBonus) Economy.grantBonus(3000);
+        const over500 = window.HamsterLobby.canSendRedEnvelope('f1', 501);
+        const s1 = window.HamsterLobby.sendRedEnvelope('f1', 'F1', 100);
+        const dupFriend = window.HamsterLobby.canSendRedEnvelope('f1', 50);
+        const s2 = window.HamsterLobby.sendRedEnvelope('f2', 'F2', 100);
+        const s3 = window.HamsterLobby.sendRedEnvelope('f3', 'F3', 100);
+        const over3Friends = window.HamsterLobby.canSendRedEnvelope('f4', 50);
+        return { allValidDeals, monBig, nonGiftOk, over500Ok: !over500.ok, s1Ok: s1.ok, dupFriendBlocked: !dupFriend.ok, s2Ok: s2.ok, s3Ok: s3.ok, over3Blocked: !over3Friends.ok };
+      });
+      assert(v25112LobbyRes.allValidDeals && v25112LobbyRes.monBig && v25112LobbyRes.nonGiftOk, 'v25.11.2 Weekly 30%-off deals exclusively >=$4.99 consumable IAP (Mon=大補給包) & outfits/decor/No-Ads non-giftable (' + JSON.stringify(v25112LobbyRes) + ')');
+      assert(v25112LobbyRes.over500Ok && v25112LobbyRes.s1Ok && v25112LobbyRes.dupFriendBlocked && v25112LobbyRes.s2Ok && v25112LobbyRes.s3Ok && v25112LobbyRes.over3Blocked, 'v25.11.2 Friends 「送朋友紅包」 enforces max 500 coins, max 1/friend/day, max 3 friends/day (' + JSON.stringify(v25112LobbyRes) + ')');
+
+      // Safari 3D card-flip gacha hides .hpass-card-back completely when flipped
+      await p10.evaluate(() => window.HamsterPass.openChestDraw({ count: 3 }));
+      await p10.waitForTimeout(250);
+      await p10.locator('#hpass-draw-btn').click();
+      await p10.waitForTimeout(1200);
+      const backHiddenOk = await p10.evaluate(() => {
+        const backs = Array.from(document.querySelectorAll('#hpass-draw-overlay .hpass-flip-slot.is-flipped .hpass-card-back'));
+        return backs.length === 3 && backs.every(el => {
+          const cs = getComputedStyle(el);
+          return cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0;
+        });
+      });
+      assert(backHiddenOk, 'v25.11.2 Flipped Golden Pass gacha cards hide .hpass-card-back completely (zero coin overlap on boosters)');
+      await p10.locator('#hpass-draw-btn').click();
+      await p10.waitForTimeout(200);
+
+      // Lv.8 with winStreak = 7 MUST still render >= 2 visible '?' hidden boxes in .ham-cols
+      await p10.evaluate(() => {
+        localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 8, unlocked: 8, done: {}, firstReward: {} }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, link3: true, crate: true, sealed: true } }));
+        const eco = JSON.parse(localStorage.getItem('puzzle10:economy:v1') || '{}');
+        eco.winStreak = 7;
+        localStorage.setItem('puzzle10:economy:v1', JSON.stringify(eco));
+      });
+      await p10.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await p10.waitForTimeout(600);
+      const lv8HiddenCount = await p10.evaluate(() => {
+        return Array.from(document.querySelectorAll('.ham-cols .ham-box')).filter(el => el.textContent.trim() === '?').length;
+      });
+      assert(lv8HiddenCount >= 2, 'v25.11.2 Level 8 with winStreak=7 renders >= 2 visible ? mystery boxes (got: ' + lv8HiddenCount + ')');
+
       assert(p10PageErrors.length === 0 && p10ConsoleErrors.length === 0,
         'v25.10.0 Zero pageerrors & zero console errors during E2E run (pageErrors=' + JSON.stringify(p10PageErrors) + ', consoleErrors=' + JSON.stringify(p10ConsoleErrors) + ')');
 

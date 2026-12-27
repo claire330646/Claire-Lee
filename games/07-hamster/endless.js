@@ -41,7 +41,7 @@
   var MASTER_ARTS = [
     {
       name: '終極編織·皇家萬花筒',
-      palette: { 1: '#BE123C', 2: '#FB7185', 3: '#1D4ED8', 4: '#38BDF8', 5: '#15803D', 6: '#86EFAC', 7: '#F59E0B', 8: '#FEF08A', 9: '#6D28D9' },
+      palette: { 1: '#D90429', 2: '#FF77C8', 3: '#1D4ED8', 4: '#38BDF8', 5: '#22C55E', 6: '#FFFDF9', 7: '#FF6B00', 8: '#FFE600', 9: '#262333' },
       draw: function (N) {
         var g = makeGrid(N, 1), mid = (N - 1) / 2, period = Math.max(5, Math.round(N / 6));
         for (var r = 0; r < N; r++) {
@@ -60,7 +60,7 @@
     },
     {
       name: '大師名畫·星夜流光',
-      palette: { 1: '#0F1D4A', 2: '#1D4ED8', 3: '#60A5FA', 4: '#BAE6FD', 5: '#F59E0B', 6: '#FEF08A', 7: '#14532D', 8: '#1F2937', 9: '#38BDF8' },
+      palette: { 1: '#262333', 2: '#1D4ED8', 3: '#38BDF8', 4: '#FFFDF9', 5: '#FF6B00', 6: '#FFE600', 7: '#22C55E', 8: '#D90429', 9: '#FF77C8' },
       draw: function (N) {
         var g = makeGrid(N, 1);
         for (var r = 0; r < N; r++) {
@@ -86,7 +86,7 @@
     },
     {
       name: '寶石編織·彩色斜紋織錦',
-      palette: { 1: '#0F172A', 2: '#1E40AF', 3: '#60A5FA', 4: '#B91C1C', 5: '#F43F5E', 6: '#047857', 7: '#34D399', 8: '#FBBF24', 9: '#FFFDF5' },
+      palette: { 1: '#262333', 2: '#1D4ED8', 3: '#38BDF8', 4: '#D90429', 5: '#FF77C8', 6: '#22C55E', 7: '#FF6B00', 8: '#FFE600', 9: '#FFFDF9' },
       draw: function (N) {
         var g = makeGrid(N, 1), step = Math.max(5, Math.round(N / 6));
         for (var r = 0; r < N; r++) {
@@ -106,7 +106,7 @@
     },
     {
       name: '大師名畫·神奈川巨浪',
-      palette: { 1: '#0C2D57', 2: '#1E6091', 3: '#56CFE1', 4: '#FFFFFF', 5: '#FFF3D6', 6: '#FDE68A', 7: '#FB923C', 8: '#334155', 9: '#94A3B8' },
+      palette: { 1: '#262333', 2: '#1D4ED8', 3: '#38BDF8', 4: '#FFFDF9', 5: '#FFE600', 6: '#FF6B00', 7: '#D90429', 8: '#22C55E', 9: '#FF77C8' },
       draw: function (N) {
         var g = makeGrid(N, 5);
         for (var r = 0; r < N; r++) {
@@ -128,7 +128,7 @@
     },
     {
       name: '洋蔥包覆·皇家八芒星',
-      palette: { 1: '#4C1D95', 2: '#7C3AED', 3: '#C4B5FD', 4: '#BE123C', 5: '#FB7185', 6: '#0F766E', 7: '#2DD4BF', 8: '#F59E0B', 9: '#FEF9C3' },
+      palette: { 1: '#262333', 2: '#1D4ED8', 3: '#FF77C8', 4: '#D90429', 5: '#FF6B00', 6: '#22C55E', 7: '#38BDF8', 8: '#FFE600', 9: '#FFFDF9' },
       draw: function (N) {
         var g = makeGrid(N, 1), mid = (N - 1) / 2;
         for (var r = 0; r < N; r++) {
@@ -143,7 +143,7 @@
     },
     {
       name: '多階紅光影·巨無霸草莓',
-      palette: { 1: '#8E0E24', 2: '#E11D48', 3: '#FB7185', 4: '#14532D', 5: '#22C55E', 6: '#86EFAC', 7: '#FEF08A', 8: '#FFF8EC', 9: '#FDE6C4' },
+      palette: { 1: '#D90429', 2: '#FF6B00', 3: '#FF77C8', 4: '#262333', 5: '#22C55E', 6: '#38BDF8', 7: '#FFE600', 8: '#FFFDF9', 9: '#1D4ED8' },
       draw: function (N) {
         var g = makeGrid(N, 8), cx = (N - 1) / 2, cy = N * 0.56;
         for (var r = 0; r < N; r++) {
@@ -383,7 +383,7 @@
       for (var lock = 0; lock < level.columns.length; lock++) {
         if (usedCols[lock]) continue;
         if (level.solution.slice(0, takenAt + 1).indexOf(lock) >= 0) continue;
-        var kcand = { r: cell2[0], c: cell2[1], col: lock, color: KEY_COLORS[foundKeys.length % KEY_COLORS.length] };
+        var kcand = { r: cell2[0], c: cell2[1], col: lock, color: (level.palette && level.palette[level.grid[cell2[0]][cell2[1]]]) || KEY_COLORS[foundKeys.length % KEY_COLORS.length] };
         var ktrial = foundKeys.concat([kcand]);
         level.keys = ktrial;
         if (replayReal(level).ok) {

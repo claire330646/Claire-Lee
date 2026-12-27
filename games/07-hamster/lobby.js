@@ -463,7 +463,8 @@
   function getFriendsSocialBadgeCount() {
     var n = readSocialNotif();
     var gifts = (typeof countClaimableFriendGifts === 'function') ? countClaimableFriendGifts() : 0;
-    return (n.friends || 0) + gifts;
+    var envs = (typeof countIncomingRedEnvelopes === 'function') ? countIncomingRedEnvelopes() : 0;
+    return (n.friends || 0) + gifts + envs;
   }
   function socialBadgeHtml(count, id) {
     if (!count || count <= 0) return '<em class="ham-social-badge"' + (id ? ' id="' + id + '"' : '') + ' hidden></em>';
@@ -2321,7 +2322,7 @@
         label = label || L({ 'zh-TW': '無限愛心', 'zh-CN': '无限爱心', en: '∞ Hearts', ja: '∞ハート', ko: '∞ 하트' });
       } else if (it.kind === 'noads') {
         ico = '<span class="ham-loot-noads">NO ADS</span>';
-        label = label || L({ 'zh-TW': '永久去廣告', 'zh-CN': '永久去广告', en: 'No Ads', ja: '広告オフ', ko: '광고 제거' });
+        label = label || L({ 'zh-TW': '永久去強制廣告', 'zh-CN': '永久去强制广告', en: 'No Ads', ja: '広告オフ', ko: '광고 제거' });
       } else if (bFiles[it.kind]) {
         ico = '<img src="assets/boosters/' + bFiles[it.kind] + '.png" alt="">';
         label = label || bLabels[it.kind];
@@ -3766,7 +3767,7 @@
             '</div>' +
           '</div>' +
           (noAdsPermOn()
-            ? '<div class="ham-mega-owned">' + L({ 'zh-TW': '已永久去除強制廣告', 'zh-CN': '已永久去除强制广告', en: 'Permanent No-Ads Active', ja: '永久広告オフ適用中', ko: '영구 광고 제거 적용 중' }) + '</div>'
+            ? '<div class="ham-mega-owned">' + L({ 'zh-TW': '已永久去除強制廣告', 'zh-CN': '已永久去除强制广告', en: 'Permanent No-Ads Active', ja: '強制広告を永久オフ適用中', ko: '강제 광고 영구 제거 적용 중' }) + '</div>'
             : (function () {
                 var remMs = Math.max(0, noAdsUntilMs() - Date.now());
                 var remDays = remMs > 0 ? Math.ceil(remMs / 86400000) : 0;
@@ -3782,7 +3783,7 @@
                     '</button>' +
                     '<button type="button" class="ham-noads-tier is-perm" id="ham-mega-buy-perm">' +
                       '<em class="ham-noads-hot">' + L({ 'zh-TW': '超值推薦', 'zh-CN': '超值推荐', en: 'BEST VALUE', ja: '一番人気', ko: '최고 인기' }) + '</em>' +
-                      '<span class="ham-noads-tname">' + L({ 'zh-TW': '永久去廣告', 'zh-CN': '永久去广告', en: 'Permanent No Ads', ja: '永久広告オフ', ko: '영구 광고 제거' }) + '</span>' +
+                      '<span class="ham-noads-tname">' + L({ 'zh-TW': '永久去強制廣告', 'zh-CN': '永久去强制广告', en: 'Remove Forced Ads Forever', ja: '強制広告を永久オフ', ko: '강제 광고 영구 제거' }) + '</span>' +
                       '<b class="ham-noads-tprice">$9.99</b>' +
                       '<small>' + L({ 'zh-TW': '模擬 · 一次買斷', 'zh-CN': '模拟 · 一次买断', en: 'Sim · One-time', ja: '模擬 · 買い切り', ko: '모의 · 평생 소장' }) + '</small>' +
                     '</button>' +
@@ -3823,16 +3824,8 @@
     }
     if (id === 'friends') { markSocialRead('friends'); openInviteFriendsModal(); return; }
     if (id === 'bundle') {
-      var deals = {
-        1: { name: '週一草莓可頌包', ico: '', orig: '$2.99', price: '$1.99', coins: 300, boosts: { slot: 1 }, mins: 0 },
-        2: { name: '週二奶油泡芙包', ico: '', orig: '$2.99', price: '$1.99', coins: 200, boosts: { shuffle: 1, ret: 1 }, mins: 0 },
-        3: { name: '週三焦糖布丁包', ico: '', orig: '$3.99', price: '$2.79', coins: 400, boosts: { vac: 1 }, mins: 30 },
-        4: { name: '週四抹茶蛋糕包', ico: '', orig: '$4.99', price: '$3.49', coins: 500, boosts: { slot: 1, shuffle: 1 }, mins: 60 },
-        5: { name: '週五莓果塔派對包', ico: '', orig: '$5.99', price: '$3.99', coins: 700, boosts: { slot: 1, shuffle: 1, ret: 1 }, mins: 60 },
-        6: { name: '週六黃金可頌寶箱', ico: '', orig: '$7.99', price: '$5.49', coins: 900, boosts: { slot: 2, shuffle: 2, ret: 1, vac: 1 }, mins: 120 },
-        0: { name: '週日豪華烘焙大禮包', ico: '', orig: '$9.99', price: '$6.99', coins: 1200, boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 }, mins: 180 }
-      };
-      var deal = deals[new Date().getDay()];
+      var deals = WEEKLY_CONSUMABLE_DEALS;
+      var deal = deals[new Date().getDay()] || deals[1];
       var bought = lobby.dealDay === todayKey();
       var dealItems = [{ kind: 'coins', qty: '+' + deal.coins }];
       Object.keys(deal.boosts).forEach(function (k) { dealItems.push({ kind: k, qty: '×' + deal.boosts[k] }); });
@@ -5464,8 +5457,8 @@
         ko: '오프라인으로 8스테이지를 클리어했습니다! 한 번 연결해 동기화하면 계속 플레이할 수 있어요.'
       }) + '</p>' +
       '<div class="ham-offline-perk">' + L({
-        'zh-TW': '購買 $3.99 永久去廣告即可解鎖「無限離線暢玩」！',
-        'zh-CN': '购买 $3.99 永久去广告即可解锁「无限离线畅玩」！',
+        'zh-TW': '購買 $3.99 永久去強制廣告即可解鎖「無限離線暢玩」！',
+        'zh-CN': '购买 $3.99 永久去强制广告即可解锁「无限离线畅玩」！',
         en: 'Buy $3.99 Permanent No-Ads to unlock Unlimited Offline Play!',
         ja: '$3.99 広告永久オフで無制限オフラインプレイ解放！',
         ko: '$3.99 광고 영구 제거 구매 시 무제한 오프라인 플레이 해제!'
@@ -6627,12 +6620,36 @@
         if (m.ok) return '<button type="button" class="ham-fr-pill is-claim" data-fr-claim="' + idx + ':' + m.k + '">' + m.lbl + ' ' + m.rw + '</button>';
         return '<span class="ham-fr-pill is-lock">' + m.lbl + '</span>';
       }).join('');
-      return '<div class="ham-fr-row"><div class="ham-fr-top"><img class="ham-fr-ava" src="assets/avatar-hamster-' + (f.ava || 2) + '.webp" alt=""><div class="ham-fr-info"><b>' + esc(f.name) + '</b><span>Lv.' + f.level + '</span></div></div><div class="ham-fr-pills">' + pills + '</div></div>';
+      var reSt = readRedEnvState();
+      var sentToday = reSt.sentFriends.indexOf(String(f.id)) >= 0;
+      var incEnv = reSt.incoming.filter(function (e) { return e.fromId === String(f.id); })[0];
+      var reBtn = '<button type="button" class="ham-fr-redenv-btn' + (sentToday ? ' is-sent' : '') + '" data-fr-redenv="' + idx + '">' +
+        redEnvIconSvg(16) + '<span>' + (sentToday
+          ? L({ 'zh-TW': '今日已送', 'zh-CN': '今日已送', en: 'Sent', ja: '送信済', ko: '전송됨' })
+          : L({ 'zh-TW': '送朋友紅包', 'zh-CN': '送朋友红包', en: 'Red Envelope', ja: 'お年玉', ko: '행운 봉투' })) + '</span></button>';
+      var incBtn = incEnv
+        ? '<button type="button" class="ham-fr-claim-env-btn" data-fr-claim-env="' + esc(incEnv.id) + '">' + redEnvIconSvg(15) + '<span>' + L({ 'zh-TW': '領紅包 +' + incEnv.amount, 'zh-CN': '领红包 +' + incEnv.amount, en: 'Open +' + incEnv.amount, ja: '受取 +' + incEnv.amount, ko: '받기 +' + incEnv.amount }) + '</span></button>'
+        : '';
+      return '<div class="ham-fr-row"><div class="ham-fr-top"><img class="ham-fr-ava" src="assets/avatar-hamster-' + (f.ava || 2) + '.webp" alt=""><div class="ham-fr-info"><b>' + esc(f.name) + '</b><span>Lv.' + f.level + '</span></div><div class="ham-fr-env-acts">' + incBtn + reBtn + '</div></div><div class="ham-fr-pills">' + pills + '</div></div>';
     }).join('');
     var html = '<div class="ham-fr-wrap"><div class="ham-fr-hero"><p class="ham-fr-lead">' + L({ 'zh-TW': '邀好友闖關，達標再送 4 道具！', 'zh-CN': '邀好友闯关，达标再送 4 道具！', en: 'Invite friends, earn coins, get 4 boosters!', ja: '友達を誘ってコインGET！', ko: '친구 초대하고 코인 받기!' }) + '</p>' + renderInviteMilestonesHtml() + '<div class="ham-fr-code-row"><span>' + L({ 'zh-TW': '我的邀請碼', 'zh-CN': '我的邀请码', en: 'My Invite Code', ja: '招待コード', ko: '내 초대 코드' }) + '</span><b>' + code + '</b></div><div class="ham-gc-fr-bar"><button type="button" class="ham-gc-fr-btn is-ext" id="ham-fr-gc-ext"><span>' + L({ 'zh-TW': '分享給親友', 'zh-CN': '分享给亲友', en: 'Share Card', ja: '親友へ送る', ko: '지인에게 공유' }) + '</span></button><button type="button" class="ham-gc-fr-btn is-in" id="ham-fr-gc-in"><span>' + L({ 'zh-TW': '寄給遊戲好友', 'zh-CN': '寄给游戏好友', en: 'Send to Friend', ja: 'フレンドへ送る', ko: '게임 친구에게' }) + '</span></button></div><div class="ham-fr-actions"><button type="button" class="ham-fr-act is-photo" id="ham-fr-photo">' + L({ 'zh-TW': '拍倉鼠美照邀好友', 'zh-CN': '拍仓鼠美照邀好友', en: 'Snap Photo to Invite', ja: 'スナップ写真で招待', ko: '스냅 사진으로 초대' }) + '</button><button type="button" class="ham-fr-act is-copy" id="ham-fr-copy">' + L({ 'zh-TW': '複製邀請連結', 'zh-CN': '复制邀请链接', en: 'Copy Invite Link', ja: '招待リンクをコピー', ko: '초대 링크 복사' }) + '</button><button type="button" class="ham-fr-act is-share" id="ham-fr-share">' + L({ 'zh-TW': '直接分享', 'zh-CN': '直接分享', en: 'Share', ja: 'シェア', ko: '공유하기' }) + '</button></div></div><div class="ham-fr-sec-title">' + L({ 'zh-TW': '我的好友進度（本機模擬）', 'zh-CN': '我的好友进度（本机模拟）', en: 'My Friends Progress (Local Sim)', ja: '友達の進捗（模擬）', ko: '내 친구 진행도 (모의)' }) + '</div><div class="ham-fr-list">' + rowsHtml + '</div></div>';
     modal(L({ 'zh-TW': '好友邀請與進度', 'zh-CN': '好友邀请与进度', en: 'Invite Friends & Progress', ja: '友達招待＆進捗', ko: '친구 초대 & 진행도' }), html, []);
     var pop = document.querySelector('#ham-home-modal .ham-pop'); if (pop) pop.classList.add('is-friends-modal');
     var photoBtn = document.getElementById('ham-fr-photo'); if (photoBtn) photoBtn.onclick = function () { openQuickSnapModal(false); };
+    document.querySelectorAll('[data-fr-redenv]').forEach(function (rb) {
+      rb.onclick = function () {
+        var fi = Number(rb.getAttribute('data-fr-redenv'));
+        var fr = readFriendsState().list[fi];
+        if (!fr) return;
+        openSendRedEnvelopeModal(fr, function () { openInviteFriendsModal(); });
+      };
+    });
+    document.querySelectorAll('[data-fr-claim-env]').forEach(function (cb) {
+      cb.onclick = function () {
+        var eid = cb.getAttribute('data-fr-claim-env');
+        openClaimRedEnvelopeModal(eid, function () { openInviteFriendsModal(); });
+      };
+    });
     var gcExtBtn = document.getElementById('ham-fr-gc-ext'); if (gcExtBtn) gcExtBtn.onclick = function () { openGreetingCardModal('external'); };
     var gcInBtn = document.getElementById('ham-fr-gc-in'); if (gcInBtn) gcInBtn.onclick = function () { openGreetingCardModal('ingame'); };
     var copyBtn = document.getElementById('ham-fr-copy');
@@ -6699,15 +6716,211 @@
     };
     return L(M[k] || {});
   }
+  /* v25.11.2: Weekly Daily 30%-Off Deals — EXCLUSIVELY consumable real-money IAP >= US$4.99.
+     Monday = 大補給包. Strictly excludes No-Ads Mega Bundle, Golden Croissant Pass, and all outfits/decorations. */
+  var WEEKLY_CONSUMABLE_DEALS = {
+    1: { id: 'packBig',    consumable: true, origUsd: 9.99,  name: '大補給包',   ico: '', orig: '$9.99',  price: '$6.99',  coins: 900,   boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 }, mins: 0 },
+    2: { id: 'coin_1200',  consumable: true, origUsd: 4.99,  name: '金幣寶箱',   ico: '', orig: '$4.99',  price: '$3.49',  coins: 1200,  boosts: {}, mins: 0 },
+    3: { id: 'packSmall',  consumable: true, origUsd: 4.99,  name: '小補給包',   ico: '', orig: '$4.99',  price: '$3.49',  coins: 300,   boosts: { slot: 1, shuffle: 1, ret: 1 }, mins: 0 },
+    4: { id: 'coin_2600',  consumable: true, origUsd: 9.99,  name: '豪華金幣箱', ico: '', orig: '$9.99',  price: '$6.99',  coins: 2600,  boosts: {}, mins: 0 },
+    5: { id: 'coin_5600',  consumable: true, origUsd: 19.99, name: '烘焙大金庫', ico: '', orig: '$19.99', price: '$13.99', coins: 5600,  boosts: {}, mins: 0 },
+    6: { id: 'coin_15000', consumable: true, origUsd: 49.99, name: '皇家黃金庫', ico: '', orig: '$49.99', price: '$34.99', coins: 15000, boosts: {}, mins: 0 },
+    0: { id: 'packBig',    consumable: true, origUsd: 9.99,  name: '大補給包',   ico: '', orig: '$9.99',  price: '$6.99',  coins: 900,   boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 }, mins: 0 }
+  };
   function giftDealTable() {
-    return {
-      1: { name: '週一草莓可頌包', coins: 300, boosts: { slot: 1 }, mins: 0 },
-      2: { name: '週二奶油泡芙包', coins: 200, boosts: { shuffle: 1, ret: 1 }, mins: 0 },
-      3: { name: '週三焦糖布丁包', coins: 400, boosts: { vac: 1 }, mins: 30 },
-      4: { name: '週四抹茶蛋糕包', coins: 500, boosts: { slot: 1, shuffle: 1 }, mins: 60 },
-      5: { name: '週五莓果塔派對包', coins: 700, boosts: { slot: 1, shuffle: 1, ret: 1 }, mins: 60 },
-      6: { name: '週六黃金可頌寶箱', coins: 900, boosts: { slot: 2, shuffle: 2, ret: 1, vac: 1 }, mins: 120 },
-      0: { name: '週日豪華烘焙大禮包', coins: 1200, boosts: { slot: 3, shuffle: 3, ret: 3, vac: 3 }, mins: 180 }
+    return WEEKLY_CONSUMABLE_DEALS;
+  }
+  function isNonGiftableKey(key) {
+    return /^(outfit|head|decor|handheld|noads):/.test(String(key || ''));
+  }
+
+  /* ===== v25.11.2: Friends List Standalone 「送朋友紅包」 System ===== */
+  var REDENV_KEY = 'puzzle10:hamster-redenv-v25112';
+  var REDENV_MIN_COINS = 10;
+  var REDENV_MAX_COINS = 500;
+  var REDENV_MAX_FRIENDS_DAY = 3;
+  function readRedEnvState() {
+    var today = adDayKey();
+    var def = { date: today, sentFriends: [], history: [], incoming: [] };
+    try {
+      var raw = JSON.parse(localStorage.getItem(REDENV_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        var inc = Array.isArray(raw.incoming) ? raw.incoming : [];
+        var hist = Array.isArray(raw.history) ? raw.history.slice(-20) : [];
+        if (raw.date === today) {
+          return { date: today, sentFriends: Array.isArray(raw.sentFriends) ? raw.sentFriends : [], history: hist, incoming: inc };
+        }
+        return { date: today, sentFriends: [], history: hist, incoming: inc };
+      }
+    } catch (e) {}
+    return def;
+  }
+  function writeRedEnvState(st) {
+    try { localStorage.setItem(REDENV_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function countIncomingRedEnvelopes() {
+    return readRedEnvState().incoming.length;
+  }
+  function redEnvRuleText() {
+    return L({
+      'zh-TW': '每日每友限送 1 次 · 每日最多送 3 位好友 · 單封上限 500 金幣',
+      'zh-CN': '每日每友限送 1 次 · 每日最多送 3 位好友 · 单封上限 500 金币',
+      en: '1 per friend daily · Up to 3 friends/day · Max 500 coins each',
+      ja: '1日1人1回まで · 1日最大3人まで · 1封上限500コイン',
+      ko: '친구당 1일 1회 · 하루 최대 3명 · 봉투당 최대 500코인'
+    });
+  }
+  function redEnvIconSvg(sz) {
+    var s = sz || 18;
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
+      '<rect x="3" y="2.5" width="18" height="19" rx="3" fill="#DC2626" stroke="#FDE047" stroke-width="1.6"/>' +
+      '<path d="M3.5 7.5 Q12 13.5 20.5 7.5" fill="none" stroke="#FDE047" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="12" cy="11.5" r="3.1" fill="#FDE047" stroke="#991B1B" stroke-width="1.1"/>' +
+      '</svg>';
+  }
+  function canSendRedEnvelope(friendId, amount) {
+    var amt = Math.floor(Number(amount) || 0);
+    var st = readRedEnvState();
+    var fid = String(friendId || '');
+    if (!fid) return { ok: false, reason: 'no_friend' };
+    if (amt < REDENV_MIN_COINS) return { ok: false, reason: 'min', msg: L({ 'zh-TW': '每封紅包最少需 10 金幣', 'zh-CN': '每封红包最少需 10 金币', en: 'Minimum 10 coins per envelope', ja: '最低10コインから送れます', ko: '최소 10코인부터 보낼 수 있어요' }) };
+    if (amt > REDENV_MAX_COINS) return { ok: false, reason: 'max', msg: L({ 'zh-TW': '單封紅包上限為 500 金幣', 'zh-CN': '单封红包上限为 500 金币', en: 'Max 500 coins per envelope', ja: '1封の上限は500コインです', ko: '봉투당 최대 500코인까지 가능해요' }) };
+    if (st.sentFriends.indexOf(fid) >= 0) return { ok: false, reason: 'friend_limit', msg: L({ 'zh-TW': '今日已送過紅包給這位好友囉！', 'zh-CN': '今日已送过红包给这位好友啰！', en: 'Already sent a red envelope to this friend today!', ja: '今日はこの友達にすでに送っています！', ko: '오늘은 이 친구에게 이미 보냈어요!' }) };
+    if (st.sentFriends.length >= REDENV_MAX_FRIENDS_DAY) return { ok: false, reason: 'daily_limit', msg: L({ 'zh-TW': '今日已送滿 3 位好友，明天再來發紅包吧！', 'zh-CN': '今日已送满 3 位好友，明天再来发红包吧！', en: 'Daily limit of 3 friends reached — come back tomorrow!', ja: '本日の上限（3人）に達しました！', ko: '오늘 최대 3명에게 모두 보냈어요!' }) };
+    var bal = eco().coins;
+    if (bal < amt) return { ok: false, reason: 'balance', msg: L({ 'zh-TW': '金幣餘額不足！', 'zh-CN': '金币余额不足！', en: 'Not enough coins!', ja: 'コインが足りません！', ko: '코인이 부족해요!' }) };
+    return { ok: true, amount: amt };
+  }
+  function sendRedEnvelope(friendId, friendName, amount) {
+    var chk = canSendRedEnvelope(friendId, amount);
+    if (!chk.ok) return chk;
+    var amt = chk.amount;
+    if (root.Economy && Economy.spend) Economy.spend(amt);
+    var st = readRedEnvState();
+    st.sentFriends.push(String(friendId));
+    st.history.push({ date: st.date, toId: String(friendId), toName: String(friendName || ''), amount: amt, at: Date.now() });
+    // Friendly AI return red envelope (occasional / first send of day) so player experiences claiming + red-dot badge!
+    if (st.incoming.length < 2) {
+      var backAmt = [30, 50, 88][st.history.length % 3];
+      st.incoming.push({
+        id: 'env_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        fromId: String(friendId),
+        fromName: String(friendName || ''),
+        amount: backAmt,
+        note: L({
+          'zh-TW': '謝謝你的紅包！回送你一封小紅包祝你大吉大利！',
+          'zh-CN': '谢谢你的红包！回送你一封小红包祝你大吉大利！',
+          en: 'Thanks for the red envelope! Here is a lucky one back for you!',
+          ja: 'お年玉ありがとう！お返しのラッキー封筒だよ！',
+          ko: '세뱃돈 고마워요! 행운의 답례 봉투를 보냈어요!'
+        })
+      });
+    }
+    writeRedEnvState(st);
+    var cnTop = document.getElementById("ham-coin-n"); if (cnTop && root.Economy) cnTop.textContent = String(Economy.getState().coins);
+    syncSocialBadgesDom();
+    return { ok: true, amount: amt, state: st };
+  }
+  function openClaimRedEnvelopeModal(envId, onDone) {
+    var st = readRedEnvState();
+    var idx = -1;
+    for (var i = 0; i < st.incoming.length; i++) if (st.incoming[i].id === envId) { idx = i; break; }
+    if (idx < 0) return;
+    var env = st.incoming[idx];
+    var old = document.getElementById('ham-redenv-claim');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'ham-redenv-claim';
+    ov.className = 'ham-redenv-ov';
+    ov.innerHTML =
+      '<div class="ham-redenv-card is-claim" role="dialog" aria-modal="true">' +
+        '<div class="ham-redenv-env-art">' + redEnvIconSvg(64) + '</div>' +
+        '<h3 class="ham-redenv-title">' + L({ 'zh-TW': '好友送你一封紅包！', 'zh-CN': '好友送你一封红包！', en: 'A Friend Sent You a Red Envelope!', ja: '友達からお年玉が届いたよ！', ko: '친구가 행운의 봉투를 보냈어요!' }) + '</h3>' +
+        '<p class="ham-redenv-from">' + esc(env.fromName) + '</p>' +
+        '<p class="ham-redenv-note">' + esc(env.note || '') + '</p>' +
+        '<div class="ham-redenv-prize">' + goldCoinSvg(24) + ' <b>+' + env.amount + '</b></div>' +
+        '<button type="button" class="ham-redenv-send-btn" id="ham-redenv-claim-go">' + L({ 'zh-TW': '開心打開領取！', 'zh-CN': '开心打开领取！', en: 'Open & Collect!', ja: '開けて受け取る！', ko: '열어서 받기!' }) + '</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    document.getElementById('ham-redenv-claim-go').onclick = function () {
+      var cur = readRedEnvState();
+      var fi = -1;
+      for (var j = 0; j < cur.incoming.length; j++) if (cur.incoming[j].id === envId) { fi = j; break; }
+      if (fi >= 0) {
+        var got = cur.incoming.splice(fi, 1)[0];
+        writeRedEnvState(cur);
+        if (root.Economy && Economy.grantBonus) Economy.grantBonus(got.amount);
+        var cnTop = document.getElementById("ham-coin-n"); if (cnTop && root.Economy) cnTop.textContent = String(Economy.getState().coins);
+        syncSocialBadgesDom();
+        showLobbyToast('+' + got.amount + ' ' + t('coins') + ' · ' + esc(got.fromName));
+      }
+      ov.remove();
+      if (typeof onDone === 'function') onDone();
+    };
+  }
+  function openSendRedEnvelopeModal(friend, onDone) {
+    if (!friend) return;
+    var old = document.getElementById('ham-redenv-modal');
+    if (old) old.remove();
+    var st = readRedEnvState();
+    var bal = eco().coins;
+    var alreadyFriend = st.sentFriends.indexOf(String(friend.id)) >= 0;
+    var dailyFull = st.sentFriends.length >= REDENV_MAX_FRIENDS_DAY;
+    var ov = document.createElement('div');
+    ov.id = 'ham-redenv-modal';
+    ov.className = 'ham-redenv-ov';
+    ov.innerHTML =
+      '<div class="ham-redenv-card" role="dialog" aria-modal="true">' +
+        '<button type="button" class="ham-redenv-x" id="ham-redenv-x" aria-label="' + t('close') + '">✕</button>' +
+        '<div class="ham-redenv-head">' + redEnvIconSvg(34) + '<h3>' + L({ 'zh-TW': '送朋友紅包', 'zh-CN': '送朋友红包', en: 'Send Red Envelope', ja: '友達にお年玉を送る', ko: '친구에게 행운 봉투 보내기' }) + '</h3></div>' +
+        '<div class="ham-redenv-target">' +
+          '<img class="ham-fr-ava" src="assets/avatar-hamster-' + (friend.ava || 2) + '.webp" alt="">' +
+          '<div><b>' + esc(friend.name) + '</b><span>' + L({ 'zh-TW': '我的金幣餘額', 'zh-CN': '我的金币余额', en: 'My Coins', ja: '所持コイン', ko: '보유 코인' }) + '：' + goldCoinSvg(15) + ' <em id="ham-redenv-bal">' + bal + '</em></span></div>' +
+        '</div>' +
+        '<div class="ham-redenv-presets">' +
+          [50, 100, 200, 500].map(function (v) { return '<button type="button" class="ham-redenv-pill' + (v === 100 ? ' is-on' : '') + '" data-re-amt="' + v + '">' + v + '</button>'; }).join('') +
+        '</div>' +
+        '<div class="ham-redenv-input-row">' +
+          '<label for="ham-redenv-amt">' + L({ 'zh-TW': '自訂金幣金額（10–500）', 'zh-CN': '自定义金币金额（10–500）', en: 'Custom Coins (10–500)', ja: 'コイン数（10〜500）', ko: '코인 입력 (10–500)' }) + '</label>' +
+          '<input id="ham-redenv-amt" type="number" inputmode="numeric" min="10" max="500" value="100">' +
+        '</div>' +
+        '<p class="ham-redenv-rule">' + redEnvRuleText() + '</p>' +
+        '<p class="ham-redenv-quota">' + L({ 'zh-TW': '今日已送', 'zh-CN': '今日已送', en: 'Sent Today', ja: '本日の送信', ko: '오늘 보낸 횟수' }) + '：<b>' + st.sentFriends.length + ' / 3</b></p>' +
+        '<button type="button" class="ham-redenv-send-btn" id="ham-redenv-submit"' + (alreadyFriend || dailyFull ? ' disabled' : '') + '>' +
+          (alreadyFriend
+            ? L({ 'zh-TW': '今日已送過給這位好友', 'zh-CN': '今日已送过给这位好友', en: 'Sent to Friend Today', ja: '本日は送信済み', ko: '오늘 이미 보냄' })
+            : dailyFull
+            ? L({ 'zh-TW': '今日已送滿 3 位好友', 'zh-CN': '今日已送满 3 位好友', en: 'Daily Limit (3/3) Reached', ja: '本日の上限(3/3)達成', ko: '오늘 한도(3/3) 도달' })
+            : L({ 'zh-TW': '確認包紅包送出', 'zh-CN': '确认包红包送出', en: 'Send Red Envelope', ja: 'お年玉を送る', ko: '행운 봉투 보내기' })) +
+        '</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    var inp = document.getElementById('ham-redenv-amt');
+    ov.querySelectorAll('[data-re-amt]').forEach(function (pb) {
+      pb.onclick = function () {
+        var v = pb.getAttribute('data-re-amt');
+        if (inp) inp.value = v;
+        ov.querySelectorAll('[data-re-amt]').forEach(function (x) { x.classList.toggle('is-on', x === pb); });
+      };
+    });
+    document.getElementById('ham-redenv-x').onclick = function () { ov.remove(); };
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    document.getElementById('ham-redenv-submit').onclick = function () {
+      var val = inp ? Number(inp.value) : 0;
+      var res = sendRedEnvelope(friend.id, friend.name, val);
+      if (!res.ok) {
+        showLobbyToast(res.msg || redEnvRuleText());
+        return;
+      }
+      ov.remove();
+      showLobbyToast(L({
+        'zh-TW': '已送出 ' + res.amount + ' 金幣紅包給 ' + friend.name + '！',
+        'zh-CN': '已送出 ' + res.amount + ' 金币红包给 ' + friend.name + '！',
+        en: 'Sent ' + res.amount + ' coins red envelope to ' + friend.name + '!',
+        ja: friend.name + ' に ' + res.amount + ' コインのお年玉を送りました！',
+        ko: friend.name + '님에게 ' + res.amount + '코인 봉투를 보냈어요!'
+      }));
+      if (typeof onDone === 'function') onDone();
     };
   }
   function giftCatalog() {
@@ -6715,7 +6928,7 @@
     (v.COIN_PACKS || []).forEach(function (cp) { list.push({ key: 'coin:' + cp.id, kind: 'coin', id: cp.id, name: L(cp.name), coins: cp.coins }); });
     [1, 2, 3, 4, 5, 6, 0].forEach(function (d) { var dl = giftDealTable()[d]; list.push({ key: 'deal:' + d, kind: 'deal', day: d, name: dl.name, deal: dl }); });
     list.push({ key: 'noads:30d', kind: 'noads30', name: L({ 'zh-TW': '30 天免強制廣告', 'zh-CN': '30 天免强制广告', en: '30-Day No Ads', ja: '30日間 広告オフ', ko: '30일 광고 제거' }) });
-    list.push({ key: 'noads:perm', kind: 'noadsPerm', name: L({ 'zh-TW': '永久去廣告', 'zh-CN': '永久去广告', en: 'Permanent No Ads', ja: '永久広告オフ', ko: '영구 광고 제거' }) });
+    list.push({ key: 'noads:perm', kind: 'noadsPerm', name: L({ 'zh-TW': '永久去強制廣告', 'zh-CN': '永久去强制广告', en: 'Remove Forced Ads Forever', ja: '強制広告を永久オフ', ko: '강제 광고 영구 제거' }) });
     list.push({ key: 'noads:pack', kind: 'noadsPack', name: L({ 'zh-TW': '去廣告大禮包', 'zh-CN': '去广告大礼包', en: 'No-Ads Bundle', ja: '広告オフパック', ko: '광고 제거 패키지' }) });
     (v.WARDROBE_OUTFITS || []).forEach(function (it) { list.push({ key: 'outfit:' + it.id, kind: 'outfit', id: it.id, name: L(it.name) }); });
     (v.WARDROBE_HEADWEAR || []).forEach(function (it) { list.push({ key: 'head:' + it.id, kind: 'head', id: it.id, name: L(it.name) }); });
@@ -7061,17 +7274,17 @@
         (price ? '<div class="ham-buy-price">' + price + '</div>' : '') +
         '<div class="ham-buy-acts">' +
           '<button type="button" class="ham-buy-btn is-buy" id="ham-buy-yes"><span>' + buyWord + '</span>' + (price ? '<span class="ham-buy-btn-price">' + price + '</span>' : '') + '</button>' +
-          '<button type="button" class="ham-buy-btn is-gift" id="ham-buy-gift">' + giftTxt('gift') + '</button>' +
+          (isNonGiftableKey(key) ? '' : '<button type="button" class="ham-buy-btn is-gift" id="ham-buy-gift">' + giftTxt('gift') + '</button>') +
         '</div>' +
       '</div>';
     document.body.appendChild(ov);
     document.getElementById('ham-buy-x').onclick = function () { closeBuyPreview(true); };
     ov.addEventListener('click', function (e) { if (e.target === ov) closeBuyPreview(true); });
     document.getElementById('ham-buy-yes').onclick = function () { closeBuyPreview(false); wardTryOn = null; buyFn(); };
-    document.getElementById('ham-buy-gift').onclick = function () { closeBuyPreview(false); createItemGift(key); };
+    var gBtn = document.getElementById('ham-buy-gift'); if (gBtn) gBtn.onclick = function () { closeBuyPreview(false); createItemGift(key); };
   }
   function openBuyOrGiftChoice(key, title, buyFn, priceHtml) {
-    if (giftModeOn) { createItemGift(key); return; }
+    if (giftModeOn && !isNonGiftableKey(key)) { createItemGift(key); return; }
     openBuyPreviewOverlay(key, title, buyFn, priceHtml);
   }
   function giftModeBannerHtml() {
@@ -8213,6 +8426,12 @@
     grantDoubleWinExtras: grantDoubleWinExtras,
     noteLoseRound: noteLoseRound,
     openInviteFriends: openInviteFriendsModal,
+    WEEKLY_CONSUMABLE_DEALS: WEEKLY_CONSUMABLE_DEALS,
+    isNonGiftableKey: isNonGiftableKey,
+    readRedEnvState: readRedEnvState,
+    canSendRedEnvelope: canSendRedEnvelope,
+    sendRedEnvelope: sendRedEnvelope,
+    openSendRedEnvelopeModal: openSendRedEnvelopeModal,
     openNoAds: function () { openFeature('noads'); },
     openProfile: openProfile,
     openSquad: openSquad,
