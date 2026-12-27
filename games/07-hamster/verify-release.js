@@ -143,6 +143,47 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
   }
   assert(row0.length === 0, 'No key is placed on the deepest buried Row 0 (' + row0.length + ' found)');
   assert(pass === levels.length, pass + '/' + levels.length + ' levels 100% solvable (0 key/lock deadlocks); ' + keyLevels + ' key/lock levels pass Phase 1 (unlocked-only hamsters collect the key within 5 dock slots) + Phase 2 (full clear); fails: ' + fails.join(','));
+  // ===== v25.11.5 REGRESSION LOCKS =====
+  {
+    const srcLobby = fs.readFileSync(path.join(GAME_DIR, 'lobby.js'), 'utf8');
+    const srcCss = fs.readFileSync(path.join(GAME_DIR, 'lobby.css'), 'utf8');
+    const hudBadge = (srcLobby.match(/function levelBadgeFor[\s\S]*?\n  function playerLevelBadgeHtml/) || [''])[0];
+    assert(/is-crest-stack/.test(srcLobby) && /stackedLvCrestSvg/.test(srcLobby) && /ham-lv-stack/.test(srcLobby), 'v25.11.5 HUD level badge uses stacked metallic crest markup');
+    assert(/<small>Lv<\/small><b>' \+ lv \+ '<\/b>/.test(srcLobby), 'v25.11.5 HUD crest stacks small Lv above the level number');
+    assert(/left:\s*calc\(100% \+ 6px\)/.test(srcCss) && /\.ham-plv-badge\.is-hud\.is-crest-stack/.test(srcCss), 'v25.11.5 HUD crest sits to the right of the avatar with a 6px gap');
+    assert(/grid-template-columns:\s*96px 1fr auto 44px/.test(srcCss), 'v25.11.5 home top reserves room for the right-side Lv crest');
+    assert(!/playerLevelBadgeHtml\('is-hud'\)[\s\S]{0,40}ham-lv-pill/.test(srcLobby), 'v25.11.5 old bottom Lv pill is not duplicated beside the HUD crest');
+    const levelsNow = require('./levels.js');
+    let replayOk = 0;
+    const LogicNow = require('./logic.js');
+    for (const lv of levelsNow) if (LogicNow.replay(lv).ok) replayOk++;
+    assert(levelsNow.length === 200 && replayOk === 200, 'v25.11.5 all 200 levels pass Logic.replay (' + replayOk + '/200)');
+    let saw = 0;
+    for (let i = 1; i < levelsNow.length; i++) {
+      const a = levelsNow[i-1].pace, b = levelsNow[i].pace;
+      if ((a === 'hard' || a === 'super') && (b === 'hard' || b === 'super')) saw++;
+    }
+    assert(saw === 0, 'v25.11.5 sawtooth breathers: no back-to-back hard/super (' + saw + ')');
+    const names = levelsNow.map(l => l.name || '');
+    assert(names.every(n => !/^名畫·/.test(n)), 'v25.11.5 level names no longer label every board as a masterpiece');
+    const kindCount = { food: 0, animal: 0, scene: 0, master: 0, woven: 0 };
+    for (const n of names) {
+      if (n.startsWith('美食·')) kindCount.food++;
+      else if (n.startsWith('萌寵·')) kindCount.animal++;
+      else if (n.startsWith('風景·')) kindCount.scene++;
+      else if (n.startsWith('經典·')) kindCount.master++;
+      else if (n.startsWith('編織·')) kindCount.woven++;
+    }
+    const themed = kindCount.food + kindCount.animal + kindCount.scene + kindCount.master + kindCount.woven;
+    assert(themed === 200, 'v25.11.5 every board is a recognizable food/animal/landscape/masterpiece/woven theme (' + themed + '/200)');
+    assert(kindCount.food + kindCount.animal + kindCount.scene >= 120, 'v25.11.5 boards are mostly cute foods, animals and landscapes (' + (kindCount.food + kindCount.animal + kindCount.scene) + ')');
+    assert(kindCount.master > 0 && kindCount.master <= 30, 'v25.11.5 only a few iconic masterpieces remain (' + kindCount.master + ')');
+    assert(kindCount.woven >= 30, 'v25.11.5 elegant woven patterns replace obscure abstract art (' + kindCount.woven + ')');
+    assert(levelsNow[29].name === '風景·富士山' && levelsNow[99].name === '經典·星夜' && levelsNow[125].name === '美食·漢堡' && levelsNow[45].name === '編織·格紋' && levelsNow[79].name === '經典·戴珍珠耳環的少女', 'v25.11.5 highlight boards Lv.30 Fuji, Lv.46 woven plaid, Lv.80 Pearl Earring, Lv.100 Starry Night, Lv.126 burger');
+    const htmlV = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
+    assert(!/\?v=25\.11\.4/.test(htmlV) && /levels\.js\?v=25\.11\.5/.test(htmlV) && /lobby\.js\?v=25\.11\.5/.test(htmlV), 'v25.11.5 index.html cache-busters are v25.11.5');
+  }
+
 })();
 
 // 2. Syntax, CSS brace depth & zero OS emojis in pass.js / pass.css
@@ -558,7 +599,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(!/new Audio\(/.test(winFn), 'v25.11.4 playWinVictorySfx no longer lazily creates new Audio() (iOS NotAllowedError)');
     assert(/playWinVictoryFallback\(/.test(winFn) && /\[523\.25, 659\.25, 783\.99, 987\.77, 1046\.5, 1318\.5\]/.test(srcGame) && /'triangle'/.test(srcGame), 'v25.11.4 win SFX has warm synthesized rising arpeggio fallback when buffer not decoded yet');
     const unlockFn = (srcGame.match(/function unlockAudio\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
-    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.4/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
+    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.5/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
   }
   // 2. Mechanic tutorials only on the true debut level (data-driven, no hardcoded ids)
   {
@@ -580,7 +621,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   // 3. Cache busters bumped to v25.11.4
   {
     const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.3/.test(html) && /game\.js\?v=25\.11\.4/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.4');
+    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.5/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.4');
   }
   // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
   {
@@ -2136,6 +2177,7 @@ async function assertInGameLayout(page, label, vw, vh) {
   }));
   assert(peekCssW.every(w => w >= 72), label + ' peek hamster computed width >= 72px (' + peekCssW.map(w => w.toFixed(0)).join(',') + ')');
 }
+
 
 runBrowserE2E().catch(err => {
   console.error('QA GATE FAILED:', err);

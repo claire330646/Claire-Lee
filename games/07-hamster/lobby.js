@@ -222,7 +222,7 @@
     return cur === 'en' || cur === 'zh-CN' || cur === 'ja' || cur === 'ko' ? cur : 'zh-TW';
   }
   function logoSrc() {
-    return 'assets/splash-logo-cheeky-flow.png?v=25.11.4';
+    return 'assets/splash-logo-cheeky-flow.png?v=25.11.5';
   }
   var EXTRA = {
     'zh-TW': { piggyTitle: '倉鼠存錢筒', piggyDesc: '已存 {n} / 500 金幣', piggyNeed: '存錢筒存到 250 金幣就能敲開', piggyDone: '敲開存錢筒，拿到 {n} 金幣！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '隨機道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成員', you: '你', soundLabel: '音效', vibrateLabel: '震動', langLabel2: '語言', noAdsLabel: '去廣告' },
@@ -415,9 +415,35 @@
     '</svg>';
   }
   var _plvUid = 0;
+  function stackedLvCrestSvg(tier, uid) {
+    var rim = tier === 'gold'
+      ? '<stop offset="0%" stop-color="#FFF6C2"/><stop offset="42%" stop-color="#F0C14A"/><stop offset="100%" stop-color="#B57A12"/>'
+      : tier === 'silver'
+      ? '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="45%" stop-color="#D5DEE8"/><stop offset="100%" stop-color="#7E90A6"/>'
+      : '<stop offset="0%" stop-color="#FFF4D2"/><stop offset="46%" stop-color="#F0D08A"/><stop offset="100%" stop-color="#C8963E"/>';
+    var core = tier === 'gold'
+      ? '<stop offset="0%" stop-color="#FFE98A"/><stop offset="55%" stop-color="#F6C433"/><stop offset="100%" stop-color="#D49212"/>'
+      : tier === 'silver'
+      ? '<stop offset="0%" stop-color="#F7FBFF"/><stop offset="55%" stop-color="#C9D6E4"/><stop offset="100%" stop-color="#93A6BA"/>'
+      : '<stop offset="0%" stop-color="#FFF8E4"/><stop offset="55%" stop-color="#F6E2AE"/><stop offset="100%" stop-color="#E2BE72"/>';
+    var stroke = tier === 'gold' ? '#8A5A08' : tier === 'silver' ? '#5C6E84' : '#A87428';
+    return '<svg class="ham-lv-crest-svg" viewBox="0 0 48 56" aria-hidden="true">' +
+      '<defs><linearGradient id="lvRim' + uid + '" x1="0" y1="0" x2="0" y2="1">' + rim + '</linearGradient>' +
+      '<linearGradient id="lvCore' + uid + '" x1="0" y1="0" x2="1" y2="1">' + core + '</linearGradient></defs>' +
+      '<path d="M24 2.2 L43.2 12.4 L43.2 33.2 C43.2 44.2 34.6 51.6 24 54.2 C13.4 51.6 4.8 44.2 4.8 33.2 L4.8 12.4 Z" fill="url(#lvRim' + uid + ')" stroke="' + stroke + '" stroke-width="1.7" stroke-linejoin="round"/>' +
+      '<path d="M24 6.4 L39.2 14.6 L39.2 32.6 C39.2 41.4 32.6 47.4 24 49.6 C15.4 47.4 8.8 41.4 8.8 32.6 L8.8 14.6 Z" fill="url(#lvCore' + uid + ')"/>' +
+      '<path d="M12.5 15.2 C16 11.6 20.2 9.6 24 9.2 C20.4 12.8 16.8 16.6 14.6 21.2 C13.2 19.4 12.6 17.2 12.5 15.2 Z" fill="#FFFFFF" opacity=".55"/>' +
+      '<path d="M24 6.4 L39.2 14.6 L39.2 18.2 C33.4 15.2 28.6 14.2 24 14.2 C19.4 14.2 14.6 15.2 8.8 18.2 L8.8 14.6 Z" fill="#FFFFFF" opacity=".22"/>' +
+    '</svg>';
+  }
   function levelBadgeFor(lv, extra) {
     var tier = playerLevelTier(lv);
     var uid = ++_plvUid;
+    if (extra && (' ' + extra + ' ').indexOf(' is-hud ') >= 0) {
+      return '<span class="ham-plv-badge is-tier-' + tier + ' is-hud is-crest-stack" data-player-level="' + lv + '" data-level-tier="' + tier + '" aria-label="Lv.' + lv + '">' +
+        stackedLvCrestSvg(tier, uid) +
+        '<span class="ham-lv-stack"><small>Lv</small><b>' + lv + '</b></span></span>';
+    }
     return '<span class="ham-plv-badge is-tier-' + tier + (extra ? ' ' + extra : '') + '" data-player-level="' + lv + '" data-level-tier="' + tier + '" aria-label="Lv.' + lv + '">' +
       bakeryLevelCrestSvg(tier, uid) + '<em>Lv.' + lv + '</em></span>';
   }
@@ -873,7 +899,7 @@
     function ensureAudio() {
       if (!audio) {
         try {
-          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.4');
+          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.5');
           audio.loop = true;
           audio.preload = 'auto';
           audio.volume = TARGET_VOL;
@@ -6131,7 +6157,7 @@
 
     var logoImg = new Image();
     var ready = (async function () {
-      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.4');
+      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.5');
       var liveOk = false;
       try { liveOk = await paintLiveHomeScene(ctx, W, H, 10, 146); } catch (eLive) { liveOk = false; }
       var logo = await logoReady;
@@ -6713,7 +6739,7 @@
       '<div class="ham-inv-mile is-m1"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/ui_coin_gold.webp?v=25.3.2" alt=""></span><b>Lv.5</b><em>+30</em></div>' +
       '<div class="ham-inv-mile is-m2"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/shop_coin_1.webp?v=25.3.2" alt=""></span><b>Lv.10</b><em>+50</em></div>' +
       '<div class="ham-inv-mile is-m3"><span class="ham-inv-mile-ico ham-chest-glow3d is-mini"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""></span><b>Lv.50</b><em>+100</em></div>' +
-      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.4" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
+      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.5" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
       '<div class="ham-inv-mile is-m4">' + inviteFourBoostersStripHtml() + '<b>' + L({ 'zh-TW': '首次全達今日任務', 'zh-CN': '首次全达今日任务', en: '1st Full Daily Tasks', ja: '初回デイリー全達成', ko: '첫 일일미션 올클리어' }) + '</b><em>' + L({ 'zh-TW': '雙方各送 4 道具大禮包！', 'zh-CN': '双方各送 4 道具大礼包！', en: 'Both Get 4-Booster Pack!', ja: '双方に4道具パック！', ko: '양쪽 4아이템팩 증정!' }) + '</em></div>' +
     '</div>';
   }

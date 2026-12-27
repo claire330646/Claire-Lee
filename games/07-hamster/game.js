@@ -4283,7 +4283,7 @@
   var _winSfxRaw = null;
   var _winSfxBuf = null;
   var _winSfxDecoding = false;
-  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.4';
+  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.5';
   function prefetchWinSfx() {
     if (_winSfxRaw || typeof fetch !== 'function') return;
     try {
