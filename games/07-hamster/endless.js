@@ -193,25 +193,7 @@
   function replayReal(level) {
     var Logic = deps().Hamster;
     var st = Logic.fresh(level, 5);
-    function resolveReal(state) {
-      var guard = 0, moved = true;
-      while (moved && guard < 20000) {
-        guard++; moved = false;
-        for (var i = 0; i < state.slots.length; i++) {
-          var slot = state.slots[i];
-          if (!slot || slot.n <= 0) continue;
-          var cell = Logic.pickCarryCell(state.grid, slot.c, state.crates, state.reserved);
-          if (!cell) continue;
-          state.grid[cell[0]][cell[1]] = 0;
-          Logic.noteClear(state, cell[0], cell[1]);
-          slot.n -= 1;
-          if (Logic.tickCounts) Logic.tickCounts(state, cell[0], cell[1], slot.c);
-          moved = true;
-          if (slot.n <= 0) Logic.releaseFinishedSlots(state);
-          break;
-        }
-      }
-    }
+    function resolveReal(state) { Logic.resolve(state); }
     resolveReal(st);
     var sol = level.solution || [];
     for (var k = 0; k < sol.length; k++) {
@@ -379,24 +361,9 @@
       var pst = Logic.fresh({ grid: level.grid, columns: level.columns, solution: level.solution, crates: level.crates }, 5);
       var stepIdx = 0;
       function mark(state) {
-        var guard = 0, moved = true;
-        while (moved && guard < 20000) {
-          guard++; moved = false;
-          for (var i = 0; i < state.slots.length; i++) {
-            var slot = state.slots[i];
-            if (!slot || slot.n <= 0) continue;
-            var cell = Logic.pickCarryCell(state.grid, slot.c, state.crates, state.reserved);
-            if (!cell) continue;
-            state.grid[cell[0]][cell[1]] = 0;
-            if (realClear[cell[0]][cell[1]] < 0) realClear[cell[0]][cell[1]] = stepIdx;
-            Logic.noteClear(state, cell[0], cell[1]);
-            slot.n -= 1;
-            if (Logic.tickCounts) Logic.tickCounts(state, cell[0], cell[1], slot.c);
-            moved = true;
-            if (slot.n <= 0) Logic.releaseFinishedSlots(state);
-            break;
-          }
-        }
+        var log = [];
+        Logic.resolve(state, log);
+        log.forEach(function (m) { if (realClear[m.r][m.c] < 0) realClear[m.r][m.c] = stepIdx; });
       }
       mark(pst);
       for (var q = 0; q < level.solution.length; q++) {

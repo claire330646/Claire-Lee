@@ -1923,14 +1923,10 @@ html, body.ham-page { height: 100%; height: 100dvh; }
 
 /* Colony Flow Mechanics: Multi-color keys/padlocks, Chocolate Bar cover, Sealed Column */
 .ham-key { background: transparent !important; background-image: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; }
-.ham-padlock { background: var(--lock-col, #F6D848) !important; }
-.ham-padlock.is-seal {
-  width: 24px; height: 22px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #FF5E5E, #D3151C) !important;
-  border-color: #FAF0D3 !important;
-  box-shadow: 0 2px 0 #A71013;
-}
-.ham-padlock.is-seal i { font-style: normal; font-size: 11px; font-weight: 900; color: #fff; line-height: 1; }
+/* v25.11.0：鎖頭去背，只留鎖的形狀，下面箱子的顏色完整露出來 */
+.ham-padlock, .ham-padlock.is-seal { background: none !important; border: 0 !important; box-shadow: none !important; width: 31px; height: 33px; }
+.ham-box.is-padlock { filter: none; }
+.ham-box.is-padlock > b { visibility: hidden; }
 .ham-cell.is-crated.is-choco {
   background: linear-gradient(135deg, #7A4424 0%, #5A2D12 52%, #3E1C09 100%) !important;
   box-shadow: inset 0 2px 0 rgba(255, 210, 165, .38), inset 0 -2px 0 rgba(30, 10, 2, .55), 0 0 0 1px #8E5430 !important;

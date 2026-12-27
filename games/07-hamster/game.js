@@ -117,12 +117,16 @@
     return endlessCache[id];
   }
   var state = null;
-  var history = [];
+  // v25.11.0：truth = 規則算好的結果（點下去當下就定案）；state = 畫面目前演到哪裡。
+  // 倉鼠動畫只照 plan 把 truth 演出來，跑快跑慢、連點、切到背景都不會改變結果。
+  var truth = null;
+  var plan = {};      // boxId -> 這箱還沒派出倉鼠的格子 [[r, c], ...]
+  var airMap = null;  // 畫面上已經連到外面的空格
+  var geo = null;     // 版面座標快取
   var clicks = 0;
   var usedBoost = false;
   var won = false;
   var lost = false;
-  var prevGrid = null;
   var SPEED_KEY = 'puzzle10:hamster-speed';
   var speed = 1;
   try { speed = localStorage.getItem(SPEED_KEY) === '2' ? 2 : 1; } catch (e) { speed = 1; }
@@ -133,7 +137,6 @@
   var reserved = null;
   var flights = [];
   var slotFlying = [];
-  var MAX_STREAM = 5; // 每個暫存箱最多同時 5 隻倉鼠在路上
   var slotSpawnAt = [];
   var flightSeq = 0;
   var carryActive = false;
@@ -931,7 +934,13 @@
     if (window.HamsterGoldCoinSvg) return window.HamsterGoldCoinSvg(22);
     return '<svg class="ham-gold-coin-svg" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="gcGame" x1="15%" y1="10%" x2="85%" y2="90%"><stop offset="0" stop-color="#FFE65A"/><stop offset=".55" stop-color="#FFB81C"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs><circle cx="16" cy="17.2" r="13.2" fill="#92400E"/><circle cx="16" cy="15.2" r="13.2" fill="url(#gcGame)" stroke="#92400E" stroke-width="1.8"/><circle cx="16" cy="15.2" r="9.4" fill="none" stroke="#FFF4B0" stroke-width="1.4" opacity=".9"/><ellipse cx="12.2" cy="10.4" rx="4.2" ry="2.2" transform="rotate(-24 12.2 10.4)" fill="#FFFFFF" opacity=".82"/><text x="16" y="19.6" text-anchor="middle" font-size="12.5" font-weight="900" font-family="system-ui,sans-serif" fill="#92400E">$</text></svg>';
   }
+  var softCache = {};
   function softenHex(hex) {
+    if (!hex) return hex;
+    if (!softCache[hex]) softCache[hex] = softenHexRaw(hex);
+    return softCache[hex];
+  }
+  function softenHexRaw(hex) {
     if (!hex || hex.charAt(0) !== '#' || hex.length < 7) return hex;
     var n = parseInt(hex.slice(1, 7), 16);
     var r = ((n >> 16) & 255) / 255;
@@ -1092,19 +1101,27 @@
       '</g>' +
     '</svg>';
   }
+  // 鎖頭只有鎖的形狀（去背），鎖身顏色 = 對應鑰匙的顏色，外圈白邊讓它在同色箱子上也看得清楚。
   function padlockSvg(color, sealN) {
-    var col = color || '#F6D848';
+    var col = color || SEAL_RED;
+    var n = parseInt(col.slice(1), 16);
+    var dark = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.6 + (n & 255) * 0.1 < 125;
+    var ink = dark ? '#FFFFFF' : '#2C1808';
     var inner = sealN > 0
-      ? '<text x="16" y="24.5" text-anchor="middle" font-size="11" font-weight="900" fill="#2C1808">' + sealN + '</text>'
-      : '<circle cx="16" cy="20.2" r="2.5" fill="#2C1808"/><path d="M14.9 21.5 L14.3 25.4 L17.7 25.4 L17.1 21.5 Z" fill="#2C1808"/>';
+      ? '<text x="16" y="26" text-anchor="middle" font-size="' + (sealN > 99 ? 9.5 : 12) + '" font-weight="900" fill="' + ink + '">' + sealN + '</text>'
+      : '<circle cx="16" cy="20.2" r="2.5" fill="' + ink + '"/><path d="M14.9 21.5 L14.3 25.4 L17.7 25.4 L17.1 21.5 Z" fill="' + ink + '"/>';
+    var bow = 'M10 14 V10 A6 6 0 0 1 22 10 V14';
     return '<svg viewBox="0 0 32 34" aria-hidden="true">' +
-      '<path d="M10 14 V10 A6 6 0 0 1 22 10 V14" fill="none" stroke="#2C1808" stroke-width="5.2" stroke-linecap="round"/>' +
-      '<path d="M10 14 V10 A6 6 0 0 1 22 10 V14" fill="none" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round"/>' +
-      '<rect x="5" y="13" width="22" height="17" rx="5" fill="' + col + '" stroke="#2C1808" stroke-width="2.4"/>' +
-      '<rect x="7.5" y="15.2" width="17" height="4.2" rx="2" fill="rgba(255,255,255,0.45)"/>' +
+      '<path d="' + bow + '" fill="none" stroke="#FFFFFF" stroke-width="8.4" stroke-linecap="round"/>' +
+      '<rect x="5" y="13" width="22" height="17" rx="5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5.6"/>' +
+      '<path d="' + bow + '" fill="none" stroke="#2C1808" stroke-width="5.2" stroke-linecap="round"/>' +
+      '<path d="' + bow + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<rect x="5" y="13" width="22" height="17" rx="5" fill="' + col + '" stroke="#2C1808" stroke-width="2"/>' +
+      '<rect x="7.5" y="14.8" width="17" height="3" rx="1.5" fill="rgba(255,255,255,0.35)"/>' +
       inner +
       '</svg>';
   }
+  var SEAL_RED = '#E8404A'; // 只有倒數封印、沒有鑰匙的鎖
   function flyKeyUnlock(k) {
     var host = document.getElementById('ham-swarm');
     var cols = document.getElementById('ham-cols');
@@ -1119,7 +1136,7 @@
     var toY = tRect.top + tRect.height / 2 - hostRect.top;
     var el = document.createElement('span');
     el.className = 'ham-fly-key';
-    el.innerHTML = keySvg(k.color);
+    el.innerHTML = keySvg(softenHex(k.color));
     el.style.left = from.x + 'px';
     el.style.top = from.y + 'px';
     el.style.setProperty('--tx', (toX - from.x) + 'px');
@@ -1433,23 +1450,36 @@
     return clone;
   }
 
+  // 隱形輔助會調動箱子順序，先用解題器確認真的還有解；沒有就退一級，最後退回原關卡。
+  function safePityLevel(rawLv) {
+    var order = ['none', 'nudge1', 'nudge2', 'gentle'];
+    for (var at = order.indexOf(getPityTier(rawLv.id)); at > 0; at--) {
+      try {
+        var tryLv = applySilentPity(rawLv, order[at]);
+        if (Logic.findSolution(Logic.fresh(tryLv, 5), { ms: 260 })) return tryLv;
+      } catch (ePity) {}
+    }
+    return rawLv;
+  }
+
   function load(index) {
     syncSpeedForLevel();
     runHeartSettled = false;
     levelIndex = index;
     var rawLv = levelById(index + 1);
-    var pityLv = applySilentPity(rawLv, getPityTier(rawLv.id));
+    var pityLv = safePityLevel(rawLv);
     state = Logic.fresh(pityLv, 5);
-    history = [];
     clicks = 0;
     usedBoost = false;
     won = false;
     lost = false;
-    prevGrid = null;
     busyAnim = false;
     rushing = false;
     resetFtueForLoad();
     pendingBoost = null;
+    vacPicking = false;
+    vacPaid = false;
+    try { paintVacBanner(); closeBoostConfirm(); } catch (eVac) {}
     stopCarry();
     save.current = levelById(index + 1).id;
     Progress.save('hamster', save);
@@ -1512,6 +1542,7 @@
         }
       }
     } catch (eStreakBoost) {}
+    adoptState();
     render();
     showPace(rawLv);
     // v24: removed level-start dark brown toast & pace banner so every board opens 100% clean
@@ -1567,7 +1598,17 @@
   function paintCrateOverlays() {
     var board = document.getElementById('ham-board');
     if (!board || !state) return;
-    board.querySelectorAll('.ham-crate-box').forEach(function (n) { n.remove(); });
+    var live = (state.crates || []).filter(function (k) { return k && k.n > 0 && (k.global || k.bindColor || k.kind === 'package'); });
+    var olds = board.querySelectorAll('.ham-crate-box:not(.is-bursting)');
+    if (live.length === olds.length) {
+      olds.forEach(function (el) {
+        var num = el.querySelector('.ham-crate-big');
+        var k = state.crates && state.crates[+el.getAttribute('data-crate-idx')];
+        if (num && k) num.textContent = k.n;
+      });
+      if (carryActive) return;
+    }
+    board.querySelectorAll('.ham-crate-box:not(.is-bursting)').forEach(function (n) { n.remove(); });
     if (!state.crates || !state.crates.length) return;
     var lv = level();
     var rows = state.grid.length;
@@ -1604,6 +1645,18 @@
     document.getElementById('ham-pause').setAttribute('aria-label', t('pauseMenu'));
     document.title = t('hamsterTitle');
     if (!document.getElementById('ham-demo-ad')) renderDemoBanner();
+    geo = null;
+    renderBoard(lv);
+    document.getElementById('ham-nest').className = 'ham-nest' + (lv.dualNest ? ' is-dual' : '');
+    document.getElementById('ham-nest').innerHTML = lv.dualNest
+      ? denSvg() + denSvg()
+      : '<span class="ham-hole"></span>';
+    renderSlots();
+    paintColumns();
+    paintBoost();
+    maybeTutorial();
+  }
+  function renderBoard(lv) {
     var board = document.getElementById('ham-board');
     var colsN = state.grid[0].length, rowsN = state.grid.length;
     board.className = 'ham-board' + (colsN >= 26 ? ' is-dense is-ultra-dense' : (colsN >= 22 ? ' is-dense' : '')) + (vacPicking ? ' is-vac-pick' : '');
@@ -1617,7 +1670,6 @@
       row.forEach(function (cell, c) {
         var el = reuseBoard ? board.children[r * colsN + c] : document.createElement('div');
         if (reuseBoard) { el.innerHTML = ''; el.style.background = ''; el.style.removeProperty('--ham-base'); }
-        var was = prevGrid && prevGrid[r] ? prevGrid[r][c] : 0;
         var ghost = lv.grid[r][c];
         el.className = 'ham-cell' + (cell ? '' : ' is-ghost');
         if (cell) el.setAttribute('data-c', String(cell));
@@ -1625,12 +1677,6 @@
         paintTone(el, cell || ghost, lv.palette);
         if (cell) decorateCell(el, deco, r, c, lv.grid[r][c]);
         if (cell && reserved && reserved[r] && reserved[r][c]) el.classList.add('is-reserved');
-        if (!cell && was && !carryActive) {
-          el.classList.remove('is-gone');
-          el.classList.add('is-fresh');
-          el.setAttribute('data-c', String(was));
-          paintTone(el, was, lv.palette);
-        }
         var kCell = cell ? keyAtCell(r, c) : null;
         if (kCell) {
           el.classList.add('has-key');
@@ -1654,18 +1700,17 @@
     });
     if (!reuseBoard && frag) board.appendChild(frag);
     paintCrateOverlays();
-    prevGrid = Logic.cloneGrid(state.grid);
-    document.getElementById('ham-nest').className = 'ham-nest' + (lv.dualNest ? ' is-dual' : '');
-    document.getElementById('ham-nest').innerHTML = lv.dualNest
-      ? denSvg() + denSvg()
-      : '<span class="ham-hole"></span>';
+  }
+  function renderSlots() {
+    var lv = level();
+    geo = null;
     var slots = document.getElementById('ham-slots');
     slots.innerHTML = '';
     slots.className = 'ham-slots' + (state.slotCap >= 6 ? ' is-six' : '');
     state.slots.forEach(function (slot, index) {
       var el = document.createElement('div');
       var linkDoneR = !!(slot && slot.n <= 0 && slot.slotLinkGroup != null);
-      var waiting = !!(slot && (slot.n - (slotFlying[index] || 0) > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved));
+      var waiting = !!(slot && slot.n > 0 && !hasPlan(slot));
       var sLinkClsR = ''; if (slot && slot.slotLinkGroup != null) { sLinkClsR = ' is-slot-linked'; var prevR = state.slots[index - 1], nextR = state.slots[index + 1]; if (prevR && prevR.slotLinkGroup === slot.slotLinkGroup) sLinkClsR += ' is-link-prev'; if (nextR && nextR.slotLinkGroup === slot.slotLinkGroup) sLinkClsR += ' is-link-next'; }
       el.className = 'ham-slot' + (slot ? ' is-busy' : '') + (linkDoneR ? ' is-link-done' : '') + sLinkClsR + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
       if (slot) {
@@ -1676,6 +1721,11 @@
       }
       slots.appendChild(el);
     });
+  }
+  // 只重畫下面五欄箱子（點箱子、解鎖時用），不必把整個盤面 784 格重畫一次。
+  function paintColumns() {
+    var lv = level();
+    geo = null;
     var cols = document.getElementById('ham-cols');
     cols.className = 'ham-cols' + (state.columns.length >= 5 ? ' has-5cols' : '');
     cols.innerHTML = '';
@@ -1705,9 +1755,9 @@
             var lum = ((tone >> 16) & 255) * 0.3 + ((tone >> 8) & 255) * 0.6 + (tone & 255) * 0.1;
             if (lum < 140) el.classList.add('is-dark-box');
           }
-          var lockCol = locked && Logic.columnLockColor ? Logic.columnLockColor(state, index) : null;
+          var lockCol = locked && Logic.columnLockColor ? softenHex(Logic.columnLockColor(state, index)) : null;
           var sealN = locked && Logic.columnSealCount ? Logic.columnSealCount(state, index) : 0;
-          var lockHtml = locked ? ('<span class="ham-padlock' + (sealN > 0 ? ' is-seal' : '') + '" style="--lock-col:' + (lockCol || '#F6D848') + '" aria-hidden="true">' + padlockSvg(lockCol || '#F6D848', sealN) + '</span>') : '';
+          var lockHtml = locked ? ('<span class="ham-padlock' + (sealN > 0 ? ' is-seal' : '') + '"" aria-hidden="true">' + padlockSvg(lockCol, sealN) + '</span>') : '';
           var cntColHex = (box.countColor && lv.palette && lv.palette[box.countColor]) ? lv.palette[box.countColor] : '';
           var cntBadge = box.count > 0 ? ('<span class="ham-lock" aria-hidden="true"></span><b class="ham-count"' + (cntColHex ? ' style="background:' + cntColHex + ';color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45)"' : '') + '>' + box.count + '</b>') : '';
           el.innerHTML = lockHtml + (mystery ? '<b>?</b>' : (cntBadge + chip(box)));
@@ -1727,8 +1777,6 @@
       cols.appendChild(wrap);
     });
     paintLinks();
-    paintBoost();
-    maybeTutorial();
   }
   // ===== 強制聚光燈教學（FTUE）=====
   // ftue.kind: 'lv1' | 'shuffle' | 'ret' | 'vac'；ftue.step: 1..3（只有第 1 關有 3 步）
@@ -2158,64 +2206,72 @@
   function maybeUnlockTeach() {}
   // 搬運中點道具：先記下，搬完立刻使用，並馬上給提示，不會沒反應。
   var pendingBoost = null;
-  function deferBoost(id) {
-    if (!carryActive) return false;
-    // +1 槽與洗牌不影響正在路上的倉鼠，搬運中點了就立刻生效，不會像沒反應。
-    if (id === 'slot' || id === 'shuffle') return false;
-    pendingBoost = id;
-    toast(t('boostWait'));
-    return true;
-  }
-  function runPendingBoost() {
-    var id = pendingBoost;
-    pendingBoost = null;
-    if (!id || won || lost) return;
-    if (id === 'slot') useSlot();
-    else if (id === 'shuffle') useShuffle();
-    else if (id === 'ret') useReturn();
-    else if (id === 'vac') useVacuum();
-  }
+  // v25.11.0：規則結果點下去就定案，所以搬運中也能立刻用道具，不必再排隊等。
+  function deferBoost() { return false; }
+
   function useSlot() {
     if (won || lost) return;
-    if (deferBoost('slot')) return;
     if (vacPicking) exitVacPick(true);
     if (state.slotCap >= 6) { toast(t('slotAlready')); return; }
     spendBoost('slot', price().hamsterSlot, 'hamster-slot', function () {
-      if (Logic.addSlot(state)) { usedBoost = true; lost = false; render(); toast(t('extraSlot')); }
+      if (!Logic.addSlot(state)) return;
+      Logic.addSlot(truth);
+      syncSlotCarry();
+      usedBoost = true;
+      renderSlots();
+      paintLinks();
+      paintBoost();
+      toast(t('extraSlot'));
     });
   }
   function useShuffle() {
     if (won || lost) return;
-    if (deferBoost('shuffle')) return;
     if (vacPicking) exitVacPick(true);
-    if (!state.columns.some(function (col) { return col.length > 1; })) { toast(t('nothingToShuffle')); return; }
+    if (!truth.columns.some(function (col) { return col.length > 1; })) { toast(t('nothingToShuffle')); return; }
     spendBoost('shuffle', price().hamsterShuffle, 'hamster-shuffle', function () {
       flushFlights();
-      Logic.shuffleColumns(state, Math.random);
+      // 洗完一定還有路可走才算數；真的洗不出來就退還道具並說明。
+      if (!Logic.shuffleSolvable(state, Math.random, 900)) {
+        grantBoost('shuffle', 1);
+        afterBoost();
+        if (!lost && !won) {
+          modal(t('shuffle'), '<p>' + L({
+            'zh-TW': '現在洗牌也找不到能過關的順序，道具已退還。試試「退回」或「+1 槽」！',
+            'zh-CN': '现在洗牌也找不到能过关的顺序，道具已退还。试试「退回」或「+1 槽」！',
+            en: 'Shuffling can\'t open a winning path right now, so your booster was returned. Try Take Back or +1 Slot!',
+            ja: '今はシャッフルしてもクリアできる並びがありません。アイテムは返却しました。「戻す」か「+1枠」を試してね！',
+            ko: '지금은 섞어도 깰 수 있는 순서가 없어요. 아이템은 돌려드렸어요. 되돌리기나 +1칸을 써 보세요!'
+          }) + '</p>', [{ label: t('resume'), primary: true, onClick: closeModal }]);
+        }
+        return;
+      }
       Logic.revealTops(state.columns);
       usedBoost = true;
-      render();
+      afterBoost();
       toast(t('shuffled'));
     });
   }
+  // 退回的箱子要放在點得到的欄：避開上鎖的欄，優先空欄，再來是最短的欄。
   function returnTargetCol() {
-    for (var i = 0; i < state.columns.length; i++) if (!state.columns[i].length) return i;
-    return 0;
+    var best = -1;
+    for (var i = 0; i < state.columns.length; i++) {
+      if (Logic.columnLocked(state, i)) continue;
+      if (best < 0 || state.columns[i].length < state.columns[best].length) best = i;
+    }
+    return Math.max(0, best);
   }
   function useReturn() {
     if (won || lost) return;
-    if (deferBoost('ret')) return;
     if (vacPicking) exitVacPick(true);
-    if (!state.slots.some(function (slot) { return !!slot; })) { toast(t('noSlotBox')); return; }
+    if (!truth.slots.some(function (slot) { return slot && slot.n > 0; })) { toast(t('noSlotBox')); return; }
     spendBoost('ret', price().hamsterReturn, 'hamster-return', function () {
       flushFlights();
       var found = -1;
       state.slots.forEach(function (slot, i) { if (slot && slot.n > 0 && found < 0) found = i; });
-      if (found < 0) { render(); toast(t('noSlotBox')); return; }
-      Logic.returnSlot(state, found, returnTargetCol());
+      if (found >= 0) Logic.returnSlot(state, found, returnTargetCol());
+      else grantBoost('ret', 1);
       usedBoost = true;
-      lost = false;
-      render();
+      afterBoost();
       toast(t('returned'));
     });
   }
@@ -2290,7 +2346,6 @@
   }
   function useVacuum() {
     if (won || lost) return;
-    if (deferBoost('vac')) return;
     if (vacPicking) {
       exitVacPick(true);
       maybeTutorial();
@@ -2309,23 +2364,26 @@
     var board = document.getElementById('ham-board');
     if (board) board.classList.remove('is-vac-pick');
     paintVacBanner();
+    flushFlights();
+    var stillThere = state.grid.some(function (row) { return row.indexOf(color) >= 0; });
+    if (!stillThere) { // 倉鼠剛好把這個顏色搬完了：不扣道具
+      if (paid) grantBoost('vac', 1);
+      afterBoost();
+      return;
+    }
     if (!paid) {
       if (boostCount('vac') <= 0) { paintBoost(); return; }
       boostInv().vac -= 1;
       Progress.save('hamster', save);
       writeMeta();
     }
-    flushFlights();
     if (state.giftCell && !state.giftCollected && state.grid[state.giftCell.r] && state.grid[state.giftCell.r][state.giftCell.c] === color) collectGiftTile(state.giftCell.r, state.giftCell.c);
     Logic.vacuum(state, color);
-    enforceSlotInvariants();
+    if (Logic.countCells(state.grid) > 0) { Logic.ensureSolvable(state, Math.random, 350); Logic.revealTops(state.columns); }
     usedBoost = true;
     noteFtueBoost('vac');
-    if (Logic.countCells(state.grid) === 0) { for (var si2 = 0; si2 < state.slots.length; si2++) state.slots[si2] = null; won = true; render(); playStage1WinCheer(function () { showWin(); }); return; }
-    lost = Logic.clogged(state);
-    render();
-    if (lost) showLose();
-    else toast(t('vacuumed'));
+    afterBoost();
+    if (!won && !lost) toast(t('vacuumed'));
   }
   function onBoardTap(e) {
     if (!vacPicking || !state) return;
@@ -2410,6 +2468,20 @@
     }
     return n;
   }
+  // 封印鎖／倒數箱每搬一格就要跳數字：只改數字，不重建整欄。
+  function paintLockNumbers() {
+    var host = document.getElementById('ham-cols');
+    if (!host || !state) return;
+    state.columns.forEach(function (col, i) {
+      var wrap = host.children[i];
+      if (!wrap || !col[0]) return;
+      var seal = Logic.columnSealCount(state, i);
+      var txt = seal > 0 && wrap.querySelector('.ham-padlock.is-seal text');
+      if (txt) txt.textContent = seal;
+      var cnt = col[0].count > 0 && wrap.querySelector('.ham-box.is-front .ham-count');
+      if (cnt) cnt.textContent = col[0].count;
+    });
+  }
   function tickCountsAndRepaint(r, c, clearedCol) {
     var prevSealed = state && state.sealed ? state.sealed.map(function (s) { return s.n; }) : null;
     var prevTopCounts = state && state.columns ? state.columns.map(function (col) { return (col && col[0] && col[0].count) || 0; }) : null;
@@ -2433,10 +2505,8 @@
         }
       }
     }
-    if (changed) {
-      if (unlocked) popSound();
-      paintColumns();
-    }
+    if (unlocked) { popSound(); paintColumns(); maybeTutorial(); }
+    else if (changed) paintLockNumbers();
   }
   function forceCompleteFlight(flight) {
     if (!flight) return;
@@ -2447,7 +2517,8 @@
         state.grid[flight.r][flight.c] = 0;
         collectGiftTile(flight.r, flight.c);
         var unlockedKeys = Logic.noteClear(state, flight.r, flight.c);
-        if (unlockedKeys && unlockedKeys.length) unlockedKeys.forEach(flyKeyUnlock);
+        openKeyLocks(unlockedKeys);
+        openAir(flight.r, flight.c);
         tickCountsAndRepaint(flight.r, flight.c, clearedCol);
         if (reserved && reserved[flight.r]) reserved[flight.r][flight.c] = 0;
         paintCarryCell(flight.r, flight.c);
@@ -2458,52 +2529,95 @@
     } catch (eForce) {}
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
   }
-  function enforceSlotInvariants() {
-    if (!state || !state.slots) return;
-    var leftByColor = {};
-    for (var gr = 0; gr < state.grid.length; gr++) {
-      for (var gc = 0; gc < state.grid[gr].length; gc++) {
-        var cVal = state.grid[gr][gc];
-        if (cVal) leftByColor[cVal] = (leftByColor[cVal] || 0) + 1;
-      }
-    }
-    var outByColor = {};
-    for (var fi = 0; fi < flights.length; fi++) {
-      var fl = flights[fi];
-      if (fl && !fl.bitten && fl.phase === 'out') outByColor[fl.color] = (outByColor[fl.color] || 0) + 1;
-    }
-    for (var si = 0; si < state.slots.length; si++) {
-      var sl = state.slots[si];
-      if (!sl) continue;
-      var activeF = flightsByBoxId(sl.boxId);
-      if (sl.n > 0 && !leftByColor[sl.c] && !outByColor[sl.c]) {
-        sl.n = 0;
-        if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
-      }
-      if (sl.n <= 0) {
-        paintCarrySlot(si);
-      }
-    }
-    if (Logic.releaseFinishedSlots) Logic.releaseFinishedSlots(state);
+  // 拿到鑰匙：鑰匙飛過去後，鎖頭馬上打開（以前要等全部倉鼠搬完才會消失）。
+  function openKeyLocks(keys) {
+    if (!keys || !keys.length) return;
+    keys.forEach(flyKeyUnlock);
+    var forState = state;
+    setTimeout(function () {
+      if (state !== forState || !playMounted || won || lost) return;
+      popSound();
+      paintColumns();
+      maybeTutorial();
+    }, 420);
   }
-  function flushFlights() {
-    if (!flights.length && !carryActive) return;
-    for (var i = flights.length - 1; i >= 0; i--) {
-      forceCompleteFlight(flights[i]);
+
+  // ===== 規則結果（truth）與畫面（state）=====
+  /** 以目前畫面為準重新開始（載入關卡、用完道具）。 */
+  function adoptState() {
+    truth = Logic.cloneState(state);
+    plan = {};
+    airMap = null;
+  }
+  /** 直接跳到規則結果。 */
+  function jumpToTruth() {
+    if (!truth || !state) return;
+    if (state.giftCell && !state.giftCollected && !truth.grid[state.giftCell.r][state.giftCell.c]) collectGiftTile(state.giftCell.r, state.giftCell.c);
+    var gift = state.giftCollected;
+    state = Logic.cloneState(truth);
+    state.giftCollected = truth.giftCollected = gift;
+    plan = {};
+    airMap = null;
+  }
+  function hasPlan(slot) {
+    var list = slot && plan[slot.boxId];
+    return !!(list && list.length);
+  }
+  function planLeft() {
+    for (var id in plan) if (plan[id].length) return true;
+    return false;
+  }
+  /** 把目前 truth 能搬的全部算完，記成每一箱要搬哪幾格。 */
+  function planMoves() {
+    var log = [];
+    Logic.resolve(truth, log);
+    log.forEach(function (m) { (plan[m.boxId] = plan[m.boxId] || []).push([m.r, m.c]); });
+  }
+  /** 用完道具後的共同收尾：記錄、重畫、判斷輸贏。 */
+  function afterBoost() {
+    adoptState();
+    if (Logic.countCells(state.grid) === 0) { finishCarry(); return; }
+    lost = Logic.clogged(state);
+    render();
+    if (lost) showLose();
+  }
+
+  function openAir(r, c) {
+    if (!airMap) return;
+    var h = state.grid.length, w = state.grid[0].length;
+    var stack = [];
+    function add(rr, cc) {
+      if (rr < 0 || cc < 0 || rr >= h || cc >= w || airMap[rr * w + cc] || state.grid[rr][cc]) return;
+      airMap[rr * w + cc] = 1;
+      stack.push(rr, cc);
     }
-    flights = [];
-    slotFlying = state ? state.slots.map(function () { return 0; }) : [];
-    reserved = null;
-    carryActive = false;
-    busyAnim = false;
-    if (carryRaf) cancelAnimationFrame(carryRaf);
-    carryRaf = 0;
+    if (r === 0 || c === 0 || r === h - 1 || c === w - 1 || airMap[(r - 1) * w + c] || airMap[(r + 1) * w + c] || airMap[r * w + c - 1] || airMap[r * w + c + 1]) add(r, c);
+    while (stack.length) {
+      var cc2 = stack.pop(), rr2 = stack.pop();
+      add(rr2 + 1, cc2); add(rr2 - 1, cc2); add(rr2, cc2 + 1); add(rr2, cc2 - 1);
+    }
+  }
+  function ensureAir() {
+    if (airMap) return;
+    var h = state.grid.length, w = state.grid[0].length;
+    airMap = new Uint8Array(h * w);
+    for (var r = 0; r < h; r++) for (var c = 0; c < w; c++) {
+      if ((r === 0 || c === 0 || r === h - 1 || c === w - 1) && !state.grid[r][c]) openAir(r, c);
+    }
+  }
+  function cellOpen(r, c) {
+    var h = state.grid.length, w = state.grid[0].length;
+    var touch = r === 0 || c === 0 || r === h - 1 || c === w - 1 || airMap[(r - 1) * w + c] || airMap[(r + 1) * w + c] || airMap[r * w + c - 1] || airMap[r * w + c + 1];
+    return !!touch && !Logic.crateCovering(state.crates, r, c);
+  }
+
+  /** 收掉所有路上的倉鼠，盤面直接到位。道具、過關、保險機制共用。 */
+  function flushFlights() {
+    var busy = carryActive || flights.length || planLeft();
+    stopCarry();
     var nest = document.getElementById('ham-nest');
     if (nest) nest.classList.remove('is-run');
-    var host = document.getElementById('ham-swarm');
-    if (host) host.innerHTML = '';
-    enforceSlotInvariants();
-    paintCrateOverlays();
+    if (busy) jumpToTruth();
   }
   function stopCarry() {
     carryActive = false;
@@ -2518,6 +2632,7 @@
     carryTimer = null;
     var host = document.getElementById('ham-swarm');
     if (host) host.innerHTML = '';
+    airMap = null;
   }
   function ensureReserved() {
     if (reserved) return;
@@ -2529,82 +2644,81 @@
     while (slotFlying.length < state.slots.length) slotFlying.push(0);
     while (slotSpawnAt.length < state.slots.length) slotSpawnAt.push(0);
   }
-  function playPoint(rect) {
+  // 版面座標一次量好存起來。以前每派一隻倉鼠就重量好幾次，手機上會一直強迫重排版面而卡頓。
+  function geom() {
+    if (geo) return geo;
     var host = document.getElementById('ham-swarm').getBoundingClientRect();
-    return { x: rect.left + rect.width / 2 - host.left, y: rect.top + rect.height / 2 - host.top };
-  }
-  function cellPoint(r, c) {
     var board = document.getElementById('ham-board');
-    var el = board && board.children[r * state.grid[0].length + c];
-    if (!el) return { x: 0, y: 0 };
-    return playPoint(el.getBoundingClientRect());
+    var h = state.grid.length, w = state.grid[0].length;
+    var a = board.children[0].getBoundingClientRect();
+    var z = board.children[h * w - 1].getBoundingClientRect();
+    var b = board.getBoundingClientRect();
+    function mid(rect) { return { x: rect.left + rect.width / 2 - host.left, y: rect.top + rect.height / 2 - host.top }; }
+    geo = {
+      a: mid(a),
+      dx: w > 1 ? (z.left - a.left) / (w - 1) : a.width,
+      dy: h > 1 ? (z.top - a.top) / (h - 1) : a.height,
+      left: b.left - host.left, right: b.right - host.left, top: b.top - host.top, bottom: b.bottom - host.top,
+      slots: [].map.call(document.getElementById('ham-slots').querySelectorAll('.ham-slot'), function (el) {
+        var r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - host.left, y: r.top - host.top + 2 };
+      }),
+      holes: [].map.call(document.querySelectorAll('#ham-nest .ham-hole'), function (el) { return mid(el.getBoundingClientRect()); })
+    };
+    return geo;
+  }
+  function dropGeo() { geo = null; }
+  window.addEventListener('resize', dropGeo);
+  window.addEventListener('orientationchange', dropGeo);
+  window.addEventListener('scroll', dropGeo, true);
+  function cellPoint(r, c) {
+    var g = geom();
+    return { x: g.a.x + c * g.dx, y: g.a.y + r * g.dy };
   }
   function slotPoint(index) {
-    var slots = document.getElementById('ham-slots');
-    var el = slots && slots.children[index];
-    if (!el) return { x: 0, y: 0 };
-    var box = el.getBoundingClientRect();
-    var host = document.getElementById('ham-swarm').getBoundingClientRect();
-    return { x: box.left + box.width / 2 - host.left, y: box.top - host.top + 2 };
-  }
-  function walkable(r, c) {
-    var h = state.grid.length;
-    var w = state.grid[0].length;
-    if (r === h && c >= 0 && c < w) return true;
-    if ((c === -1 || c === w) && r >= 0 && r <= h) return true;
-    if (r < 0 || c < 0 || r >= h || c >= w) return false;
-    return !state.grid[r][c];
+    return geom().slots[index] || { x: 0, y: 0 };
   }
   function walkPoint(r, c) {
-    var h = state.grid.length;
-    var w = state.grid[0].length;
-    if (r >= 0 && r < h && c >= 0 && c < w) return cellPoint(r, c);
-    var board = document.getElementById('ham-board').getBoundingClientRect();
-    var host = document.getElementById('ham-swarm').getBoundingClientRect();
-    var cellW = board.width / w;
-    var cellH = board.height / h;
-    var x = board.left - host.left + (c + 0.5) * cellW;
-    var y = board.top - host.top + (r + 0.5) * cellH;
-    if (r === h) y = board.bottom - host.top + 6;
-    if (c === -1) x = board.left - host.left - 6;
-    if (c === w) x = board.right - host.left + 6;
-    return { x: x, y: y };
+    var g = geom();
+    var p = cellPoint(r, c);
+    if (r === state.grid.length) p.y = g.bottom + 6;
+    if (r === -1) p.y = g.top - 6;
+    if (c === -1) p.x = g.left - 6;
+    if (c === state.grid[0].length) p.x = g.right + 6;
+    return p;
   }
-  function nearestWalk(r, c) {
-    var opts = [[r, c], [r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1], [state.grid.length, c]];
-    for (var i = 0; i < opts.length; i++) {
-      if (walkable(opts[i][0], opts[i][1])) return opts[i];
-    }
-    return [state.grid.length, Math.max(0, Math.min(state.grid[0].length - 1, c))];
-  }
-  function findWalkPath(sr, sc, tr, tc) {
-    var start = nearestWalk(sr, sc);
-    var goal = nearestWalk(tr, tc);
-    var key = function (r, c) { return r + ',' + c; };
-    var q = [start];
-    var prev = {};
-    prev[key(start[0], start[1])] = null;
-    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    while (q.length) {
-      var cur = q.shift();
-      if (cur[0] === goal[0] && cur[1] === goal[1]) break;
-      for (var d = 0; d < dirs.length; d++) {
-        var nr = cur[0] + dirs[d][0];
-        var nc = cur[1] + dirs[d][1];
-        var k = key(nr, nc);
-        if (prev[k] !== undefined || !walkable(nr, nc)) continue;
-        prev[k] = cur;
-        q.push([nr, nc]);
+  /** 從洞口沿著外圈與空格走到目標格旁邊（盤面外多包一圈走道）。回傳由外往內的路徑。 */
+  function findWalkPath(startCol, tr, tc) {
+    var h = state.grid.length, w = state.grid[0].length, W = w + 2, H = h + 2;
+    var prev = new Int32Array(W * H).fill(-1);
+    var q = new Int32Array(W * H);
+    var head = 0, tail = 0;
+    var target = (tr + 1) * W + tc + 1;
+    var start = (h + 1) * W + Math.max(0, Math.min(w - 1, startCol)) + 1;
+    prev[start] = start;
+    q[tail++] = start;
+    var end = -1;
+    while (head < tail && end < 0) {
+      var at = q[head++];
+      var y = (at / W) | 0, x = at - y * W;
+      for (var d = 0; d < 4; d++) {
+        var ny = y + (d === 0 ? -1 : d === 1 ? 1 : 0), nx = x + (d === 2 ? -1 : d === 3 ? 1 : 0);
+        if (ny < 0 || nx < 0 || ny >= H || nx >= W) continue;
+        var to = ny * W + nx;
+        if (to === target) { end = at; break; }
+        if (prev[to] >= 0) continue;
+        if (ny > 0 && nx > 0 && ny <= h && nx <= w && state.grid[ny - 1][nx - 1]) continue;
+        prev[to] = at;
+        q[tail++] = to;
       }
     }
+    if (end < 0) return [[h, Math.max(0, Math.min(w - 1, startCol))]];
     var path = [];
-    var node = prev[key(goal[0], goal[1])] !== undefined || (goal[0] === start[0] && goal[1] === start[1]) ? goal : start;
-    while (node) {
-      path.push(node);
-      node = prev[key(node[0], node[1])];
+    for (var n = end; ; n = prev[n]) {
+      path.push([((n / W) | 0) - 1, n % W - 1]);
+      if (prev[n] === n) break;
     }
-    path.reverse();
-    return path;
+    return path.reverse();
   }
   function curvePoints(cells, from, to, jitter) {
     var pts = [from];
@@ -2629,27 +2743,20 @@
     sampled.push(pts[pts.length - 1]);
     return sampled;
   }
+  /** 順便把每一點的累計距離存起來，之後每一幀不用重算整條路。 */
   function pathLength(pts) {
-    var n = 0;
-    for (var i = 1; i < pts.length; i++) {
-      var dx = pts[i].x - pts[i - 1].x;
-      var dy = pts[i].y - pts[i - 1].y;
-      n += Math.sqrt(dx * dx + dy * dy);
-    }
-    return n;
+    if (pts.acc) return pts.acc[pts.length - 1] || 0;
+    pts.acc = [0];
+    for (var i = 1; i < pts.length; i++) pts.acc[i] = pts.acc[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    return pts.acc[pts.length - 1] || 0;
   }
   function holePoint(refPt) {
-    var holes = document.querySelectorAll('#ham-nest .ham-hole');
-    if (!holes.length) return { x: 160, y: 260 };
-    var best = playPoint(holes[0].getBoundingClientRect());
-    if (holes.length > 1 && refPt) {
-      var bestD = Math.hypot(best.x - refPt.x, best.y - refPt.y);
-      for (var i = 1; i < holes.length; i++) {
-        var pt = playPoint(holes[i].getBoundingClientRect());
-        var d = Math.hypot(pt.x - refPt.x, pt.y - refPt.y);
-        if (d < bestD) { best = pt; bestD = d; }
-      }
-    }
+    var holes = geom().holes;
+    if (!holes.length) return { x: (geom().left + geom().right) / 2, y: geom().bottom + 16 };
+    var best = holes[0];
+    holes.forEach(function (pt) {
+      if (refPt && Math.hypot(pt.x - refPt.x, pt.y - refPt.y) < Math.hypot(best.x - refPt.x, best.y - refPt.y)) best = pt;
+    });
     return best;
   }
   function tripMs(pts) {
@@ -2659,24 +2766,21 @@
     var baseMs = Math.max(260, Math.round((dist / spd) * 1000));
     return Math.max(120, Math.round(baseMs / speedScale()));
   }
-  function pointOn(pts, t) {
-    if (!pts.length) return { x: 0, y: 0 };
+  function pointOn(pts, t, hint) {
     if (t <= 0) return pts[0];
     if (t >= 1) return pts[pts.length - 1];
-    var total = pathLength(pts) || 1;
-    var want = total * t;
-    var acc = 0;
-    for (var i = 1; i < pts.length; i++) {
-      var dx = pts[i].x - pts[i - 1].x;
-      var dy = pts[i].y - pts[i - 1].y;
-      var seg = Math.sqrt(dx * dx + dy * dy);
-      if (acc + seg >= want) {
-        var u = seg ? (want - acc) / seg : 1;
-        return { x: pts[i - 1].x + dx * u, y: pts[i - 1].y + dy * u };
-      }
-      acc += seg;
-    }
-    return pts[pts.length - 1];
+    var want = pathLength(pts) * t;
+    var i = Math.max(1, (hint && hint.seg) || 1);
+    while (i < pts.length - 1 && pts.acc[i] < want) i += 1;
+    if (hint) hint.seg = i;
+    var seg = pts.acc[i] - pts.acc[i - 1];
+    var u = seg ? (want - pts.acc[i - 1]) / seg : 1;
+    return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * u, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * u };
+  }
+  var HAS_TRANSLATE = 'translate' in document.documentElement.style;
+  function moveRunner(el, pt) {
+    if (HAS_TRANSLATE) el.style.translate = pt.x.toFixed(1) + 'px ' + pt.y.toFixed(1) + 'px';
+    else { el.style.left = pt.x + 'px'; el.style.top = pt.y + 'px'; }
   }
   function paintCarrySlot(index) {
     var slots = document.getElementById('ham-slots');
@@ -2691,7 +2795,7 @@
       return;
     }
     var linkDone = (slot.n <= 0 && slot.slotLinkGroup != null);
-    var waiting = (slot.n > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
+    var waiting = (slot.n > 0) && !hasPlan(slot);
     var sLinkCls = ''; if (slot && slot.slotLinkGroup != null) { sLinkCls = ' is-slot-linked'; var prevS = state.slots[index - 1], nextS = state.slots[index + 1]; if (prevS && prevS.slotLinkGroup === slot.slotLinkGroup) sLinkCls += ' is-link-prev'; if (nextS && nextS.slotLinkGroup === slot.slotLinkGroup) sLinkCls += ' is-link-next'; }
     el.className = 'ham-slot is-busy' + (linkDone ? ' is-link-done' : '') + sLinkCls + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
     el.innerHTML = chip(slot);
@@ -2710,6 +2814,7 @@
       el.style.background = '';
       el.style.removeProperty('--ham-base');
     }
+    if (cell) decorateCell(el, decoPlan(level()), r, c, level().grid[r][c]);
     if (cell && reserved && reserved[r][c]) el.classList.add('is-reserved');
     var kCell2 = cell ? keyAtCell(r, c) : null;
     if (kCell2) {
@@ -2760,21 +2865,19 @@
     var el = document.createElement('span');
     el.className = 'ham-runner is-run';
     el.innerHTML = petSvg(hex);
-    var board = document.getElementById('ham-board');
-    var cellPx = board ? board.getBoundingClientRect().width / state.grid[0].length : 12;
+    var g = geom();
+    var cellPx = g.dx;
     var size = Math.max(26, Math.min(34, cellPx * 2.1));
     el.style.width = size + 'px';
     el.style.height = Math.round(size * 0.88) + 'px';
-    host.appendChild(el);
     var from = slotPoint(index);
     var to = cellPoint(cell[0], cell[1]);
-    var boardRect = board.getBoundingClientRect();
-    var hostRect = host.getBoundingClientRect();
-    var entryY = boardRect.bottom - hostRect.top + 6;
-    var straightUp = { x: from.x, y: entryY };
-    var slotCol = Math.max(0, Math.min(state.grid[0].length - 1, Math.floor((from.x - (boardRect.left - hostRect.left)) / Math.max(1, cellPx))));
-    var walk = findWalkPath(state.grid.length, slotCol, cell[0], cell[1]);
+    var straightUp = { x: from.x, y: g.bottom + 6 };
+    var walk = findWalkPath(Math.round((from.x - g.a.x) / Math.max(1, g.dx)), cell[0], cell[1]);
     var pts = [from, straightUp].concat(curvePoints(walk, straightUp, to, 0).slice(1));
+    if (HAS_TRANSLATE) { el.style.left = '0'; el.style.top = '0'; }
+    moveRunner(el, from);
+    host.appendChild(el);
     flights.push({
       id: ++flightSeq,
       boxId: slot.boxId,
@@ -2795,7 +2898,6 @@
     }
     paintCarryCell(cell[0], cell[1]);
     paintCarrySlot(index);
-    renderLevelCapsule(level());
   }
 
   function releaseFinishedGameSlots() {
@@ -2857,7 +2959,8 @@
       state.grid[r][c] = 0;
       collectGiftTile(r, c);
       var unlockedKeys2 = Logic.noteClear(state, r, c);
-      if (unlockedKeys2 && unlockedKeys2.length) unlockedKeys2.forEach(flyKeyUnlock);
+      openKeyLocks(unlockedKeys2);
+      openAir(r, c);
       tickCountsAndRepaint(r, c, clearedCol);
     }
     if (prevPkgOpen && state.crates) {
@@ -2878,8 +2981,8 @@
     burstBits(r, c, flight.hex);
     paintCarryCell(r, c);
     if (state.crates) {
-      state.crates.forEach(function (crate) {
-        if (crate.n <= 0) {
+      state.crates.forEach(function (crate, ci) {
+        if (crate.n <= 0 && prevPkgOpen[ci]) {
           for (var rr = crate.r; rr < crate.r + crate.h; rr++) {
             for (var cc = crate.c; cc < crate.c + crate.w; cc++) paintCarryCell(rr, cc);
           }
@@ -2898,12 +3001,12 @@
     }
     var from = cellPoint(r, c);
     var to = holePoint(from);
-    var walk = findWalkPath(r, c, state.grid.length, c);
+    var walk = findWalkPath(Math.round((to.x - geom().a.x) / Math.max(1, geom().dx)), r, c).reverse();
     var pts = curvePoints(walk, from, to, 0);
     flight.pts = pts;
     flight.t0 = performance.now();
+    flight.seg = 0;
     flight.dur = tripMs(pts);
-    renderLevelCapsule(level());
   }
   function landHamster(flight) {
     if (flight.el && flight.el.parentNode) flight.el.parentNode.removeChild(flight.el);
@@ -2923,36 +3026,34 @@
       if (el) el.classList.add(state.slots[idx] ? 'is-catch' : 'is-pop');
     }
   }
+  /** 這一箱下一隻可以派去哪：照計畫找第一個畫面上已經露出來的格子。 */
   function canSpawn(index) {
     var slot = state.slots[index];
-    if (!slot || slot.n <= 0) return null;
-    if (flightsByBoxId(slot.boxId) >= streamCapFor(slot)) return null;
-    return Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
+    if (!slot || slot.n <= 0 || !hasPlan(slot)) return -1;
+    if (flightsByBoxId(slot.boxId) >= streamCapFor(slot)) return -1;
+    var list = plan[slot.boxId];
+    for (var i = 0; i < list.length; i++) if (cellOpen(list[i][0], list[i][1])) return i;
+    return -1;
   }
-  function carryIdle() {
-    if (flights.length) return false;
-    for (var i = 0; i < state.slots.length; i++) {
-      if (canSpawn(i)) return false;
-    }
-    return true;
-  }
+
   function tickCarry() {
     if (!carryActive || !state) return;
     // Unified monotonic clock: performance.now() everywhere (never mix rAF timestamp on iOS Safari!)
     var now = performance.now();
     ensureSlotBoxIds();
-    maybeRush();
-    paintSpeed();
     ensureReserved();
+    ensureAir();
+    var spawned = false;
+    var waitingGap = false;
     var spawnOrder = state.slots.map(function (sl, idx) { return { sl: sl, idx: idx }; })
       .filter(function (x) { return x.sl && x.sl.n > 0; })
       .sort(function (a, b) { return a.sl.n - b.sl.n || (a.sl.boxId || 0) - (b.sl.boxId || 0); });
     for (var oi = 0; oi < spawnOrder.length; oi++) {
       var i = spawnOrder[oi].idx;
       var gap = spawnGap(spawnOrder[oi].sl);
-      if (now < (slotSpawnAt[i] || 0) + gap) continue;
-      var cell = canSpawn(i);
-      if (cell) spawnHamster(i, cell, now);
+      if (now < (slotSpawnAt[i] || 0) + gap) { waitingGap = true; continue; }
+      var at = canSpawn(i);
+      if (at >= 0) { spawnHamster(i, plan[state.slots[i].boxId].splice(at, 1)[0], now); spawned = true; }
     }
     for (var f = flights.length - 1; f >= 0; f--) {
       var flight = flights[f];
@@ -2960,11 +3061,8 @@
       try {
         var overdue = now - flight.t0 > Math.max(2800, (flight.dur || 0) * 3);
         var t = (now - flight.t0) / Math.max(1, flight.dur);
-        var pt = pointOn(flight.pts, Math.min(1, Math.max(0, t)));
-        if (flight.el) {
-          flight.el.style.left = pt.x + 'px';
-          flight.el.style.top = pt.y + 'px';
-        }
+        var pt = pointOn(flight.pts, Math.min(1, Math.max(0, t)), flight);
+        if (flight.el) moveRunner(flight.el, pt);
         if (t >= 1 || overdue) {
           if (flight.phase === 'out') biteCell(flight);
           else {
@@ -2977,21 +3075,26 @@
         flights.splice(f, 1);
       }
     }
-    enforceSlotInvariants();
     if (Logic.countCells(state.grid) === 0 && !won) {
-      flushFlights();
       finishCarry();
       return;
     }
-    if (carryIdle()) {
-      finishCarry();
-      return;
-    }
+    // 沒有倉鼠在路上、也沒有下一隻可派 → 收工。finishCarry 會把畫面對齊規則結果，所以不可能停在半路。
+    if (!flights.length && !spawned && !waitingGap) {
+      stallTicks += 1;
+      if (!planLeft() || stallTicks > 3) {
+        finishCarry();
+        return;
+      }
+    } else stallTicks = 0;
     carryRaf = requestAnimationFrame(tickCarry);
   }
+  var stallTicks = 0;
   function startCarry() {
+    stallTicks = 0;
     ensureReserved();
     syncSlotCarry();
+    ensureAir();
     carryActive = true;
     busyAnim = true;
     maybeRush();
@@ -3058,46 +3161,18 @@
     if (appEl) appEl.style.setProperty('--ham-beat', paceMs() + 'ms');
   }
   function maybeRush() {
-    if (Logic.countCells(state.grid) === 0) return;
-    if (Logic.queuesEmpty(state) || Logic.canFinishWithSlots(state)) {
-      rushing = true;
-      showCheerMascot();
-    }
+    if (!truth || Logic.countCells(state.grid) === 0) return;
+    if (Logic.queuesEmpty(truth) || Logic.countCells(truth.grid) === 0) rushing = true;
   }
   function finishCarry() {
-    carryActive = false;
-    busyAnim = false;
+    flushFlights();
     rushing = false;
-    if (carryRaf) cancelAnimationFrame(carryRaf);
-    carryRaf = 0;
-    reserved = null;
-    flights = [];
-    slotFlying = [];
-    slotSpawnAt = [];
-    var nest = document.getElementById('ham-nest');
-    if (nest) nest.classList.remove('is-run');
-    // 自癒防呆：盤面上已無任何某色格時，清空該色殘留槽位與孤兒箱，絕不卡關。
-    var leftByColor = {};
-    for (var gr = 0; gr < state.grid.length; gr++) {
-      for (var gc = 0; gc < state.grid[gr].length; gc++) {
-        var cellC = state.grid[gr][gc];
-        if (cellC) leftByColor[cellC] = (leftByColor[cellC] || 0) + 1;
-      }
-    }
-    for (var si = 0; si < state.slots.length; si++) {
-      var sl = state.slots[si];
-      if (sl && !leftByColor[sl.c]) {
-        sl.n = 0;
-        if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
-      }
-    }
-    if (Logic.releaseFinishedSlots) Logic.releaseFinishedSlots(state);
     if (Logic.countCells(state.grid) === 0) {
       for (var si0 = 0; si0 < state.slots.length; si0++) state.slots[si0] = null;
       pendingBoost = null;
       won = true;
       try { render(); } catch (eRender) {}
-      try { playStage1WinCheer(function () { try { showWin(); } catch (eW2) {} }); } catch (eWin) {
+      try { closeModal(); closeBoostConfirm(); playStage1WinCheer(function () { if (!playMounted) return; try { showWin(); } catch (eW2) { console.error(eW2); } }); } catch (eWin) {
         try {
           modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-banner-clear">' + t('nextLevel') + '</div>', [
             { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
@@ -3109,9 +3184,7 @@
     }
     lost = Logic.clogged(state);
     render();
-    if (pendingBoost && !lost) { runPendingBoost(); return; }
     pendingBoost = null;
-    maybeTutorial();
     if (lost) showLose();
   }
   function runCarry() {
@@ -3120,7 +3193,7 @@
   function boxReachable(box) {
     if (!box) return false;
     if (box.hidden) return true;
-    return !!Logic.pickCarryCell(state.grid, box.c, state.crates, reserved);
+    return !!Logic.pickCarryCell(state.grid, box.c, state.crates, null);
   }
   function columnReachable(index) {
     var col = state.columns[index];
@@ -3192,7 +3265,11 @@
   window.addEventListener('pageshow', function () {
     if (window.__hamsterAudioCtx) unlockAudio();
   });
+  var lastBuzzAt = 0;
   function buzz() {
+    var nowB = performance.now();
+    if (nowB - lastBuzzAt < 70) return;
+    lastBuzzAt = nowB;
     if (window.Feel && !Feel.read().vibrate) return;
     try { navigator.vibrate?.(8); } catch (e) {}
   }
@@ -3250,7 +3327,8 @@
     try {
       var c = audioCtxReady();
       if (!c) return;
-      var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      var nowMs = performance.now();
+      if (nowMs - lastBiteAt < 40) return; // 同一瞬間很多隻一起搬時只發一聲，避免爆音與卡頓
       if (nowMs - lastBiteAt < 520) biteCombo = Math.min(14, biteCombo + 1);
       else biteCombo = 0;
       lastBiteAt = nowMs;
@@ -3329,7 +3407,7 @@
     if (!state || !state.slots) return;
     if (Logic.releaseFinishedSlots) Logic.releaseFinishedSlots(state);
     for (var i = 0; i < state.slots.length; i++) {
-      if (state.slots[i] && state.slots[i].n <= 0) paintCarrySlot(i);
+      paintCarrySlot(i);
     }
   }
   function pulseLinkedBlockers(index) {
@@ -3362,13 +3440,16 @@
       shakeLinked(index);
       return;
     }
-    history.push(Logic.cloneState(state));
     var step = Logic.place(state, index);
     if (!step.ok) {
-      history.pop();
       shakeLinked(index);
       return;
     }
+    if (!Logic.place(truth, index).ok) { // 理論上不會發生；真的發生就以畫面為準，絕不卡死
+      flushFlights();
+      truth = Logic.cloneState(state);
+    }
+    planMoves();
     clicks += 1;
     if (ftue && ftue.kind === 'lv1' && tutorialTaps < 2) {
       tutorialTaps += 1;
@@ -3378,8 +3459,9 @@
     tapSound();
     buzz();
     rushing = false;
-    maybeRush();
-    render();
+    renderSlots();
+    paintColumns();
+    maybeTutorial();
     startCarry();
   }
   function stars() {
@@ -4251,55 +4333,9 @@
     stopWinFireworksCanvas();
     document.querySelectorAll('.ham-win-mascot, .ham-win-fw-canvas, .ham-win-sunburst').forEach(function (node) { node.remove(); });
   }
-  function rescue(kind) {
-    var cost = kind === 'slot' ? price().hamsterSlot : price().hamsterReturn;
-    function apply() {
-      if (kind === 'slot') Logic.addSlot(state);
-      else {
-        var found = -1;
-        state.slots.forEach(function (slot, i) { if (slot && found < 0) found = i; });
-        if (found >= 0) Logic.returnSlot(state, found, 0);
-      }
-      usedBoost = true;
-      lost = false;
-      closeModal();
-      render();
-    }
-    if (Economy.canSpend(cost)) { Economy.spend(cost); apply(); return; }
-    playRewarded({
-      placement: 'continue',
-      onReward: function () { Economy.noteRewarded('continue'); noteVoluntaryReward(); apply(); },
-      onDismiss: function () { toast(t('continueMiss')); },
-      onUnavailable: function () { toast(t('noAd')); }
-    });
-  }
-  function stuckSlotIndex() {
-    var found = -1;
-    state.slots.forEach(function (slot, i) {
-      if (!slot || found >= 0) return;
-      if (!Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved)) found = i;
-    });
-    if (found < 0) state.slots.forEach(function (slot, i) { if (slot && found < 0) found = i; });
-    return found;
-  }
-  function rescueAd() {
-    var found = stuckSlotIndex();
-    if (found < 0) { toast(t('noSlotBox')); return; }
-    playRewarded({
-      placement: 'rescue',
-      onReward: function () {
-        Economy.noteRewarded('rescue');
-        noteVoluntaryReward();
-        Logic.returnSlot(state, found, 0);
-        usedBoost = true;
-        lost = false;
-        closeModal();
-        render();
-      },
-      onDismiss: function () { toast(t('continueMiss')); },
-      onUnavailable: function () { toast(t('noAd')); }
-    });
-  }
+
+
+
   /* ===== v24: 1-Tap Top Home Button Handler ===== */
   function onTapTopHome() {
     if (won || clicks === 0) { goHome(); return; }
@@ -4341,22 +4377,7 @@
     try { localStorage.setItem(REVIVE_AD_KEY, JSON.stringify({ day: reviveAdDayKey(), used: reviveAdUsed() + 1 })); } catch (e) {}
   }
 
-  function applyInPlaceRevive() {
-    var returned = 0;
-    for (var i = state.slots.length - 1; i >= 0 && returned < 2; i--) {
-      if (state.slots[i]) {
-        Logic.returnSlot(state, i, returnTargetCol());
-        returned++;
-      }
-    }
-    if (returned === 0 && state.slotCap < 6) Logic.addSlot(state);
-    lost = false;
-    runHeartSettled = false;
-    clearInterval(window.__hamOosCarouselIv);
-    closeModal();
-    render();
-    startCarry();
-  }
+
 
   window.__hamTestLose = showLose;
   function showLose() {
@@ -4490,6 +4511,7 @@
   }
 
   function openPause() {
+    if (won) return;
     var eco = Economy.getState();
     var sOn = soundOn();
     var vOn = vibrateOn();

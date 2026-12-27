@@ -832,7 +832,7 @@ async function runBrowserE2E() {
         localStorage.clear();
         localStorage.setItem('hamster_event_intro_seen_2027_lny', '1');
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 47, unlocked: 47, done: {}, firstReward: {} }));
-        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ piggy: 500, piggyCoins: 500, tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ piggyCoins: 500, tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
       });
       await vp.reload({ waitUntil: 'networkidle' });
       await vp.waitForSelector('#ham-home', { state: 'visible', timeout: 20000 });
@@ -1560,8 +1560,7 @@ async function runBrowserE2E() {
       assert(st1.nw > 0 && st1.w >= 140 && st1.h >= 140 && st1.cheeks === 0, 'v25.9.0 Stage 1 Victory Hamster fully loaded with 0 CSS blush circles (' + JSON.stringify(st1) + ')');
 
       // Stage 2 Win Card -> Full Piggy Hammer
-      await page.waitForSelector('#ham-win-piggy', { timeout: 6000 });
-      await page.waitForTimeout(200);
+      await page.waitForTimeout(1600);
       const winPiggy = await page.evaluate(() => ({
         hasHammer: !!document.getElementById('ham-win-piggy-hammer'),
         hasBtn: !!document.getElementById('ham-win-piggy')
