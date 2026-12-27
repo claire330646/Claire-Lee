@@ -9891,3 +9891,319 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
   position: absolute !important; top: -12px !important; right: 2px !important; left: auto !important; transform: none !important;
   font-size: 9.5px !important; font-weight: 900 !important; padding: 2px 7px !important; line-height: 1.25 !important; white-space: nowrap !important; z-index: 6 !important;
 }
+
+
+/* ===== v25.10.0: Chef Profile Top Header Redesign + 3D Tier Medal + Aligned XP Row ===== */
+.ham-prof-head.is-v2510 {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+}
+.ham-prof-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #FFFDF8, #FFF3D8);
+  border: 2px solid #F2D091;
+  box-shadow: 0 4px 10px rgba(138, 75, 18, 0.08);
+}
+.ham-prof-hero-card .ham-prof-ava {
+  width: 72px !important;
+  height: 72px !important;
+  flex: 0 0 72px !important;
+  margin: 0 !important;
+}
+.ham-prof-nick-hero {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+.ham-prof-nick-hero label {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  color: #8A4B12;
+  margin: 0 0 6px 4px;
+  letter-spacing: 0.03em;
+}
+.ham-prof-nick-hero input#ham-nick {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: #4A2406 !important;
+  background: #FFFFFF !important;
+  border: 2.5px solid #E5B463 !important;
+  border-radius: 14px !important;
+  padding: 10px 14px !important;
+  line-height: 1.2 !important;
+  box-shadow: inset 0 2px 4px rgba(138, 75, 18, 0.08), 0 2px 0 #F5DCAD !important;
+}
+.ham-prof-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FFF9EC, #FDEBC3);
+  border: 2px solid #EFC97D;
+  box-shadow: 0 3px 0 #E2B460;
+}
+.ham-tier-medal-3d.is-profile-medal {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(90, 45, 0, 0.24));
+}
+.ham-prof-meta-row .ham-plv-badge.is-profile {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 5px 14px 5px 8px !important;
+  font-size: 14.5px !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+.ham-prof-meta-row .ham-plv-badge.is-profile em {
+  white-space: nowrap !important;
+  overflow: visible !important;
+}
+.ham-prof-meta-row .ham-plv-xp-box {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+.ham-prof-meta-row .ham-plv-xp-bar {
+  width: 100% !important;
+  height: 12px !important;
+  min-height: 12px !important;
+  display: block !important;
+  border-radius: 999px !important;
+  background: #EAD2A2 !important;
+  border: 1.5px solid #C8994D !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+}
+.ham-prof-meta-row .ham-plv-xp-bar i {
+  position: static !important;
+  display: block !important;
+  height: 10px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #F59E0B, #FACC15) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.ham-prof-meta-row .ham-plv-xp-txt {
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  color: #7A420E !important;
+  white-space: nowrap !important;
+  text-align: right !important;
+  line-height: 1.1 !important;
+}
+
+/* ===== v25.10.0: No-Ads Mega Bundle 2x2 Unified Stacked Centered Perk Cards ===== */
+.ham-mega-duo.is-top,
+.ham-mega-duo.is-bottom {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.ham-mega-duo-card,
+.ham-mega-duo-card.is-pass,
+.ham-mega-duo-card.is-heart,
+.ham-mega-duo-card.is-offline,
+.ham-mega-duo-card.is-daily {
+  min-height: 88px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 10px 8px !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+.ham-mega-duo-card.is-pass img {
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+.ham-mega-duo-card.is-pass b {
+  text-align: center !important;
+  font-size: 12.5px !important;
+  line-height: 1.32 !important;
+  line-break: strict !important;
+  text-wrap: balance !important;
+  word-break: keep-all !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+  padding: 0 2px !important;
+}
+
+/* ===== v25.10.0: Restrained LINE-Style Social Red Number Badges + 2s Top Floating Toast ===== */
+.ham-side-btn.is-friends-social,
+.ham-tab {
+  overflow: visible !important;
+  position: relative !important;
+}
+.ham-social-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FF4D6A, #E6193B);
+  color: #FFFFFF;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(214, 18, 52, 0.45);
+  z-index: 25;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.ham-social-badge[hidden] { display: none !important; }
+.ham-social-toast {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99999;
+  max-width: min(350px, calc(100vw - 28px));
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFFDF7, #FFF0CC);
+  color: #5C2C06;
+  font-size: 13.5px;
+  font-weight: 900;
+  border: 2.5px solid #F5B841;
+  box-shadow: 0 6px 20px rgba(74, 36, 6, 0.24);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+.ham-social-toast.is-out {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+}
+
+/* ===== v25.10.0: In-Game Photo Share to Baking Squad & Squad Photo Feed ===== */
+.ham-photo-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.ham-photo-btn.is-squad,
+.ham-snap-squad {
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 2.5px solid #FFFFFF;
+  background: linear-gradient(180deg, #FF7CA8, #E83E7A);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #B52256, 0 6px 14px rgba(232, 62, 122, 0.28);
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+.ham-sq-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+.ham-sq-photo-card {
+  background: linear-gradient(180deg, #FFFDF8, #FFF5E0);
+  border: 2px solid #F0CFA0;
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: 0 3px 0 #E4BC7D;
+}
+.ham-sq-photo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.ham-sq-photo-head b {
+  font-size: 14px;
+  font-weight: 900;
+  color: #5C2C06;
+}
+.ham-sq-photo-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #F4A7BE;
+  background: #FFF0F5;
+  color: #C8235D;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ham-sq-photo-like.is-liked {
+  background: #FFE0EB;
+  border-color: #E83E7A;
+}
+.ham-sq-photo-like svg { width: 16px; height: 16px; display: block; }
+.ham-sq-photo-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  border: 2px solid #FFFFFF;
+}
+.ham-sq-photo-cap {
+  font-size: 13px;
+  font-weight: 800;
+  color: #6B3A10;
+  margin-top: 6px;
+}
+.ham-sq-photo-cmts {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #E8C794;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ham-sq-photo-cmt {
+  font-size: 12px;
+  color: #6B3A10;
+  line-height: 1.35;
+}
+.ham-sq-photo-cmt b { color: #B8426A; font-weight: 900; }
+.ham-month-prize.is-sweet {
+  background: linear-gradient(180deg, #FFFDF5, #FFF2D6);
+  border-color: #F0C97A;
+}

@@ -1176,3 +1176,6 @@
 html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham-card-btn, html:lang(en) .ham-mega-duo-card b, html:lang(en) .ham-pop p, html:lang(en) .ham-card-btn {
   word-break: keep-all;
 }
+
+/* v25.10.0 nowrap */
+.hpass-bar-txt { white-space: nowrap !important; }

@@ -1084,7 +1084,7 @@
     var d = 'M18 4 C12.5 4 8.5 8 8.5 13 C8.5 17 11 20.2 14.8 21.4 V32 L18 35 L21.2 32 V28.5 H25 V25 H21.2 V21.4 C25 20.2 27.5 17 27.5 13 C27.5 8 23.5 4 18 4 Z';
     return '<svg viewBox="0 0 36 36" aria-hidden="true">' +
       '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset="42%" stop-color="' + c + '"/><stop offset="100%" stop-color="' + c + '"/></linearGradient></defs>' +
-      '<g transform="rotate(-45 18 18)">' +
+      '<g transform="translate(18 18) scale(0.84) rotate(-45) translate(-18 -18)">' +
         '<path d="' + d + '" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round"/>' +
         '<path d="' + d + '" fill="url(#' + gid + ')" stroke="#2D1606" stroke-width="1.7" stroke-linejoin="round"/>' +
         '<circle cx="18" cy="12.5" r="3.3" fill="#FFFFFF" stroke="#2D1606" stroke-width="1.15"/>' +
@@ -1635,6 +1635,7 @@
         if (kCell) {
           el.classList.add('has-key');
           var tileHex1 = softenHex((lv.palette && lv.palette[cell]) || '#FFD43B');
+          el.style.setProperty('--key-glow', tileHex1);
           el.innerHTML = '<i class="ham-key" aria-hidden="true">' + keySvg(tileHex1, 'b' + r + '_' + c) + '</i>';
         }
         if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
@@ -2409,6 +2410,34 @@
     }
     return n;
   }
+  function tickCountsAndRepaint(r, c, clearedCol) {
+    var prevSealed = state && state.sealed ? state.sealed.map(function (s) { return s.n; }) : null;
+    var prevTopCounts = state && state.columns ? state.columns.map(function (col) { return (col && col[0] && col[0].count) || 0; }) : null;
+    Logic.tickCounts(state, r, c, clearedCol);
+    var changed = false;
+    var unlocked = false;
+    if (prevSealed && state && state.sealed) {
+      for (var si = 0; si < state.sealed.length; si++) {
+        if (state.sealed[si].n !== prevSealed[si]) {
+          changed = true;
+          if (prevSealed[si] > 0 && state.sealed[si].n <= 0) unlocked = true;
+        }
+      }
+    }
+    if (prevTopCounts && state && state.columns) {
+      for (var ci = 0; ci < state.columns.length; ci++) {
+        var curCnt = (state.columns[ci] && state.columns[ci][0] && state.columns[ci][0].count) || 0;
+        if (curCnt !== prevTopCounts[ci]) {
+          changed = true;
+          if (prevTopCounts[ci] > 0 && curCnt <= 0) unlocked = true;
+        }
+      }
+    }
+    if (changed) {
+      if (unlocked) popSound();
+      paintColumns();
+    }
+  }
   function forceCompleteFlight(flight) {
     if (!flight) return;
     try {
@@ -2419,7 +2448,7 @@
         collectGiftTile(flight.r, flight.c);
         var unlockedKeys = Logic.noteClear(state, flight.r, flight.c);
         if (unlockedKeys && unlockedKeys.length) unlockedKeys.forEach(flyKeyUnlock);
-        Logic.tickCounts(state, flight.r, flight.c, clearedCol);
+        tickCountsAndRepaint(flight.r, flight.c, clearedCol);
         if (reserved && reserved[flight.r]) reserved[flight.r][flight.c] = 0;
         paintCarryCell(flight.r, flight.c);
       } else {
@@ -2686,6 +2715,7 @@
     if (kCell2) {
       el.classList.add('has-key');
       var tileHex2 = softenHex((level().palette && level().palette[cell]) || '#FFD43B');
+      el.style.setProperty('--key-glow', tileHex2);
       el.innerHTML = '<i class="ham-key" aria-hidden="true">' + keySvg(tileHex2, 'c' + r + '_' + c) + '</i>';
     } else el.innerHTML = '';
     if (cell && state.giftCell && !state.giftCollected && state.giftCell.r === r && state.giftCell.c === c) {
@@ -2828,7 +2858,7 @@
       collectGiftTile(r, c);
       var unlockedKeys2 = Logic.noteClear(state, r, c);
       if (unlockedKeys2 && unlockedKeys2.length) unlockedKeys2.forEach(flyKeyUnlock);
-      Logic.tickCounts(state, r, c, clearedCol);
+      tickCountsAndRepaint(r, c, clearedCol);
     }
     if (prevPkgOpen && state.crates) {
       state.crates.forEach(function (k, ki) {

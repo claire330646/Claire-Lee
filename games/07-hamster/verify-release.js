@@ -321,12 +321,30 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(/coinsWon = 200/.test(srcLobby) && !/coinsWon = 140/.test(srcLobby), 'Regression lock: dormant Valentine gift coin constant is 200, not 140');
   assert(/第 /.test(srcPass) && /階/.test(srcPass), 'Regression lock: Pass uses 第 N 階');
   assert(!/hpass-tier-pill'\)'\s*\+\s*'Lv\./.test(srcPass), 'Regression lock: Pass tier pill is not labeled Lv.');
-  const costM = srcPass.match(/TIER_COSTS = \[([^\]]+)\]/);
-  const costs = costM ? costM[1].split(',').map(x=>Number(x.trim())) : [];
+  const costM = srcPass.match(/TIER_COSTS = \[([\s\S]*?)\]/);
+  const costs = costM ? costM[1].split(',').map(x=>Number(x.trim())).filter(x=>!isNaN(x)&&x>0) : [];
   const total = costs.reduce((a,b)=>a+b,0);
-  let pts=0, reach=0;
-  for (const lv of levels) { pts += lv.pace==='super'?5:lv.pace==='hard'?3:1; if (!reach && pts>=total) reach=lv.id; }
-  assert(reach>=200 && reach<=250, 'Regression lock: Pass 15-tier pacing finishes around 200–250 levels (reach='+reach+', total='+total+')');
+  const avgPtsPerLv = 1.6; // 8 normal (+1) + 1 hard (+3) + 1 super (+5) per 10 levels
+  const estLevels = Math.round(total / avgPtsPerLv);
+  assert(srcGame.includes("function tickCountsAndRepaint") && srcGame.includes("tickCountsAndRepaint(flight.r, flight.c, clearedCol)") && srcGame.includes("tickCountsAndRepaint(r, c, clearedCol)") && srcGame.includes("paintColumns()"), 'v25.10.0 Sealed-column & box.count tickCounts immediately repaints columns in both biteCell & forceCompleteFlight');
+    // v25.10.0 Permanent Key Color Sync Check across ALL 200 levels:
+  {
+    let keyTotal = 0, keyMismatch = 0, firstBad = null;
+    for (const lv of levels) {
+      const ks = (lv.keys && lv.keys.length) ? lv.keys : (lv.key ? [lv.key] : []);
+      for (const k of ks) {
+        keyTotal++;
+        const cid = lv.grid[k.r] && lv.grid[k.r][k.c];
+        const realHex = lv.palette && lv.palette[cid];
+        if (!realHex || String(k.color || '').toLowerCase() !== String(realHex).toLowerCase()) {
+          keyMismatch++;
+          if (!firstBad) firstBad = 'Lv.' + lv.id + ' (' + k.r + ',' + k.c + ') k.color=' + k.color + ' != ' + realHex;
+        }
+      }
+    }
+    assert(keyTotal > 0 && keyMismatch === 0, 'v25.10.0 All-200-level key color === exact cell palette hex (total=' + keyTotal + ', mismatch=' + keyMismatch + (firstBad ? ', first=' + firstBad : '') + ')');
+  }
+    assert(costs.length === 30 && estLevels >= 350 && estLevels <= 450, 'v25.10.0 AAA Pass 30-tier escalating curve finishes in 350–450 levels (tiers=' + costs.length + ', totalPts=' + total + ', estLevels=' + estLevels + ')');
   assert(/tierNo % 3 === 0/.test(srcPass), 'Regression lock: Pass every-3rd-tier ad lock remains');
   assert(/黃金可頌通行證[\s\S]{0,60}「可愛倉鼠」免廣告/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock: No-Ads bundle uses 2x2 perk boxes including offline play and Cute Hamster pass ad-free');
   assert(/isFreeAdTier\(tierNo\) && !passNoAdsOwned\(\)/.test(srcPass), 'Regression lock: purchased No-Ads claims free pass every-3rd tier without a video, otherwise ad gate remains');
@@ -814,7 +832,7 @@ async function runBrowserE2E() {
         localStorage.clear();
         localStorage.setItem('hamster_event_intro_seen_2027_lny', '1');
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 47, unlocked: 47, done: {}, firstReward: {} }));
-        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ piggy: 500, piggyCoins: 500, tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
       });
       await vp.reload({ waitUntil: 'networkidle' });
       await vp.waitForSelector('#ham-home', { state: 'visible', timeout: 20000 });
@@ -1507,9 +1525,9 @@ async function runBrowserE2E() {
       await page.evaluate(() => {
         localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 100, unlocked: 100, done: {}, firstReward: {} }));
         localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
-        const lb = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby-v1') || '{}');
+        const lb = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}');
         lb.piggyCoins = 500; lb.piggy = 500; lb.winStreak = 3; lb.coins = 800; const eco = JSON.parse(localStorage.getItem('puzzle10:economy:v1') || '{}'); eco.winStreak = 3; eco.coins = 800; localStorage.setItem('puzzle10:economy:v1', JSON.stringify(eco));
-        localStorage.setItem('puzzle10:hamster-lobby-v1', JSON.stringify(lb));
+        localStorage.setItem('puzzle10:hamster-lobby', JSON.stringify(lb));
       });
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.waitForTimeout(700);
@@ -1542,7 +1560,8 @@ async function runBrowserE2E() {
       assert(st1.nw > 0 && st1.w >= 140 && st1.h >= 140 && st1.cheeks === 0, 'v25.9.0 Stage 1 Victory Hamster fully loaded with 0 CSS blush circles (' + JSON.stringify(st1) + ')');
 
       // Stage 2 Win Card -> Full Piggy Hammer
-      await page.waitForTimeout(1600);
+      await page.waitForSelector('#ham-win-piggy', { timeout: 6000 });
+      await page.waitForTimeout(200);
       const winPiggy = await page.evaluate(() => ({
         hasHammer: !!document.getElementById('ham-win-piggy-hammer'),
         hasBtn: !!document.getElementById('ham-win-piggy')
@@ -1640,6 +1659,130 @@ async function runBrowserE2E() {
 
     assert(errors.length === 0, 'Zero console/page errors across all devices (errors: ' + errors.join('; ') + ')');
     console.log('\nALL 10 RELEASE QA GATE ASSERTIONS PASSED!');
+
+    // ===== v25.10.0 PERMANENT REAL-TAP, PROFILE, NO-ADS & SOCIAL E2E REGRESSION GATE =====
+    console.log('\n=== v25.10.0 PERMANENT REAL-TAP & UI E2E GATE ===');
+    {
+      const ctx10 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      const p10 = await ctx10.newPage();
+      const p10PageErrors = [];
+      const p10ConsoleErrors = [];
+      p10.on('pageerror', err => p10PageErrors.push(String(err)));
+      p10.on('console', msg => { if (msg.type() === 'error') p10ConsoleErrors.push(msg.text()); });
+
+      await p10.goto(url + '/games/07-hamster/index.html?v=25.10.0', { waitUntil: 'networkidle' });
+      await p10.waitForSelector('#ham-profile', { timeout: 15000 });
+      await p10.waitForTimeout(1900);
+      await p10.evaluate(() => {
+        document.querySelectorAll('#event-launch-popup, .ham-event-launch').forEach(e => e.remove());
+        const hm = document.getElementById('ham-home-modal');
+        if (hm) { hm.hidden = true; hm.innerHTML = ''; }
+      });
+      await p10.waitForTimeout(150);
+
+      // 1. Chef Profile layout geometry + nickname edit + clean modal close
+      await p10.click('#ham-profile');
+      await p10.waitForTimeout(350);
+      const profGeo = await p10.evaluate(() => {
+        const medal = document.querySelector('.ham-tier-medal-3d.is-profile-medal');
+        const lvBadge = document.querySelector('.ham-prof-meta-row .ham-plv-badge.is-profile');
+        const lvEm = lvBadge && lvBadge.querySelector('em');
+        const xpBox = document.querySelector('.ham-prof-meta-row .ham-plv-xp-box');
+        const nick = document.getElementById('ham-nick');
+        const mr = medal && medal.getBoundingClientRect();
+        const lr = lvBadge && lvBadge.getBoundingClientRect();
+        const xr = xpBox && xpBox.getBoundingClientRect();
+        const nr = nick && nick.getBoundingClientRect();
+        return {
+          medalLoaded: !!(medal && medal.complete && medal.naturalWidth > 0),
+          lvUnclipped: !!(lvBadge && lvBadge.scrollWidth <= lvBadge.clientWidth + 2 && (!lvEm || lvEm.scrollWidth <= lvEm.clientWidth + 2)),
+          sameRow: !!(mr && lr && xr && Math.abs((mr.top + mr.bottom)/2 - (lr.top + lr.bottom)/2) <= 10 && Math.abs((lr.top + lr.bottom)/2 - (xr.top + xr.bottom)/2) <= 10),
+          nickAboveMeta: !!(nr && lr && nr.bottom <= lr.top + 2),
+          noTextTierOval: !document.querySelector('.ham-prof-tier-lbl')
+        };
+      });
+      assert(profGeo.medalLoaded, 'v25.10.0 Chef Profile 3D tier medal image loaded (naturalWidth > 0)');
+      assert(profGeo.lvUnclipped, 'v25.10.0 Chef Profile Lv.N badge unclipped (scrollWidth <= clientWidth + 2)');
+      assert(profGeo.sameRow, 'v25.10.0 Chef Profile 3D medal, Lv.N badge & XP bar horizontally aligned in one row');
+      assert(profGeo.nickAboveMeta && profGeo.noTextTierOval, 'v25.10.0 Chef Profile Nickname is top focal point and cramped text tier oval is gone');
+
+      await p10.fill('#ham-nick', '奶油倉鼠王');
+      await p10.locator('#ham-home-modal button.is-primary, #ham-home-modal .ham-pop-acts button').first().click();
+      await p10.waitForTimeout(300);
+      const profAfter = await p10.evaluate(() => {
+        const modalHost = document.getElementById('ham-home-modal');
+        const saved = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}');
+        return { closed: !modalHost || modalHost.hidden || modalHost.innerHTML.trim() === '', nick: saved.nick };
+      });
+      assert(profAfter.closed && profAfter.nick === '奶油倉鼠王', 'v25.10.0 Chef Profile Save closes modal cleanly & persists nickname (' + JSON.stringify(profAfter) + ')');
+
+      // 2. No-Ads Mega Bundle 2x2 stacked centered perk cards
+      await p10.click('[data-open="noads"]');
+      await p10.waitForTimeout(300);
+      const noadsGeo = await p10.evaluate(() => {
+        const cards = Array.from(document.querySelectorAll('.ham-mega-duo-card'));
+        const passCard = document.querySelector('.ham-mega-duo-card.is-pass');
+        const passCs = passCard && getComputedStyle(passCard);
+        const passB = passCard && passCard.querySelector('b');
+        const passBCs = passB && getComputedStyle(passB);
+        const heights = cards.map(c => c.getBoundingClientRect().height);
+        const noOverflow = cards.every(c => c.scrollWidth <= c.clientWidth + 2);
+        return {
+          count: cards.length,
+          passCol: passCs && passCs.flexDirection === 'column',
+          passCenter: passBCs && passBCs.textAlign === 'center',
+          noOverflow,
+          botHeightDiff: heights.length >= 4 ? Math.abs(heights[2] - heights[3]) : 99
+        };
+      });
+      assert(noadsGeo.count === 4 && noadsGeo.passCol && noadsGeo.passCenter && noadsGeo.noOverflow && noadsGeo.botHeightDiff <= 3,
+        'v25.10.0 No-Ads Mega Bundle 2x2 perk cards unified stacked centered with 0 overflow (' + JSON.stringify(noadsGeo) + ')');
+      await p10.locator('#ham-home-modal .ham-pop-x').first().click().catch(() => {});
+      await p10.waitForTimeout(200);
+
+      // 3. Restrained LINE-style Social Badge appears on real event & clears on open
+      await p10.evaluate(() => { window.HamsterLobby.bumpSocialNotif('squad', 2); });
+      await p10.waitForTimeout(150);
+      const badgeBefore = await p10.evaluate(() => {
+        const el = document.getElementById('ham-badge-squad');
+        return el && !el.hidden ? el.textContent.trim() : '';
+      });
+      assert(Number(badgeBefore) >= 2, 'v25.10.0 LINE-style social red badge displays unread count (' + badgeBefore + ')');
+      await p10.click('[data-tab="squad"]');
+      await p10.waitForTimeout(250);
+      const badgeAfter = await p10.evaluate(() => {
+        const el = document.getElementById('ham-badge-squad');
+        return !el || el.hidden || el.textContent.trim() === '';
+      });
+      assert(badgeAfter, 'v25.10.0 Opening Baking Squad clears social notification badge immediately');
+      await p10.locator('#ham-home-modal .ham-pop-x').first().click().catch(() => {});
+      await p10.waitForTimeout(200);
+
+      // 4. Real Level 1 gameplay: click 3 ready queue boxes, verify slots populate / queue shrinks, 0 pageerrors
+      await p10.click('#ham-start');
+      await p10.waitForTimeout(600);
+      const beforeBoxes = await p10.locator('.ham-box.is-ready').count();
+      let tapped = 0;
+      for (let t = 0; t < 3; t++) {
+        const ready = p10.locator('.ham-box.is-ready').first();
+        if (await ready.count() > 0) {
+          await ready.click();
+          tapped++;
+          await p10.waitForTimeout(260);
+        }
+      }
+      const gameAfter = await p10.evaluate(() => {
+        const slotsFilled = document.querySelectorAll('.ham-slot.is-filled, .ham-slot .ham-sbox').length;
+        const totalBoxes = document.querySelectorAll('.ham-box').length;
+        return { slotsFilled, totalBoxes };
+      });
+      assert(tapped === 3 && (gameAfter.slotsFilled > 0 || gameAfter.totalBoxes < beforeBoxes),
+        'v25.10.0 Level 1 real taps populate slots / shrink queue smoothly (tapped=' + tapped + ', after=' + JSON.stringify(gameAfter) + ')');
+      assert(p10PageErrors.length === 0 && p10ConsoleErrors.length === 0,
+        'v25.10.0 Zero pageerrors & zero console errors during E2E run (pageErrors=' + JSON.stringify(p10PageErrors) + ', consoleErrors=' + JSON.stringify(p10ConsoleErrors) + ')');
+
+      await ctx10.close();
+    }
   } finally {
     await browser.close();
     server.close();

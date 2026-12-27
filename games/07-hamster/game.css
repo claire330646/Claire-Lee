@@ -5497,3 +5497,33 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
 .ham-cheek, .ham-blush, #ham-win-stage1 .ham-cheek, #ham-win-stage1 .ham-blush {
   display: none !important;
 }
+
+
+/* ===== v25.10.0: Key Strictly Centered & Contained Inside Own Cell + Crisp Glow Frame ===== */
+.ham-cell.has-key {
+  position: relative !important;
+  z-index: 4 !important;
+  overflow: hidden !important;
+  box-shadow: inset 0 0 0 1.8px #FFFFFF, 0 0 0 1.4px rgba(255, 255, 255, 0.92), 0 0 7px var(--key-glow, rgba(255, 255, 255, 0.85)) !important;
+  border-radius: 3px !important;
+}
+.ham-cell.has-key .ham-key {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 92% !important;
+  height: 92% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  transform: translate(-50%, -50%) !important;
+  animation: ham-key-bob-tight 1.8s ease-in-out infinite !important;
+}
+.ham-cell.has-key .ham-key svg {
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+@keyframes ham-key-bob-tight {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.95); }
+  50% { transform: translate(-50%, -50%) scale(1.0); }
+}
