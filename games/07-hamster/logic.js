@@ -165,7 +165,9 @@
   function fresh(level, slotCap) {
     var rawKeys = (level.keys && level.keys.length) ? level.keys : (level.key ? [level.key] : []);
     var keys = rawKeys.length ? rawKeys.map(function (k) {
-      return { r: k.r, c: k.c, col: k.col, color: k.color || '#ffd23a', got: false };
+      var cellCid = (level.grid && level.grid[k.r]) ? level.grid[k.r][k.c] : 0;
+      var exactColor = (level.palette && cellCid && level.palette[cellCid]) || k.color || '#ffd23a';
+      return { r: k.r, c: k.c, col: k.col, color: exactColor, got: false };
     }) : null;
     var sealed = cloneSealed(level.sealed);
     var state = {

@@ -5,13 +5,22 @@
   var STORAGE_KEY = 'hamster_pass_v1';
   var META_KEY = 'puzzle10:hamster-meta';
   var PTS_PER_TIER = 20; // legacy v25.7 scale (migration only)
-  /* v25.8.0 Royal Match pacing: normal +1, hard +3, super +5; front-fast back-slow tier costs.
-     Total 230 points to finish all 15 tiers (~200-250 clears). */
-  var TIER_COSTS = [4, 5, 6, 7, 10, 12, 15, 17, 19, 22, 24, 27, 32, 36, 44];
+  /* v25.10.0 AAA Anti-Inflation 30-Tier Escalating Curve (Royal Match / Homescapes):
+     normal +1, hard +3, super +5 (avg ~1.6 pts/level).
+     Tiers 1-5: 1-3 levels/tier [2,3,3,4,5] (17 pts)
+     Tiers 6-15: 5-12 levels/tier [8,10,11,13,14,16,17,18,19,20] (146 pts)
+     Tiers 16-30: 15-30 levels/tier [24,25,27,29,30,32,34,35,37,39,41,42,44,46,48] (533 pts)
+     Total = 696 pts (~400-435 level clears across 30 tiers, ~3 weeks of steady play). */
+  var TIER_COSTS = [
+    2, 3, 3, 4, 5,
+    8, 10, 11, 13, 14, 16, 17, 18, 19, 20,
+    24, 25, 27, 29, 30, 32, 34, 35, 37, 39, 41, 42, 44, 46, 48
+  ];
+  var LEGACY_COSTS_258 = [4, 5, 6, 7, 10, 12, 15, 17, 19, 22, 24, 27, 32, 36, 44];
   var TIER_CUM = (function () { var a = [0]; for (var i = 0; i < TIER_COSTS.length; i++) a.push(a[i] + TIER_COSTS[i]); return a; })();
   var TOTAL_POINTS = TIER_CUM[TIER_CUM.length - 1];
   function tierCost(t) { return TIER_COSTS[Math.max(0, Math.min(TIER_COSTS.length - 1, t))]; }
-  var TOTAL_TIERS = 15;
+  var TOTAL_TIERS = 30;
   var SEASON_DAYS = 30;
 
   var BOOSTERS = [
@@ -21,25 +30,38 @@
     { key: 'vac',     img: 'assets/boosters/vacuum.png' }
   ];
 
-  /* Exact user-approved anti-inflation 15-tier Dual-Track Economy:
-     Free Track: Coins strictly +10 / +30 / +50 (260 total), Chests strictly x1 random booster (4 total), Inf Hearts strictly 30m (1.5h total)
-     Gold Track ($4.99): Coins strictly +50 / +100 / +150 (850 total), Chests strictly x3 random boosters (12 total), Inf Hearts strictly 1.5h (4.5h total) */
+  /* v25.10.0 Anti-Inflation 30-tier Dual-Track Economy */
   var TIERS = [
-    { tier: 1,  free: { kind: 'coin',  amt: 10, label: '+10' },  gold: { kind: 'coin',  amt: 50,  label: '+50'  } },
-    { tier: 2,  free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
-    { tier: 3,  free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
-    { tier: 4,  free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
-    { tier: 5,  free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
+    { tier: 1,  free: { kind: 'coin',  amt: 10, label: '+10' },  gold: { kind: 'coin',  amt: 40,  label: '+40'  } },
+    { tier: 2,  free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 2,   label: '×2'   } },
+    { tier: 3,  free: { kind: 'coin',  amt: 15, label: '+15' },  gold: { kind: 'coin',  amt: 50,  label: '+50'  } },
+    { tier: 4,  free: { kind: 'heart', amt: 20, label: '20m' },  gold: { kind: 'heart', amt: 60,  label: '1h'   } },
+    { tier: 5,  free: { kind: 'coin',  amt: 20, label: '+20' },  gold: { kind: 'coin',  amt: 60,  label: '+60'  } },
     { tier: 6,  free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
-    { tier: 7,  free: { kind: 'coin',  amt: 10, label: '+10' },  gold: { kind: 'coin',  amt: 50,  label: '+50'  } },
+    { tier: 7,  free: { kind: 'coin',  amt: 20, label: '+20' },  gold: { kind: 'coin',  amt: 60,  label: '+60'  } },
     { tier: 8,  free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
-    { tier: 9,  free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 9,  free: { kind: 'coin',  amt: 25, label: '+25' },  gold: { kind: 'coin',  amt: 80,  label: '+80'  } },
     { tier: 10, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
-    { tier: 11, free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
+    { tier: 11, free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 80,  label: '+80'  } },
     { tier: 12, free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
-    { tier: 13, free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
-    { tier: 14, free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
-    { tier: 15, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3', grand: true } }
+    { tier: 13, free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 90,  label: '+90'  } },
+    { tier: 14, free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 15, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 16, free: { kind: 'coin',  amt: 30, label: '+30' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 17, free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 18, free: { kind: 'coin',  amt: 35, label: '+35' },  gold: { kind: 'coin',  amt: 100, label: '+100' } },
+    { tier: 19, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 20, free: { kind: 'coin',  amt: 40, label: '+40' },  gold: { kind: 'coin',  amt: 120, label: '+120' } },
+    { tier: 21, free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 22, free: { kind: 'coin',  amt: 40, label: '+40' },  gold: { kind: 'coin',  amt: 120, label: '+120' } },
+    { tier: 23, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 24, free: { kind: 'coin',  amt: 45, label: '+45' },  gold: { kind: 'coin',  amt: 120, label: '+120' } },
+    { tier: 25, free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 26, free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 140, label: '+140' } },
+    { tier: 27, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3'   } },
+    { tier: 28, free: { kind: 'coin',  amt: 50, label: '+50' },  gold: { kind: 'coin',  amt: 150, label: '+150' } },
+    { tier: 29, free: { kind: 'heart', amt: 30, label: '30m' },  gold: { kind: 'heart', amt: 90,  label: '1.5h' } },
+    { tier: 30, free: { kind: 'chest', amt: 1,  label: '×1'  },  gold: { kind: 'chest', amt: 3,   label: '×3', grand: true } }
   ];
 
   function lang() {
@@ -66,7 +88,7 @@
   function defaultState() {
     return {
       seasonId: currentSeasonId(),
-      points: 0, scale: 258,
+      points: 0, scale: 2510,
       goldUnlocked: false,
       lastCheckIn: '',
       claimedFree: {},
@@ -82,14 +104,24 @@
       if (raw && typeof raw === 'object') {
         st.seasonId = raw.seasonId || st.seasonId;
         st.points = Math.max(0, Number(raw.points) || 0);
-        if (raw.scale !== 258) {
-          // Migrate v25.7 saves (10 pts per clear, 20 pts per tier) to the v25.8 point scale.
-          var oldT = Math.min(TOTAL_TIERS, Math.floor(st.points / 20));
-          var oldInto = oldT >= TOTAL_TIERS ? 0 : (st.points % 20) / 20;
-          st.points = oldT >= TOTAL_TIERS ? TOTAL_POINTS : Math.round(TIER_CUM[oldT] + oldInto * TIER_COSTS[oldT]);
+        if (raw.scale !== 2510) {
+          if (raw.scale === 258) {
+            // Migrate v25.8/v25.9 15-tier saves smoothly onto v25.10 30-tier curve preserving reached tier progress
+            var cumOld = [0];
+            for (var mi = 0; mi < LEGACY_COSTS_258.length; mi++) cumOld.push(cumOld[mi] + LEGACY_COSTS_258[mi]);
+            var oT = 0;
+            while (oT < LEGACY_COSTS_258.length && st.points >= cumOld[oT + 1]) oT++;
+            var oFrac = oT >= LEGACY_COSTS_258.length ? 0 : (st.points - cumOld[oT]) / Math.max(1, LEGACY_COSTS_258[oT]);
+            var mappedT = Math.min(TOTAL_TIERS, oT);
+            st.points = mappedT >= TOTAL_TIERS ? TOTAL_POINTS : Math.round(TIER_CUM[mappedT] + oFrac * TIER_COSTS[mappedT]);
+          } else {
+            var oldT = Math.min(TOTAL_TIERS, Math.floor(st.points / 20));
+            var oldInto = oldT >= TOTAL_TIERS ? 0 : (st.points % 20) / 20;
+            st.points = oldT >= TOTAL_TIERS ? TOTAL_POINTS : Math.round(TIER_CUM[oldT] + oldInto * TIER_COSTS[oldT]);
+          }
         }
-        st.scale = 258;
-        if (raw.scale !== 258) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (eM) {} }
+        st.scale = 2510;
+        if (raw.scale !== 2510) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (eM) {} }
         st.goldUnlocked = !!raw.goldUnlocked;
         st.lastCheckIn = typeof raw.lastCheckIn === 'string' ? raw.lastCheckIn : '';
         st.claimedFree = (raw.claimedFree && typeof raw.claimedFree === 'object') ? Object.assign({}, raw.claimedFree) : {};
