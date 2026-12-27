@@ -2455,7 +2455,7 @@
         paintCarrySlot(si);
       }
     }
-    releaseFinishedSlots();
+    if (Logic.releaseFinishedSlots) Logic.releaseFinishedSlots(state);
   }
   function flushFlights() {
     if (!flights.length && !carryActive) return;
@@ -3061,7 +3061,7 @@
         if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
       }
     }
-    releaseFinishedSlots();
+    if (Logic.releaseFinishedSlots) Logic.releaseFinishedSlots(state);
     if (Logic.countCells(state.grid) === 0) {
       for (var si0 = 0; si0 < state.slots.length; si0++) state.slots[si0] = null;
       pendingBoost = null;
@@ -3297,7 +3297,7 @@
   // 已經把倉鼠全部派出（n <= 0）的槽位，即使路上的倉鼠還在飛，也立刻視為空槽。
   function releaseSpentSlots() {
     if (!state || !state.slots) return;
-    releaseFinishedSlots();
+    if (Logic.releaseFinishedSlots) Logic.releaseFinishedSlots(state);
     for (var i = 0; i < state.slots.length; i++) {
       if (state.slots[i] && state.slots[i].n <= 0) paintCarrySlot(i);
     }
