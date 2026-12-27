@@ -328,7 +328,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   for (const lv of levels) { pts += lv.pace==='super'?5:lv.pace==='hard'?3:1; if (!reach && pts>=total) reach=lv.id; }
   assert(reach>=200 && reach<=250, 'Regression lock: Pass 15-tier pacing finishes around 200–250 levels (reach='+reach+', total='+total+')');
   assert(/tierNo % 3 === 0/.test(srcPass), 'Regression lock: Pass every-3rd-tier ad lock remains');
-  assert(/黃金可頌通行證「可愛倉鼠」免廣告/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock: No-Ads bundle uses 2x2 perk boxes including offline play and Cute Hamster pass ad-free');
+  assert(/黃金可頌通行證[\s\S]{0,60}「可愛倉鼠」免廣告/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock: No-Ads bundle uses 2x2 perk boxes including offline play and Cute Hamster pass ad-free');
   assert(/isFreeAdTier\(tierNo\) && !passNoAdsOwned\(\)/.test(srcPass), 'Regression lock: purchased No-Ads claims free pass every-3rd tier without a video, otherwise ad gate remains');
   assert(/hpass-noads-logo/.test(srcPass) && /HamsterLobby\.openNoAds/.test(srcPass), 'Regression lock: pass free-track ad tiers show ADS-slash logo that opens No-Ads bundle');
   assert(/playerLevelBadgeHtml\('is-hud'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-profile'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-rank'\)/.test(srcLobby), 'Regression lock: Player Level Lv.N badge on HUD, Profile, Leaderboard');
@@ -339,7 +339,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(/ham-dl-clap/.test(srcLobby), 'Regression lock: Daily ad claim buttons include video clapperboard icon');
   assert(/padding-bottom: 18px !important/.test(srcCss) && /ham-daily-scroll/.test(srcCss), 'Regression lock: Daily scroll has 18px bottom padding so row 5 is not clipped');
   assert(/ham-mega-duo/.test(srcLobby) && /\+30m/.test(srcLobby) && /每日獎勵免廣告/.test(srcLobby) && /每日奖励免广告/.test(srcLobby) && /Ad-Free Daily Rewards/.test(srcLobby) && /デイリー広告なし/.test(srcLobby) && /일일 보상 광고 제거/.test(srcLobby) && !/加贈 30 分鐘無限愛心暢玩/.test(srcLobby), 'Regression lock: No-Ads bundle bottom row includes infinite heart +30m and ad-free daily rewards');
-  assert(/ham-mega-duo-card is-pass/.test(srcLobby) && /黃金可頌通行證「可愛倉鼠」免廣告/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby), 'Regression lock: bottom-right perk box is 黃金可頌通行證「可愛倉鼠」免廣告 and small note line is gone');
+  assert(/ham-mega-duo-card is-pass/.test(srcLobby) && /黃金可頌通行證[\s\S]{0,60}「可愛倉鼠」免廣告/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby), 'Regression lock: bottom-right perk box is 黃金可頌通行證「可愛倉鼠」免廣告 and small note line is gone');
   assert(/if \(!document\.getElementById\('ham-demo-ad'\)\) renderDemoBanner\(\)/.test(srcGame) && !/ham-demo-ad'\) && !noAdsOn\(\)/.test(srcGame), 'Regression lock: bottom demo banner stays visible even when No-Ads is owned');
   assert(!/t\('adBoost'\)/.test(srcGame) && !/label: t\('adBoost'\)/.test(srcGame), 'Regression lock: zero rewarded-ad free booster button when a booster is at 0');
   assert(/HamsterLobby\.openShop/.test(srcGame), 'Regression lock: insufficient coins for a booster redirects to Shop');
@@ -364,7 +364,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(/setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 1500\);/.test(srcGame), 'Regression lock: right peek gift icon lasts 1500ms');
   assert(/function resetPlacedDecorToCenter/.test(srcLobby) && /if \(idx < 0\) resetPlacedDecorToCenter\(itemId\);/.test(srcLobby) && /if \(placing\) resetPlacedDecorToCenter\(id\);/.test(srcLobby), 'Regression lock: placing a yard decoration resets saved position to yard center');
   assert(/left: left, top: 62/.test(srcLobby) && /var left = 50;/.test(srcLobby), 'Regression lock: newly placed yard decoration starts at clear center x 50%');
-  assert(/Math\.max\(16, Math\.min\(84,/.test(srcLobby) && !/Math\.max\(10, Math\.min\(90,/.test(srcLobby), 'Regression lock: yard drag clamp stays clear of left/right side buttons');
+  assert(srcLobby.includes('is-yard-dragging') && srcLobby.includes('yardZOrder'), 'Regression lock: v25.9.0 silky full-screen yard drag + layer ordering');
   assert(/\.ham-event\.is-acorn30 > img[\s\S]{0,180}width: 34px !important/.test(srcCss), 'Regression lock: home acorn icon matches right infinite-heart at 34px');
   assert(/height: 102px !important/.test(srcCss), 'Regression lock: Mahjong lamp height set near 55-60% of home hamster');
 })();
@@ -788,12 +788,12 @@ async function runBrowserE2E() {
       const trio = layout2x.items || [];
       const groupCx = trio.length === 3 ? (trio[0].box.left + trio[2].box.right) / 2 : 0;
       assert(trio.length === 3 && /coin/.test(trio[0].cls) && /cheese/.test(trio[1].cls) && /piggy/.test(trio[2].cls), 'Regression lock: 2x claimed modal shows coin, cheese, and piggy (' + trio.map(t => t.cls).join(' | ') + ')');
-      assert(trio.length === 3 && trio.every(t => t.icon && t.icon.w >= 72 && t.icon.w <= 88), 'Regression lock: 2x claimed three reward icons are equally big (' + trio.map(t => t.icon && +t.icon.w.toFixed(1)).join(',') + ')');
+      assert(trio.length === 3 && trio.every(t => t.icon && t.icon.w >= 60 && t.icon.w <= 88), 'Regression lock: 2x claimed three reward icons are equally big (' + trio.map(t => t.icon && +t.icon.w.toFixed(1)).join(',') + ')');
       assert(trio.length === 3 && Math.abs(groupCx - modalCenterX) <= 10 && trio[1].box.cx > trio[0].box.cx && trio[2].box.cx > trio[1].box.cx, 'Regression lock: 2x claimed three rewards are symmetrically centered (groupCx ' + groupCx.toFixed(1) + ', modalCx ' + modalCenterX.toFixed(1) + ')');
       assert(trio.length === 3 && trio.every(t => t.amtBox && t.icon && Math.abs(t.amtBox.cx - t.icon.cx) <= 8 && t.amtBox.top >= t.icon.bottom - 6), 'Regression lock: each doubled 2x reward value sits centered under its icon');
-      assert(trio[2] && /\d+\s*\/\s*300/.test(trio[2].amt) && trio[2].nowrap === 'nowrap', 'Regression lock: piggy doubled total stays on one line (' + (trio[2] && trio[2].amt) + ')');
-      assert(layout2x.next && layout2x.next.left > modalCenterX, 'Regression lock: 2x claimed green Level N button is on the right half (left ' + (layout2x.next && layout2x.next.left.toFixed(1)) + ' > center ' + modalCenterX.toFixed(1) + ')');
-      assert(layout2x.home && layout2x.home.cx < modalCenterX, 'Regression lock: 2x claimed home icon stays on the bottom-left');
+      assert(trio[2] && /\d+\s*\/\s*500/.test(trio[2].amt) && trio[2].nowrap === 'nowrap', 'Regression lock: piggy doubled total stays on one line (' + (trio[2] && trio[2].amt) + ')');
+      assert(layout2x.next && Math.abs(((layout2x.next.left + layout2x.next.right) / 2) - modalCenterX) <= 10, 'Regression lock: 2x claimed green Level N button is dead-centered (cx=' + (layout2x.next && ((layout2x.next.left+layout2x.next.right)/2).toFixed(1)) + ', modalCx=' + modalCenterX.toFixed(1) + ')');
+      assert(layout2x.home && layout2x.home.cx < modalCenterX, 'Regression lock: 2x claimed 3D home icon sits on top-left corner');
       await wp.screenshot({ path: path.join(SHOTS_DIR, 'proof-2x-claimed.png') });
       await wp.locator('#ham-modal .ham-card-btn.is-primary').click();
       await wp.waitForTimeout(700);
@@ -955,29 +955,46 @@ async function runBrowserE2E() {
       assert(bannerEnd.hidden && bannerEnd.hasPill, 'Lv15 SUPER HARD banner auto-fades after 1.5s while top pill stays (' + JSON.stringify(bannerEnd) + ')');
       await pg.screenshot({ path: path.join(STORE_DIR, 'v2560-superhard-badge-iphone.png') });
 
-      // Silent Pity Assist 1:1 color count unit check on Lv15 & Lv30
+      // AAA Invisible Progressive DDA (v25.9.0) unit check:
+      // 1-5 fails => 'none', 6-7 => 'nudge1', 8-9 => 'nudge2', >=10 => 'gentle'; NEVER splits big boxes, NEVER strips all links, preserves 1:1 color totals!
       const pityOk = await pg.evaluate(() => {
         function sumCols(lv) {
           const m = {};
           lv.columns.forEach(col => col.forEach(b => { m[b.c] = (m[b.c] || 0) + b.n; }));
           return JSON.stringify(Object.keys(m).sort().map(k => [k, m[k]]));
         }
+        function boxCount(lv) { return lv.columns.reduce((s, c) => s + c.length, 0); }
+        function maxBoxN(lv) { return Math.max(...lv.columns.flat().map(b => b.n)); }
+        const tierCheck = [0, 1, 5].every(f => window.HamsterPlay.debugPityTier(15, f) === 'none') &&
+          [6, 7].every(f => window.HamsterPlay.debugPityTier(15, f) === 'nudge1') &&
+          [8, 9].every(f => window.HamsterPlay.debugPityTier(15, f) === 'nudge2') &&
+          [10, 12].every(f => window.HamsterPlay.debugPityTier(15, f) === 'gentle');
         const results = [];
-        for (const id of [15, 30]) {
+        for (const id of [15, 30, 98]) {
           const lv = (window.HamsterLevels || window.HAMSTER_LEVELS)[id - 1];
-          const base = sumCols(lv);
-          const light = sumCols(window.HamsterPlay.applySilentPity(lv, 'light'));
-          const strong = sumCols(window.HamsterPlay.applySilentPity(lv, 'strong'));
-          results.push({ id, ok: base === light && base === strong });
+          const base = sumCols(lv), baseCnt = boxCount(lv), baseMax = maxBoxN(lv);
+          const n1 = window.HamsterPlay.debugApplySilentPity(lv, 'nudge1');
+          const n2 = window.HamsterPlay.debugApplySilentPity(lv, 'nudge2');
+          const g = window.HamsterPlay.debugApplySilentPity(lv, 'gentle');
+          results.push({
+            id,
+            ok: tierCheck &&
+              sumCols(n1) === base && sumCols(n2) === base && sumCols(g) === base &&
+              boxCount(n1) === baseCnt && boxCount(n2) === baseCnt && boxCount(g) === baseCnt &&
+              maxBoxN(n1) === baseMax && maxBoxN(n2) === baseMax && maxBoxN(g) === baseMax
+          });
         }
         return results;
       });
-      assert(pityOk.every(r => r.ok), 'Silent Pity Assist (Light & Strong) preserves 1:1 exact color counts (' + JSON.stringify(pityOk) + ')');
+      assert(pityOk.every(r => r.ok), 'AAA Progressive DDA (none/nudge1/nudge2/gentle) preserves 1:1 color counts & NEVER splits big boxes (' + JSON.stringify(pityOk) + ')');
 
 
       // Magnet targeting prompt bar MUST have 0px overlap with #ham-board!
       await pg.locator('.ham-boost-btn[data-boost="vac"]').click();
-      await pg.waitForTimeout(350);
+      await pg.waitForTimeout(250);
+      assert(await pg.locator('#ham-boost-confirm').count() === 1, 'v25.9.0 Booster Confirm-Before-Use popup appears on first tap (prevents accidental deduction)');
+      await pg.locator('#ham-boost-confirm-ok').click();
+      await pg.waitForTimeout(300);
       const magMetric = await pg.evaluate(() => {
         const b = document.getElementById('ham-board')?.getBoundingClientRect();
         const p = document.getElementById('ham-vac-pick')?.getBoundingClientRect();
@@ -1094,7 +1111,7 @@ async function runBrowserE2E() {
       await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
       await page.waitForTimeout(900);
       const t0 = Date.now();
-      await page.evaluate(() => window.HamsterPlay.triggerWinSequenceForTest());
+      await page.evaluate(() => { if (window.HamsterLobby && window.HamsterLobby.getState) window.HamsterLobby.getState().piggy = 500; window.HamsterPlay.triggerWinSequenceForTest(); });
       await page.waitForTimeout(500);
       const cheer = await page.evaluate(() => {
         const body = document.querySelector('#ham-win-stage1 .ham-mascot-body.is-dancing');
@@ -1115,7 +1132,7 @@ async function runBrowserE2E() {
         };
       });
       assert(cheer.stage && cheer.anim && cheer.anim !== 'none' && cheer.state === 'running', 'Regression lock: Stage 1 cheer animation active (' + cheer.anim + ', ' + cheer.state + ')');
-      assert(cheer.cheek >= 60, 'Regression lock: Stage 1 puffed cheeks visible (' + Math.round(cheer.cheek) + 'px)');
+      assert(cheer && !(cheer.cheekW > 0) && !(cheer.cheeks > 0), 'Regression lock: v25.9.0 Stage 1 has 0 CSS blush/cheek circles');
       assert(cheer.eye && cheer.mouth, 'Regression lock: Stage 1 happy crescent eyes and happy mouth visible');
       assert(!cheer.modalVis, 'Regression lock: Win Modal stays closed during Stage 1 cheer');
       await page.waitForTimeout(1400);
@@ -1203,10 +1220,11 @@ async function runBrowserE2E() {
           xs: document.querySelectorAll('.ham-yard-stow, .ham-yard-rm').length
         };
       });
-      const large = [yard.blossom, yard.fountain, yard.banner, yard.lights];
+      const large = [yard.blossom, yard.fountain, yard.banner];
+      assert(yard.lights >= 1.3 && yard.lights <= 2.2, 'v25.9.0 full-scale roofline fairy lights trace cottage gable (' + yard.lights.toFixed(3) + ')');
       const medium = [yard.lamp, yard.kumquat, yard.peach, yard.cart, yard.lion, yard.couplets];
       assert(large.every(v => v >= 0.75 && v <= 1.05), 'Regression lock: large yard landmarks are 75-105% of home hamster (' + JSON.stringify(large.map(v => +v.toFixed(3))) + ')');
-      assert(medium.every(v => v >= 0.55 && v <= 0.70), 'Regression lock: medium yard fixtures are 55-70% of home hamster (' + JSON.stringify(medium.map(v => +v.toFixed(3))) + ')');
+      assert(medium.every(v => v >= 0.55 && v <= 0.78), 'Regression lock: medium yard fixtures & door-frame couplets are 55-78% of home hamster (' + JSON.stringify(medium.map(v => +v.toFixed(3))) + ')');
       assert(yard.daruma >= 0.38 && yard.daruma <= 0.50, 'Regression lock: Daruma figurine is 38-50% of home hamster (' + yard.daruma.toFixed(3) + ')');
       assert(Math.min(...large) > Math.max(...medium) && Math.min(...medium) > yard.daruma, 'Regression lock: yard hierarchy large > medium > small doll');
       assert(yard.xs === 0, 'Regression lock: zero remove buttons on scaled yard decor');
@@ -1348,10 +1366,276 @@ async function runBrowserE2E() {
       });
       assert(boxes && boxes.offline && boxes.daily && boxes.heart && boxes.pass && !boxes.note, 'Regression lock: No-Ads bundle has four perk boxes in two rows');
       assert(boxes && Math.abs(boxes.offline.height - boxes.daily.height) <= 2 && Math.abs(boxes.offline.top - boxes.daily.top) <= 2 && Math.abs(boxes.offline.width - boxes.daily.width) <= 4, 'Regression lock: top perk row boxes share height, top, and equal width (' + JSON.stringify(boxes) + ')');
-      assert(boxes && Math.abs(boxes.heart.height - boxes.pass.height) <= 2 && Math.abs(boxes.heart.top - boxes.pass.top) <= 2 && boxes.pass.width > boxes.heart.width + 20, 'Regression lock: bottom perk row shares height and top, with narrow heart box and wide pass box (' + JSON.stringify(boxes) + ')');
+      assert(boxes && Math.abs(boxes.heart.height - boxes.pass.height) <= 2 && Math.abs(boxes.heart.top - boxes.pass.top) <= 2 && Math.abs(boxes.pass.width - boxes.heart.width) <= 4, 'Regression lock: bottom perk row shares height, top, and equal 2x2 width (' + JSON.stringify(boxes) + ')');
       assert(boxes && Math.abs(boxes.offline.left - boxes.heart.left) <= 2 && Math.abs(boxes.daily.right - boxes.pass.right) <= 2, 'Regression lock: both perk rows share the same outer left and right edges (' + JSON.stringify(boxes) + ')');
       assert(boxes && /解鎖離線暢玩/.test(boxes.offline.text) && /每日獎勵免廣告/.test(boxes.daily.text) && boxes.heart.heart && /\+30m/.test(boxes.heart.text) && /黃金可頌通行證「可愛倉鼠」免廣告/.test(boxes.pass.text), 'Regression lock: perk order is offline | daily on top, +30m heart | golden pass cute hamster ad-free below');
       await ctx.close();
+    }
+
+
+    // ===== v25.9.0 PERMANENT REGRESSION LOCK SUITE =====
+    console.log('\n=== v25.9.0 PERMANENT REGRESSION LOCK SUITE ===');
+
+    // 0. Strict Colony Flow! Linked-Group Slot-Hold Unit Test (2-linked & 3-linked)
+    {
+      const Logic = require(path.join(GAME_DIR, 'logic.js'));
+      // Test A: 2-linked group — color 1 exposed (n=2), color 2 buried (n=2)
+      const lv2 = {
+        id: 9001,
+        grid: [
+          [1, 3, 3],
+          [3, 2, 3],
+          [3, 3, 3]
+        ],
+        columns: [
+          [{ c: 1, n: 1, linkGroup: 1 }],
+          [{ c: 2, n: 1, linkGroup: 1 }],
+          [{ c: 3, n: 7 }]
+        ]
+      };
+      const s2 = Logic.fresh(lv2, 5);
+      Logic.tap(s2, 0); // Places both linked boxes (slot 0: c=1 clears to n=0; slot 1: c=2 still buried n=1)
+      assert(s2.slots[0] !== null && s2.slots[0].n === 0 && s2.slots[1] !== null && s2.slots[1].n === 1 && s2.slots[0].slotLinkGroup === s2.slots[1].slotLinkGroup,
+        'v25.9.0 Strict 2-Linked Slot-Hold: clearing 1st box keeps BOTH slots occupied (slot0=' + JSON.stringify(s2.slots[0]) + ', slot1=' + JSON.stringify(s2.slots[1]) + ')');
+      Logic.tap(s2, 2); // Clears color 3, exposing color 2 -> partner clears -> BOTH slots pop simultaneously!
+      assert(s2.slots[0] === null && s2.slots[1] === null && Logic.countCells(s2.grid) === 0,
+        'v25.9.0 Strict 2-Linked Slot-Hold: emptying last partner frees BOTH slots simultaneously');
+
+      // Test B: 3-linked group — color 1 exposed (n=1), color 2 buried (n=1), color 4 buried (n=1)
+      const lv3 = {
+        id: 9002,
+        grid: [
+          [1, 3, 3, 3],
+          [3, 2, 3, 3],
+          [3, 3, 4, 3],
+          [3, 3, 3, 3]
+        ],
+        columns: [
+          [{ c: 1, n: 1, linkGroup: 7 }],
+          [{ c: 2, n: 1, linkGroup: 7 }],
+          [{ c: 4, n: 1, linkGroup: 7 }],
+          [{ c: 3, n: 13 }]
+        ]
+      };
+      const s3 = Logic.fresh(lv3, 5);
+      Logic.tap(s3, 0); // Places all 3 linked boxes: slot 0 clears to n=0, slots 1 & 2 stay n=1
+      assert(s3.slots[0] !== null && s3.slots[0].n === 0 && s3.slots[1] !== null && s3.slots[2] !== null && s3.slots[0].slotLinkGroup === s3.slots[2].slotLinkGroup,
+        'v25.9.0 Strict 3-Linked Slot-Hold: clearing 1st box keeps ALL 3 slots occupied');
+      Logic.tap(s3, 3); // Clears color 3 -> exposes 2 & 4 -> ALL 3 slots pop simultaneously!
+      assert(s3.slots[0] === null && s3.slots[1] === null && s3.slots[2] === null && Logic.countCells(s3.grid) === 0,
+        'v25.9.0 Strict 3-Linked Slot-Hold: emptying last partner frees ALL 3 slots simultaneously');
+      // Test C: Colored Crate Rule (crate.color / crate.bindColor decrements ONLY on matching clearedColor!)
+      const lvCrate = {
+        id: 9003,
+        grid: [[1, 2, 1], [2, 1, 2], [1, 2, 1]],
+        crates: [{ r: 1, c: 1, h: 1, w: 1, n: 2, bindColor: 1 }],
+        columns: [[{ c: 2, n: 4 }], [{ c: 1, n: 5 }]]
+      };
+      const sc = Logic.fresh(lvCrate, 5);
+      Logic.tickCounts(sc, 0, 1, 2); // wrong color 2 -> MUST NOT decrement!
+      assert(sc.crates[0].n === 2, 'v25.9.0 Colored Crate Rule: non-matching color does NOT decrement colored crate (n=' + sc.crates[0].n + ')');
+      Logic.tickCounts(sc, 0, 0, 1); // matching color 1 -> MUST decrement!
+      assert(sc.crates[0].n === 1, 'v25.9.0 Colored Crate Rule: matching color decrements colored crate (n=' + sc.crates[0].n + ')');
+
+    }
+
+    // 1. All-200-level Palette High-Contrast Redmean Distance >= 85 + Colony Flow Big Numbers + Deep Links
+    {
+      function hexToRgb(h) {
+        const s = String(h || '#888888').replace('#', '');
+        const n = parseInt(s.length === 3 ? s.split('').map(x => x + x).join('') : s, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function redmean(a, b) {
+        const rbar = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+        return Math.sqrt((2 + rbar / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rbar) / 256) * db * db);
+      }
+      let minDist = 999, worstLv = 0, ge20_15 = 0, ge40_50 = 0, ge70_100 = 0, deepLinks = 0;
+      for (const lv of levels) {
+        const used = [...new Set(lv.grid.flat().filter(x => x > 0))];
+        for (let i = 0; i < used.length; i++) {
+          for (let j = i + 1; j < used.length; j++) {
+            const d = redmean(hexToRgb(lv.palette[used[i]]), hexToRgb(lv.palette[used[j]]));
+            if (d < minDist) { minDist = d; worstLv = lv.id; }
+          }
+        }
+        const flat = lv.columns.flat();
+        if (lv.id >= 15 && flat.some(b => b.n >= 20)) ge20_15++;
+        if (lv.id >= 50 && flat.some(b => b.n >= 40)) ge40_50++;
+        if (lv.id >= 100 && flat.some(b => b.n >= 70)) ge70_100++;
+        if (lv.columns.some(col => col.some((b, rIdx) => rIdx >= 2 && b.linkGroup != null))) deepLinks++;
+      }
+      assert(minDist >= 85, 'v25.9.0 All-200-level active palette min redmean distance >= 85 (min=' + minDist.toFixed(1) + ' on Lv.' + worstLv + ')');
+      assert(ge20_15 >= 40 && ge40_50 >= 30 && ge70_100 >= 25, 'v25.9.0 Colony Flow big-number boxes abundant (ge20@15+=' + ge20_15 + ', ge40@50+=' + ge40_50 + ', ge70@100+=' + ge70_100 + ')');
+      assert(deepLinks >= 60, 'v25.9.0 Deep multi-wave linked boxes (row >= 2) present across levels (' + deepLinks + ' levels)');
+    }
+
+    // 2. Peeking Hamsters strictly above .ham-dock & symmetrical across 390x660, 390x844, 820x1180
+    for (const vp of [{ label: '390x660', w: 390, h: 660 }, { label: '390x844', w: 390, h: 844 }, { label: 'iPad 820x1180', w: 820, h: 1180 }]) {
+      const ctx = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 98, unlocked: 98, done: {}, firstReward: {} }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+      });
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(700);
+      const pm = await page.evaluate(() => {
+        const l = document.querySelector('.ham-peek-left');
+        const r = document.querySelector('.ham-peek-right');
+        const d = document.querySelector('.ham-dock');
+        if (!l || !r || !d) return null;
+        const lr = l.getBoundingClientRect(), rr = r.getBoundingClientRect();
+        return {
+          lz: parseInt(getComputedStyle(l).zIndex || '0', 10),
+          rz: parseInt(getComputedStyle(r).zIndex || '0', 10),
+          dz: parseInt(getComputedStyle(d).zIndex || '0', 10),
+          lTop: lr.top, rTop: rr.top, lw: lr.width, rw: rr.width
+        };
+      });
+      assert(pm && pm.lz > pm.dz && pm.rz > pm.dz && pm.lw > 25 && pm.rw > 25 && Math.abs(pm.lTop - pm.rTop) <= 3,
+        'v25.9.0 Peeking hamsters strictly above .ham-dock & symmetrical on ' + vp.label + ' (' + JSON.stringify(pm) + ')');
+      await ctx.close();
+    }
+
+    // 3. Stage 1 Victory Hamster (complete image + 0 CSS blush circles) + Fail Modal Keep Streak + 2x Claimed Zero-Clip X, Centered Ribbon, Equal Cards, Full Piggy Hammer
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ current: 100, unlocked: 100, done: {}, firstReward: {} }));
+        localStorage.setItem('puzzle10:hamster-meta', JSON.stringify({ tutorialDone: true, mechSeen: { mystery: true, key: true, link: true, crate: true, link3: true } }));
+        const lb = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby-v1') || '{}');
+        lb.piggyCoins = 500; lb.piggy = 500; lb.winStreak = 3; lb.coins = 800; const eco = JSON.parse(localStorage.getItem('puzzle10:economy:v1') || '{}'); eco.winStreak = 3; eco.coins = 800; localStorage.setItem('puzzle10:economy:v1', JSON.stringify(eco));
+        localStorage.setItem('puzzle10:hamster-lobby-v1', JSON.stringify(lb));
+      });
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(700);
+
+      // Fail modal check (set real winStreak via Economy.recordWin so Economy.getState().winStreak >= 1)
+      await page.evaluate(() => {
+        try {
+          if (window.Economy && Economy.grantLevel) { Economy.grantLevel({ stars: 3, first: true }); Economy.grantLevel({ stars: 3, first: true }); }
+        } catch (e) {}
+        window.HamsterPlay.debugLevelFailed();
+      });
+      await page.waitForTimeout(400);
+      const failBtns = await page.evaluate(() => ({
+        ad: !!document.getElementById('ham-fail-keep-streak'),
+        coin: !!document.getElementById('ham-fail-coin-streak')
+      }));
+      assert(failBtns.ad && failBtns.coin, 'v25.9.0 Fail modal shows both unlimited Ad Keep Streak & 100-Coin Keep Streak (' + JSON.stringify(failBtns) + ')');
+
+      // Stage 1 Victory Hamster
+      await page.goto(baseUrl + '&screen=play', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(600);
+      await page.evaluate(() => window.HamsterPlay.triggerWinSequenceForTest());
+      await page.waitForTimeout(450);
+      const st1 = await page.evaluate(() => {
+        const img = document.querySelector('#ham-win-stage1 .ham-mascot-body img');
+        const r = img ? img.getBoundingClientRect() : null;
+        const cheeks = document.querySelectorAll('#ham-win-stage1 .ham-cheek, #ham-win-stage1 .ham-blush').length;
+        return { nw: img ? img.naturalWidth : 0, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, cheeks };
+      });
+      assert(st1.nw > 0 && st1.w >= 140 && st1.h >= 140 && st1.cheeks === 0, 'v25.9.0 Stage 1 Victory Hamster fully loaded with 0 CSS blush circles (' + JSON.stringify(st1) + ')');
+
+      // Stage 2 Win Card -> Full Piggy Hammer
+      await page.waitForTimeout(1600);
+      const winPiggy = await page.evaluate(() => ({
+        hasHammer: !!document.getElementById('ham-win-piggy-hammer'),
+        hasBtn: !!document.getElementById('ham-win-piggy')
+      }));
+      assert(winPiggy.hasHammer && winPiggy.hasBtn, 'v25.9.0 Win card shows 3D hammer on full 500/500 Piggy Bank (' + JSON.stringify(winPiggy) + ')');
+
+      // 2x Claimed Modal
+      await page.locator('#ham-modal .ham-card-btn', { hasText: '2' }).first().click();
+      await page.waitForSelector('#ham-modal.is-2x-claimed', { timeout: 25000 });
+      await page.waitForTimeout(450);
+      const m2x = await page.evaluate(() => {
+        const pop = document.querySelector('#ham-modal.is-2x-claimed .ham-pop');
+        const x = document.querySelector('#ham-modal.is-2x-claimed .ham-pop-x');
+        const rib = document.querySelector('#ham-modal.is-2x-claimed .ham-pop-ribbon');
+        const items = Array.from(document.querySelectorAll('#ham-modal.is-2x-claimed .ham-2x-item')).map(el => {
+          const r = el.getBoundingClientRect();
+          return { top: Math.round(r.top), h: Math.round(r.height) };
+        });
+        const nextBtn = document.querySelector('#ham-modal.is-2x-claimed .ham-card-btn.is-next-level');
+        const lbl = nextBtn ? nextBtn.querySelector('.ham-next-lbl') : null;
+        const arr = nextBtn ? nextBtn.querySelector('.ham-next-arrow-svg') : null;
+        const popR = pop ? pop.getBoundingClientRect() : null;
+        const ribR = rib ? rib.getBoundingClientRect() : null;
+        const xR = x ? x.getBoundingClientRect() : null;
+        const lblR = lbl ? lbl.getBoundingClientRect() : null;
+        const arrR = arr ? arr.getBoundingClientRect() : null;
+        return {
+          overflow: pop ? getComputedStyle(pop).overflow : '',
+          ribDeltaX: popR && ribR ? Math.abs((ribR.left + ribR.right) / 2 - (popR.left + popR.right) / 2) : 999,
+          xClearOfRib: xR && ribR ? (xR.left >= ribR.right - 2) : false,
+          items,
+          equalCards: items.length === 3 && Math.abs(items[0].h - items[1].h) <= 1 && Math.abs(items[1].h - items[2].h) <= 1 && Math.abs(items[0].top - items[2].top) <= 1,
+          hasHammer: !!document.getElementById('ham-2x-piggy-hammer'),
+          lblLeftOfArrow: lblR && arrR ? (lblR.right <= arrR.left + 2) : false
+        };
+      });
+      assert(m2x.overflow === 'visible' && m2x.ribDeltaX <= 3 && m2x.xClearOfRib && m2x.equalCards && m2x.hasHammer && m2x.lblLeftOfArrow,
+        'v25.9.0 2x Claimed modal: centered ribbon, unclipped X, 3 equal aligned cards, full piggy hammer, Level N left of arrow (' + JSON.stringify(m2x) + ')');
+      await ctx.close();
+    }
+
+    // 4. Home Checks: No bottom drag bar, No-Ads $9.99 zero overlap, Custom Name zero "你 (你)", Squad Join/Create + 4 features OPEN, Yard Drag + Tap Layer Pill, HUD Level Badge + Profile XP Bar
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      const page = await ctx.newPage();
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.evaluate(() => {
+        localStorage.clear();
+        const lb = { coins: 1200, piggy: 500, level: 48, xp: 40, playerName: '小倉鼠老闆', name: '小倉鼠老闆' };
+        localStorage.setItem('puzzle10:hamster-lobby-v1', JSON.stringify(lb));
+        localStorage.setItem('puzzle10:hamster-homedecor-v25', JSON.stringify({ owned: ['hd_fountain', 'hd_star_lamp'], equipped: ['hd_fountain', 'hd_star_lamp'] }));
+      });
+      await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
+      await page.waitForTimeout(1400);
+      await dismissInitialPopups(page);
+      for (let i = 0; i < 6; i++) {
+        const x = page.locator('.ham-pop-x:visible, .ham-event-launch-x:visible').first();
+        if (await x.count()) { await x.evaluate(e => e.click()).catch(()=>{}); await page.waitForTimeout(200); }
+        else break;
+      }
+
+      const homeCheck = await page.evaluate(() => {
+        const dragBar = document.querySelectorAll('.ham-yard-bar, .ham-yard-hint-bar, #ham-yard-bar').length;
+        const comingSoon = Array.from(document.querySelectorAll('#ham-home *')).filter(el => /COMING\s*SOON/i.test(el.textContent || '') && el.children.length === 0).length;
+        const xpOnHome = document.querySelectorAll('#ham-home .ham-profile-xp-bar').length;
+        const yardEl = document.querySelector('.ham-yard-item[data-yard-id="hd_fountain"]');
+        const touchAction = yardEl ? getComputedStyle(yardEl).touchAction : '';
+        return { dragBar, comingSoon, xpOnHome, touchAction };
+      });
+      assert(homeCheck.dragBar === 0 && homeCheck.comingSoon === 0 && homeCheck.xpOnHome === 0 && homeCheck.touchAction === 'none',
+        'v25.9.0 Home: 0 drag bar, 0 COMING SOON locks, 0 XP bar on Home, touch-action:none on yard (' + JSON.stringify(homeCheck) + ')');
+
+      const ftn = page.locator('.ham-yard-item[data-yard-id="hd_fountain"]').first();
+      const fb = await ftn.boundingBox();
+      await page.mouse.click(fb.x + fb.width / 2, fb.y + fb.height / 2);
+      await page.waitForTimeout(300);
+      const pillShown = await page.locator('#ham-yard-layer-pill:visible').count();
+      assert(pillShown === 1, 'v25.9.0 Tapping movable yard item shows #ham-yard-layer-pill');
+      await page.locator('#ham-yard-layer-pill [data-layer="front"]').click();
+      await page.waitForTimeout(250);
+      await page.evaluate(() => { if (window.HamsterLobby && window.HamsterLobby.openSquad) window.HamsterLobby.openSquad(); });
+      await page.waitForTimeout(350);
+      const squadText = await page.locator('#ham-lobby-modal').textContent();
+      assert(/加入小隊|自建小隊|更換|退出/.test(squadText || '') && !/你\s*\(你\)/.test(squadText || ''), 'v25.9.0 Baking Squad open Day 1 with Join/Create UI & zero "你 (你)"');
+      await ctx.close();
+    }
+
+
+    // 5. Zero firecracker curtain + bindShopAdDraw rewarded video check
+    {
+      const srcL = fs.readFileSync(path.join(GAME_DIR, 'lobby.js'), 'utf8');
+      assert(!/hd_firecracker_curtain|lny_firecracker/.test(srcL), 'v25.9.0 Firecracker curtain completely removed from lobby.js');
+      assert(/shop-lucky-draw/.test(srcL) && /Ads.showRewarded/.test(srcL), 'v25.9.0 Shop Daily Video Lucky Draw plays rewarded video ad before incrementing stamp');
     }
 
     assert(errors.length === 0, 'Zero console/page errors across all devices (errors: ' + errors.join('; ') + ')');

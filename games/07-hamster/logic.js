@@ -668,12 +668,18 @@
         var cnt = byColCount[ci];
         for (var k = 0; k < cnt; k++) gTaken.push(state.columns[ci].shift());
       });
+      var uniqueGid = 'lg_' + gid + '_' + (state._slotLinkSeq = (state._slotLinkSeq || 0) + 1);
       gTaken.forEach(function (box) {
         if (!box) return;
         box.link = null;
         box.linkGroup = null;
-        if (gTaken.length >= 2) box.slotLinkGroup = gid;
-        boxList(box).forEach(function (one) { one.hidden = false; one.link = null; one.linkGroup = null; });
+        if (gTaken.length >= 2) box.slotLinkGroup = uniqueGid;
+        boxList(box).forEach(function (one) {
+          one.hidden = false;
+          one.link = null;
+          one.linkGroup = null;
+          if (gTaken.length >= 2) one.slotLinkGroup = uniqueGid;
+        });
       });
       return gTaken;
     }
@@ -687,10 +693,16 @@
     } else {
       taken.push(state.columns[colIndex].shift());
     }
+    var legacyGid = taken.length >= 2 ? ('ll_' + (state._slotLinkSeq = (state._slotLinkSeq || 0) + 1)) : null;
     taken.forEach(function (box) {
       if (!box) return;
       box.link = null;
-      boxList(box).forEach(function (one) { one.hidden = false; one.link = null; });
+      if (legacyGid) box.slotLinkGroup = legacyGid;
+      boxList(box).forEach(function (one) {
+        one.hidden = false;
+        one.link = null;
+        if (legacyGid) one.slotLinkGroup = legacyGid;
+      });
     });
     return taken;
   }
@@ -878,11 +890,22 @@
 
   function returnSlot(state, index, colIndex) {
     var slot = state.slots[index];
-    if (!slot) return false;
+    if (!slot || slot.n <= 0) return false;
     var col = state.columns[colIndex] || state.columns[0];
     if (!col) return false;
+    var gid = slot.slotLinkGroup;
     state.slots[index] = null;
     col.unshift({ c: slot.c, n: slot.n, hidden: false, count: 0 });
+    if (gid != null) {
+      var mates = [];
+      for (var mi = 0; mi < state.slots.length; mi++) {
+        if (state.slots[mi] && state.slots[mi].slotLinkGroup === gid) mates.push(mi);
+      }
+      if (mates.length <= 1) {
+        for (var mk = 0; mk < mates.length; mk++) state.slots[mates[mk]].slotLinkGroup = null;
+      }
+      releaseFinishedSlots(state);
+    }
     revealTops(state.columns);
     resolve(state);
     return true;
@@ -899,8 +922,9 @@
       }
     }
     for (var i = 0; i < state.slots.length; i++) {
-      if (state.slots[i] && state.slots[i].c === color) state.slots[i] = null;
+      if (state.slots[i] && state.slots[i].c === color) state.slots[i].n = 0;
     }
+    releaseFinishedSlots(state);
     dropOrphanBoxes(state, color);
     resolve(state);
     return true;

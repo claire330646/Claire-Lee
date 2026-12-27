@@ -1330,15 +1330,22 @@
     var m = readPityMap();
     if (m[String(levelId)]) { delete m[String(levelId)]; writePityMap(m); }
   }
-  function getPityTier(levelId) {
-    var m = readPityMap();
-    var rec = m[String(levelId)];
-    if (!rec || !rec.totalFails) return 'none';
-    var today = pityTodayDay();
-    var comebackNextDay = (rec.firstFailDay < today && rec.totalFails >= 1 && rec.todayDay === today && rec.todayFails >= 1);
-    if (rec.totalFails >= 7 || comebackNextDay) return 'strong';
-    if (rec.totalFails >= 5) return 'light';
-    return 'none';
+  // AAA-grade invisible progressive DDA curve (v25.9.0):
+  // - Never split big boxes in half, never strip all links or '?' mystery boxes, never sort whole columns, no next-day jump!
+  // - 4 gentle tiers based strictly on totalFails: none (<=5), nudge1 (6-7), nudge2 (8-9), gentle (>=10).
+  function getPityTier(levelId, overrideFails) {
+    var totalFails;
+    if (typeof overrideFails === 'number') {
+      totalFails = overrideFails;
+    } else {
+      var m = readPityMap();
+      var rec = m[String(levelId)];
+      totalFails = (rec && rec.totalFails) ? rec.totalFails : 0;
+    }
+    if (totalFails <= 5) return 'none';
+    if (totalFails <= 7) return 'nudge1';
+    if (totalFails <= 9) return 'nudge2';
+    return 'gentle';
   }
   function applySilentPity(lv, tier) {
     if (!lv || tier === 'none' || !tier) return lv;
@@ -1354,62 +1361,75 @@
       exp.forEach(function (rc) { expSet[clone.grid[rc[0]][rc[1]]] = true; });
     } catch (eExp) {}
 
-    // Step 1 (Light & Strong): split overly huge blocking boxes (> 9) while keeping 1:1 color totals exact
-    for (var c = 0; c < clone.columns.length; c++) {
-      var nextCol = [];
-      for (var r = 0; r < clone.columns[c].length; r++) {
-        var b = clone.columns[c][r];
-        if (b && b.n > 9 && !b.link && !b.linkGroup) {
-          var a = Math.ceil(b.n / 2), rest = b.n - a;
-          nextCol.push({ c: b.c, n: a });
-          nextCol.push({ c: b.c, n: rest });
-        } else {
-          nextCol.push(b);
-        }
-      }
-      clone.columns[c] = nextCol;
-    }
-
-    // Step 2 (Strong): unlink nasty asymmetric linked pairs & reveal '?' mystery boxes silently
-    if (tier === 'strong') {
-      for (var c2 = 0; c2 < clone.columns.length; c2++) {
-        for (var r2 = 0; r2 < clone.columns[c2].length; r2++) {
-          var b2 = clone.columns[c2][r2];
-          if (!b2) continue;
-          delete b2.link;
-          delete b2.linkGroup;
-          delete b2.hidden;
-        }
-      }
-    }
-
-    // Step 3: Bubble outer-edge matching boxes closer to front of unlocked columns (100% same box pool => 1:1 color count invariant!)
-    var swapsLimit = tier === 'strong' ? 99 : 2;
+    // Step 1: Micro-nudge outer-edge matching non-linked boxes closer to the front (index 0 or 1).
+    // Preserves 100% of box numbers (never splits!) and 1:1 board tile count === box capacity invariant.
+    var maxSwaps = tier === 'nudge1' ? 1 : (tier === 'nudge2' ? 2 : 3);
     var swaps = 0;
-    for (var c3 = 0; c3 < clone.columns.length && swaps < swapsLimit; c3++) {
+    for (var c3 = 0; c3 < clone.columns.length && swaps < maxSwaps; c3++) {
       if (lockedCols[c3]) continue;
       var col = clone.columns[c3];
       if (!col || col.length < 2) continue;
-      if (tier === 'strong') {
-        col.sort(function (x, y) {
-          var ex = expSet[x.c] ? 0 : 1;
-          var ey = expSet[y.c] ? 0 : 1;
-          if (ex !== ey) return ex - ey;
-          return x.n - y.n;
-        });
-        swaps++;
-      } else {
-        if (!expSet[col[0].c] && !col[0].link) {
-          for (var j = 1; j < col.length; j++) {
-            if (expSet[col[j].c] && !col[j].link) {
-              var tmp = col[0]; col[0] = col[j]; col[j] = tmp;
-              swaps++;
-              break;
+      // Pick target front slot (0 if not already exposed, else 1 if neither 0 nor 1 is exposed — wait: only nudge unlocked columns whose front isn't already exposed)
+      if (expSet[col[0].c]) continue;
+      var targetIdx = (!col[0].link && col[0].linkGroup == null && !col[0].locked) ? 0 : (col.length > 2 && !col[1].link && col[1].linkGroup == null && !col[1].locked ? 1 : -1);
+      if (targetIdx < 0) continue;
+      for (var j = targetIdx + 1; j < col.length; j++) {
+        var bx = col[j];
+        if (bx && expSet[bx.c] && !bx.link && bx.linkGroup == null && !bx.locked) {
+          var tmp = col[targetIdx];
+          col[targetIdx] = col[j];
+          col[j] = tmp;
+          swaps++;
+          break;
+        }
+      }
+    }
+
+    // Step 2: Reveal at most 1 (nudge2) or 2 (gentle) shallowest '?' hidden mystery boxes
+    var maxReveal = tier === 'nudge2' ? 1 : (tier === 'gentle' ? 2 : 0);
+    if (maxReveal > 0) {
+      var hiddenList = [];
+      for (var ch = 0; ch < clone.columns.length; ch++) {
+        for (var rh = 0; rh < clone.columns[ch].length; rh++) {
+          if (clone.columns[ch][rh] && clone.columns[ch][rh].hidden) {
+            hiddenList.push({ r: rh, c: ch, box: clone.columns[ch][rh] });
+          }
+        }
+      }
+      hiddenList.sort(function (a, b) { return a.r - b.r || a.c - b.c; });
+      for (var hi = 0; hi < Math.min(maxReveal, hiddenList.length); hi++) {
+        delete hiddenList[hi].box.hidden;
+      }
+    }
+
+    // Step 3 (gentle only, >= 10 fails): Unlink at most 1 deepest blocking linked group, leaving all other links intact
+    if (tier === 'gentle') {
+      var deepestGroup = null;
+      var deepestRow = -1;
+      for (var cl = 0; cl < clone.columns.length; cl++) {
+        for (var rl = 0; rl < clone.columns[cl].length; rl++) {
+          var bl = clone.columns[cl][rl];
+          if (bl && (bl.linkGroup != null || bl.link != null)) {
+            var gid = bl.linkGroup != null ? ('g:' + bl.linkGroup) : ('l:' + bl.link);
+            if (rl > deepestRow) { deepestRow = rl; deepestGroup = gid; }
+          }
+        }
+      }
+      if (deepestGroup != null) {
+        for (var cl2 = 0; cl2 < clone.columns.length; cl2++) {
+          for (var rl2 = 0; rl2 < clone.columns[cl2].length; rl2++) {
+            var bl2 = clone.columns[cl2][rl2];
+            if (!bl2) continue;
+            var gid2 = bl2.linkGroup != null ? ('g:' + bl2.linkGroup) : (bl2.link != null ? ('l:' + bl2.link) : null);
+            if (gid2 === deepestGroup) {
+              delete bl2.linkGroup;
+              delete bl2.link;
             }
           }
         }
       }
     }
+
     return clone;
   }
 
@@ -1556,7 +1576,7 @@
       if (!crate || crate.n <= 0 || (!crate.global && !crate.bindColor && crate.kind !== 'package')) return;
       var box = document.createElement('div');
       var isPkg = crate.kind === 'package' || !!crate.bindColor;
-      box.className = 'ham-crate-box' + (isPkg ? ' is-package' : (' crate-c' + (crate.color || ((idx % 4) + 1))));
+      box.className = 'ham-crate-box' + (isPkg ? ' is-package' : '');
       box.setAttribute('data-crate-idx', String(idx));
       box.style.left = (crate.c / cols * 100) + '%';
       box.style.top = (crate.r / rows * 100) + '%';
@@ -1645,7 +1665,8 @@
       var el = document.createElement('div');
       var linkDoneR = !!(slot && slot.n <= 0 && slot.slotLinkGroup != null);
       var waiting = !!(slot && (slot.n - (slotFlying[index] || 0) > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved));
-      el.className = 'ham-slot' + (slot ? ' is-busy' : '') + (linkDoneR ? ' is-link-done' : '') + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
+      var sLinkClsR = ''; if (slot && slot.slotLinkGroup != null) { sLinkClsR = ' is-slot-linked'; var prevR = state.slots[index - 1], nextR = state.slots[index + 1]; if (prevR && prevR.slotLinkGroup === slot.slotLinkGroup) sLinkClsR += ' is-link-prev'; if (nextR && nextR.slotLinkGroup === slot.slotLinkGroup) sLinkClsR += ' is-link-next'; }
+      el.className = 'ham-slot' + (slot ? ' is-busy' : '') + (linkDoneR ? ' is-link-done' : '') + sLinkClsR + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
       if (slot) {
         el.innerHTML = chip(slot);
         paintTone(el, slot.c, lv.palette);
@@ -2095,9 +2116,43 @@
       btn.innerHTML = '<img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>' + badge(item.id) + '</b>';
       btn.setAttribute('aria-label', item.label + '。' + item.desc);
       btn.title = item.desc;
-      btn.addEventListener('click', item.run);
+      btn.addEventListener('click', function () {
+        if (item.id === 'vac' && vacPicking) { item.run(); return; }
+        if (ftue && ftueTarget && ftueTarget === btn) { item.run(); return; }
+        confirmBoostUse(item);
+      });
       bar.appendChild(btn);
     });
+  }
+  function closeBoostConfirm() {
+    var old = document.getElementById('ham-boost-confirm');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+  function confirmBoostUse(item) {
+    if (won || lost) return;
+    closeBoostConfirm();
+    var okTxt = L({ 'zh-TW': '確定使用', 'zh-CN': '确定使用', en: 'Use Now', ja: '使う', ko: '사용하기' });
+    var cancelTxt = L({ 'zh-TW': '取消', 'zh-CN': '取消', en: 'Cancel', ja: 'キャンセル', ko: '취소' });
+    var wrap = document.createElement('div');
+    wrap.id = 'ham-boost-confirm';
+    wrap.className = 'ham-boost-confirm';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-label', item.label);
+    wrap.innerHTML =
+      '<div class="ham-boost-confirm-card">' +
+        '<div class="ham-boost-confirm-head">' +
+          '<img class="ham-boost-confirm-ico" src="assets/boosters/' + boostFile[item.id] + '.png" alt="">' +
+          '<div class="ham-boost-confirm-txt"><strong>' + item.label + '</strong><span>' + item.desc + '</span></div>' +
+        '</div>' +
+        '<div class="ham-boost-confirm-acts">' +
+          '<button type="button" class="ham-boost-confirm-btn is-cancel" id="ham-boost-confirm-cancel">' + cancelTxt + '</button>' +
+          '<button type="button" class="ham-boost-confirm-btn is-ok" id="ham-boost-confirm-ok">' + okTxt + '</button>' +
+        '</div>' +
+      '</div>';
+    wrap.addEventListener('click', function (ev) { if (ev.target === wrap) closeBoostConfirm(); });
+    document.body.appendChild(wrap);
+    document.getElementById('ham-boost-confirm-cancel').onclick = function () { closeBoostConfirm(); };
+    document.getElementById('ham-boost-confirm-ok').onclick = function () { closeBoostConfirm(); item.run(); };
   }
   function maybeUnlockTeach() {}
   // 搬運中點道具：先記下，搬完立刻使用，並馬上給提示，不會沒反應。
@@ -2397,11 +2452,10 @@
         if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
       }
       if (sl.n <= 0) {
-        state.slots[si] = null;
-        slotPopSound();
         paintCarrySlot(si);
       }
     }
+    releaseFinishedSlots();
   }
   function flushFlights() {
     if (!flights.length && !carryActive) return;
@@ -2609,7 +2663,8 @@
     }
     var linkDone = (slot.n <= 0 && slot.slotLinkGroup != null);
     var waiting = (slot.n > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
-    el.className = 'ham-slot is-busy' + (linkDone ? ' is-link-done' : '') + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
+    var sLinkCls = ''; if (slot && slot.slotLinkGroup != null) { sLinkCls = ' is-slot-linked'; var prevS = state.slots[index - 1], nextS = state.slots[index + 1]; if (prevS && prevS.slotLinkGroup === slot.slotLinkGroup) sLinkCls += ' is-link-prev'; if (nextS && nextS.slotLinkGroup === slot.slotLinkGroup) sLinkCls += ' is-link-next'; }
+    el.className = 'ham-slot is-busy' + (linkDone ? ' is-link-done' : '') + sLinkCls + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
     el.innerHTML = chip(slot);
     paintTone(el, slot.c, level().palette);
   }
@@ -3002,10 +3057,11 @@
     for (var si = 0; si < state.slots.length; si++) {
       var sl = state.slots[si];
       if (sl && !leftByColor[sl.c]) {
-        state.slots[si] = null;
+        sl.n = 0;
         if (Logic.dropOrphanBoxes) Logic.dropOrphanBoxes(state, sl.c);
       }
     }
+    releaseFinishedSlots();
     if (Logic.countCells(state.grid) === 0) {
       for (var si0 = 0; si0 < state.slots.length; si0++) state.slots[si0] = null;
       pendingBoost = null;
@@ -3048,6 +3104,22 @@
     }
     return false;
   }
+
+  // v25.9.0: Preload lightweight Stage-1 victory hamster WebP (37KB) so it renders in 0ms on win
+  var WIN_HAMSTER_SRC = 'assets/hamster-win-cheeks.webp?v=25.9.0';
+  var _preloadedWinHamster = null;
+  function preloadWinHamster() {
+    if (_preloadedWinHamster) return;
+    try {
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = WIN_HAMSTER_SRC;
+      if (im.decode) im.decode().catch(function () {});
+      _preloadedWinHamster = im;
+    } catch (e) {}
+  }
+  preloadWinHamster();
+
   function soundOn() { return !window.Feel || Feel.read().sound; }
   function vibrateOn() { return !window.Feel || Feel.read().vibrate; }
   var audioPrimed = false;
@@ -3102,22 +3174,23 @@
       var now = Math.max(c.currentTime, 0);
       var o = c.createOscillator();
       var g = c.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(740, now);
-      o.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+      o.type = 'sine';
+      o.frequency.setValueAtTime(340, now);
+      o.frequency.exponentialRampToValueAtTime(240, now + 0.075);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.085, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
       o.connect(g);
       g.connect(c.destination);
       o.start(now);
-      o.stop(now + 0.1);
+      o.stop(now + 0.095);
     } catch (e) {}
   }
 
   var biteCombo = 0;
   var lastBiteAt = 0;
-  var PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
+  // v25.9.0: Healing ASMR low-mid pentatonic scale (220Hz–660Hz), zero sharp high frequencies
+  var PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 19, 16, 14, 12, 14, 16];
   function audioCtxReady() {
     return getSharedAudioCtx();
   }
@@ -3126,19 +3199,20 @@
     try {
       var c = audioCtxReady();
       if (!c) return;
+      var now = c.currentTime;
+      // Soft rounded wooden bubble "bo" (240Hz -> 360Hz)
       var o = c.createOscillator();
       var g = c.createGain();
-      var now = c.currentTime;
       o.type = 'sine';
-      o.frequency.setValueAtTime(280, now);
-      o.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+      o.frequency.setValueAtTime(230, now);
+      o.frequency.exponentialRampToValueAtTime(360, now + 0.042);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.14, now + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      g.gain.exponentialRampToValueAtTime(0.13, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.062);
       o.connect(g);
       g.connect(c.destination);
       o.start(now);
-      o.stop(now + 0.05);
+      o.stop(now + 0.07);
     } catch (e) {}
   }
   function biteSound() {
@@ -3147,36 +3221,38 @@
       var c = audioCtxReady();
       if (!c) return;
       var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-      if (nowMs - lastBiteAt < 480) biteCombo = Math.min(14, biteCombo + 1);
+      if (nowMs - lastBiteAt < 520) biteCombo = Math.min(14, biteCombo + 1);
       else biteCombo = 0;
       lastBiteAt = nowMs;
       var semis = PENTA[biteCombo] || 0;
-      var detune = 1 + ((Math.random() * 3 - 1.5) / 100);
-      var baseFreq = 330 * Math.pow(2, semis / 12) * detune;
+      var detune = 1 + ((Math.random() * 2.4 - 1.2) / 100);
+      // Warm low-mid bubble/soft-marimba "bo-bo-bo-bo", strictly capped <= 660Hz
+      var baseFreq = Math.min(620, 220 * Math.pow(2, semis / 12) * detune);
       var now = c.currentTime;
       var o = c.createOscillator();
       var g = c.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(baseFreq * 0.72, now);
-      o.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, now + 0.048);
+      o.frequency.setValueAtTime(Math.max(180, baseFreq * 0.78), now);
+      o.frequency.exponentialRampToValueAtTime(Math.min(660, baseFreq * 1.18), now + 0.046);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.18, now + 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.004 + 0.075);
+      g.gain.exponentialRampToValueAtTime(0.16, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
       o.connect(g);
       g.connect(c.destination);
       o.start(now);
-      o.stop(now + 0.09);
-      var h = c.createOscillator();
-      var hg = c.createGain();
-      h.type = 'sine';
-      h.frequency.setValueAtTime(baseFreq * 2.2, now);
-      hg.gain.setValueAtTime(0.0001, now);
-      hg.gain.exponentialRampToValueAtTime(0.045, now + 0.004);
-      hg.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
-      h.connect(hg);
-      hg.connect(c.destination);
-      h.start(now);
-      h.stop(now + 0.04);
+      o.stop(now + 0.105);
+      // Warm sub-resonance (0.5x fundamental) for soft woodblock/marimba body
+      var sub = c.createOscillator();
+      var sg = c.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(Math.max(110, baseFreq * 0.5), now);
+      sg.gain.setValueAtTime(0.0001, now);
+      sg.gain.exponentialRampToValueAtTime(0.065, now + 0.009);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+      sub.connect(sg);
+      sg.connect(c.destination);
+      sub.start(now);
+      sub.stop(now + 0.085);
     } catch (e) {}
   }
   function slotPopSound() {
@@ -3185,18 +3261,20 @@
       var c = audioCtxReady();
       if (!c) return;
       var now = c.currentTime;
-      [[1046.5, 0], [1568, 0.045]].forEach(function (note) {
+      // Gentle low-mid two-note bubble chime (392Hz -> 523.25Hz), cozy for bedtime
+      [[392, 0], [523.25, 0.052]].forEach(function (note) {
         var o = c.createOscillator();
         var g = c.createGain();
         o.type = 'sine';
-        o.frequency.setValueAtTime(note[0], now + note[1]);
+        o.frequency.setValueAtTime(note[0] * 0.92, now + note[1]);
+        o.frequency.exponentialRampToValueAtTime(note[0], now + note[1] + 0.032);
         g.gain.setValueAtTime(0.0001, now + note[1]);
-        g.gain.exponentialRampToValueAtTime(0.10, now + note[1] + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + note[1] + 0.09);
+        g.gain.exponentialRampToValueAtTime(0.11, now + note[1] + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + note[1] + 0.11);
         o.connect(g);
         g.connect(c.destination);
         o.start(now + note[1]);
-        o.stop(now + note[1] + 0.1);
+        o.stop(now + note[1] + 0.12);
       });
     } catch (e) {}
   }
@@ -3219,8 +3297,9 @@
   // 已經把倉鼠全部派出（n <= 0）的槽位，即使路上的倉鼠還在飛，也立刻視為空槽。
   function releaseSpentSlots() {
     if (!state || !state.slots) return;
+    releaseFinishedSlots();
     for (var i = 0; i < state.slots.length; i++) {
-      if (state.slots[i] && state.slots[i].n <= 0) { state.slots[i] = null; paintCarrySlot(i); }
+      if (state.slots[i] && state.slots[i].n <= 0) paintCarrySlot(i);
     }
   }
   function pulseLinkedBlockers(index) {
@@ -3319,14 +3398,14 @@
     var streakWord = L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' });
     var piggyWord = L({ 'zh-TW': '撲滿', 'zh-CN': '存钱罐', en: 'Piggy Bank', ja: '貯金箱', ko: '저금통' });
     var streakNow = (window.Economy && Economy.getState().winStreak) || grant.streak || 0;
-    var piggyNow = Math.max(0, Math.min(300, Number(sm.piggy) || 0));
+    var piggyNow = Math.max(0, Math.min(500, Number(sm.piggy) || 0));
     var piggyBefore = Math.max(0, piggyNow - 15);
     var tierShort = paceTier === 'super'
       ? L({ 'zh-TW': '超難獎勵', 'zh-CN': '超难奖励', en: 'Super Bonus', ja: '超難関報酬', ko: '초고난도 보상' })
       : paceTier === 'hard'
       ? L({ 'zh-TW': '困難獎勵', 'zh-CN': '困难奖励', en: 'Hard Bonus', ja: '難関報酬', ko: '어려움 보상' })
       : L({ 'zh-TW': '通關金幣', 'zh-CN': '通关金币', en: 'Clear Coins', ja: 'クリア報酬', ko: '클리어 코인' });
-    var piggyPctBefore = Math.max(4, Math.min(100, Math.round((piggyBefore / 300) * 100)));
+    var piggyPctBefore = Math.max(4, Math.min(100, Math.round((piggyBefore / 500) * 100)));
     var starCap = L({ 'zh-TW': '星星獎勵', 'zh-CN': '星星奖励', en: 'Star', ja: 'スター', ko: '별 보상' });
     var cheeseN = 1;
     var cheeseBadge = L({
@@ -3353,12 +3432,12 @@
         '<div class="ham-win-tile-val">+1</div>' +
         '<div class="ham-win-tile-cap">' + starCap + '</div>' +
       '</div>' +
-      '<div class="ham-win-tile is-piggy" id="ham-win-piggy">' +
-        '<div class="ham-win-tile-ico ham-piggy-face" aria-hidden="true">' + piggySvg() + '</div>' +
+      '<div class="ham-win-tile is-piggy is-clickable" id="ham-win-piggy" role="button" tabindex="0" aria-label="' + piggyWord + '">' +
+        '<div class="ham-win-tile-ico ham-piggy-face" aria-hidden="true">' + piggySvg() + (piggyNow >= 500 ? '<span class="ham-piggy-hammer-badge" id="ham-win-piggy-hammer" aria-hidden="true">' + piggyHammerSvg() + '</span>' : '') + '</div>' +
         '<div class="ham-win-tile-val">+15</div>' +
         '<div class="ham-piggy-bar-wrap">' +
           '<div class="ham-piggy-bar"><i id="ham-piggy-bar-fill" style="width:' + piggyPctBefore + '%"></i></div>' +
-          '<div class="ham-piggy-bar-num"><span id="ham-piggy-count">' + piggyBefore + '</span> / 300</div>' +
+          '<div class="ham-piggy-bar-num"><span id="ham-piggy-count">' + piggyBefore + '</span> / 500</div>' +
         '</div>' +
         '<i class="ham-piggy-ring" aria-hidden="true"></i>' +
       '</div>' +
@@ -3417,18 +3496,24 @@
             try {
               if (window.HamsterLobby && window.HamsterLobby.grantDoubleWinExtras) {
                 var extraRewards = window.HamsterLobby.grantDoubleWinExtras(cheeseBase, piggyBase) || {};
-                piggyAfter = Math.max(0, Math.min(300, Number(extraRewards.piggy) || 0));
+                piggyAfter = Math.max(0, Math.min(500, Number(extraRewards.piggy) || 0));
               }
             } catch (eDbl) {}
             var title2x = L({ 'zh-TW': '雙倍獎勵已領取！', 'zh-CN': '双倍奖励已领取！', en: '2× Reward Claimed!', ja: '2倍報酬をゲット！', ko: '2배 보상 수령 완료!' });
-            var body2x = '<div class="ham-2x-claimed">' +
-              '<div class="ham-2x-item is-coin"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledTotal + '</div></div>' +
-              '<div class="ham-2x-item is-cheese"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-cheese" src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledCheese + '</div></div>' +
-              '<div class="ham-2x-item is-piggy"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><span class="ham-2x-piggy" aria-hidden="true">' + piggySvg() + '</span></div><div class="ham-2x-amt ham-2x-piggy-amt">' + piggyAfter + ' / 300</div></div>' +
+            var body2x = '<div class="ham-2x-stage">' +
+              '<div class="ham-2x-bg-layer" aria-hidden="true">' +
+                '<span class="ham-2x-stripes"></span><span class="ham-2x-sunburst"></span><span class="ham-2x-clouds"></span>' +
+                '<i class="ham-2x-sp s1">✦</i><i class="ham-2x-sp s2">★</i><i class="ham-2x-sp s3">✦</i><i class="ham-2x-sp s4">★</i><i class="ham-2x-sp s5">✦</i><i class="ham-2x-sp s6">★</i>' +
+              '</div>' +
+              '<div class="ham-2x-claimed">' +
+                '<div class="ham-2x-item is-coin"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledTotal + '</div></div>' +
+                '<div class="ham-2x-item is-cheese"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-cheese" src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledCheese + '</div></div>' +
+                '<div class="ham-2x-item is-piggy is-clickable' + (piggyAfter >= 500 ? ' is-full-piggy' : '') + '" id="ham-2x-piggy-btn" role="button" tabindex="0"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><span class="ham-2x-piggy" aria-hidden="true">' + piggySvg() + '</span>' + (piggyAfter >= 500 ? '<span class="ham-piggy-hammer-badge is-2x" id="ham-2x-piggy-hammer" aria-hidden="true">' + piggyHammerSvg() + '</span><span class="ham-piggy-tap-cue">' + L({ 'zh-TW': '點我敲開', 'zh-CN': '点我敲开', en: 'Tap!', ja: 'タップ!', ko: '터치!' }) + '</span>' : '') + '</div><div class="ham-2x-amt ham-2x-piggy-amt">' + piggyAfter + ' / 500</div></div>' +
+              '</div>' +
             '</div>';
             modal(title2x, body2x, [
               { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } },
-              { label: 'Level ' + (id + 1), primary: true, className: 'is-next-level', onClick: function () { goNextLevel(); } }
+              { label: 'Level ' + (id + 1), html: '<span class="ham-next-lbl">Level ' + (id + 1) + '</span><svg class="ham-next-arrow-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12m-5-6l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', primary: true, className: 'is-next-level is-pill-arrow', onClick: function () { goNextLevel(); } }
             ]);
             try {
               var h2x = document.getElementById('ham-modal');
@@ -3440,6 +3525,8 @@
                   x2x.hidden = false;
                   x2x.onclick = function (e) { if (e) e.stopPropagation(); goNextLevel(); };
                 }
+                var p2x = document.getElementById('ham-2x-piggy-btn');
+                if (p2x) p2x.onclick = function (e) { if (e) e.stopPropagation(); openWinPiggyOverlay(); };
               }
             } catch (e2x) {}
           },
@@ -3459,7 +3546,7 @@
           popEl.classList.add('is-win-royal');
           var h2 = popEl.querySelector('.ham-pop-ribbon h2');
           if (h2) {
-            h2.innerHTML = '<span class="ham-win-lvl">LEVEL ' + id + '</span><span class="ham-win-clear-badge" role="img" aria-label="' + clearWord + '">' + goldCheckSvg() + '</span>';
+            h2.innerHTML = '<span class="ham-win-lvl">LEVEL ' + id + '</span>';
           }
           // Build unified centered Victory stage with sunburst + live fireworks canvas + card + cheering hamster
           var backEl = host.querySelector('.ham-modal-back');
@@ -3801,7 +3888,7 @@
     var n = 6;
     function setPiggyProgress(val) {
       if (counter) counter.textContent = val;
-      if (barFill) barFill.style.width = Math.max(4, Math.min(100, Math.round((val / 300) * 100))) + '%';
+      if (barFill) barFill.style.width = Math.max(4, Math.min(100, Math.round((val / 500) * 100))) + '%';
     }
     if (reduce || !src) {
       setPiggyProgress(to);
@@ -3983,11 +4070,7 @@
       ov.innerHTML =
         '<div class="ham-win-stage1-actor">' +
           '<div class="ham-mascot-body is-dancing">' +
-            '<img class="ham-cheer-face" src="assets/hamster-win-cheeks.png" alt="">' +
-            '<i class="ham-cheek is-left"></i>' +
-            '<i class="ham-cheek is-right"></i>' +
-            '<i class="ham-blush is-left"></i>' +
-            '<i class="ham-blush is-right"></i>' +
+            '<img class="ham-cheer-face" src="assets/hamster-win-cheeks.webp" alt="">' +
             '<i class="ham-happy-eye is-left" aria-hidden="true"></i>' +
             '<i class="ham-happy-eye is-right" aria-hidden="true"></i>' +
             '<i class="ham-happy-mouth" aria-hidden="true"></i>' +
@@ -4023,9 +4106,7 @@
       mascot.setAttribute('aria-hidden', 'true');
       mascot.innerHTML =
         '<div class="ham-mascot-body">' +
-          '<img src="' + ((window.HamsterAvatar && window.HamsterAvatar().heroSrc) || 'assets/hamster-win-cheeks.png') + '" alt="">' +
-          '<i class="ham-cheek is-left"></i>' +
-          '<i class="ham-cheek is-right"></i>' +
+          '<img src="' + ((window.HamsterAvatar && window.HamsterAvatar().heroSrc) || 'assets/hamster-win-cheeks.webp') + '" alt="">' +
         '</div>' +
         winHearts();
       stage.appendChild(mascot);
@@ -4324,6 +4405,7 @@
           placement: 'keep-streak',
           onReward: function () {
             settled = true;
+            try { if (heartsApi() && heartsApi().spend && !(heartsApi().isInfinite && heartsApi().isInfinite())) heartsApi().spend(1); } catch (eH1) {}
             if (window.Economy && Economy.noteRewarded) Economy.noteRewarded('rescue');
             noteVoluntaryReward();
             busyAnim = false;
@@ -4349,6 +4431,7 @@
         }
         Economy.spend(100);
         settled = true;
+        try { if (heartsApi() && heartsApi().spend && !(heartsApi().isInfinite && heartsApi().isInfinite())) heartsApi().spend(1); } catch (eH2) {}
         busyAnim = false;
         won = false;
         lost = false;
@@ -4500,6 +4583,9 @@
     showMechIntro: showMechIntro,
     openBonusCoinCatch: openBonusCoinCatch,
     triggerWinForTest: function (withGift) { won = true; if (withGift && state) state.giftCollected = true; showWin(); },
+    debugLevelFailed: function () { showLose(); },
+    debugPityTier: getPityTier,
+    debugApplySilentPity: applySilentPity,
     triggerWinSequenceForTest: function () { won = true; playStage1WinCheer(function () { showWin(); }); }
   };
   var screen = '';
