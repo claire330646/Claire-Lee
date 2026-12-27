@@ -6827,8 +6827,6 @@ body.ham-large-text .ham-home-modal .ham-pop-scroll {
 .ham-event.is-acorn30 .ham-event-track b,
 .ham-event.is-acorn30 .ham-claim-min,
 .ham-event.is-acorn30 .ham-claim-inf,
-.ham-rank-medal,
-.ham-tour-rank,
 .ham-loot-qty,
 .ham-deal-price b,
 .ham-noads-tprice,
@@ -6839,7 +6837,7 @@ body.ham-large-text .ham-home-modal .ham-pop-scroll {
 }
 .ham-pod-prize b { font-size: 14px !important; }
 .ham-loot-qty { font-size: 15px !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
-.ham-rank-row.is-gold .ham-rank-medal { color: #FFFFFF !important; }
+.ham-rank-row.is-gold .ham-rank-medal { color: #111111 !important; }
 
 /* v25.3.2 hat calibration: wardrobe preview hats were covering the eyes */
 .ham-ward-stage { overflow: visible !important; }
@@ -10273,3 +10271,298 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
 .ham-redenv-from { margin: 4px 0; font-size: 15px; font-weight: 900; color: #4A2B16; }
 .ham-redenv-note { margin: 0 0 10px; font-size: 13px; color: #7C3A16; line-height: 1.45; }
 .ham-redenv-prize { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 900; color: #B45309; margin-bottom: 14px; }
+
+
+/* ===== v25.11.3 Visual Polish: Leaderboards, Baking Squad, Avatar Lv Pill, Invite 4th Card, Shop Cards ===== */
+
+/* 5. All 3 Leaderboards: Solid bold black rank digits (zero text-shadow lines), clean 4-column spacing, zero nickname clipping */
+.ham-rank-medal,
+.ham-tour-rank,
+.ham-sq-rank-num,
+.ham-rank-row.is-gold .ham-rank-medal,
+.ham-rank-row.is-silver .ham-rank-medal,
+.ham-rank-row.is-bronze .ham-rank-medal {
+  color: #111111 !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+.ham-rank-row {
+  display: grid !important;
+  grid-template-columns: 34px 40px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+}
+.ham-rank-name,
+.ham-tour-name {
+  min-width: 0 !important;
+  padding: 0 4px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+}
+.ham-tour-row {
+  display: grid !important;
+  grid-template-columns: 34px 40px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+}
+.ham-rank-score,
+.ham-tour-score {
+  white-space: nowrap !important;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 7. Baking Squad (奶油烘焙小隊): Candy Crush clean header + symmetrical 4-tab bar + 3-zone member rows */
+.ham-sq-hero {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px !important;
+}
+.ham-sq-hero-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-sq-hero-txt {
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  text-align: left !important;
+}
+.ham-sq-hero-title {
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.ham-sq-hero-stats {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+.ham-sq-stat-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+.ham-sq-stat-pill em {
+  font-style: normal;
+  font-weight: 900;
+  margin-left: 3px;
+}
+.ham-sq-hero-right {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  position: relative !important;
+}
+.ham-sq-switch-btn {
+  white-space: nowrap !important;
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+  position: static !important;
+}
+.ham-sq-hero-heart {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12) !important;
+}
+.ham-sq-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin: 10px 0 !important;
+}
+.ham-sq-tab {
+  width: 100% !important;
+  padding: 8px 4px !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  border-radius: 12px !important;
+  text-shadow: none !important;
+}
+.ham-sq-tab.is-members {
+  background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%) !important;
+  color: #FFFFFF !important;
+  border: 2px solid #BAE6FD !important;
+  box-shadow: 0 3px 0 #0369A1 !important;
+}
+.ham-sq-tab.is-members.is-on {
+  background: linear-gradient(180deg, #0EA5E9 0%, #0369A1 100%) !important;
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  box-shadow: 0 3px 0 #075985, 0 0 0 2px rgba(14, 165, 233, 0.35) !important;
+}
+.ham-sq-row.is-member-row {
+  display: grid !important;
+  grid-template-columns: 28px 40px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 9px 12px !important;
+}
+.ham-sq-row.is-member-row .ham-sq-row-txt {
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  text-align: left !important;
+  margin: 0 !important;
+}
+.ham-sq-member-top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+}
+.ham-sq-member-name {
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  color: #3E1F0D !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.ham-sq-row.is-member-row .ham-lv-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 2px 7px !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+  flex-shrink: 0 !important;
+}
+.ham-sq-member-sub {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #8A5A36 !important;
+}
+.ham-sq-member-score {
+  font-style: normal !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  color: #D9531E !important;
+  font-variant-numeric: tabular-nums;
+  padding-left: 6px !important;
+}
+
+/* 8. Invite Friends 4th Red Envelope Card + Friend Picker */
+.ham-inv-mile.is-redenv-card {
+  background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%) !important;
+  border: 2px solid #FB7185 !important;
+  box-shadow: 0 3px 0 #E11D48 !important;
+  cursor: pointer !important;
+  font-family: var(--ham-font-ui) !important;
+  transition: transform 0.12s ease !important;
+}
+.ham-inv-mile.is-redenv-card:active {
+  transform: translateY(2px) !important;
+}
+.ham-inv-mile.is-redenv-card b {
+  color: #9F1239 !important;
+}
+.ham-inv-mile.is-redenv-card em {
+  color: #BE123C !important;
+}
+.ham-redenv-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.ham-redenv-picker label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7C2D12;
+}
+.ham-redenv-picker select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid #FDBA74;
+  background: #FFFBEB;
+  color: #431407;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-family: var(--ham-font-ui);
+}
+
+/* 9. Home Top-Left Avatar Lv Pill: Wider than avatar frame, centered, spacious for Lv.12..Lv.999 */
+.ham-avatar {
+  overflow: visible !important;
+}
+.ham-avatar .ham-lv-pill.is-hud {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: max-content !important;
+  min-width: 66px !important;
+  padding: 2px 10px !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+  z-index: 4 !important;
+}
+
+/* 10. Dessert Shop Card Polish: 1h Unlimited Hearts centered, 2x2 enlarged Trial Pack, uncropped Starter Pack */
+.ham-shop .ham-pack2.is-pack-unlimited .ham-pack-info {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-self: center !important;
+  gap: 4px !important;
+}
+.ham-shop .ham-pack2.is-pack-trial .ham-loot-grid.is-compact {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+}
+.ham-shop .ham-pack2.is-pack-trial .ham-loot-card {
+  min-height: 64px !important;
+  padding: 6px 8px !important;
+  border-radius: 14px !important;
+}
+.ham-shop .ham-pack2.is-pack-trial .ham-loot-ico,
+.ham-shop .ham-pack2.is-pack-trial .ham-loot-ico img {
+  width: 44px !important;
+  height: 44px !important;
+  object-fit: contain !important;
+}
+.ham-shop .ham-pack2.is-pack-starter .ham-pack-ico {
+  overflow: visible !important;
+  padding: 4px !important;
+}
+.ham-shop .ham-pack2.is-pack-starter .ham-pack-ico svg,
+.ham-shop .ham-pack2.is-pack-starter .ham-pack-ico img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}

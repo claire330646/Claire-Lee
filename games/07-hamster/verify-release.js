@@ -447,10 +447,10 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(/永久去強制廣告/.test(srcLobby) && !/永久免廣告|永久去廣告(?!大禮包)/.test(srcLobby), 'v25.11.2 App Store compliance copy uses explicit 永久去強制廣告');
   }
   assert(/tierNo % 3 === 0/.test(srcPass), 'Regression lock: Pass every-3rd-tier ad lock remains');
-  assert(/黃金可頌通行證[\s\S]{0,60}「可愛倉鼠」免廣告/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock: No-Ads bundle uses 2x2 perk boxes including offline play and Cute Hamster pass ad-free');
+  assert(/永久黃金可頌通行證[\s\S]{0,80}雙軌全開/.test(srcLobby) && /解鎖離線暢玩/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby) && !/ham-mega-perk is-blue/.test(srcLobby), 'Regression lock (v25.11.3): No-Ads bundle uses 2x2 perk boxes including offline play and Lifetime Golden Pass');
   assert(/isFreeAdTier\(tierNo\) && !passNoAdsOwned\(\)/.test(srcPass), 'Regression lock: purchased No-Ads claims free pass every-3rd tier without a video, otherwise ad gate remains');
   assert(/hpass-noads-logo/.test(srcPass) && /HamsterLobby\.openNoAds/.test(srcPass), 'Regression lock: pass free-track ad tiers show ADS-slash logo that opens No-Ads bundle');
-  assert(/playerLevelBadgeHtml\('is-hud'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-profile'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-rank'\)/.test(srcLobby), 'Regression lock: Player Level Lv.N badge on HUD, Profile, Leaderboard');
+  assert(/playerLevelBadgeHtml\('is-hud'\)/.test(srcLobby) && /playerLevelBadgeHtml\('is-profile'\)/.test(srcLobby) && !/ham-you-pill/.test(srcLobby), 'Regression lock (v25.11.3): Player Level Lv.N badge on HUD & Profile, zero (you) pill on Leaderboards');
   assert(/amt: 5/.test(srcLobby) && /amt: 10/.test(srcLobby) && /amt: 15/.test(srcLobby), 'Regression lock: Daily ladder +5/+10/+15');
   assert(/idx: 0, free: true/.test(srcLobby) && /idx: 1, free: false/.test(srcLobby) && /idx: 4, free: false/.test(srcLobby), 'Regression lock: Daily row 1 is free and rows 2-5 are not free');
   assert(/if \(r\.free \|\| dailyNoAdsOwned\(\)\) \{ grantStep\(\)/.test(srcLobby) && /Ads\.showRewarded\(\{ placement: 'daily-ladder-'/.test(srcLobby), 'Regression lock: Daily rows 2-5 watch a rewarded video unless No-Ads is purchased');
@@ -458,7 +458,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(/ham-dl-clap/.test(srcLobby), 'Regression lock: Daily ad claim buttons include video clapperboard icon');
   assert(/padding-bottom: 18px !important/.test(srcCss) && /ham-daily-scroll/.test(srcCss), 'Regression lock: Daily scroll has 18px bottom padding so row 5 is not clipped');
   assert(/ham-mega-duo/.test(srcLobby) && /\+30m/.test(srcLobby) && /每日獎勵免廣告/.test(srcLobby) && /每日奖励免广告/.test(srcLobby) && /Ad-Free Daily Rewards/.test(srcLobby) && /デイリー広告なし/.test(srcLobby) && /일일 보상 광고 제거/.test(srcLobby) && !/加贈 30 分鐘無限愛心暢玩/.test(srcLobby), 'Regression lock: No-Ads bundle bottom row includes infinite heart +30m and ad-free daily rewards');
-  assert(/ham-mega-duo-card is-pass/.test(srcLobby) && /黃金可頌通行證[\s\S]{0,60}「可愛倉鼠」免廣告/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby), 'Regression lock: bottom-right perk box is 黃金可頌通行證「可愛倉鼠」免廣告 and small note line is gone');
+  assert(/ham-mega-duo-card is-pass/.test(srcLobby) && /永久黃金可頌通行證[\s\S]{0,80}雙軌全開/.test(srcLobby) && !/ham-mega-pass-note/.test(srcLobby), 'Regression lock (v25.11.3): bottom-right perk box is 永久黃金可頌通行證 雙軌全開 and small note line is gone');
   assert(/if \(!document\.getElementById\('ham-demo-ad'\)\) renderDemoBanner\(\)/.test(srcGame) && !/ham-demo-ad'\) && !noAdsOn\(\)/.test(srcGame), 'Regression lock: bottom demo banner stays visible even when No-Ads is owned');
   assert(!/t\('adBoost'\)/.test(srcGame) && !/label: t\('adBoost'\)/.test(srcGame), 'Regression lock: zero rewarded-ad free booster button when a booster is at 0');
   assert(/HamsterLobby\.openShop/.test(srcGame), 'Regression lock: insufficient coins for a booster redirects to Shop');
@@ -486,6 +486,67 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(srcLobby.includes('is-yard-dragging') && srcLobby.includes('yardZOrder'), 'Regression lock: v25.9.0 silky full-screen yard drag + layer ordering');
   assert(/\.ham-event\.is-acorn30 > img[\s\S]{0,180}width: 34px !important/.test(srcCss), 'Regression lock: home acorn icon matches right infinite-heart at 34px');
   assert(/height: 102px !important/.test(srcCss), 'Regression lock: Mahjong lamp height set near 55-60% of home hamster');
+
+  // ===== v25.11.3 REGRESSION LOCKS =====
+  // 1. Lobby-only BGM (Cotton Candy Waltz) + Cheerful Win SFX + Independent Music Toggle
+  assert(fs.existsSync(path.join(GAME_DIR, 'assets/audio/bgm-waltz.mp3')), 'v25.11.3 BGM asset assets/audio/bgm-waltz.mp3 exists');
+  assert(fs.existsSync(path.join(GAME_DIR, 'assets/audio/win-sfx.mp3')), 'v25.11.3 Win SFX asset assets/audio/win-sfx.mp3 exists');
+  assert(srcLobby.includes('HamsterBGM') && /TARGET_VOL = 0\.2[2-8]/.test(srcLobby) && srcLobby.includes('setInGameplay'), 'v25.11.3 Lobby-only HamsterBGM controller with gentle 0.22-0.28 volume');
+  assert(srcGame.includes('HamsterBGM.setInGameplay(true)') && srcGame.includes('HamsterBGM.setInGameplay(false)') && srcGame.includes('playWinVictorySfx'), 'v25.11.3 game.js pauses BGM during gameplay & plays win-sfx.mp3 on victory');
+
+  // 2. 3D Hamster Sprites (breed-4, breed-5, breed-6) intact
+  for (const br of ['breed-4', 'breed-5', 'breed-6']) {
+    assert(fs.existsSync(path.join(GAME_DIR, 'assets/dressed', br, 'hamster_base.webp')), 'v25.11.3 ' + br + ' base 3D sprite exists');
+  }
+  assert(fs.existsSync(path.join(GAME_DIR, 'assets/dressed/breed-5/lny_cape.webp')) && fs.existsSync(path.join(GAME_DIR, 'assets/dressed/breed-6/lny_cape.webp')), 'v25.11.3 breed-5 & breed-6 3D outfit sprites exist');
+
+  // 3. Yard short-tap animation vs 450ms long-press layer menu
+  assert(srcLobby.includes('450') && srcLobby.includes('triggerDecorTapAnim') && srcLobby.includes('showYardLayerPill(el)'), 'v25.11.3 Yard decorations: short tap plays animation, 450ms long press opens layer pill');
+
+  // 4. Golden Croissant Pass 3-Month ($4.99) vs $9.99 Lifetime + Daily 30%-Off Rotation
+  assert(srcPass.includes('goldExpiresAt') && srcPass.includes('grantGoldPass3Months') && srcPass.includes('grantGoldPassPermanent'), 'v25.11.3 pass.js tracks 3-month (90-day) expiry & Lifetime permanent upgrade');
+  assert(srcPass.includes('3 個月') && srcPass.includes('90 天') && srcPass.includes('US$9.99'), 'v25.11.3 pass.js clearly displays 3-month (90-day) validity & US$9.99 Lifetime upgrade');
+  assert(srcLobby.includes('gold_pass_3m') && srcLobby.includes('grantGoldPassPermanent'), 'v25.11.3 lobby.js includes 3-month Gold Pass in Weekly 30%-off rotation & $9.99 Lifetime upgrade');
+
+  // 5. Ultra-Clean 3 Leaderboards (zero (你) pill, zero rankPts/關 suffix, zero streak, solid black rank digits)
+  assert(!srcLobby.includes('ham-you-pill') && !srcLobby.includes('ham-rank-streak'), 'v25.11.3 Leaderboards remove (你) pill and orange streak column');
+  assert(/\.ham-rank-medal[\s\S]{0,220}text-shadow:\s*none\s*!important/.test(srcCss), 'v25.11.3 Leaderboard rank numbers use clean solid black with text-shadow: none');
+
+  // 6. All 6 ? Help Modals updated & synced
+  assert(!srcPass.includes('今日簽到') && srcPass.includes('2× 加速') && srcPass.includes('保留連勝'), 'v25.11.3 Help modals updated (no stale 今日簽到, Macaron 4 bullets synced)');
+
+  // 7. Baking Squad Candy Crush 4-tab high-contrast + 3-zone member rows
+  assert(srcCss.includes('.ham-sq-tab.is-members') && srcCss.includes('.ham-sq-row.is-member-row'), 'v25.11.3 Baking Squad high-contrast Members tab & 3-zone aligned member rows');
+
+  // 8. Invite Friends 4th card slot (Send Red Envelope)
+  assert(srcLobby.includes('is-redenv-card') && srcLobby.includes('data-inv-redenv'), 'v25.11.3 Invite Friends 2x2 grid 4th card = Send Red Envelope entry');
+
+  // 9. Avatar Lv.N Pill wider centered + 3-Stage Slow XP Curve
+  assert(srcCss.includes('.ham-lv-pill.is-hud') && srcLobby.includes('1.85'), 'v25.11.3 Wider centered Lv.N HUD pill & 3-stage steep Lv.50+ XP curve');
+
+  // 10. Dessert Shop Card Polish (unlimited no duplicate tile, trial 2x2 enlarged, starter contain)
+  assert(srcCss.includes('.ham-pack2.is-pack-trial') && srcCss.includes('.ham-pack2.is-pack-starter') && srcCss.includes('.ham-pack2.is-pack-unlimited'), 'v25.11.3 Dessert Shop polished pack-specific CSS (starter contain, trial 2x2, unlimited centered)');
+
+  // 11. Cheeky Flow 3D Logo & English Brand Title (keeping 倉鼠美食家 in Chinese)
+  const srcHtml = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
+  assert(fs.existsSync(path.join(GAME_DIR, 'assets/splash-logo-cheeky-flow.png')), 'v25.11.3 Cheeky Flow 3D logo asset exists');
+  assert(srcLobby.includes('splash-logo-cheeky-flow.png') && srcHtml.includes('Cheeky Flow') && srcHtml.includes('倉鼠美食家'), 'v25.11.3 Cheeky Flow English title & logo wired while preserving 倉鼠美食家');
+
+  // 12-13. All-200-Level CC0 World Masterpiece Anti-Neon & Warm Cocoa Wood Frame Lock
+  {
+    const forbiddenNeons = ['#22C55E', '#A3E635', '#FF77C8', '#1D4ED8', '#D90429', '#00FF00', '#FF00FF'];
+    let neonHits = 0, cocoaFrames = 0;
+    for (const lv of levels) {
+      for (const hex of Object.values(lv.palette || {})) {
+        const up = String(hex).toUpperCase();
+        if (forbiddenNeons.includes(up)) neonHits++;
+        if (lv.id >= 30 && up === '#4C352A') cocoaFrames++;
+      }
+    }
+    assert(neonHits === 0, 'v25.11.3 CC0 World Masterpiece palette contains ZERO forbidden neon hexes (' + neonHits + ')');
+    assert(cocoaFrames >= 50, 'v25.11.3 Lv.30+ boards use Warm Cocoa Wood Frame (#4C352A) instead of dead black (' + cocoaFrames + ' levels)');
+  }
+
 })();
 
 async function runBrowserE2E() {
@@ -1491,7 +1552,7 @@ async function runBrowserE2E() {
       assert(boxes && Math.abs(boxes.offline.height - boxes.daily.height) <= 2 && Math.abs(boxes.offline.top - boxes.daily.top) <= 2 && Math.abs(boxes.offline.width - boxes.daily.width) <= 4, 'Regression lock: top perk row boxes share height, top, and equal width (' + JSON.stringify(boxes) + ')');
       assert(boxes && Math.abs(boxes.heart.height - boxes.pass.height) <= 2 && Math.abs(boxes.heart.top - boxes.pass.top) <= 2 && Math.abs(boxes.pass.width - boxes.heart.width) <= 4, 'Regression lock: bottom perk row shares height, top, and equal 2x2 width (' + JSON.stringify(boxes) + ')');
       assert(boxes && Math.abs(boxes.offline.left - boxes.heart.left) <= 2 && Math.abs(boxes.daily.right - boxes.pass.right) <= 2, 'Regression lock: both perk rows share the same outer left and right edges (' + JSON.stringify(boxes) + ')');
-      assert(boxes && /解鎖離線暢玩/.test(boxes.offline.text) && /每日獎勵免廣告/.test(boxes.daily.text) && boxes.heart.heart && /\+30m/.test(boxes.heart.text) && /黃金可頌通行證「可愛倉鼠」免廣告/.test(boxes.pass.text), 'Regression lock: perk order is offline | daily on top, +30m heart | golden pass cute hamster ad-free below');
+      assert(boxes && /解鎖離線暢玩/.test(boxes.offline.text) && /每日獎勵免廣告/.test(boxes.daily.text) && boxes.heart.heart && /\+30m/.test(boxes.heart.text) && /永久黃金可頌通行證/.test(boxes.pass.text), 'Regression lock (v25.11.3): perk order is offline | daily on top, +30m heart | Lifetime Golden Pass below');
       await ctx.close();
     }
 
@@ -1746,9 +1807,17 @@ async function runBrowserE2E() {
       });
       const ftn = page.locator('.ham-yard-item[data-yard-id="hd_ingot_fountain"]').first();
       await ftn.click({ force: true });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(250);
+      const pillShortTap = await page.locator('#ham-yard-layer-pill:visible').count();
+      assert(pillShortTap === 0, 'v25.11.3 Short-tapping movable yard item plays animation WITHOUT showing #ham-yard-layer-pill');
+      const box = await ftn.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(520);
+      await page.mouse.up();
+      await page.waitForTimeout(200);
       const pillShown = await page.locator('#ham-yard-layer-pill:visible').count();
-      assert(pillShown === 1, 'v25.9.0 Tapping movable yard item shows #ham-yard-layer-pill');
+      assert(pillShown === 1, 'v25.11.3 Long-pressing (450ms+) movable yard item shows #ham-yard-layer-pill');
       await page.locator('#ham-yard-layer-pill [data-yl-act="front"]').click({ force: true });
       await page.waitForTimeout(250);
       await page.evaluate(() => { if (window.HamsterLobby && window.HamsterLobby.openSquad) window.HamsterLobby.openSquad(); });
@@ -1894,7 +1963,7 @@ async function runBrowserE2E() {
       const v25112LobbyRes = await p10.evaluate(() => {
         const deals = window.HamsterLobby.WEEKLY_CONSUMABLE_DEALS;
         const dealList = [0, 1, 2, 3, 4, 5, 6].map(d => deals[d]);
-        const allValidDeals = dealList.every(d => d && d.consumable === true && d.origUsd >= 4.99 && !/noads|pass|outfit|decor/i.test(d.id));
+        const allValidDeals = dealList.every(d => d && d.consumable === true && d.origUsd >= 4.99 && !/noads|outfit|decor/i.test(d.id) && (!/pass/i.test(d.id) || d.passMonths === 3));
         const monBig = deals[1] && deals[1].id === 'packBig' && deals[1].name === '大補給包';
         const nonGiftOk = window.HamsterLobby.isNonGiftableKey('outfit:lny_cape') && window.HamsterLobby.isNonGiftableKey('decor:hd_star_lamp') && window.HamsterLobby.isNonGiftableKey('noads:pack');
         // Test Friends 「送朋友紅包」 limits (max 500 coins, max 1/friend/day, max 3 friends/day)
