@@ -693,14 +693,14 @@
   function claimDailyFreeHeart30m(onDone) {
     if (dailyFreeHeartUsedToday()) return false;
     try { localStorage.setItem(DAILY_FREE_HEART_KEY, adDayKey()); } catch (e) {}
-    grantUnlimitedMinutes(30);
+    grantUnlimitedMinutes(15);
     paintHeartPill();
     showLobbyToast(L({
-      'zh-TW': '已啟動今日免費 30 分鐘無限愛心！盡情闖關吧！',
-      'zh-CN': '已启动今日免费 30 分钟无限爱心！尽情闯关吧！',
-      en: 'Activated today\'s free 30m Unlimited Hearts! Have fun!',
-      ja: '本日の無料30分無限ハートを開始しました！',
-      ko: '오늘의 무료 30분 무한 하트를 시작했어요!'
+      'zh-TW': '已啟動今日免費 15 分鐘無限愛心！盡情闖關吧！',
+      'zh-CN': '已启动今日免费 15 分钟无限爱心！尽情闯关吧！',
+      en: 'Activated today\'s free 15m Unlimited Hearts! Have fun!',
+      ja: '本日の無料15分無限ハートを開始しました！',
+      ko: '오늘의 무료 15분 무한 하트를 시작했어요!'
     }));
     if (onDone) onDone();
     return true;
@@ -721,7 +721,7 @@
       ? L({ 'zh-TW': '今日已啟動', 'zh-CN': '今日已启动', en: 'Activated', ja: '開始済み', ko: '시작됨' })
       : L({ 'zh-TW': '現在啟動', 'zh-CN': '现在启动', en: 'Activate Now', ja: '今すぐ開始', ko: '지금 시작' });
     return '<div class="ham-dfh-card' + (used ? ' is-used' : '') + '">' +
-      '<div class="ham-dfh-ico">' + infHeartHtml(40) + '<em>30m</em></div>' +
+      '<div class="ham-dfh-ico">' + infHeartHtml(40) + '<em>15m</em></div>' +
       '<div class="ham-dfh-txt"><b>' + title + '</b><small>' + sub + '</small></div>' +
       '<button type="button" class="ham-dfh-btn" id="ham-dfh-go"' + (used ? ' disabled' : '') + '>' + btnLbl + '</button>' +
     '</div>';
@@ -3955,7 +3955,7 @@
           '<div class="ham-mac24-chest">' +
             '<span class="ham-mac24-chest-ico is-3d" aria-hidden="true"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></span>' +
             '<div class="ham-mac24-chest-txt">' +
-              '<b>' + L({ 'zh-TW': '七連勝豪華三選一大寶箱', 'zh-CN': '七连胜豪华三选一大宝箱', en: '7-Win Luxury 3-Pick Grand Chest', ja: '7連勝豪華3択ビッグ宝箱', ko: '7연승 럭셔리 3택 대보물상자' }) + '</b>' +
+              '<b>' + L({ 'zh-TW': '十五連勝豪華三選一大寶箱', 'zh-CN': '十五连胜豪华三选一大宝箱', en: '15-Win Luxury 3-Pick Grand Chest', ja: '15連勝豪華3択ビッグ宝箱', ko: '15연승 럭셔리 3택 대보물상자' }) + '</b>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -4332,8 +4332,7 @@
       if (ev.owned.length >= SEASONAL_EVENTS.newyear2027.items.length && !ev.celebrated8) justCompleted8 = true;
     } else {
       ev.pityDupes = (ev.pityDupes || 0) + 1;
-      dupeCoins = 15;
-      if (root.Economy && Economy.grantBonus) Economy.grantBonus(15);
+      dupeCoins = 0; // v25.11.1：7 連勝禮物盒重複裝飾不再送金幣
     }
     ev.counts[itemId] = (ev.counts[itemId] || 0) + 1;
     writeSeasonal(data);
@@ -5032,6 +5031,47 @@
   }
 
 
+  // v25.11.1：新年禮物衣服連結直達「毛領唐裝小披風」的看廣告領取卡
+  function openNewYearGiftOutfitAd() {
+    var giftId = 'lny_cape';
+    openCollectionModal('wardrobe');
+    var focus = function () {
+      var card = document.querySelector('#ham-home-modal [data-ward-id="' + giftId + '"]');
+      if (!card) return;
+      var scrollBox = card.closest('.ham-pop-scroll');
+      if (scrollBox) {
+        var cr = card.getBoundingClientRect();
+        var sr = scrollBox.getBoundingClientRect();
+        var top = scrollBox.scrollTop + (cr.top - sr.top) - (sr.height - cr.height) / 2;
+        scrollBox.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      } else {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      card.classList.remove('is-ny-gift-focus');
+      void card.offsetWidth;
+      card.classList.add('is-ny-gift-focus');
+      var w = readWardrobe();
+      var owned = w.owned.indexOf(giftId) >= 0 || seasonalOwnedHas(giftId);
+      if (!owned) card.click();
+      // card.click() re-renders the wardrobe, so restore center scroll + highlight afterwards.
+      setTimeout(function () {
+        var again = document.querySelector('#ham-home-modal [data-ward-id="' + giftId + '"]');
+        if (!again) return;
+        var scrollBox = again.closest('.ham-pop-scroll');
+        if (scrollBox) {
+          var cr = again.getBoundingClientRect();
+          var sr = scrollBox.getBoundingClientRect();
+          var top = scrollBox.scrollTop + (cr.top - sr.top) - (sr.height - cr.height) / 2;
+          scrollBox.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+        again.classList.remove('is-ny-gift-focus');
+        void again.offsetWidth;
+        again.classList.add('is-ny-gift-focus');
+      }, 180);
+    };
+    requestAnimationFrame(function () { setTimeout(focus, 80); });
+  }
+
   var EVENT_INTRO_KEY = 'hamster_event_intro_seen_2027_lny';
   function maybeShowEventLaunch() {
     try { if (localStorage.getItem(EVENT_INTRO_KEY) === '1') return; } catch (e) {}
@@ -5063,8 +5103,15 @@
     document.getElementById('ham-event-launch-x').onclick = function () { markSeen(); };
     document.getElementById('ham-event-launch-cta').onclick = function () {
       markSeen();
-      openCollectionModal('monthly');
+      openNewYearGiftOutfitAd();
     };
+    var hi = ov.querySelector('.ham-event-launch-hi');
+    if (hi) {
+      hi.setAttribute('role', 'button');
+      hi.setAttribute('tabindex', '0');
+      hi.style.cursor = 'pointer';
+      hi.onclick = function () { markSeen(); openNewYearGiftOutfitAd(); };
+    }
   }
 
 

@@ -372,7 +372,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(/goal: 200, coins: 30/.test(srcLobby) && /goal: 600, coins: 60/.test(srcLobby) && /goal: 1000, coins: 100/.test(srcLobby), 'Regression lock: Squad milestones 30/60/100');
   assert(/SHOP_AD_COINS_REWARD = 10/.test(srcLobby) && /SHOP_AD_COINS_MAX = 5/.test(srcLobby), 'Regression lock: Shop video +10 × 5/day');
   assert(/Math\.max\(350/.test(srcLobby), 'Regression lock: cosmetic price floor >= 350');
-  assert(/streakNow % 7 === 0/.test(srcGame), 'Regression lock: mystery gift only on 7-win streak');
+  assert(/streakNow % 15 === 0/.test(srcGame), 'Regression lock: mystery 3-pick gacha only on 15-win streak');
   assert(/1220/.test(srcGame) && /280/.test(srcGame) && /1500ms Stage 1/.test(srcGame), 'Regression lock: Stage 1 cheer ~1500ms before win modal');
   assert(/is-face/.test(srcLobby) && /close-up face portrait/.test(srcLobby), 'Regression lock: circular avatars are close-up headshot + headwear');
   assert(!/ham-pod-crown|pod-crown/.test(srcLobby), 'Regression lock: #1 podium has no extra crown badge');
@@ -624,6 +624,8 @@ async function runBrowserE2E() {
       }));
       const onScreen = (p) => p && p.width > 0 && p.height > 0 && p.bottom > 0 && p.top < 660 && p.right > 0 && p.left < 390;
       assert(peek660[0] && peek660[1] && peek660.every(p => p && p.display !== 'none' && p.visibility !== 'hidden' && p.opacity > 0 && onScreen(p)), 'Regression lock: 390x660 both peeking hamsters stay visible (' + JSON.stringify(peek660) + ')');
+      const peek660w = await pp.evaluate(() => ['.ham-peek-left', '.ham-peek-right'].map(sel => parseFloat(getComputedStyle(document.querySelector(sel)).width)));
+      assert(peek660w.every(w => w >= 72), 'Regression lock: 390x660 peek hamster computed width >= 72px (' + peek660w.join(',') + ')');
       await pctx.close();
     }
 
@@ -921,7 +923,7 @@ async function runBrowserE2E() {
       console.log('  [METRIC]', label, JSON.stringify({ boardW: Math.round(m.boardW), ratio: (m.boardRatio * 100).toFixed(1) + '%', qBot: Math.round(m.queueVisualBottom), bTop: Math.round(m.boosterVisualTop), gap: Math.round(m.gap) + 'px' }));
       assert(m.gap >= 8, label + ' queue-row-3 to booster visual top gap >= 8px (got ' + m.gap.toFixed(1) + 'px)');
       if (vw === 390 && vh === 844) {
-        assert(m.boardRatio >= 0.68 && m.boardRatio <= 0.85, label + ' phone board width 68%-84% (got ' + (m.boardRatio * 100).toFixed(1) + '%)');
+        assert(m.boardRatio >= 0.86 && m.boardRatio <= 0.93, label + ' phone board width 86%-92% (got ' + (m.boardRatio * 100).toFixed(1) + '%)');
       }
       if (shotName) {
         await pg.screenshot({ path: path.join(STORE_DIR, shotName) });
@@ -1611,7 +1613,7 @@ async function runBrowserE2E() {
         localStorage.clear();
         const lb = { coins: 1200, piggy: 500, level: 48, xp: 40, playerName: '小倉鼠老闆', name: '小倉鼠老闆' };
         localStorage.setItem('puzzle10:hamster-lobby-v1', JSON.stringify(lb));
-        localStorage.setItem('puzzle10:hamster-homedecor-v25', JSON.stringify({ owned: ['hd_fountain', 'hd_star_lamp'], equipped: ['hd_fountain', 'hd_star_lamp'] }));
+        localStorage.setItem('puzzle10:hamster-homedecor-v25', JSON.stringify({ owned: ['hd_ingot_fountain', 'hd_star_lamp'], equipped: ['hd_ingot_fountain', 'hd_star_lamp'] }));
       });
       await page.goto(baseUrl + '&screen=home', { waitUntil: 'networkidle' });
       await page.waitForTimeout(1400);
@@ -1626,24 +1628,29 @@ async function runBrowserE2E() {
         const dragBar = document.querySelectorAll('.ham-yard-bar, .ham-yard-hint-bar, #ham-yard-bar').length;
         const comingSoon = Array.from(document.querySelectorAll('#ham-home *')).filter(el => /COMING\s*SOON/i.test(el.textContent || '') && el.children.length === 0).length;
         const xpOnHome = document.querySelectorAll('#ham-home .ham-profile-xp-bar').length;
-        const yardEl = document.querySelector('.ham-yard-item[data-yard-id="hd_fountain"]');
+        const yardEl = document.querySelector('.ham-yard-item[data-yard-id="hd_ingot_fountain"]');
         const touchAction = yardEl ? getComputedStyle(yardEl).touchAction : '';
         return { dragBar, comingSoon, xpOnHome, touchAction };
       });
       assert(homeCheck.dragBar === 0 && homeCheck.comingSoon === 0 && homeCheck.xpOnHome === 0 && homeCheck.touchAction === 'none',
         'v25.9.0 Home: 0 drag bar, 0 COMING SOON locks, 0 XP bar on Home, touch-action:none on yard (' + JSON.stringify(homeCheck) + ')');
 
-      const ftn = page.locator('.ham-yard-item[data-yard-id="hd_fountain"]').first();
-      const fb = await ftn.boundingBox();
-      await page.mouse.click(fb.x + fb.width / 2, fb.y + fb.height / 2);
-      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        try { localStorage.setItem('hamster_event_intro_seen_2027_lny', '1'); } catch (e) {}
+        document.querySelectorAll('#event-launch-popup, .ham-event-launch').forEach(e => e.remove());
+        const hm = document.getElementById('ham-home-modal');
+        if (hm && !hm.hidden) { const x = hm.querySelector('.ham-pop-x'); if (x) x.click(); else hm.hidden = true; }
+      });
+      const ftn = page.locator('.ham-yard-item[data-yard-id="hd_ingot_fountain"]').first();
+      await ftn.click({ force: true });
+      await page.waitForTimeout(400);
       const pillShown = await page.locator('#ham-yard-layer-pill:visible').count();
       assert(pillShown === 1, 'v25.9.0 Tapping movable yard item shows #ham-yard-layer-pill');
-      await page.locator('#ham-yard-layer-pill [data-layer="front"]').click();
+      await page.locator('#ham-yard-layer-pill [data-yl-act="front"]').click({ force: true });
       await page.waitForTimeout(250);
       await page.evaluate(() => { if (window.HamsterLobby && window.HamsterLobby.openSquad) window.HamsterLobby.openSquad(); });
       await page.waitForTimeout(350);
-      const squadText = await page.locator('#ham-lobby-modal').textContent();
+      const squadText = await page.locator('#ham-home-modal').textContent();
       assert(/加入小隊|自建小隊|更換|退出/.test(squadText || '') && !/你\s*\(你\)/.test(squadText || ''), 'v25.9.0 Baking Squad open Day 1 with Join/Create UI & zero "你 (你)"');
       await ctx.close();
     }
@@ -1669,10 +1676,11 @@ async function runBrowserE2E() {
       p10.on('pageerror', err => p10PageErrors.push(String(err)));
       p10.on('console', msg => { if (msg.type() === 'error') p10ConsoleErrors.push(msg.text()); });
 
-      await p10.goto(url + '/games/07-hamster/index.html?v=25.10.0', { waitUntil: 'networkidle' });
+      await p10.goto(baseUrl, { waitUntil: 'networkidle' });
       await p10.waitForSelector('#ham-profile', { timeout: 15000 });
       await p10.waitForTimeout(1900);
       await p10.evaluate(() => {
+        try { localStorage.setItem('hamster_event_intro_seen_2027_lny', '1'); } catch (e) {}
         document.querySelectorAll('#event-launch-popup, .ham-event-launch').forEach(e => e.remove());
         const hm = document.getElementById('ham-home-modal');
         if (hm) { hm.hidden = true; hm.innerHTML = ''; }
@@ -1818,6 +1826,11 @@ async function assertInGameLayout(page, label, vw, vh) {
     });
   });
   assert(peek[0] && peek[1] && peek[0].display !== 'none' && peek[1].display !== 'none' && peek[0].width > 20 && peek[1].width > 20 && peek[0].opacity > 0.5 && peek[1].opacity > 0.5, label + ' peeking side hamsters visible (L=' + (peek[0] && peek[0].width.toFixed(0)) + 'px, R=' + (peek[1] && peek[1].width.toFixed(0)) + 'px)');
+  const peekCssW = await page.evaluate(() => ['.ham-peek-left', '.ham-peek-right'].map(sel => {
+    const el = document.querySelector(sel);
+    return el ? parseFloat(getComputedStyle(el).width) : 0;
+  }));
+  assert(peekCssW.every(w => w >= 72), label + ' peek hamster computed width >= 72px (' + peekCssW.map(w => w.toFixed(0)).join(',') + ')');
 }
 
 runBrowserE2E().catch(err => {
