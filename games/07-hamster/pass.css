@@ -1051,3 +1051,88 @@
 .hpass-checkin-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .hpass-checkin-btn .hpass-ad-ico { display: inline-grid; place-items: center; flex: 0 0 auto; }
 .hpass-checkin-btn .hpass-ad-ico svg { display: block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); }
+
+/* ===== v25.7.0: Free-Track Every-3rd-Tier Ad Gate & Sequential Blocking (t1355u-t1357u) ===== */
+.hpass-ad-corner-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 5px rgba(20, 83, 45, 0.25);
+  z-index: 3;
+}
+.hpass-claim-pill.is-ad-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px !important;
+}
+.hpass-tile.is-ad-blocked {
+  opacity: 0.62 !important;
+  filter: grayscale(0.25);
+  cursor: not-allowed !important;
+}
+.hpass-tile.is-shake-lock {
+  animation: hpass-lock-shake 0.35s ease;
+}
+@keyframes hpass-lock-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.hpass-actions.is-centered {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+.hpass-actions.is-centered #hpass-unlock-btn,
+.hpass-actions.is-centered .hpass-gold-badge {
+  margin: 0 auto !important;
+}
+
+/* ===== v25.7.0: iOS Safari CJK Font Unification (t1361u — fixes mismatched 「黃」 glyph!) ===== */
+:lang(zh-Hant),
+:lang(zh-Hant) body,
+:lang(zh-Hant) button,
+:lang(zh-Hant) input,
+:lang(zh-Hant) h1,
+:lang(zh-Hant) h2,
+:lang(zh-Hant) h3,
+:lang(zh-Hant) .hpass-modal,
+:lang(zh-Hant) .hpass-modal *,
+:lang(zh-Hant) .ham-home,
+:lang(zh-Hant) .ham-home *,
+:lang(zh-Hant) .ham-app,
+:lang(zh-Hant) .ham-app * {
+  font-family: 'Fredoka', 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans TC', 'Microsoft JhengHei', sans-serif !important;
+}
+:lang(zh-Hans),
+:lang(zh-Hans) body,
+:lang(zh-Hans) button {
+  font-family: 'Fredoka', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif !important;
+}
+
+/* ===== v25.7.0: Bulletproof Pass X Layering (t1369u, t1370u) ===== */
+.hpass-overlay, .hpass-help-overlay, .hpass-cf-overlay {
+  padding: 22px 12px 14px !important;
+  overflow: visible !important;
+}
+.hpass-card, .hpass-help-card, .hpass-cf-card {
+  overflow: visible !important;
+  max-height: calc(100dvh - 38px) !important;
+}
+.hpass-x {
+  z-index: 9999 !important;
+  top: -12px !important;
+  right: -4px !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.hpass-help-btn { z-index: 9999 !important; top: -12px !important; left: -4px !important; width: 38px !important; height: 38px !important; }

@@ -125,7 +125,8 @@
   function pickGiftCell(level) {
     if (!level || !level.grid || !level.grid.length) return null;
     var id = Number(level.id) || 0;
-    var eligible = id === 1 || id === 3 || level.pace === 'hard' || level.pace === 'super';
+    // v25.7.0 (t1390u): every level gets a candidate gift cell; game.js keeps it ONLY when this clear reaches a 7-win streak.
+    var eligible = id >= 1;
     if (!eligible) return null;
     var rows = level.grid.length;
     var cols = level.grid[0].length;
@@ -398,10 +399,41 @@
         slot.n -= 1;
         tickCounts(state, cell[0], cell[1], clearedCol);
         moved = true;
-        if (slot.n <= 0) state.slots[i] = null;
+        if (slot.n <= 0) releaseFinishedSlots(state);
         break;
       }
     }
+  }
+
+
+  function releaseFinishedSlots(state) {
+    var released = [];
+    for (var i = 0; i < state.slots.length; i++) {
+      var slot = state.slots[i];
+      if (!slot || slot.n > 0) continue;
+      if (slot.slotLinkGroup == null) {
+        state.slots[i] = null;
+        released.push(i);
+      } else {
+        var gid = slot.slotLinkGroup;
+        var allDone = true;
+        var idxs = [];
+        for (var j = 0; j < state.slots.length; j++) {
+          var sj = state.slots[j];
+          if (sj && sj.slotLinkGroup === gid) {
+            idxs.push(j);
+            if (sj.n > 0) allDone = false;
+          }
+        }
+        if (allDone && idxs.length) {
+          for (var k = 0; k < idxs.length; k++) {
+            state.slots[idxs[k]] = null;
+            released.push(idxs[k]);
+          }
+        }
+      }
+    }
+    return released;
   }
 
   function queuesEmpty(state) {
@@ -429,7 +461,7 @@
         noteClear(state, cell[0], cell[1]);
         slot.n -= 1;
         tickCounts(state, cell[0], cell[1], clearedCol2);
-        if (slot.n <= 0) state.slots[i] = null;
+        if (slot.n <= 0) releaseFinishedSlots(state);
         moved += 1;
         stepped = true;
         break;
@@ -758,7 +790,7 @@
     if (countCells(state.grid) === 0) return false;
     for (var i = 0; i < state.slots.length; i++) {
       var slot = state.slots[i];
-      if (slot && firstExposed(state.grid, slot.c, state.crates, state.reserved)) return false;
+      if (slot && slot.n > 0 && firstExposed(state.grid, slot.c, state.crates, state.reserved)) return false;
     }
     if (canAnyPlace(state)) return false;
     return true;
@@ -943,6 +975,7 @@
     slotRoom: slotRoom,
     resolve: resolve,
     carryStep: carryStep,
+    releaseFinishedSlots: releaseFinishedSlots,
     place: place,
     queuesEmpty: queuesEmpty,
     canFinishWithSlots: canFinishWithSlots,

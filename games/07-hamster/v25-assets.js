@@ -192,14 +192,18 @@
     { id: 'hw_god_hat', cat: 'headwear', price: 450, name: { 'zh-TW': '財神金翅小帽', 'zh-CN': '财神金翅小帽', en: 'Fortune God Hat', ja: '福の神ゴールド帽', ko: '재물신 황금 모자' } },
     { id: 'hw_jokduri', cat: 'headwear', price: 420, name: { 'zh-TW': '寶石小花冠', 'zh-CN': '宝石小花冠', en: 'Jeweled Tiara', ja: '宝石ティアラ', ko: '보석 티아라' } },
     { id: 'lny_lion_hat', cat: 'headwear', price: 350, name: { 'zh-TW': '舞獅金元寶萌頭套', 'zh-CN': '舞狮金元宝萌头套', en: 'Cute Mini Lion Hat', ja: 'ミニ獅子舞かぶりもの', ko: '미니 사자탈 모자' } },
-    { id: 'hw_ingot_crown', cat: 'headwear', price: 666, name: { 'zh-TW': '迷你金元寶皇冠', 'zh-CN': '迷你金元宝皇冠', en: 'Mini Gold Ingot Crown', ja: 'ミニ金元宝クラウン', ko: '미니 금원보 왕관' } }
+    { id: 'hw_ingot_crown', cat: 'headwear', price: 666, name: { 'zh-TW': '迷你金元寶皇冠', 'zh-CN': '迷你金元宝皇冠', en: 'Mini Gold Ingot Crown', ja: 'ミニ金元宝クラウン', ko: '미니 금원보 왕관' } },
+    { id: 'val_sweetheart_crown', cat: 'headwear', valEvent: true, price: 520, name: { 'zh-TW': '甜心寶石皇冠', 'zh-CN': '甜心宝石皇冠', en: 'Sweetheart Ruby Crown', ja: 'スイートハートティアラ', ko: '스위트하트 루비 왕관' } }
   ];
 
 
   var WARDROBE_HANDHELD = [
     { id: 'lny_red_envelope', cat: 'handheld', price: 350, name: { 'zh-TW': '燙金福字紅包', 'zh-CN': '烫金福字红包', en: 'Gold Fu Red Envelope', ja: '金箔「福」お年玉袋', ko: '금박 복 세뱃돈 봉투' } },
     { id: 'lny_jp_fan', cat: 'handheld', price: 350, name: { 'zh-TW': '和風櫻花小摺扇', 'zh-CN': '和风樱花小折扇', en: 'Sakura Gold Folding Fan', ja: '桜ゴールド扇子', ko: '벚꽃 골드 접부채' } },
-    { id: 'lny_kr_pouch', cat: 'handheld', price: 350, name: { 'zh-TW': '韓式福氣錦囊', 'zh-CN': '韩式福气锦囊', en: 'Lucky Silk Pouch', ja: '開運シルク巾着', ko: '복주머니' } }
+    { id: 'lny_kr_pouch', cat: 'handheld', price: 350, name: { 'zh-TW': '韓式福氣錦囊', 'zh-CN': '韩式福气锦囊', en: 'Lucky Silk Pouch', ja: '開運シルク巾着', ko: '복주머니' } },
+    { id: 'val_cupid_wings', cat: 'handheld', valEvent: true, price: 580, name: { 'zh-TW': '珍珠邱比特小翅膀', 'zh-CN': '珍珠丘比特小翅膀', en: 'Pearl Cupid Wings', ja: 'パールキューピッドの羽', ko: '진주 큐피드 날개' } },
+    { id: 'val_heart_bow', cat: 'handheld', valEvent: true, price: 450, name: { 'zh-TW': '邱比特愛心弓箭', 'zh-CN': '丘比特爱心弓箭', en: 'Cupid Heart Bow', ja: 'キューピッドの愛の弓矢', ko: '큐피드 하트 활과 화살' } },
+    { id: 'val_rose_bouquet', cat: 'handheld', valEvent: true, price: 380, name: { 'zh-TW': '浪漫玫瑰花束', 'zh-CN': '浪漫玫瑰花束', en: 'Romantic Rose Bouquet', ja: 'ロマンチックローズ花束', ko: '로맨틱 장미 꽃다발' } }
   ];
 
   var WARDROBE_OUTFITS = [
@@ -228,7 +232,9 @@
     { id: 'hd_ingot_fountain', slot: 'yard', price: 666, name: { 'zh-TW': '遇水則發噴泉', 'zh-CN': '遇水则发喷泉', en: 'Lucky Water Fountain', ja: '金運の噴水', ko: '행운 분수' } },
     { id: 'lny_ingot_cart', slot: 'yard', price: 420, name: { 'zh-TW': '金元寶招財車', 'zh-CN': '金元宝招财车', en: 'Gold Ingot Coin Cart', ja: '金元宝古銭ワゴン', ko: '금원보 엽전 수레' } },
     { id: 'hd_daruma_doll', slot: 'yard', price: 360, name: { 'zh-TW': '招福達摩不倒翁', 'zh-CN': '招福达摩不倒翁', en: 'Lucky Daruma Doll', ja: '招福だるま', ko: '복 부르는 다루마' } },
-    { id: 'hd_lion_buddy', slot: 'yard', price: 888, name: { 'zh-TW': '招財萌萌小舞獅', 'zh-CN': '招财萌萌小舞狮', en: 'Lucky Mini Lion Buddy', ja: '招福ミニ獅子舞くん', ko: '복덩이 미니 사자탈' } }
+    { id: 'hd_lion_buddy', slot: 'yard', price: 888, name: { 'zh-TW': '招財萌萌小舞獅', 'zh-CN': '招财萌萌小舞狮', en: 'Lucky Mini Lion Buddy', ja: '招福ミニ獅子舞くん', ko: '복덩이 미니 사자탈' } },
+    { id: 'val_heart_fountain', slot: 'yard', valEvent: true, price: 680, name: { 'zh-TW': '愛心大理石噴泉', 'zh-CN': '爱心大理石喷泉', en: 'Heart Marble Fountain', ja: 'ハート大理石の噴水', ko: '하트 대리석 분수' } },
+    { id: 'val_rose_arch', slot: 'yard', valEvent: true, price: 750, name: { 'zh-TW': '玫瑰愛心拱門', 'zh-CN': '玫瑰爱心拱门', en: 'Blooming Rose Heart Arch', ja: '薔薇のハートアーチ', ko: '장미 하트 아치' } }
   ];
 
   /* ---------- 5. High-Saturation 3D Custom SVG Artwork for All 32 Items ---------- */
@@ -768,12 +774,18 @@
     hd_star_lamp: 'hd_star_lamp',
     hd_ingot_fountain: 'hd_ingot_fountain',
     hd_daruma_doll: 'hd_daruma_doll',
-    hd_lion_buddy: 'hd_lion_buddy'
+    hd_lion_buddy: 'hd_lion_buddy',
+    val_sweetheart_crown: 'val_sweetheart_crown',
+    val_cupid_wings: 'val_cupid_wings',
+    val_heart_bow: 'val_heart_bow',
+    val_rose_bouquet: 'val_rose_bouquet',
+    val_heart_fountain: 'val_heart_fountain',
+    val_rose_arch: 'val_rose_arch'
   };
   function itemImgSrc(id) {
     if (DRESSED_SPRITE_MAP[id]) return dressedSrc(id);
     var fn = ITEM_WEBP_MAP[id] || id;
-    return 'assets/items/' + fn + '.webp?v=25.3.2';
+    return 'assets/items/' + fn + '.webp?v=' + (fn.indexOf('val_') === 0 ? '25.7.0' : '25.3.2');
   }
   itemSvg = function (id) {
     return '<img class="ham-item-3d-png" src="' + itemImgSrc(id) + '" alt="" loading="lazy" decoding="async" draggable="false">';
@@ -804,7 +816,56 @@
     return '<span class="ham-cute-2027" aria-label="2027"><i class="d1">2</i><i class="d2">0</i><i class="d3">2</i><i class="d4">7</i></span>';
   }
 
+
+  /* ---------- 8. Date-Driven Full-Scene Seasonal Sync (v25.7.0) ---------- */
+  function effectiveDateKey(nowDate) {
+    try {
+      if (typeof location !== 'undefined' && location.search) {
+        var sp = new URLSearchParams(location.search);
+        var dParam = sp.get('date');
+        if (dParam && /^\d{4}-\d{2}-\d{2}$/.test(dParam)) return dParam;
+      }
+    } catch (e) {}
+    var d = nowDate instanceof Date ? nowDate : new Date();
+    var y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function getActiveSeason(nowDate) {
+    try {
+      if (typeof location !== 'undefined' && location.search) {
+        var sp = new URLSearchParams(location.search);
+        var sParam = (sp.get('season') || '').toLowerCase();
+        if (sParam === 'valentine' || sParam === 'lny' || sParam === 'sakura') return sParam;
+      }
+    } catch (e) {}
+    var dk = effectiveDateKey(nowDate);
+    if (dk >= '2027-02-14' && dk <= '2027-02-28') return 'valentine';
+    return 'lny';
+  }
+
+  function isValentineDay(nowDate) {
+    try {
+      if (typeof location !== 'undefined' && location.search) {
+        var sp = new URLSearchParams(location.search);
+        if (sp.get('valentine_gift') === '1') return true;
+      }
+    } catch (e) {}
+    return effectiveDateKey(nowDate) === '2027-02-14';
+  }
+
+  function getSeasonPeekHat(nowDate) {
+    if (getActiveSeason(nowDate) === 'valentine') {
+      return { cls: 'is-val-crown', src: 'assets/items/val_sweetheart_crown.webp?v=25.7.0' };
+    }
+    return { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.3.2' };
+  }
+
   root.HamsterV25 = {
+    effectiveDateKey: effectiveDateKey,
+    getActiveSeason: getActiveSeason,
+    isValentineDay: isValentineDay,
+    getSeasonPeekHat: getSeasonPeekHat,
     itemImgSrc: itemImgSrc,
     dressedSrc: dressedSrc,
     hasDressedSprite: hasDressedSprite,

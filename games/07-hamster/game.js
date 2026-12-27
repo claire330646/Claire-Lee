@@ -274,10 +274,21 @@
   }
   function playRewarded(opts) {
     opts = opts || {};
+    var settled = false;
+    var guardTimer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      if (typeof opts.onUnavailable === 'function') opts.onUnavailable();
+    }, 24000);
+    var wrapped = Object.assign({}, opts, {
+      onReward: function () { if (settled) return; settled = true; clearTimeout(guardTimer); if (opts.onReward) opts.onReward.apply(null, arguments); },
+      onDismiss: function () { if (settled) return; settled = true; clearTimeout(guardTimer); if (opts.onDismiss) opts.onDismiss.apply(null, arguments); },
+      onUnavailable: function () { if (settled) return; settled = true; clearTimeout(guardTimer); if (opts.onUnavailable) opts.onUnavailable.apply(null, arguments); }
+    });
     var api = heartsApi();
-    /* v25.4.1: voluntary rewarded ads always open the 15s simulated ad, no daily-cap block */
-    if (api && api.rewardedAd) { api.rewardedAd(opts); return; }
-    if (window.Ads) Ads.showRewarded(opts);
+    if (api && api.rewardedAd) { api.rewardedAd(wrapped); return; }
+    if (window.Ads) Ads.showRewarded(wrapped);
+    else { clearTimeout(guardTimer); if (opts.onUnavailable) opts.onUnavailable(); }
   }
   function adSuffix() {
     var api = heartsApi();
@@ -341,7 +352,8 @@
   var giftCommitted = false;
 
   function peekHatSvg() {
-    return '<img class="ham-peek-hat is-gold-ingot" src="assets/items/hw_ingot_crown.webp?v=25.3.2" alt="" draggable="false">';
+    var info = (window.HamsterV25 && window.HamsterV25.getSeasonPeekHat) ? window.HamsterV25.getSeasonPeekHat() : { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.3.2' };
+    return '<img class="ham-peek-hat ' + info.cls + '" src="' + info.src + '" alt="" draggable="false">';
   }
 
   function commitPendingGift() {
@@ -881,7 +893,19 @@
           placement: placement,
           onReward: function () { Economy.noteRewarded(placement); noteVoluntaryReward(); closeModal(); done(); },
           onDismiss: function () { toast(t('adUnused')); },
-          onUnavailable: function () { toast(t('noAd')); }
+          onUnavailable: function () {
+            var dk = 'puzzle10:hamster-streak-goodwill-' + new Date().toISOString().slice(0, 10);
+            var used = false;
+            try { used = localStorage.getItem(dk) === '1'; } catch (e) {}
+            if (!used) {
+              try { localStorage.setItem(dk, '1'); } catch (e) {}
+              settled = true;
+              busyAnim = false; won = false; lost = false; rushing = false; pendingBoost = null;
+              stopCarry(); closeModal(); load(levelIndex);
+            } else {
+              toast(t('noAd'));
+            }
+          }
         });
       } },
       { label: t('cancel'), onClick: closeModal }
@@ -1416,7 +1440,7 @@
       var openStreak = (window.Economy && Economy.getState().winStreak) || 0;
       var lvPace = (level() && level().pace) || 'normal';
       var willHitStreak7 = ((openStreak + 1) > 0 && (openStreak + 1) % 7 === 0);
-      if (state && lvPace !== 'hard' && lvPace !== 'super' && !willHitStreak7) { state.giftCell = null; }
+      if (state && !willHitStreak7) { state.giftCell = null; }
       if (openStreak >= 3 && level().id >= 2 && state && state.columns) {
         var didReveal = false;
         var clearedCount = 0;
@@ -1560,13 +1584,18 @@
     document.title = t('hamsterTitle');
     if (!document.getElementById('ham-demo-ad') && !noAdsOn()) renderDemoBanner();
     var board = document.getElementById('ham-board');
-    board.className = 'ham-board' + (lv.grid[0].length >= 22 ? ' is-dense' : '') + (vacPicking ? ' is-vac-pick' : '');
+    var colsN = state.grid[0].length, rowsN = state.grid.length;
+    board.className = 'ham-board' + (colsN >= 26 ? ' is-dense is-ultra-dense' : (colsN >= 22 ? ' is-dense' : '')) + (vacPicking ? ' is-vac-pick' : '');
     var deco = decoPlan(lv);
-    board.style.gridTemplateColumns = 'repeat(' + state.grid[0].length + ', 1fr)';
-    board.innerHTML = '';
+    board.style.gridTemplateColumns = 'repeat(' + colsN + ', 1fr)';
+    var cacheKey = lv.id + ':' + rowsN + 'x' + colsN;
+    var reuseBoard = (board.getAttribute('data-cache-key') === cacheKey && board.children.length >= rowsN * colsN);
+    var frag = reuseBoard ? null : document.createDocumentFragment();
+    if (!reuseBoard) { board.innerHTML = ''; board.setAttribute('data-cache-key', cacheKey); }
     state.grid.forEach(function (row, r) {
       row.forEach(function (cell, c) {
-        var el = document.createElement('div');
+        var el = reuseBoard ? board.children[r * colsN + c] : document.createElement('div');
+        if (reuseBoard) { el.innerHTML = ''; el.style.background = ''; el.style.removeProperty('--ham-base'); }
         var was = prevGrid && prevGrid[r] ? prevGrid[r][c] : 0;
         var ghost = lv.grid[r][c];
         el.className = 'ham-cell' + (cell ? '' : ' is-ghost');
@@ -1598,9 +1627,10 @@
           if (crate.color) el.classList.add('crate-c' + crate.color);
           if (!crate.global && !crate.bindColor && crate.kind !== 'package' && r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
         }
-        board.appendChild(el);
+        if (!reuseBoard) frag.appendChild(el);
       });
     });
+    if (!reuseBoard && frag) board.appendChild(frag);
     paintCrateOverlays();
     prevGrid = Logic.cloneGrid(state.grid);
     document.getElementById('ham-nest').className = 'ham-nest' + (lv.dualNest ? ' is-dual' : '');
@@ -1612,8 +1642,9 @@
     slots.className = 'ham-slots' + (state.slotCap >= 6 ? ' is-six' : '');
     state.slots.forEach(function (slot, index) {
       var el = document.createElement('div');
+      var linkDoneR = !!(slot && slot.n <= 0 && slot.slotLinkGroup != null);
       var waiting = !!(slot && (slot.n - (slotFlying[index] || 0) > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved));
-      el.className = 'ham-slot' + (slot ? ' is-busy' : '') + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
+      el.className = 'ham-slot' + (slot ? ' is-busy' : '') + (linkDoneR ? ' is-link-done' : '') + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
       if (slot) {
         el.innerHTML = chip(slot);
         paintTone(el, slot.c, lv.palette);
@@ -2234,7 +2265,7 @@
     enforceSlotInvariants();
     usedBoost = true;
     noteFtueBoost('vac');
-    if (Logic.countCells(state.grid) === 0) { for (var si2 = 0; si2 < state.slots.length; si2++) state.slots[si2] = null; won = true; render(); showWin(); return; }
+    if (Logic.countCells(state.grid) === 0) { for (var si2 = 0; si2 < state.slots.length; si2++) state.slots[si2] = null; won = true; render(); playStage1WinCheer(function () { showWin(); }); return; }
     lost = Logic.clogged(state);
     render();
     if (lost) showLose();
@@ -2576,8 +2607,9 @@
       el.style.background = '';
       return;
     }
+    var linkDone = (slot.n <= 0 && slot.slotLinkGroup != null);
     var waiting = (slot.n > 0) && !Logic.pickCarryCell(state.grid, slot.c, state.crates, reserved);
-    el.className = 'ham-slot is-busy' + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
+    el.className = 'ham-slot is-busy' + (linkDone ? ' is-link-done' : '') + (waiting ? ' is-clog is-shake' : '') + (index >= 5 ? ' is-extra' : '');
     el.innerHTML = chip(slot);
     paintTone(el, slot.c, level().palette);
   }
@@ -2614,8 +2646,10 @@
   }
   function burstBits(r, c, hex) {
     var host = document.getElementById('ham-swarm');
+    if (!host || host.querySelectorAll('.ham-bit').length > 36) return;
     var pt = cellPoint(r, c);
-    for (var i = 0; i < 6; i++) {
+    var bitN = (state && state.grid[0].length >= 26) ? 3 : 6;
+    for (var i = 0; i < bitN; i++) {
       var bit = document.createElement('i');
       bit.className = 'ham-bit';
       bit.style.left = pt.x + 'px';
@@ -2672,18 +2706,53 @@
       el: el
     });
     if (slot.n <= 0) {
-      state.slots[index] = null;
-      slotPopSound();
+      releaseFinishedGameSlots();
     }
     paintCarryCell(cell[0], cell[1]);
     paintCarrySlot(index);
-    if (!state.slots[index]) {
-      var slotsHost = document.getElementById('ham-slots');
-      var popEl = slotsHost && slotsHost.children[index];
-      if (popEl) popEl.classList.add('is-pop');
-    }
     renderLevelCapsule(level());
   }
+
+  function releaseFinishedGameSlots() {
+    if (!state || !state.slots) return [];
+    var released = [];
+    for (var i = 0; i < state.slots.length; i++) {
+      var sl = state.slots[i];
+      if (!sl || sl.n > 0) continue;
+      if (sl.slotLinkGroup == null) {
+        state.slots[i] = null;
+        released.push(i);
+      } else {
+        var gid = sl.slotLinkGroup;
+        var allDone = true;
+        var idxs = [];
+        for (var j = 0; j < state.slots.length; j++) {
+          var sj = state.slots[j];
+          if (sj && sj.slotLinkGroup === gid) {
+            idxs.push(j);
+            if (sj.n > 0) allDone = false;
+          }
+        }
+        if (allDone && idxs.length) {
+          for (var k = 0; k < idxs.length; k++) {
+            state.slots[idxs[k]] = null;
+            released.push(idxs[k]);
+          }
+        }
+      }
+    }
+    if (released.length) {
+      slotPopSound();
+      var slotsHost = document.getElementById('ham-slots');
+      released.forEach(function (idx) {
+        paintCarrySlot(idx);
+        var popEl = slotsHost && slotsHost.children[idx];
+        if (popEl) popEl.classList.add('is-pop');
+      });
+    }
+    return released;
+  }
+
   function keyAtCell(r, c) {
     var list = (state.keys && state.keys.length) ? state.keys : (state.key ? [state.key] : null);
     if (!list) return null;
@@ -2761,8 +2830,7 @@
       // Note: current flight is about to be spliced right after landHamster, so remaining flights = flightsByBoxId - 1
       var remainingF = Math.max(0, flightsByBoxId(slot.boxId) - 1);
       if (slot.n <= 0 && remainingF === 0) {
-        state.slots[idx] = null;
-        slotPopSound();
+        releaseFinishedGameSlots();
       }
       paintCarrySlot(idx);
       var slotsEl = document.getElementById('ham-slots');
@@ -2943,7 +3011,7 @@
       pendingBoost = null;
       won = true;
       try { render(); } catch (eRender) {}
-      try { showWin(); } catch (eWin) {
+      try { playStage1WinCheer(function () { try { showWin(); } catch (eW2) {} }); } catch (eWin) {
         try {
           modal('Level ' + level().id + ' · 過關!', '<div class="ham-win-banner-clear">' + t('nextLevel') + '</div>', [
             { label: t('nextLevel'), primary: true, onClick: function () { goNextLevel(); } }
@@ -3018,6 +3086,9 @@
   document.addEventListener('click', unlockAudio, { passive: true });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && window.__hamsterAudioCtx) unlockAudio();
+  });
+  window.addEventListener('pageshow', function () {
+    if (window.__hamsterAudioCtx) unlockAudio();
   });
   function buzz() {
     if (window.Feel && !Feel.read().vibrate) return;
@@ -3296,7 +3367,7 @@
     giftCommitted = false;
     giftRerollsLeft = 3;
     var giftHtml = '';
-    var decoEligible = (paceTier === 'hard' || paceTier === 'super') || (streakNow > 0 && streakNow % 7 === 0);
+    var decoEligible = (streakNow > 0 && streakNow % 7 === 0);
     if (decoEligible && window.HamsterSeasonal) {
       pendingGift = window.HamsterSeasonal.rollGift(null);
       giftHtml = '<div class="ham-win-gift" id="ham-win-gift"></div>';
@@ -3410,7 +3481,7 @@
           /* v25.4.0: keep 2x ad button always visible on every level win */
         }
       }
-      showCheerMascot();
+      /* v25.7.0: hamster dances solo in Stage 1 before Win Modal opens */
     } catch (eMascot) {}
     try { runWinCelebration(0, piggyBefore, piggyNow); } catch (eCel) {}
     // 7-Win-Streak interactive 3-Card Mystery Gacha Flip modal!
@@ -3886,6 +3957,43 @@
         heart3dSvg('wh' + idx, idx % 2 === 0) + '</i>';
     }).join('');
   }
+
+  /* ===== v25.7.0: 2-Stage Victory Choreography (t1345u) =====
+     Stage 1 (~3.0s total, t1384u): ONLY the celebrating hamster dances/wiggles with puffed cheeks & floating hearts (NO modal).
+     Stage 2: Hamster exits cleanly, THEN the spotless Win Modal pops up with ZERO hamster overlap. */
+  function playStage1WinCheer(onDone) {
+    try {
+      var old = document.getElementById('ham-win-stage1');
+      if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = 'ham-win-stage1';
+      ov.className = 'ham-win-stage1-ov';
+      ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML =
+        '<div class="ham-win-stage1-actor">' +
+          '<div class="ham-mascot-body is-dancing">' +
+            '<img src="' + ((window.HamsterAvatar && window.HamsterAvatar().heroSrc) || 'assets/hamster-win-cheeks.png') + '" alt="">' +
+            '<i class="ham-cheek is-left"></i>' +
+            '<i class="ham-cheek is-right"></i>' +
+          '</div>' +
+          winHearts() +
+        '</div>';
+      document.body.appendChild(ov);
+      requestAnimationFrame(function () { ov.classList.add('is-in'); });
+      // t1384u: 2720ms cheer + 280ms exit fade = ~3000ms Stage 1, then Stage 2 win modal.
+      setTimeout(function () {
+        ov.classList.remove('is-in');
+        ov.classList.add('is-out');
+        setTimeout(function () {
+          if (ov.parentNode) ov.remove();
+          if (typeof onDone === 'function') onDone();
+        }, 280);
+      }, 2720);
+    } catch (e) {
+      if (typeof onDone === 'function') onDone();
+    }
+  }
+
   function showCheerMascot() {
     var stage = document.querySelector('#ham-modal.is-win .ham-win-stage');
     if (!stage) return;
@@ -4120,6 +4228,7 @@
     startCarry();
   }
 
+  window.__hamTestLose = showLose;
   function showLose() {
     lost = true;
     try { noteLevelFail(level().id); } catch (ePity) {}
@@ -4371,7 +4480,8 @@
     openStreakGacha: openStreakGacha,
     showMechIntro: showMechIntro,
     openBonusCoinCatch: openBonusCoinCatch,
-    triggerWinForTest: function (withGift) { won = true; if (withGift && state) state.giftCollected = true; showWin(); }
+    triggerWinForTest: function (withGift) { won = true; if (withGift && state) state.giftCollected = true; showWin(); },
+    triggerWinSequenceForTest: function () { won = true; playStage1WinCheer(function () { showWin(); }); }
   };
   var screen = '';
   try { screen = new URLSearchParams(location.search).get('screen') || ''; } catch (e) { screen = ''; }

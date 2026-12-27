@@ -352,11 +352,8 @@
   function renderLivePlayerAvatarHtml() {
     var head = equippedHeadId();
     var hat = head ? '<i class="ham-live-hat is-' + head + '">' + V25().itemSvg(head) + '</i>' : '';
-    var hand = '';
-    if (seasonalHas('lny_red_envelope')) hand = '<i class="ham-live-hand is-fu-env">' + V25().itemSvg('lny_red_envelope') + '</i>';
-    else if (seasonalHas('lny_kr_pouch')) hand = '<i class="ham-live-hand is-kr-pouch">' + V25().itemSvg('lny_kr_pouch') + '</i>';
-    var fan = seasonalHas('lny_jp_fan') ? '<i class="ham-live-fan">' + V25().itemSvg('lny_jp_fan') + '</i>' : '';
-    return '<span class="ham-live-ava" aria-hidden="true"><img class="ham-live-body" src="' + myHeroSrc() + '" alt="">' + hat + hand + fan + '</span>';
+    // t1394u: every circular player avatar = close-up face portrait + equipped headwear only (no full body, outfit/cape, or handheld).
+    return '<span class="ham-live-ava" aria-hidden="true"><img class="ham-live-body is-face" src="' + myAvatarSrc() + '" alt="">' + hat + '</span>';
   }
 
   var lobby = read();
@@ -837,11 +834,11 @@
     var host = document.getElementById('ham-home-modal');
     var dl = readDailyLadder();
     var rows = [
-      { idx: 0, free: true,  kind: 'coin',  amt: 10, label: '+10' },
-      { idx: 1, free: false, kind: 'coin',  amt: 20, label: '+20' },
+      { idx: 0, free: true,  kind: 'coin',  amt: 5,  label: '+5'  },
+      { idx: 1, free: false, kind: 'coin',  amt: 10, label: '+10' },
       { idx: 2, free: false, kind: 'heart', amt: 15, label: '15m' },
       { idx: 3, free: false, kind: 'boost', amt: 1,  label: '×1'  },
-      { idx: 4, free: false, kind: 'coin',  amt: 30, label: '+30' }
+      { idx: 4, free: false, kind: 'coin',  amt: 15, label: '+15' }
     ];
     var claimTxt = L({ 'zh-TW': '領取', 'zh-CN': '领取', en: 'Claim', ja: '受取', ko: '받기' });
     var freeTag = L({ 'zh-TW': '每日免費', 'zh-CN': '每日免费', en: 'DAILY FREE', ja: '毎日無料', ko: '매일 무료' });
@@ -1449,7 +1446,7 @@
     var acorn = Math.max(0, Math.min(30, Number(lobby.acornRounds) || 0));
     app.innerHTML =
       '<div class="ham-home" id="ham-home">' +
-        '<div class="ham-scene is-ny-night' + (seasonalHas('ny_nightsky') ? ' is-nightsky is-deluxe-aurora' : '') + '" id="ham-scene">' +
+        '<div class="ham-scene is-ny-night' + (seasonalHas('ny_nightsky') ? ' is-nightsky is-deluxe-aurora' : '') + ((V25().getActiveSeason && V25().getActiveSeason() === 'valentine') ? ' is-valentine-season' : '') + '" id="ham-scene">' +
           '<img class="ham-scene-img" src="assets/home-meadow.webp" alt="">' +
           '<div class="ham-ny-night-default" aria-hidden="true"><i class="ham-cottage-glow"></i></div>' +
           '<div class="ham-ny-nightsky" aria-hidden="true"><div class="ham-aurora-ribbon r1"></div><div class="ham-aurora-ribbon r2"></div><div class="ham-gold-moon"></div><i class="ham-meteor m1"></i><i class="ham-meteor m2"></i></div>' +
@@ -1525,7 +1522,7 @@
   function paintTimers() {
     var text = leftText(lobby.eventEnds - Date.now());
     var mc = document.getElementById('ham-month-count');
-    if (mc) mc.textContent = '' + monthCountdownText();
+    if (mc) mc.textContent = monthMergedPillText();
     document.querySelectorAll('[data-timer]').forEach(function (node) { node.textContent = text; });
     paintHeartPill();
     var status = document.getElementById('ham-heart-status');
@@ -1617,7 +1614,7 @@
 
   function openProfile() {
     var cur = normAvatarId(lobby.avatarId);
-    var html = '<div class="ham-prof-head"><span class="ham-prof-ava"><img src="' + myAvatarSrc() + '" alt=""></span>' +
+    var html = '<div class="ham-prof-head"><span class="ham-prof-ava">' + renderLivePlayerAvatarHtml() + '</span>' +
       '<div class="ham-prof-nick"><label for="ham-nick">' + t('nick') + '</label><input id="ham-nick" maxlength="12" value="' + lobby.nick.replace(/"/g, '') + '"></div></div>' +
       '<div class="ham-breed-title">' + L({ 'zh-TW': '選擇你的主廚倉鼠', 'zh-CN': '选择你的主厨仓鼠', en: 'Pick your chef hamster', ja: 'シェフハムスターを選ぼう', ko: '셰프 햄스터를 골라요' }) + '</div>' +
       '<div class="ham-breed-grid" role="radiogroup">';
@@ -1666,7 +1663,7 @@
     var nodes = rootEl.querySelectorAll('*');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (el.closest && el.closest('.ham-aplus')) continue;
+      if (el.closest && el.closest('.ham-aplus, .ham-pop-x, .ham-daily-x, .hpass-x, .ham-c8-x, .ham-buy-x, .ham-gift-save-x, .ham-event-launch-x')) continue;
       var tag = el.tagName;
       if (tag === 'IMG' || tag === 'SVG' || tag === 'svg' || tag === 'PATH' || tag === 'path') continue;
       if (!on) {
@@ -1685,7 +1682,8 @@
       var fs = parseFloat(getComputedStyle(el).fontSize);
       if (!fs) continue;
       el.dataset.ltBase = String(fs);
-      el.style.fontSize = (Math.round(fs * 124) / 100).toFixed(1) + 'px';
+      var mult = (el.closest && el.closest('.ham-pop-ribbon, .ham-daily-ribbon, .ham-fr-pill, .ham-sq-pack-lbl, .ham-pod-prize, .ham-draw-badge, .ham-dl-free-pill')) ? 110 : 122;
+      el.style.fontSize = (Math.round(fs * mult) / 100).toFixed(1) + 'px';
     }
   }
   function applyLargeTextClass() {
@@ -1747,24 +1745,7 @@
       hBtn.setAttribute('aria-label', 'Help');
       hBtn.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); root.HamsterPass.openHelpModal(helpTopic); };
       pop.appendChild(hBtn);
-      if (helpTopic === 'ranks') {
-        var jBtn = document.createElement('button');
-        jBtn.type = 'button';
-        jBtn.className = 'ham-jump-prize-pill';
-        jBtn.setAttribute('aria-label', L({ 'zh-TW': '查看獎勵', 'zh-CN': '查看奖励', en: 'View Prizes', ja: '報酬を見る', ko: '보상 보기' }));
-        jBtn.innerHTML = '<img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false">';
-        jBtn.onclick = function (ev) {
-          ev.preventDefault(); ev.stopPropagation();
-          var target = host.querySelector('#ham-month-guide');
-          if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            target.classList.remove('is-jump-highlight');
-            void target.offsetWidth;
-            target.classList.add('is-jump-highlight');
-          }
-        };
-        pop.appendChild(jBtn);
-      }
+
     }
     if (largeTextOn()) scaleModalText(host, true);
   }
@@ -1775,10 +1756,10 @@
     var cur = lang();
     var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
     var html = '<div class="ham-set-list">' +
-      '<div class="ham-set-profile"><img src="' + myAvatarSrc() + '" alt=""><b>' + lobby.nick + ' ' + equippedBadgeHtml(24) + '</b></div>' +
+      '<div class="ham-set-profile"><span class="ham-set-ava">' + renderLivePlayerAvatarHtml() + '</span><b>' + lobby.nick + ' ' + equippedBadgeHtml(24) + '</b></div>' +
       '<button type="button" class="ham-set-row" data-set="sound"><span class="ham-set-ico">' + vIco('sound', 22) + '</span><b>' + t('soundLabel') + '</b>' + sw(soundOn()) + '</button>' +
       '<button type="button" class="ham-set-row" data-set="vibrate"><span class="ham-set-ico">' + vIco('vibrate', 22) + '</span><b>' + t('vibrateLabel') + '</b>' + sw(vibrateOn()) + '</button>' +
-      '<button type="button" class="ham-set-row" data-set="largetext"><b>' + L({ 'zh-TW': '大字模式', 'zh-CN': '大字模式', en: 'Large Text', ja: '大きな文字', ko: '큰 글씨' }) + '</b>' + sw(largeTextOn()) + '</button>' +
+      '<button type="button" class="ham-set-row" data-set="largetext"><span class="ham-set-ico is-aplus-ico" aria-hidden="true">A+</span><b>' + L({ 'zh-TW': '大字模式', 'zh-CN': '大字模式', en: 'Large Text', ja: '大きな文字', ko: '큰 글씨' }) + '</b>' + sw(largeTextOn()) + '</button>' +
       '<button type="button" class="ham-set-row" data-set="noads"><span class="ham-set-ico">' + vIco('noads', 22) + '</span><b>' + t('noAdsLabel') + '</b>' + sw(noAdsOn()) + '</button>' +
       '<div class="ham-set-row is-lang is-lang-grid25"><div class="ham-lang-head25"><span class="ham-set-ico">' + vIco('globe', 22) + '</span><b>' + t('langLabel2') + '</b></div><div class="ham-lang-pills25">' +
         langs.map(function (l) { return '<button type="button" class="ham-lang-pill25' + (cur === l[0] ? ' is-on' : '') + '" data-lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') +
@@ -1804,7 +1785,7 @@
     });
     host.querySelectorAll('[data-lang]').forEach(function (btn) {
       btn.onclick = function () {
-        if (I18n && I18n.set) I18n.set(btn.getAttribute('data-lang'));
+        if (I18n && I18n.set) { I18n.set(btn.getAttribute('data-lang')); syncHtmlLang(btn.getAttribute('data-lang')); }
         renderHome('home');
         openSettings();
       };
@@ -2561,6 +2542,23 @@
       ko: '이번 달 ' + d + '일 ' + hms + ' 남음'
     });
   }
+  function monthMergedPillText() {
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth() + 1;
+    var end = new Date(y, m, 1, 0, 0, 0, 0);
+    var s = Math.floor(Math.max(0, end.getTime() - now.getTime()) / 1000);
+    var d = Math.floor(s / 86400);
+    function z(n) { return (n < 10 ? '0' : '') + n; }
+    var hms = z(Math.floor((s % 86400) / 3600)) + ':' + z(Math.floor((s % 3600) / 60)) + ':' + z(s % 60);
+    var enM = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1];
+    return L({
+      'zh-TW': y + '年' + m + '月 · 剩 ' + d + '天 ' + hms,
+      'zh-CN': y + '年' + m + '月 · 剩 ' + d + '天 ' + hms,
+      en: enM + ' ' + y + ' · ' + d + 'd ' + hms + ' left',
+      ja: y + '年' + m + '月 · あと ' + d + '日 ' + hms,
+      ko: y + '년 ' + m + '월 · ' + d + '일 ' + hms + ' 남음'
+    });
+  }
   function monthLabelText() {
     var now = new Date();
     var y = now.getFullYear(), m = now.getMonth() + 1;
@@ -2624,9 +2622,13 @@
     var myRank = 1;
     rows.forEach(function (row, i) { if (row[3]) myRank = i + 1; });
     var medals = rows.map(function (row, i) { return String(i + 1); });
-    var html = '<div class="ham-month-top">' +
-        '<span class="ham-month-pill" id="ham-month-pill"> ' + monthLabelText() + '</span>' +
-        '<span class="ham-month-count" id="ham-month-count">' + monthCountdownText() + '</span>' +
+    var giftLbl = L({ 'zh-TW': '看禮物', 'zh-CN': '看礼物', en: 'Prizes', ja: '賞品を見る', ko: '보상 보기' });
+    var html = '<div class="ham-month-top is-centered-stack">' +
+        '<button type="button" class="ham-month-gift-btn is-big-center" id="ham-month-gift-btn" aria-label="' + giftLbl + '">' +
+          '<img class="ham-month-gift-img" src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false">' +
+          '<span class="ham-month-gift-lbl">' + giftLbl + '</span>' +
+        '</button>' +
+        '<span class="ham-month-merged-pill" id="ham-month-count">' + monthMergedPillText() + '</span>' +
       '</div>' +
       (notice ? '<div class="ham-month-notice">' + monthlyNoticeText(notice) + '</div>' : '') +
       '<div class="ham-rank-list">' + rows.map(function (row, i) {
@@ -2647,6 +2649,26 @@
     ]);
     var pop = document.querySelector('#ham-home-modal .ham-pop');
     if (pop) pop.classList.add('is-month-ranks');
+    var gBtn = document.getElementById('ham-month-gift-btn');
+    if (gBtn && pop) {
+      gBtn.onclick = function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var target = pop.querySelector('#ham-month-guide');
+        if (target) {
+          var scrollBox = pop.querySelector('.ham-pop-scroll');
+          if (scrollBox) {
+            var tr = target.getBoundingClientRect();
+            var sr = scrollBox.getBoundingClientRect();
+            scrollBox.scrollTo({ top: Math.max(0, scrollBox.scrollTop + (tr.top - sr.top) - 8), behavior: 'smooth' });
+          } else {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          target.classList.remove('is-jump-highlight');
+          void target.offsetWidth;
+          target.classList.add('is-jump-highlight');
+        }
+      };
+    }
   }
 
   var squadTab = 'lives';
@@ -2798,7 +2820,7 @@
       var reqs = [0, 2, 4, 6, 8];
       body = '<div class="ham-sq-ask">' +
           '<div class="ham-sq-ask-ico">' + heart3dSvg('sqask', true) + '</div>' +
-          '<div class="ham-sq-ask-txt"><b>向隊友求救 </b><span>隊友會送來愛心 · 已收到 <b>' + incoming + ' / 5</b></span>' +
+          '<div class="ham-sq-ask-txt"><b>向隊友求救</b><span class="ham-sq-ask-l1">隊友會送來愛心</span><span class="ham-sq-ask-l2 ham-nowrap-frac">已收到 <b>' + incoming + ' / 5</b></span>' +
             '<div class="ham-sq-dots">' + [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < incoming ? 'is-on' : '') + '"></i>'; }).join('') + '</div></div>' +
           '<button type="button" class="ham-sq-btn is-pink" id="ham-sq-ask"' + (cd > 0 || incoming >= 5 ? ' disabled' : '') + '>' + (incoming >= 5 ? '已滿 5 ' : cd > 0 ? hmsLong(cd) : '求救 ') + '</button>' +
         '</div>' +
@@ -2815,9 +2837,9 @@
     } else if (squadTab === 'chest') {
       var claimed = lobby.squadChestClaimed || {};
       var tiers = [
-        { n: 1, goal: 200, coins: 15, heartMin: 10, boosts: [], chest: 'bronze' },
-        { n: 2, goal: 600, coins: 30, heartMin: 10, boosts: ['slot'], chest: 'silver' },
-        { n: 3, goal: 1000, coins: 50, heartMin: 30, boosts: ['slot', 'shuffle', 'ret', 'vac'] }
+        { n: 1, goal: 200, coins: 30, heartMin: 10, boosts: [], chest: 'bronze' },
+        { n: 2, goal: 600, coins: 60, heartMin: 10, boosts: ['slot'], chest: 'silver' },
+        { n: 3, goal: 1000, coins: 100, heartMin: 30, boosts: ['slot', 'shuffle', 'ret', 'vac'] }
       ];
       var pct = Math.min(100, teamWeek / 1000 * 100);
       body = '<div class="ham-sq-chest-head"><b>每週協力寶箱</b><span>本週隊伍合計 <b>' + teamWeek + '</b> / 1,000 關</span></div>' +
@@ -2831,7 +2853,7 @@
           var got = !!claimed[tr.n];
           var heartLbl = tr.heartMin + 'm';
           var boostHtml = tr.boosts.length === 4
-            ? '<span class="ham-sq-rw is-pack">' + tr.boosts.map(squadBoostImg).join('') + L({ 'zh-TW': '4種道具各×1', 'zh-CN': '4种道具各×1', en: 'All 4 Boosters ×1', ja: '4道具各×1', ko: '4아이템 각×1' }) + '</span>'
+            ? '<span class="ham-sq-rw is-pack"><span class="ham-sq-pack-icons">' + tr.boosts.map(squadBoostImg).join('') + '</span><span class="ham-sq-pack-lbl">' + L({ 'zh-TW': '4 種道具各 ×1', 'zh-CN': '4 种道具各 ×1', en: 'All 4 Boosters ×1', ja: '4 道具各 ×1', ko: '4 아이템 각 ×1' }) + '</span></span>'
             : (tr.boosts.length === 1 ? '<span class="ham-sq-rw">' + squadBoostImg('slot') + L({ 'zh-TW': '擴充槽 ×1', 'zh-CN': '扩充槽 ×1', en: 'Extra Slot ×1', ja: 'スロット追加 ×1', ko: '슬롯 추가 ×1' }) + '</span>' : '');
           var extra = '<span class="ham-sq-rw">' + infHeartHtml(26) + heartLbl + '</span>' + boostHtml;
           var btn = got ? '<span class="ham-sq-sent">' + sqT('claimed') + '</span>' : reached ? (myWeek < MIN_SQUAD_CONTRIB ? '<button type="button" class="ham-sq-btn is-green is-sq-locked" data-sq-chest="' + tr.n + '" data-sq-locked="1" aria-disabled="true">' + squadLockLabel(myWeek) + '</button>' : '<button type="button" class="ham-sq-btn is-green" data-sq-chest="' + tr.n + '">' + sqT('claim') + '</button>') : '<span class="ham-sq-lock">' + vIco('lock', 13) + ' ' + tr.goal + ' 關</span>';
@@ -2966,11 +2988,11 @@
         lobby.squadChestClaimed = lobby.squadChestClaimed || {};
         if (lobby.squadChestClaimed[n]) return;
         var team = mine + 267;
-        var goal = n === 1 ? 100 : n === 2 ? 300 : 600;
+        var goal = n === 1 ? 200 : n === 2 ? 600 : 1000;
         if (team < goal) return;
         lobby.squadChestClaimed[n] = true;
         write(lobby);
-        if (root.Economy) Economy.grantBonus(n === 1 ? 15 : n === 2 ? 30 : 50);
+        if (root.Economy) Economy.grantBonus(n === 1 ? 30 : n === 2 ? 60 : 100);
         if (n === 1) { grantUnlimitedMinutes(10); }
         else if (n === 2) { grantUnlimitedMinutes(10); addBoost('slot', 1); }
         else if (n === 3) { grantUnlimitedMinutes(30); grantPackBoosts({ slot: 1, shuffle: 1, ret: 1, vac: 1 }); }
@@ -3009,7 +3031,7 @@
 
   /* ===== v18: 30-player tournaments (可頌漂流賽 24h · 起司星星錦標賽) ===== */
   var RACE_MS = 24 * 3600 * 1000;
-  var RACE_REWARDS = { 1: { mins: 90, coins: 50, slot: 1, vac: 1 }, 2: { mins: 60, coins: 30, slot: 1 }, 3: { mins: 30, coins: 15, slot: 1 } };
+  var RACE_REWARDS = { 1: { mins: 90, coins: 100, slot: 1, vac: 1 }, 2: { mins: 60, coins: 60, slot: 1 }, 3: { mins: 30, coins: 30, slot: 1 } };
   function seededRand(seed) {
     var s = (seed >>> 0) || 1;
     return function () {
@@ -3141,7 +3163,7 @@
           (rk === 1 ? '<span class="ham-pod-prize is-b">' + squadBoostImg('vac') + '<b>×1</b></span>' : '')
         : '<span class="ham-pod-prize">' + infHeartHtml(30) + '<b>' + (rk === 1 ? '30m' : rk === 2 ? '20m' : '10m') + '</b></span><span class="ham-pod-prize">' + goldCoinSvg(16) + '<b>' + (rk === 1 ? 100 : rk === 2 ? 60 : 30) + '</b></span><span class="ham-pod-prize is-b">' + squadBoostImg(rk === 1 ? 'vac' : 'slot') + '<b>×1</b></span>';
       return '<div class="ham-pod is-r' + rk + (r.me ? ' is-me' : '') + '">' +
-        '<div class="ham-pod-ava">' + (r.me ? renderLivePlayerAvatarHtml() : '<img src="' + rowAvatarSrc(r.me, r.name, rk) + '" alt="" style="background:' + r.tint + '">') + (rk === 1 ? '<i class="ham-pod-crown">' + vIco('crown', 22) + '</i>' : '') + '</div>' +
+        '<div class="ham-pod-ava">' + (r.me ? renderLivePlayerAvatarHtml() : '<img src="' + rowAvatarSrc(r.me, r.name, rk) + '" alt="" style="background:' + r.tint + '">') + '</div>' +
         (isRace ? '<span class="ham-race-croissant"><img src="assets/icons/croissant_gold_3d.webp?v=25.3.3" alt=""><b>' + rk + '</b></span>' : cheeseTrophySvg(rk)) +
         '<div class="ham-pod-block"><em>' + rk + '</em></div>' +
         '<div class="ham-pod-rewards' + (isRace && rk === 1 ? ' is-grid4' : ' is-grid3') + '">' + prize + '</div>' +
@@ -3171,7 +3193,8 @@
         if (root.Economy) Economy.grantBonus(rw.coins);
         grantUnlimitedMinutes(rw.mins);
         addBoost('slot', rw.slot || 1);
-        showLobbyToast('第 ' + myRank + ' 名：' + (rw.mins / 60) + ' 小時無限愛心 + 擴充槽 ×1 + ' + rw.coins + ' 金幣');
+        if (rw.vac) addBoost('vac', rw.vac);
+        showLobbyToast('第 ' + myRank + ' 名：' + (rw.mins / 60) + ' 小時無限愛心 + 擴充槽 ×1' + (rw.vac ? ' + 磁鐵 ×' + rw.vac : '') + ' + ' + rw.coins + ' 金幣');
         openFeature('race');
       } });
     } else if (isRace && ended && !lobby.raceClaimed) {
@@ -3493,10 +3516,11 @@
   }
 
   function showSplash(hold) {
+    var isValSeason = (V25().getActiveSeason && V25().getActiveSeason() === 'valentine');
     app.innerHTML =
-      '<div class="ham-splash" id="ham-splash">' +
+      '<div class="ham-splash' + (isValSeason ? ' is-valentine' : '') + '" id="ham-splash">' +
         '<div class="ham-logo"><img src="' + logoSrc() + '" alt="' + t('logo') + '"></div>' +
-        '<div class="ham-ny-splash-ribbon" aria-label="Happy New Year">' + (V25().cute2027Html ? V25().cute2027Html() : '<span>2027</span>') + '<span class="ham-ny-hny-txt">HAPPY NEW YEAR</span></div>' +
+        '<div class="ham-ny-splash-ribbon' + (isValSeason ? ' is-valentine' : '') + '" aria-label="' + (isValSeason ? "Happy Valentine's Day" : 'Happy New Year') + '">' + (V25().cute2027Html ? V25().cute2027Html() : '<span>2027</span>') + '<span class="ham-ny-hny-txt">' + (isValSeason ? "HAPPY VALENTINE'S DAY" : 'HAPPY NEW YEAR') + '</span></div>' +
         '<div class="ham-load"><div class="ham-load-track"><div class="ham-load-bar" id="ham-load-bar"></div><span id="ham-load-pct">0%</span></div></div>' +
       '</div>';
     var bar = document.getElementById('ham-load-bar');
@@ -3549,13 +3573,24 @@
     write(lobby);
   }
 
+
+  function syncHtmlLang(l) {
+    try {
+      var cur = l || lang();
+      var map = { 'zh-TW': 'zh-Hant', 'zh-CN': 'zh-Hans', 'ja': 'ja', 'ko': 'ko', 'en': 'en' };
+      document.documentElement.lang = map[cur] || 'zh-Hant';
+    } catch (e) {}
+  }
+
   function boot(screen) {
+    syncHtmlLang();
     document.body.classList.add('ham-page');
     if (screen === 'home') renderHome('home');
     else showSplash(screen === 'splash');
     clearInterval(tickTimer);
     tickTimer = setInterval(paintTimers, 1000);
     setTimeout(handleIncomingUrlParams, 350);
+    setTimeout(maybeShowValentineGiftCeremony, 650);
   }
 
 
@@ -3580,13 +3615,15 @@
   var collectionTab = 'monthly'; // 'monthly' | 'wardrobe' | 'homedecor'
 
   function readWardrobe() {
-    var def = { owned: [], headwear: '', outfit: '' };
+    var def = { owned: [], headwear: '', outfit: '', handheld: '', decorPos: {} };
     try {
       var raw = JSON.parse(localStorage.getItem(WARDROBE_KEY) || 'null');
       if (raw && typeof raw === 'object') {
         def.owned = Array.isArray(raw.owned) ? raw.owned.slice() : [];
         def.headwear = typeof raw.headwear === 'string' ? raw.headwear : '';
         def.outfit = typeof raw.outfit === 'string' ? raw.outfit : '';
+        def.handheld = typeof raw.handheld === 'string' ? raw.handheld : '';
+        def.decorPos = (raw.decorPos && typeof raw.decorPos === 'object' && !Array.isArray(raw.decorPos)) ? Object.assign({}, raw.decorPos) : {};
       }
     } catch (e) {}
     // Auto-unlock free seasonal mission outfit (of_lny_cloak) once player clears >= 1 level
@@ -3726,7 +3763,7 @@
   }
 
   var SEASONAL_WEAR_IDS = ['lny_red_envelope', 'lny_jp_fan', 'lny_kr_pouch', 'lny_lion_hat', 'of_sheep_onesie', 'of_pink_ny_cape', 'of_kr_male_hanbok', 'of_hanbok_pastel', 'of_jp_male_kimono', 'of_jp_female_kimono', 'lny_cape'];
-  var MOVABLE_LAWN_IDS = ['lny_blossom', 'lny_mahjong_lamp', 'hd_star_lamp', 'hd_lion_buddy', 'hd_peach_bed', 'hd_kumquat_pots', 'hd_ingot_fountain', 'lny_ingot_cart', 'hd_daruma_doll'];
+  var MOVABLE_LAWN_IDS = ['lny_blossom', 'lny_mahjong_lamp', 'hd_star_lamp', 'hd_lion_buddy', 'hd_peach_bed', 'hd_kumquat_pots', 'hd_ingot_fountain', 'lny_ingot_cart', 'hd_daruma_doll', 'val_heart_fountain', 'val_rose_arch'];
   function isSeasonalWearable(id) { return SEASONAL_WEAR_IDS.indexOf(id) >= 0; }
   function placedLawnHint() {
     return L({ 'zh-TW': '已放置！可拖曳移動位置，長按右上角 ✕ 可收回', 'zh-CN': '已放置！可拖曳移动位置，长按右上角 ✕ 可收回', en: 'Placed! Drag to move it, or long-press the ✕ to put it away', ja: '置きました！ドラッグで移動、右上の ✕ を長押しでしまえます', ko: '배치했어요! 드래그해서 옮기고, 오른쪽 위 ✕를 길게 눌러 치울 수 있어요' });
@@ -3751,6 +3788,17 @@
       ev.equipped.push(itemId);
     }
     writeSeasonal(data);
+    // v25.7.0 fix: keep 家園裝飾 placement state in sync so 刪除 really removes a friend-gifted decor.
+    try {
+      var hdT = readHomeDecor();
+      var aliasT = itemId === 'lny_mahjong_lamp' ? 'hd_star_lamp' : (itemId === 'hd_star_lamp' ? 'lny_mahjong_lamp' : '');
+      if (idx < 0) {
+        if (hdT.equipped.indexOf(itemId) < 0 && !(aliasT && hdT.equipped.indexOf(aliasT) >= 0)) hdT.equipped.push(itemId);
+      } else {
+        hdT.equipped = hdT.equipped.filter(function (x) { return x !== itemId && (!aliasT || x !== aliasT); });
+      }
+      writeHomeDecor(hdT);
+    } catch (eHdT) {}
     syncHomeSeasonalDom();
     return idx < 0;
   }
@@ -3808,6 +3856,9 @@
     if (seasonalHas('lny_red_envelope')) html += '<div class="ham-wear-hand is-fu-env" aria-hidden="true">' + V25().itemSvg('lny_red_envelope') + '</div>';
     else if (seasonalHas('lny_kr_pouch')) html += '<div class="ham-wear-hand is-kr-pouch" aria-hidden="true">' + V25().itemSvg('lny_kr_pouch') + '</div>';
     if (seasonalHas('lny_jp_fan')) html += '<div class="ham-wear-fan" aria-hidden="true">' + V25().itemSvg('lny_jp_fan') + '</div>';
+    if (w && w.handheld === 'val_cupid_wings') html += '<div class="ham-wear-wings" aria-hidden="true">' + V25().itemSvg('val_cupid_wings') + '</div>';
+    if (w && w.handheld === 'val_heart_bow') html += '<div class="ham-wear-hand is-val-bow" aria-hidden="true">' + V25().itemSvg('val_heart_bow') + '</div>';
+    if (w && w.handheld === 'val_rose_bouquet') html += '<div class="ham-wear-hand is-val-bouquet" aria-hidden="true">' + V25().itemSvg('val_rose_bouquet') + '</div>';
     return html;
   }
 
@@ -3821,15 +3872,17 @@
     writeWardrobe(w);
   }
   var DEFAULT_DECOR_POS = {
-    hd_star_lamp:      { left: 16, top: 56 },
-    lny_mahjong_lamp:  { left: 16, top: 56 },
-    lny_blossom:       { left: 32, top: 54 },
-    hd_lion_buddy:     { left: 22, top: 64 },
-    hd_peach_bed:      { left: 15, top: 68 },
-    hd_kumquat_pots:   { left: 82, top: 55 },
-    hd_ingot_fountain: { left: 84, top: 63 },
-    lny_ingot_cart:    { left: 76, top: 68 },
-    hd_daruma_doll:    { left: 30, top: 67 }
+    hd_star_lamp:      { left: 26, top: 55 },
+    lny_mahjong_lamp:  { left: 26, top: 55 },
+    lny_blossom:       { left: 26, top: 53 },
+    hd_lion_buddy:     { left: 26, top: 63 },
+    hd_peach_bed:      { left: 24, top: 66 },
+    hd_kumquat_pots:   { left: 76, top: 55 },
+    hd_ingot_fountain: { left: 76, top: 63 },
+    lny_ingot_cart:    { left: 72, top: 67 },
+    hd_daruma_doll:    { left: 26, top: 65 },
+    val_heart_fountain:{ left: 76, top: 63 },
+    val_rose_arch:     { left: 26, top: 55 }
   };
   var FW_TUBE_KEY = 'puzzle10:hamster-ground-fw-v253';
   function readGroundFwState() {
@@ -3870,8 +3923,9 @@
   function renderHomeDecoHtml() {
     var html = '';
     var posMap = readDecorPos();
+    function isDecorPlaced(id) { return homeDecorHas(id) || seasonalHas(id); }
     // STRICT OWNERSHIP + TOGGLE: Only render what the player ACTUALLY OWNS AND EQUIPPED!
-    if (seasonalHas('lny_lights') || seasonalHas('ny_lights')) {
+    if (isDecorPlaced('lny_lights') || isDecorPlaced('ny_lights')) {
       var bulbs = [
         { x: 518, y: 362, s: 1.08, d: 0.0 }, { x: 498, y: 396, s: 1.02, d: 0.25 }, { x: 478, y: 432, s: 1.0, d: 0.5 },
         { x: 458, y: 468, s: 1.0, d: 0.75 }, { x: 438, y: 504, s: 0.98, d: 1.0 }, { x: 416, y: 538, s: 0.96, d: 0.15 },
@@ -3896,7 +3950,7 @@
         '<path d="M462 556 Q530 518 598 556" fill="none" stroke="#5A2E0E" stroke-width="2.4" opacity=".7"/>' +
         bSvg + '</svg>';
     }
-    if (seasonalHas('lny_couplets')) {
+    if (isDecorPlaced('lny_couplets')) {
       html += '<svg class="ham-deco-lights ham-cottage-anchored-svg is-couplets-svg" viewBox="0 0 720 1280" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' +
         '<defs><linearGradient id="cplRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#B91C1C"/></linearGradient></defs>' +
         '<rect x="478" y="538" width="104" height="22" rx="4" fill="url(#cplRed)" stroke="#FBBF24" stroke-width="2.5"/>' +
@@ -3913,7 +3967,7 @@
         '<text x="584" y="678" text-anchor="middle" font-size="15" font-weight="900" fill="#FEF08A">意</text>' +
       '</svg>';
     }
-    if (seasonalHas('lny_banner2027') || seasonalHas('ny_banner')) {
+    if (isDecorPlaced('lny_banner2027') || isDecorPlaced('ny_banner')) {
       /* v25.3.2: pure 3D golden 2027 + floating ingots artwork, no banner / ribbon / extra text */
       html += '<div class="ham-deco-banner is-sky-gold-2027" aria-label="2027">' +
         '<img class="ham-sky-2027-art" src="assets/items/lny_banner2027.webp?v=25.3.2" alt="" aria-hidden="true" draggable="false">' +
@@ -3927,29 +3981,38 @@
         '<button type="button" class="ham-yard-stow" data-stow-id="' + id + '" aria-label="Remove">×</button>' +
       '</div>';
     }
-    if (seasonalHas('lny_mahjong_lamp') || homeDecorHas('hd_star_lamp')) {
+    if (isDecorPlaced('lny_mahjong_lamp') || isDecorPlaced('hd_star_lamp')) {
       html += lawnSlot('hd_star_lamp', 'is-star-lamp is-tap-decor', 'lamp', 'Lucky Mahjong Lamp', '<span class="ham-lamp-halo" aria-hidden="true"></span>');
     }
-    if (seasonalHas('lny_blossom')) {
+    if (isDecorPlaced('lny_blossom')) {
       html += lawnSlot('lny_blossom', 'is-blossom is-tap-decor', 'blossom', 'Peach Blossom');
     }
-    if (homeDecorHas('hd_lion_buddy')) {
+    if (isDecorPlaced('hd_lion_buddy')) {
       html += lawnSlot('hd_lion_buddy', 'is-lion-buddy is-tap-decor', 'lion', 'Lucky Lion');
     }
-    if (homeDecorHas('hd_peach_bed')) {
+    if (isDecorPlaced('hd_peach_bed')) {
       html += lawnSlot('hd_peach_bed', 'is-peach-bed is-tap-decor', 'blossom', 'Peach Flowerbed');
     }
-    if (homeDecorHas('hd_kumquat_pots')) {
+    if (isDecorPlaced('hd_kumquat_pots')) {
       html += lawnSlot('hd_kumquat_pots', 'is-kumquat is-tap-decor', 'kumquat', 'Lucky Kumquat');
     }
-    if (homeDecorHas('hd_ingot_fountain')) {
+    if (isDecorPlaced('hd_ingot_fountain')) {
       html += lawnSlot('hd_ingot_fountain', 'is-fountain is-tap-decor', 'fountain', 'Lucky Water Fountain', '<span class="ham-fountain-spray" aria-hidden="true"><i></i><i></i><i></i><i></i></span>');
     }
-    if (homeDecorHas('lny_ingot_cart') || seasonalHas('lny_ingot_cart')) {
+    if (isDecorPlaced('lny_ingot_cart')) {
       html += lawnSlot('lny_ingot_cart', 'is-ingot-cart is-tap-decor', 'cart', 'Gold Ingot Cart');
     }
-    if (homeDecorHas('hd_daruma_doll')) {
+    if (isDecorPlaced('hd_daruma_doll')) {
       html += lawnSlot('hd_daruma_doll', 'is-daruma is-tap-decor', 'daruma', 'Lucky Daruma');
+    }
+    if (isDecorPlaced('val_heart_fountain')) {
+      html += lawnSlot('val_heart_fountain', 'is-val-fountain is-tap-decor', 'fountain', 'Heart Marble Fountain');
+    }
+    if (isDecorPlaced('val_rose_arch')) {
+      html += lawnSlot('val_rose_arch', 'is-val-arch is-tap-decor', 'blossom', 'Rose Heart Arch');
+    }
+    if (V25().getActiveSeason && V25().getActiveSeason() === 'valentine') {
+      html += '<div class="ham-val-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     }
     var fwSt = readGroundFwState();
     if (fwSt.tubes && fwSt.tubes.length) {
@@ -3980,7 +4043,7 @@
     var scene = document.getElementById('ham-scene');
     if (scene) { scene.classList.toggle('is-nightsky', seasonalHas('ny_nightsky')); scene.classList.toggle('is-deluxe-aurora', seasonalHas('ny_nightsky')); }
     var deco = document.getElementById('ham-ny-deco-layer');
-    if (deco) deco.innerHTML = renderHomeDecoHtml();
+    if (deco) { deco.innerHTML = renderHomeDecoHtml(); bindYardInteractions(); }
     parkGoldBanner();
     var heroEl = document.querySelector('#home-hamster-actor .ham-hero-img');
     if (heroEl) heroEl.src = myHeroSrc();
@@ -4085,7 +4148,7 @@
       };
       var cards = items.map(function (it) {
         var owned = ev.owned.indexOf(it.id) >= 0;
-        var eq = ev.equipped.indexOf(it.id) >= 0;
+        var eq = ev.equipped.indexOf(it.id) >= 0 || (!isSeasonalWearable(it.id) && (homeDecorHas(it.id) || (it.id === 'lny_mahjong_lamp' && homeDecorHas('hd_star_lamp'))));
         var rar = it.rarity || 'common';
         return '<div class="ham-col-card is-rar-' + rar + (owned ? ' is-owned' : ' is-buyable') + (eq ? ' is-eq' : '') + '"' + (owned ? '' : ' data-col-buy="' + it.id + '" role="button" tabindex="0"') + '>' +
           '<span class="ham-col-rar is-' + rar + '">' + (rarityLbl[rar] || '') + '</span>' +
@@ -5633,14 +5696,17 @@
     bumpAcornRound(lobby);
   }
 
-  /* ===== v24: Sweet Shop Second Video Punchcard (5 videos = +10 coins, max 5/day) ===== */
+  /* ===== v25.7.0: Sweet Shop Rewarded Video Coins (1 video = instant +10 coins, max 5/day = 50 coins) ===== */
   var SHOP_AD_COINS_KEY = 'puzzle10:hamster-shop-ad-coins-v1';
+  var SHOP_AD_COINS_MAX = 5;
+  var SHOP_AD_COINS_REWARD = 10;
   function readShopAdCoins() {
     var today = adDayKey();
     try {
       var raw = JSON.parse(localStorage.getItem(SHOP_AD_COINS_KEY) || 'null');
       if (raw && raw.date === today) {
-        return { date: today, progress: Math.max(0, Math.min(5, Math.floor(Number(raw.progress) || 0))), claims: Math.max(0, Math.min(5, Math.floor(Number(raw.claims) || 0))) };
+        var claims = Math.max(0, Math.min(SHOP_AD_COINS_MAX, Math.floor(Number(raw.claims) || 0)));
+        return { date: today, progress: claims, claims: claims };
       }
     } catch (e) {}
     return { date: today, progress: 0, claims: 0 };
@@ -5649,15 +5715,24 @@
   function shopAdCoinsHtml() {
     var st = readShopAdCoins();
     var title = L({ 'zh-TW': '看影片拿金幣', 'zh-CN': '看视频拿金币', en: 'Watch Videos for Coins', ja: '動画でコイン獲得', ko: '영상 보고 코인 받기' });
-    var badge = L({ 'zh-TW': '今日領取 ', 'zh-CN': '今日领取 ', en: 'Claims today ', ja: '本日の受取 ', ko: '오늘 수령 ' }) + st.claims + ' / 5';
-    var rule = '';
+    var badge = L({ 'zh-TW': '今日領取 ', 'zh-CN': '今日领取 ', en: 'Claims today ', ja: '本日の受取 ', ko: '오늘 수령 ' }) + st.claims + ' / ' + SHOP_AD_COINS_MAX;
+    var rule = L({ 'zh-TW': '每次觀看立即 +10 金幣', 'zh-CN': '每次观看立即 +10 金币', en: 'Instant +10 coins per video', ja: '1回視聴ごとに即 +10 コイン', ko: '1회 시청 시 즉시 +10 코인' });
     var segs = '';
-    for (var i = 0; i < 5; i++) segs += '<i class="' + (i < st.progress ? 'is-on' : '') + '"></i>';
+    for (var i = 0; i < SHOP_AD_COINS_MAX; i++) segs += '<i class="' + (i < st.claims ? 'is-on' : '') + '"></i>';
     var btn, cls = '';
-    if (st.claims >= 5) { btn = L({ 'zh-TW': '今日 5 次金幣已領完 ', 'zh-CN': '今日 5 次金币已领完 ', en: 'All 5 coin claims used today ', ja: '本日の5回受取済み ', ko: '오늘 5회 모두 수령 완료 ' }); cls = ' is-done'; }
-    else if (st.progress >= 5) { btn = '' + L({ 'zh-TW': '立即領取 +10 金幣！', 'zh-CN': '立即领取 +10 金币！', en: 'Claim +10 Coins!', ja: '+10 コインを受け取る！', ko: '+10 코인 받기!' }); cls = ' is-ready'; }
-    else { btn = '' + L({ 'zh-TW': '看影片 +1 (' + st.progress + '/5)', 'zh-CN': '看视频 +1 (' + st.progress + '/5)', en: 'Watch Video +1 (' + st.progress + '/5)', ja: '動画を見る +1 (' + st.progress + '/5)', ko: '영상 보기 +1 (' + st.progress + '/5)' }); }
-    return '<div class="ham-draw is-ad-coins" id="ham-ad-coins"><div class="ham-draw-head"><b class="ham-draw-title">' + title + '</b><span class="ham-draw-badge">' + badge + '</span></div><p class="ham-draw-rule">' + rule + '</p><div class="ham-draw-prog-label">' + L({ 'zh-TW': '影片集點 ', 'zh-CN': '视频集点 ', en: 'Progress ', ja: '進行度 ', ko: '진행도 ' }) + st.progress + ' / 5 · <b>+10 </b></div><div class="ham-draw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="' + st.progress + '">' + segs + '</div><button type="button" class="ham-draw-btn' + cls + '" id="ham-ad-coins-btn"' + (st.claims >= 5 ? ' disabled' : '') + '>' + btn + '</button></div>';
+    if (st.claims >= SHOP_AD_COINS_MAX) {
+      btn = L({ 'zh-TW': '今日已領滿 (5/5)', 'zh-CN': '今日已领满 (5/5)', en: 'Daily Limit Reached (5/5)', ja: '本日の上限達成 (5/5)', ko: '오늘 수령 완료 (5/5)' });
+      cls = ' is-done';
+    } else {
+      btn = L({
+        'zh-TW': '看影片領 +10 金幣 (' + st.claims + '/5)',
+        'zh-CN': '看视频领 +10 金币 (' + st.claims + '/5)',
+        en: 'Watch Video for +10 Coins (' + st.claims + '/5)',
+        ja: '動画で +10 コイン獲得 (' + st.claims + '/5)',
+        ko: '영상 보고 +10 코인 (' + st.claims + '/5)'
+      });
+    }
+    return '<div class="ham-draw is-ad-coins" id="ham-ad-coins"><div class="ham-draw-head"><b class="ham-draw-title">' + title + '</b><span class="ham-draw-badge">' + badge + '</span></div><p class="ham-draw-rule">' + rule + '</p><div class="ham-draw-prog-label">' + L({ 'zh-TW': '今日進度 ', 'zh-CN': '今日进度 ', en: 'Today ', ja: '本日の進行 ', ko: '오늘 진행 ' }) + st.claims + ' / ' + SHOP_AD_COINS_MAX + ' · <b>+10</b></div><div class="ham-draw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + SHOP_AD_COINS_MAX + '" aria-valuenow="' + st.claims + '">' + segs + '</div><button type="button" class="ham-draw-btn' + cls + '" id="ham-ad-coins-btn"' + (st.claims >= SHOP_AD_COINS_MAX ? ' disabled' : '') + '>' + btn + '</button></div>';
   }
   function bindShopAdCoins() {
     var btn = document.getElementById('ham-ad-coins-btn');
@@ -5665,18 +5740,24 @@
     btn.onclick = function () {
       if (btn.disabled) return;
       var st = readShopAdCoins();
-      if (st.claims >= 5) { openShop(); return; }
-      if (st.progress < 5) {
-        if (isOffline()) { showLobbyToast(offlineLockText()); return; }
-        var advance = function () { st.progress += 1; writeShopAdCoins(st); openShop(); };
-        if (root.Ads && Ads.showRewarded) Ads.showRewarded({ placement: 'shop-ad-coins', onReward: advance, onDismiss: function () {}, onUnavailable: advance });
-        else advance();
-        return;
-      }
-      st.progress = 0; st.claims += 1; writeShopAdCoins(st);
-      if (root.Economy) Economy.grantBonus(10);
-      showLobbyToast('' + L({ 'zh-TW': '獲得 +10 金幣！', 'zh-CN': '获得 +10 金币！', en: '+10 Coins claimed!', ja: '+10 コイン獲得！', ko: '+10 코인 획득!' }));
-      openShop();
+      if (st.claims >= SHOP_AD_COINS_MAX) { openShop(); return; }
+      if (isOffline()) { showLobbyToast(offlineLockText()); return; }
+      var grantNow = function () {
+        var cur = readShopAdCoins();
+        if (cur.claims >= SHOP_AD_COINS_MAX) { openShop(); return; }
+        cur.claims += 1;
+        cur.progress = cur.claims;
+        writeShopAdCoins(cur);
+        if (root.Economy) {
+          Economy.grantBonus(SHOP_AD_COINS_REWARD);
+          var coinEl = document.getElementById('ham-coin-n');
+          if (coinEl) coinEl.textContent = String(Economy.getState().coins);
+        }
+        showLobbyToast(L({ 'zh-TW': '獲得 +10 金幣！(' + cur.claims + '/5)', 'zh-CN': '获得 +10 金币！(' + cur.claims + '/5)', en: '+10 Coins claimed! (' + cur.claims + '/5)', ja: '+10 コイン獲得！(' + cur.claims + '/5)', ko: '+10 코인 획득! (' + cur.claims + '/5)' }));
+        openShop();
+      };
+      if (root.Ads && Ads.showRewarded) Ads.showRewarded({ placement: 'shop-ad-coins', onReward: grantNow, onDismiss: function () {}, onUnavailable: grantNow });
+      else grantNow();
     };
   }
 
@@ -5990,6 +6071,7 @@
     }
     if (it.kind === 'decor') {
       markSeasonalOwned(it.id);
+      markSeasonalEquipped(it.id, true);
       var hd = readHomeDecor();
       if (hd.owned.indexOf(it.id) < 0) hd.owned.push(it.id);
       if (hd.equipped.indexOf(it.id) < 0) hd.equipped.push(it.id);
@@ -6476,6 +6558,81 @@
   }
 
   var pendingGiftCardFromUrl = null;
+
+  /* ===== v25.7.0: 2027-02-14 Valentine's Day Special Gift Ceremony ===== */
+  var VAL_GIFT_KEY = 'puzzle10:hamster-val-gift-2027-claimed';
+  function maybeShowValentineGiftCeremony() {
+    try {
+      if (!V25().isValentineDay || !V25().isValentineDay()) return;
+      var forcePreview = false;
+      try { forcePreview = new URLSearchParams(location.search).get('valentine_gift') === '1'; } catch (eP) {}
+      if (!forcePreview && localStorage.getItem(VAL_GIFT_KEY) === '1') return;
+      if (document.getElementById('ham-val-gift-ov')) return;
+
+      var ov = document.createElement('div');
+      ov.id = 'ham-val-gift-ov';
+      ov.className = 'ham-val-gift-ov';
+      ov.innerHTML =
+        '<div class="ham-val-gift-card" role="dialog" aria-modal="true" aria-label="Happy Valentine">' +
+          '<button type="button" class="ham-val-gift-x" id="ham-val-gift-x" aria-label="' + t('close') + '">✕</button>' +
+          '<div class="ham-val-gift-badge">2027 · 2/14</div>' +
+          '<h3 class="ham-val-gift-title">' + L({ 'zh-TW': '情人節驚喜愛心禮盒', 'zh-CN': '情人节惊喜爱心礼盒', en: "Valentine's Surprise Gift", ja: 'バレンタイン特別ギフト', ko: '발렌타인 깜짝 선물' }) + '</h3>' +
+          '<button type="button" class="ham-val-gift-stage" id="ham-val-gift-tap" aria-label="Open Valentine Gift">' +
+            '<span class="ham-val-gift-glow" aria-hidden="true"></span>' +
+            '<img class="ham-val-gift-img" src="assets/hamster-valentine-gift.webp?v=25.7.0" alt="" draggable="false">' +
+            '<span class="ham-val-gift-hint">' + L({ 'zh-TW': '點一下打開愛心禮盒！', 'zh-CN': '点一下打开爱心礼盒！', en: 'Tap to open your Heart Gift!', ja: 'タップして開けよう！', ko: '탭해서 하트 선물 열기!' }) + '</span>' +
+          '</button>' +
+          '<div class="ham-val-gift-result" id="ham-val-gift-res" hidden></div>' +
+        '</div>';
+      document.body.appendChild(ov);
+
+      var closeFn = function () { if (ov.parentNode) ov.remove(); };
+      document.getElementById('ham-val-gift-x').onclick = closeFn;
+      var opened = false;
+      document.getElementById('ham-val-gift-tap').onclick = function () {
+        if (opened) return;
+        opened = true;
+        try { if (!forcePreview) localStorage.setItem(VAL_GIFT_KEY, '1'); } catch (eS) {}
+        var heartsWon = 2 + Math.floor(Math.random() * 3);
+        var coinsWon = 80 + Math.floor(Math.random() * 11) * 10;
+        try {
+          if (root.Economy && Economy.grantBonus) Economy.grantBonus(coinsWon);
+          var st = read();
+          st.hearts = Math.min(99, (Number(st.hearts) || 5) + heartsWon);
+          write(st);
+        } catch (eG) {}
+        var stage = document.getElementById('ham-val-gift-tap');
+        if (stage) stage.classList.add('is-opened');
+        var res = document.getElementById('ham-val-gift-res');
+        if (res) {
+          res.hidden = false;
+          res.innerHTML =
+            '<div class="ham-val-spray-banner">Happy Valentine\'s Day!</div>' +
+            '<div class="ham-val-reward-row">' +
+              '<div class="ham-val-rew-pill"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" alt=""><b>+' + heartsWon + '</b></div>' +
+              '<div class="ham-val-rew-pill"><img src="assets/items/ui_coin_gold.webp?v=25.5.1" alt=""><b>+' + coinsWon + '</b></div>' +
+            '</div>' +
+            '<button type="button" class="ham-val-claim-btn" id="ham-val-gift-ok">' + t('claim') + '</button>';
+          var okBtn = document.getElementById('ham-val-gift-ok');
+          if (okBtn) okBtn.onclick = function () { closeFn(); try { paintTopBar(); } catch (eP2) {} };
+        }
+        for (var k = 0; k < 18; k++) {
+          var p = document.createElement('span');
+          p.className = 'ham-val-confetti ' + (k % 2 === 0 ? 'is-heart' : 'is-coin');
+          p.style.left = (15 + Math.random() * 70) + '%';
+          p.style.top = (35 + Math.random() * 25) + '%';
+          p.style.setProperty('--vx', ((Math.random() - 0.5) * 180) + 'px');
+          p.style.setProperty('--vy', (-80 - Math.random() * 140) + 'px');
+          p.innerHTML = k % 2 === 0
+            ? '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" alt="">'
+            : '<img src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="">';
+          ov.appendChild(p);
+          setTimeout((function (n) { return function () { if (n.parentNode) n.remove(); }; })(p), 1300);
+        }
+      };
+    } catch (e) {}
+  }
+
   function handleIncomingUrlParams() {
     try {
       var sp = new URLSearchParams(location.search || '');
@@ -6513,6 +6670,10 @@
     itemSvg: seasonalItemSvg,
     ownedCount: seasonalOwnedCount,
     openCollection: openCollectionModal,
+    readHomeDecor: readHomeDecor,
+    writeHomeDecor: writeHomeDecor,
+    syncHome: syncHomeSeasonalDom,
+    readDecorPos: readDecorPos,
     showCongrats: showCollectionCongratsModal,
     label: L
   };
@@ -7001,9 +7162,11 @@
             var hd = readHomeDecor();
             hd.equipped = (hd.equipped || []).filter(function (x) { return x !== yId; });
             writeHomeDecor(hd);
-            var ev = seasonalEv();
+            // v25.7.0 fix: saveSeasonalEv() was never defined, so stowing threw and the item stayed in the yard.
+            var sData = readSeasonal();
+            var ev = sData.events.newyear2027;
             ev.equipped = (ev.equipped || []).filter(function (x) { return x !== yId && !(yId === 'hd_star_lamp' && x === 'lny_mahjong_lamp'); });
-            saveSeasonalEv(ev);
+            writeSeasonal(sData);
           }
           syncHomeSeasonalDom();
           bindYardInteractions();
@@ -7022,10 +7185,10 @@
         }
         if (yardEditMode) { startDrag(); }
         else { lpTimer = setTimeout(startDrag, 450); }
-        el.onpointermove = function (ev) {
+        var onMove = function (ev) {
           if (!dragging) {
-            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) { clearTimeout(lpTimer); }
-            return;
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) { clearTimeout(lpTimer); startDrag(); }
+            else return;
           }
           moved = true;
           var sr = scene.getBoundingClientRect();
@@ -7035,11 +7198,11 @@
           el.style.top = ty.toFixed(1) + '%';
           el.style.zIndex = String(4 + Math.round((ty - 45) * 0.6));
         };
-        el.onpointerup = el.onpointercancel = function () {
+        var onUp = function () {
           clearTimeout(lpTimer);
-          el.onpointermove = null;
-          el.onpointerup = null;
-          el.onpointercancel = null;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
           if (dragging && moved) {
             var lx = parseFloat(el.style.left) || 50;
             var ty = parseFloat(el.style.top) || 62;
@@ -7067,6 +7230,9 @@
           }
           dragging = false;
         };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       };
     });
   }

@@ -141,7 +141,7 @@
 
   function getBadgeCount() {
     var st = readState();
-    var count = canCheckInToday(st) ? 1 : 0;
+    var count = 0;
     var reached = reachedTier(st);
     for (var i = 0; i < reached; i++) {
       var t = TIERS[i].tier;
@@ -603,6 +603,19 @@
   }
 
   /* ===== 6. Main Dual-Track Pass Modal ===== */
+
+  /* ===== v25.7.0: Golden Croissant Pass Free-Track Every-3rd-Tier Ad Gate & Sequential Blocking (t1355u-t1357u) ===== */
+  var VIDEO_AD_SVG = '<svg viewBox="0 0 28 22" width="18" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="19" rx="6" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/><path d="M11 6.6v8.8c0 .9 1 1.4 1.7.9l6.6-4.4c.7-.4.7-1.4 0-1.8l-6.6-4.4c-.7-.5-1.7 0-1.7.9z" fill="#16A34A"/></svg>';
+  function isFreeAdTier(tierNo) {
+    return tierNo > 0 && (tierNo % 3 === 0);
+  }
+  function firstBlockingFreeAdTier(st, tierNo) {
+    for (var g = 3; g < tierNo; g += 3) {
+      if (!st.claimedFree || !st.claimedFree[g]) return g;
+    }
+    return 0;
+  }
+
   function openPassModal() {
     var existing = document.getElementById('hpass-overlay');
     if (existing) existing.remove();
@@ -620,15 +633,20 @@
       var reached = tier >= row.tier;
       var claimed = isGold ? !!st.claimedGold[row.tier] : !!st.claimedFree[row.tier];
       var lockedGold = isGold && !st.goldUnlocked;
-      var claimable = reached && !claimed && !lockedGold;
+      var isAdGate = !isGold && isFreeAdTier(row.tier);
+      var blockedBy = !isGold ? firstBlockingFreeAdTier(st, row.tier) : 0;
+      var claimable = reached && !claimed && !lockedGold && !blockedBy;
 
-      var cls = 'hpass-tile' + (isGold ? ' is-gold' : '') + (claimable ? ' is-claimable' : '') + (claimed ? ' is-claimed' : '') + (lockedGold ? ' is-locked-gold' : '');
+      var cls = 'hpass-tile' + (isGold ? ' is-gold' : '') + (claimable ? ' is-claimable' : '') + (claimed ? ' is-claimed' : '') + (lockedGold ? ' is-locked-gold' : '') + (isAdGate ? ' is-ad-gate' : '') + (blockedBy ? ' is-ad-blocked' : '');
       var badgeHtml = '';
       if (claimed) badgeHtml = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
+      else if (blockedBy) badgeHtml = '<span class="hpass-lock-badge is-seq-lock" title="' + L({ 'zh-TW': '請先看廣告領取第 ' + blockedBy + ' 格', 'zh-CN': '请先看广告领取第 ' + blockedBy + ' 格', en: 'Watch ad to claim Tier ' + blockedBy + ' first', ja: '先に' + blockedBy + '段階の広告受取が必要', ko: blockedBy + '단계 광고 보상 수령 후 해제' }) + '" aria-hidden="true">' + LOCK_SVG + '</span>';
+      else if (claimable && isAdGate) badgeHtml = '<span class="hpass-claim-pill is-ad-pill">' + VIDEO_AD_SVG + '<span>' + claimWord + '</span></span>';
       else if (claimable) badgeHtml = '<span class="hpass-claim-pill">' + claimWord + '</span>';
+      else if (isAdGate) badgeHtml = '<span class="hpass-ad-corner-badge" aria-label="Ad">' + VIDEO_AD_SVG + '</span>';
       else if (lockedGold) badgeHtml = '<span class="hpass-lock-badge" aria-hidden="true">' + LOCK_SVG + '</span>';
 
-      return '<div class="' + cls + '" data-track="' + (isGold ? 'gold' : 'free') + '" data-tier="' + row.tier + '">' +
+      return '<div class="' + cls + '" data-track="' + (isGold ? 'gold' : 'free') + '" data-tier="' + row.tier + '"' + (isAdGate ? ' data-ad-gate="1"' : '') + (blockedBy ? ' data-blocked-by="' + blockedBy + '"' : '') + '>' +
         badgeHtml +
         rewardIconHtml(r) +
         '<span class="hpass-qty">' + r.label + '</span>' +
@@ -664,15 +682,10 @@
               '<span class="hpass-bar-txt">' + (tier >= TOTAL_TIERS ? 'MAX' : (into + ' / ' + PTS_PER_TIER)) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div class="hpass-actions">' +
-            '<button type="button" class="hpass-checkin-btn ' + (canCheck ? 'is-pulse' : 'is-done') + '" id="hpass-checkin-btn"' + (canCheck ? '' : ' disabled') + '>' +
-              (canCheck
-                ? '<span class="hpass-ad-ico" aria-hidden="true"><svg viewBox="0 0 28 22" width="26" height="20"><rect x="1.5" y="1.5" width="25" height="19" rx="6" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/><path d="M11 6.6v8.8c0 .9 1 1.4 1.7.9l6.6-4.4c.7-.4.7-1.4 0-1.8l-6.6-4.4c-.7-.5-1.7 0-1.7.9z" fill="#16A34A"/></svg></span>' + L({ 'zh-TW': '今日簽到', 'zh-CN': '今日签到', en: 'Check In', ja: 'チェックイン', ko: '출석하기' })
-                : L({ 'zh-TW': '今日已簽到', 'zh-CN': '今日已签到', en: 'Checked In', ja: '本日受取済', ko: '출석 완료' })) +
-            '</button>' +
+          '<div class="hpass-actions is-centered">' +
             (st.goldUnlocked
               ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + L({ 'zh-TW': '黃金倉鼠已開啟', 'zh-CN': '黄金仓鼠已开启', en: 'Gold Active', ja: '黄金解放済', ko: '황금 활성' }) + '</span>'
-              : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金 $4.99', 'zh-CN': '解锁黄金 $4.99', en: 'Gold $4.99', ja: '黄金 $4.99', ko: '황금 $4.99' }) + '</button>') +
+              : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金倉鼠 $4.99', 'zh-CN': '解锁黄金仓鼠 $4.99', en: 'Unlock Gold Hamster $4.99', ja: 'ゴールドハム解放 $4.99', ko: '황금 햄스터 잠금 해제 $4.99' }) + '</button>') +
           '</div>' +
         '</div>' +
         '<div class="hpass-col-heads">' +
@@ -742,9 +755,23 @@
         var map = track === 'gold' ? cur.claimedGold : cur.claimedFree;
         if (map[tierNo]) return;
 
-        var reward = track === 'gold' ? row.gold : row.free;
-        map[tierNo] = true;
-        writeState(cur);
+        if (track === 'free') {
+          var blocker = firstBlockingFreeAdTier(cur, tierNo);
+          if (blocker) {
+            tile.classList.remove('is-shake-lock');
+            void tile.offsetWidth;
+            tile.classList.add('is-shake-lock');
+            return;
+          }
+        }
+
+        function executeClaim() {
+          var cNow = readState();
+          var mNow = track === 'gold' ? cNow.claimedGold : cNow.claimedFree;
+          if (mNow[tierNo]) return;
+          var reward = track === 'gold' ? row.gold : row.free;
+          mNow[tierNo] = true;
+          writeState(cNow);
 
         if (reward.kind === 'coin') {
           grantCoins(reward.amt);
@@ -767,6 +794,19 @@
             openChestDraw({ count: reward.amt, onDone: function () { openPassModal(); } });
           }
         }
+        }
+
+        // Paid Gold track (黃金倉鼠) NEVER requires an ad — instant claim!
+        // Free track every 3rd tier (3, 6, 9, 12, 15) ALWAYS requires watching a rewarded ad (even with No-Ads)!
+        if (track === 'free' && isFreeAdTier(tierNo)) {
+          if (window.HamsterLobby && HamsterLobby.rewardedAd) {
+            HamsterLobby.rewardedAd({ placement: 'pass_free_ad_tier_' + tierNo, onReward: executeClaim });
+          } else if (window.Ads && Ads.showRewarded) {
+            Ads.showRewarded({ placement: 'pass_free_ad_tier_' + tierNo, onReward: executeClaim });
+          }
+          return;
+        }
+        executeClaim();
       };
     });
   }
