@@ -402,16 +402,33 @@
       });
     } catch (eD) {}
   }
+  // v25.11.7: 7-streak board gift pickup -> gift icon pops ABOVE the right peeking hamster's
+  // head for a full 1500ms + gift pickup ding (dingDong respects the SFX toggle).
+  // Mounted on <body> (position: fixed) so no board/queue/dock stacking context can cover it.
   function popGiftGet() {
     var peek = document.querySelector('.ham-peek-right');
-    if (!peek) return;
     var old = document.querySelector('.ham-gift-get');
     if (old) old.remove();
     var b = document.createElement('span');
-    b.className = 'ham-gift-get';
+    b.className = 'ham-gift-get is-head-pop';
     b.setAttribute('aria-hidden', 'true');
+    b.setAttribute('data-gift-pop-ms', '1500');
     b.innerHTML = '<span class="ham-gift-get-glow" aria-hidden="true"></span><img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false">';
-    peek.appendChild(b);
+    var size = 58;
+    var cx = window.innerWidth - 60;
+    var topY = window.innerHeight - 260;
+    if (peek) {
+      var pr = peek.getBoundingClientRect();
+      if (pr.width > 0) {
+        cx = pr.left + pr.width / 2;
+        topY = pr.top;
+      }
+    }
+    var left = Math.max(4, Math.min(window.innerWidth - size - 4, cx - size / 2));
+    var top = Math.max(4, topY - size - 6);
+    b.style.left = Math.round(left) + 'px';
+    b.style.top = Math.round(top) + 'px';
+    document.body.appendChild(b);
     dingDong();
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1500);
   }
@@ -3329,6 +3346,14 @@
   preloadWinHamster();
 
   function soundOn() { return !window.Feel || Feel.read().sound; }
+  // v25.11.7: same storage keys as Home Settings (single source of truth)
+  function musicOn() { if (window.HamsterBGM && window.HamsterBGM.isMusicOn) return !!window.HamsterBGM.isMusicOn(); try { return localStorage.getItem('puzzle10:hamster-music') !== '0'; } catch (e) { return true; } }
+  function largeTextOn() { try { return localStorage.getItem('puzzle10:hamster-large-text') === '1'; } catch (e) { return false; } }
+  function setLargeTextPref(on) {
+    if (window.HamsterLobby && window.HamsterLobby.setLargeText) { window.HamsterLobby.setLargeText(!!on); return; }
+    try { localStorage.setItem('puzzle10:hamster-large-text', on ? '1' : '0'); } catch (e) {}
+    document.body.classList.toggle('ham-large-text', !!on);
+  }
   function vibrateOn() { return !window.Feel || Feel.read().vibrate; }
   var audioPrimed = false;
   function getSharedAudioCtx() {
@@ -4296,7 +4321,7 @@
   var _winSfxRaw = null;
   var _winSfxBuf = null;
   var _winSfxDecoding = false;
-  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.6';
+  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.7';
   function prefetchWinSfx() {
     if (_winSfxRaw || typeof fetch !== 'function') return;
     try {
@@ -4724,14 +4749,18 @@
     var eco = Economy.getState();
     var sOn = soundOn();
     var vOn = vibrateOn();
+    var mOn = musicOn();
+    var ltOn = largeTextOn();
     function sw(on) { return '<i class="ham-switch' + (on ? ' is-on' : '') + '" aria-hidden="true"><b></b></i>'; }
     var cur = uiLang();
     var langs = [['zh-TW', '繁中'], ['zh-CN', '简中'], ['en', 'EN'], ['ja', '日本語'], ['ko', '한국어']];
     var exitHomeTxt = L({ 'zh-TW': '退出關卡（回到首頁）', 'zh-CN': '退出关卡（回到首页）', en: 'Exit Level (Home)', ja: 'ステージ終了（ホーム）', ko: '스테이지 나가기 (홈)' });
     var body = '<div class="ham-pause-stats"><span class="ham-win-pill is-coin">' + coinIconSvg() + ' ' + eco.coins + '</span><span class="ham-win-pill is-streak">' + L({ 'zh-TW': '連勝', 'zh-CN': '连胜', en: 'Streak', ja: '連勝', ko: '연승' }) + ' ' + (eco.winStreak || 0) + '</span></div>' +
       '<div class="ham-set-list">' +
+      '<button type="button" class="ham-set-row" data-pause="music"><span class="ham-set-ico">' + gSvg('sound', 22) + '</span><b>' + L({ 'zh-TW': '背景音樂', 'zh-CN': '背景音乐', en: 'Music', ja: 'BGM', ko: '배경음악' }) + '</b>' + sw(mOn) + '</button>' +
       '<button type="button" class="ham-set-row" data-pause="sound"><span class="ham-set-ico">' + gSvg('sound', 22) + '</span><b>' + L({ 'zh-TW': '音效', 'zh-CN': '音效', en: 'Sound', ja: '効果音', ko: '효과음' }) + '</b>' + sw(sOn) + '</button>' +
       '<button type="button" class="ham-set-row" data-pause="vibrate"><span class="ham-set-ico">' + gSvg('vibrate', 22) + '</span><b>' + L({ 'zh-TW': '震動', 'zh-CN': '震动', en: 'Vibration', ja: 'バイブ', ko: '진동' }) + '</b>' + sw(vOn) + '</button>' +
+      '<button type="button" class="ham-set-row" data-pause="largetext"><span class="ham-set-ico is-aplus-ico" aria-hidden="true">A+</span><b>' + L({ 'zh-TW': '大字模式', 'zh-CN': '大字模式', en: 'Large Text', ja: '大きな文字', ko: '큰 글씨' }) + '</b>' + sw(ltOn) + '</button>' +
       '<div class="ham-set-row is-lang is-lang-grid"><div class="ham-lang-head"><span class="ham-set-ico">' + gSvg('globe', 22) + '</span><b>' + L({ 'zh-TW': '語言', 'zh-CN': '语言', en: 'Language', ja: '言語', ko: '언어' }) + '</b></div><div class="ham-lang-pills">' +
         langs.map(function (l) { return '<button type="button" class="ham-lang-pill' + (cur === l[0] ? ' is-on' : '') + '" data-pause-lang="' + l[0] + '">' + l[1] + '</button>'; }).join('') +
       '</div></div>' +
@@ -4748,6 +4777,8 @@
     host.querySelector('.ham-pop').classList.add('is-pause');
     var acts = {
       sound: function () { unlockAudio(); if (window.Feel) Feel.toggle('sound'); if (soundOn()) popSound(); openPause(); },
+      music: function () { if (window.HamsterBGM && window.HamsterBGM.setMusicOn) window.HamsterBGM.setMusicOn(!musicOn()); else { try { localStorage.setItem('puzzle10:hamster-music', musicOn() ? '0' : '1'); } catch (eM) {} } openPause(); },
+      largetext: function () { setLargeTextPref(!largeTextOn()); openPause(); },
       vibrate: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); },
       restart: function () { settleHeartLoss(); guardHeartStart(function () { load(levelIndex); }); },
       help: openHelp,

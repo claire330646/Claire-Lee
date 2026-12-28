@@ -222,7 +222,7 @@
     return cur === 'en' || cur === 'zh-CN' || cur === 'ja' || cur === 'ko' ? cur : 'zh-TW';
   }
   function logoSrc() {
-    return 'assets/splash-logo-cheeky-flow.png?v=25.11.6';
+    return 'assets/splash-logo-cheeky-flow.png?v=25.11.7';
   }
   var EXTRA = {
     'zh-TW': { piggyTitle: '倉鼠存錢筒', piggyDesc: '已存 {n} / 500 金幣', piggyNeed: '存錢筒存到 250 金幣就能敲開', piggyDone: '敲開存錢筒，拿到 {n} 金幣！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '隨機道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成員', you: '你', soundLabel: '音效', vibrateLabel: '震動', langLabel2: '語言', noAdsLabel: '去廣告' },
@@ -895,14 +895,28 @@
     var inGameplay = false;
     var unlocked = false;
     var fadeTimer = null;
+    var guardTimer = null;
+
+    // v25.11.7: DOM-level safety net. If the gameplay board is mounted and the home
+    // lobby is gone, we are inside a level even if some path forgot setInGameplay().
+    function gameplayDomActive() {
+      try { return !!document.getElementById('ham-board') && !document.getElementById('ham-home'); } catch (e) { return false; }
+    }
+    function inLevel() { return inGameplay || gameplayDomActive(); }
+    function bgmAllowed() { return !inLevel() && musicOn() && !document.hidden; }
 
     function ensureAudio() {
       if (!audio) {
         try {
-          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.6');
+          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.7');
           audio.loop = true;
           audio.preload = 'auto';
           audio.volume = TARGET_VOL;
+          // v25.11.7: if anything ever starts the BGM while it is not allowed
+          // (gameplay, music OFF, hidden tab), silence + pause it immediately.
+          var guard = function () { if (!bgmAllowed()) silenceAndPause(); };
+          audio.addEventListener('play', guard);
+          audio.addEventListener('playing', guard);
         } catch (e) {}
       }
       return audio;
@@ -910,27 +924,29 @@
     function stopFade() {
       if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
     }
-    function fadeOutAndPause() {
+    // v25.11.7: iOS/iPadOS Safari ignores HTMLMediaElement.volume (read-only), so the old
+    // volume fade never reached 0 and never called pause() -> BGM kept playing in levels
+    // and could not be turned off. Always pause() directly; mute as an extra guarantee.
+    function silenceAndPause() {
       stopFade();
-      if (!audio || audio.paused) return;
-      var step = Math.max(0.02, audio.volume / 8);
-      fadeTimer = setInterval(function () {
-        if (!audio) { stopFade(); return; }
-        if (audio.volume <= step) {
-          audio.volume = 0;
-          try { audio.pause(); } catch (e) {}
-          audio.volume = TARGET_VOL;
-          stopFade();
-        } else {
-          audio.volume = Math.max(0, audio.volume - step);
-        }
-      }, 35);
+      if (!audio) return;
+      try { audio.muted = true; } catch (e) {}
+      if (!audio.paused) { try { audio.pause(); } catch (e) {} }
+      try { audio.volume = TARGET_VOL; } catch (e) {}
+    }
+    function fadeOutAndPause() { silenceAndPause(); }
+    function startGuard() {
+      if (guardTimer) return;
+      guardTimer = setInterval(function () {
+        if (audio && !audio.paused && !bgmAllowed()) silenceAndPause();
+      }, 400);
     }
     function playGentle() {
-      if (inGameplay || !musicOn() || document.hidden) return;
+      if (!bgmAllowed()) { silenceAndPause(); return; }
       var a = ensureAudio();
       if (!a) return;
       stopFade();
+      try { a.muted = false; } catch (eM) {}
       if (!a.paused) { a.volume = TARGET_VOL; return; }
       a.volume = 0.04;
       try {
@@ -938,9 +954,12 @@
         if (p && p.then) {
           p.then(function () {
             unlocked = true;
+            if (!audio) return;
+            if (!bgmAllowed()) { silenceAndPause(); return; }
             stopFade();
             fadeTimer = setInterval(function () {
-              if (!audio || inGameplay || !musicOn() || document.hidden) { fadeOutAndPause(); return; }
+              if (!audio) { stopFade(); return; }
+              if (!bgmAllowed()) { silenceAndPause(); return; }
               if (audio.volume >= TARGET_VOL - 0.02) {
                 audio.volume = TARGET_VOL;
                 stopFade();
@@ -953,18 +972,21 @@
       } catch (e) {}
     }
     function sync() {
-      if (inGameplay || !musicOn() || document.hidden) {
-        fadeOutAndPause();
+      if (!bgmAllowed()) {
+        silenceAndPause();
       } else if (unlocked) {
         playGentle();
       }
     }
     function unlockFromGesture() {
       unlocked = true;
-      if (!inGameplay && musicOn() && !document.hidden) playGentle();
+      if (bgmAllowed()) playGentle();
+      else silenceAndPause();
     }
     document.addEventListener('pointerdown', unlockFromGesture, { passive: true });
     document.addEventListener('touchstart', unlockFromGesture, { passive: true });
+    document.addEventListener('touchend', unlockFromGesture, { passive: true });
+    document.addEventListener('click', unlockFromGesture, { passive: true });
     document.addEventListener('keydown', unlockFromGesture, { passive: true });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
@@ -974,20 +996,22 @@
         sync();
       }
     });
+    startGuard();
     return {
       TARGET_VOL: TARGET_VOL,
       isMusicOn: musicOn,
       setMusicOn: setMusicOn,
-      isInGameplay: function () { return inGameplay; },
+      isInGameplay: function () { return inLevel(); },
+      isAllowed: bgmAllowed,
       setInGameplay: function (flag) {
         inGameplay = !!flag;
         sync();
       },
       sync: sync,
       pauseImmediate: function () {
-        stopFade();
-        if (audio && !audio.paused) { try { audio.pause(); } catch (e) {} }
-      }
+        silenceAndPause();
+      },
+      element: function () { return audio; }
     };
   })();
   root.HamsterBGM = HamsterBGM;
@@ -6157,7 +6181,7 @@
 
     var logoImg = new Image();
     var ready = (async function () {
-      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.6');
+      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.7');
       var liveOk = false;
       try { liveOk = await paintLiveHomeScene(ctx, W, H, 10, 146); } catch (eLive) { liveOk = false; }
       var logo = await logoReady;
@@ -6739,7 +6763,7 @@
       '<div class="ham-inv-mile is-m1"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/ui_coin_gold.webp?v=25.3.2" alt=""></span><b>Lv.5</b><em>+30</em></div>' +
       '<div class="ham-inv-mile is-m2"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/shop_coin_1.webp?v=25.3.2" alt=""></span><b>Lv.10</b><em>+50</em></div>' +
       '<div class="ham-inv-mile is-m3"><span class="ham-inv-mile-ico ham-chest-glow3d is-mini"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""></span><b>Lv.50</b><em>+100</em></div>' +
-      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.6" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
+      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.7" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
       '<div class="ham-inv-mile is-m4">' + inviteFourBoostersStripHtml() + '<b>' + L({ 'zh-TW': '首次全達今日任務', 'zh-CN': '首次全达今日任务', en: '1st Full Daily Tasks', ja: '初回デイリー全達成', ko: '첫 일일미션 올클리어' }) + '</b><em>' + L({ 'zh-TW': '雙方各送 4 道具大禮包！', 'zh-CN': '双方各送 4 道具大礼包！', en: 'Both Get 4-Booster Pack!', ja: '双方に4道具パック！', ko: '양쪽 4아이템팩 증정!' }) + '</em></div>' +
     '</div>';
   }
@@ -8676,6 +8700,8 @@
     },
     showSplash: showSplash,
     openRateModal: openRateModal,
+    setLargeText: setLargeText,
+    largeTextOn: largeTextOn,
     maybeShowEventLaunch: maybeShowEventLaunch,
     maybePromptRating: maybePromptRating,
     openCollectionTab: function (tab) { collectionTab = tab || 'monthly'; openCollectionModal(); },
