@@ -222,7 +222,7 @@
     return cur === 'en' || cur === 'zh-CN' || cur === 'ja' || cur === 'ko' ? cur : 'zh-TW';
   }
   function logoSrc() {
-    return 'assets/splash-logo-cheeky-flow.png?v=25.11.5';
+    return 'assets/splash-logo-cheeky-flow.png?v=25.11.6';
   }
   var EXTRA = {
     'zh-TW': { piggyTitle: '倉鼠存錢筒', piggyDesc: '已存 {n} / 500 金幣', piggyNeed: '存錢筒存到 250 金幣就能敲開', piggyDone: '敲開存錢筒，拿到 {n} 金幣！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '隨機道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成員', you: '你', soundLabel: '音效', vibrateLabel: '震動', langLabel2: '語言', noAdsLabel: '去廣告' },
@@ -899,7 +899,7 @@
     function ensureAudio() {
       if (!audio) {
         try {
-          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.5');
+          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.6');
           audio.loop = true;
           audio.preload = 'auto';
           audio.volume = TARGET_VOL;
@@ -6157,7 +6157,7 @@
 
     var logoImg = new Image();
     var ready = (async function () {
-      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.5');
+      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.6');
       var liveOk = false;
       try { liveOk = await paintLiveHomeScene(ctx, W, H, 10, 146); } catch (eLive) { liveOk = false; }
       var logo = await logoReady;
@@ -6739,7 +6739,7 @@
       '<div class="ham-inv-mile is-m1"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/ui_coin_gold.webp?v=25.3.2" alt=""></span><b>Lv.5</b><em>+30</em></div>' +
       '<div class="ham-inv-mile is-m2"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/shop_coin_1.webp?v=25.3.2" alt=""></span><b>Lv.10</b><em>+50</em></div>' +
       '<div class="ham-inv-mile is-m3"><span class="ham-inv-mile-ico ham-chest-glow3d is-mini"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""></span><b>Lv.50</b><em>+100</em></div>' +
-      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.5" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
+      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.6" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
       '<div class="ham-inv-mile is-m4">' + inviteFourBoostersStripHtml() + '<b>' + L({ 'zh-TW': '首次全達今日任務', 'zh-CN': '首次全达今日任务', en: '1st Full Daily Tasks', ja: '初回デイリー全達成', ko: '첫 일일미션 올클리어' }) + '</b><em>' + L({ 'zh-TW': '雙方各送 4 道具大禮包！', 'zh-CN': '双方各送 4 道具大礼包！', en: 'Both Get 4-Booster Pack!', ja: '双方に4道具パック！', ko: '양쪽 4아이템팩 증정!' }) + '</em></div>' +
     '</div>';
   }
