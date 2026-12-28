@@ -1629,10 +1629,21 @@
       banner.hidden = true;
     }, 1500);
   }
+  function shiftHex(hex, delta) {
+    var s = String(hex || '#D4A84F').replace('#', '');
+    if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    var n = parseInt(s, 16);
+    if (isNaN(n)) return '#D4A84F';
+    var r = Math.max(0, Math.min(255, ((n >> 16) & 255) + delta));
+    var g = Math.max(0, Math.min(255, ((n >> 8) & 255) + delta));
+    var b = Math.max(0, Math.min(255, (n & 255) + delta));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
   function paintCrateOverlays() {
     var board = document.getElementById('ham-board');
     if (!board || !state) return;
-    var live = (state.crates || []).filter(function (k) { return k && k.n > 0 && (k.global || k.bindColor || k.kind === 'package'); });
+    // v25.11.6: render ALL active board crates/locks (color-locked bindColor, global, adjacent crate & choco) as 3D Colony Flow!-style wooden shutter doors.
+    var live = (state.crates || []).filter(function (k) { return k && k.n > 0; });
     var olds = board.querySelectorAll('.ham-crate-box:not(.is-bursting)');
     if (live.length === olds.length) {
       olds.forEach(function (el) {
@@ -1648,27 +1659,29 @@
     var rows = state.grid.length;
     var cols = state.grid[0].length;
     state.crates.forEach(function (crate, idx) {
-      if (!crate || crate.n <= 0 || (!crate.global && !crate.bindColor && crate.kind !== 'package')) return;
+      if (!crate || crate.n <= 0) return;
       var box = document.createElement('div');
-      var isPkg = crate.kind === 'package' || !!crate.bindColor;
-      box.className = 'ham-crate-box' + (isPkg ? ' is-package' : '');
+      var hasBind = !!(crate.bindColor && lv && lv.palette && lv.palette[crate.bindColor]);
+      var isChoco = crate.kind === 'choco';
+      box.className = 'ham-crate-box is-shutter' + (hasBind ? ' is-color-locked' : ' is-neutral-wood') + (isChoco ? ' is-choco-shutter' : '');
       box.setAttribute('data-crate-idx', String(idx));
+      if (hasBind) box.setAttribute('data-bind-color', String(crate.bindColor));
       box.style.left = (crate.c / cols * 100) + '%';
       box.style.top = (crate.r / rows * 100) + '%';
       box.style.width = (crate.w / cols * 100) + '%';
       box.style.height = (crate.h / rows * 100) + '%';
-      if (isPkg) {
-        var bHex = (crate.bindColor && lv && lv.palette && lv.palette[crate.bindColor]) ? softenHex(lv.palette[crate.bindColor]) : '#ffd23a';
-        box.style.setProperty('--pkg-bind', bHex);
-        box.innerHTML =
-          '<span class="ham-pkg-ribbon-v" aria-hidden="true"></span>' +
-          '<span class="ham-pkg-ribbon-h" aria-hidden="true"></span>' +
-          '<span class="ham-pkg-bow" aria-hidden="true"></span>' +
-          '<span class="ham-pkg-dot" style="background:' + bHex + '" aria-hidden="true"></span>' +
-          '<b class="ham-crate-big">' + crate.n + '</b>';
-      } else {
-        box.innerHTML = '<span class="ham-crate-plank"></span><b class="ham-crate-big">' + crate.n + '</b>';
-      }
+      var fHex = hasBind ? softenHex(lv.palette[crate.bindColor]) : (isChoco ? '#D8A25E' : '#E2AE62');
+      box.style.setProperty('--crate-frame', fHex);
+      box.style.setProperty('--crate-frame-hi', shiftHex(fHex, 34));
+      box.style.setProperty('--crate-frame-lo', shiftHex(fHex, -42));
+      box.innerHTML =
+        '<span class="ham-shutter-wood" aria-hidden="true"></span>' +
+        '<span class="ham-shutter-bar-v" aria-hidden="true"></span>' +
+        '<span class="ham-shutter-bar-h" aria-hidden="true"></span>' +
+        '<span class="ham-shutter-frame" aria-hidden="true"></span>' +
+        '<span class="ham-shutter-rivets" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="ham-shutter-socket" aria-hidden="true"><span class="ham-shutter-orb"></span></span>' +
+        '<b class="ham-crate-big">' + crate.n + '</b>';
       board.appendChild(box);
     });
   }
@@ -1726,7 +1739,7 @@
           el.classList.add('is-crated');
           if (crate.kind === 'choco') el.classList.add('is-choco');
           if (crate.color) el.classList.add('crate-c' + crate.color);
-          if (!crate.global && !crate.bindColor && crate.kind !== 'package' && r === crate.r && c === crate.c) el.innerHTML = '<b class="ham-crate-num">' + crate.n + '</b>';
+          /* v25.11.6: all crates rendered via 3D wooden shutter overlay in paintCrateOverlays() */
         }
         if (!reuseBoard) frag.appendChild(el);
       });
@@ -4283,7 +4296,7 @@
   var _winSfxRaw = null;
   var _winSfxBuf = null;
   var _winSfxDecoding = false;
-  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.5';
+  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.6';
   function prefetchWinSfx() {
     if (_winSfxRaw || typeof fetch !== 'function') return;
     try {

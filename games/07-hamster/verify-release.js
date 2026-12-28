@@ -181,7 +181,49 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
     assert(kindCount.woven >= 30, 'v25.11.5 elegant woven patterns replace obscure abstract art (' + kindCount.woven + ')');
     assert(levelsNow[29].name === '風景·富士山' && levelsNow[99].name === '經典·星夜' && levelsNow[125].name === '美食·漢堡' && levelsNow[45].name === '編織·格紋' && levelsNow[79].name === '經典·戴珍珠耳環的少女', 'v25.11.5 highlight boards Lv.30 Fuji, Lv.46 woven plaid, Lv.80 Pearl Earring, Lv.100 Starry Night, Lv.126 burger');
     const htmlV = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.4/.test(htmlV) && /levels\.js\?v=25\.11\.5/.test(htmlV) && /lobby\.js\?v=25\.11\.5/.test(htmlV), 'v25.11.5 index.html cache-busters are v25.11.5');
+    assert(!/\?v=25\.11\.5/.test(htmlV) && /levels\.js\?v=25\.11\.6/.test(htmlV) && /lobby\.js\?v=25\.11\.6/.test(htmlV) && /endless\.js\?v=25\.11\.6/.test(htmlV), 'v25.11.6 index.html cache-busters are v25.11.6');
+    // ===== v25.11.6 REGRESSION LOCKS =====
+    {
+      let uniform5 = 0, bindLv = 0, colProgBad = 0;
+      for (const lv of levelsNow) {
+        const usedCols = new Set(lv.grid.flat().filter(x => x > 0)).size;
+        if (lv.id >= 13 && lv.id <= 29 && usedCols < 5) colProgBad++;
+        if (lv.id >= 30 && usedCols < 6) colProgBad++;
+        if ((lv.crates || []).some(c => c.bindColor)) bindLv++;
+        if (lv.id >= 5) {
+          const g = lv.grid, R = g.length, C = g[0].length;
+          const ec = new Map();
+          for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            if (r === 0 || r === R - 1 || c === 0 || c === C - 1) ec.set(g[r][c], (ec.get(g[r][c]) || 0) + 1);
+          }
+          const tot = [...ec.values()].reduce((a, b) => a + b, 0);
+          const mx = Math.max(...ec.values());
+          if (ec.size === 1 || mx / tot >= 0.88) uniform5++;
+        }
+      }
+      const uRatio = uniform5 / 196;
+      assert(uRatio <= 0.35, 'v25.11.6 Lv.5-200 uniform outer-ring ratio <= 35% (' + uniform5 + '/196 = ' + Math.round(uRatio * 100) + '%)');
+      assert(colProgBad === 0, 'v25.11.6 smooth color-count progression (Lv.13-29 >=5 colors, Lv.30+ >=6 colors; bad=' + colProgBad + ')');
+      assert(bindLv >= 50, 'v25.11.6 color-locked bindColor wooden shutter crates present across Lv.20-200 (' + bindLv + ' levels)');
+      const srcGameV = fs.readFileSync(path.join(GAME_DIR, 'game.js'), 'utf8');
+      const srcGameCssV = fs.readFileSync(path.join(GAME_DIR, 'game.css'), 'utf8');
+      assert(/is-shutter/.test(srcGameV) && /ham-shutter-wood/.test(srcGameV) && /ham-shutter-orb/.test(srcGameV) && /--crate-frame/.test(srcGameV), 'v25.11.6 game.js renders ALL crates as 3D Colony Flow!-style wooden shutter doors');
+      assert(/\.ham-crate-box\.is-shutter/.test(srcGameCssV) && /\.ham-shutter-frame/.test(srcGameCssV) && /\.ham-shutter-orb/.test(srcGameCssV), 'v25.11.6 game.css styles 3D wooden shutter crates + colored cross-bars + lock orb');
+      const EndlessNow = require('./endless.js');
+      assert((EndlessNow.templateCount || 0) >= 16, 'v25.11.6 endless.js has >=16 distinct recognizable templates (got ' + EndlessNow.templateCount + ')');
+      const eIds = []; for (let i = 201; i <= 230; i++) eIds.push(i); eIds.push(300, 500, 999);
+      const neonRe = /#(22C55E|FF77C8|D90429|1D4ED8|FFE600|FF6B00|38BDF8|00FF)/i;
+      let eOk = 0, eNeon = 0, eSaw = 0, eBind = 0, prevP = '';
+      for (const eid of eIds) {
+        const elv = EndlessNow.getLevel(eid);
+        if (LogicNow.replay(elv).ok) eOk++;
+        for (const hx of Object.values(elv.palette || {})) if (neonRe.test(hx)) eNeon++;
+        if ((elv.crates || []).some(c => c.bindColor)) eBind++;
+        if (eid <= 230 && eid > 201 && (prevP === 'hard' || prevP === 'super') && (elv.pace === 'hard' || elv.pace === 'super')) eSaw++;
+        prevP = elv.pace;
+      }
+      assert(eOk === eIds.length && eNeon === 0 && eSaw === 0 && eBind > 0, 'v25.11.6 endless.js Lv.201+ verified (replay=' + eOk + '/' + eIds.length + ', neon=' + eNeon + ', saw=' + eSaw + ', bindColor=' + eBind + ')');
+    }
   }
 
 })();
@@ -599,7 +641,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(!/new Audio\(/.test(winFn), 'v25.11.4 playWinVictorySfx no longer lazily creates new Audio() (iOS NotAllowedError)');
     assert(/playWinVictoryFallback\(/.test(winFn) && /\[523\.25, 659\.25, 783\.99, 987\.77, 1046\.5, 1318\.5\]/.test(srcGame) && /'triangle'/.test(srcGame), 'v25.11.4 win SFX has warm synthesized rising arpeggio fallback when buffer not decoded yet');
     const unlockFn = (srcGame.match(/function unlockAudio\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
-    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.5/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
+    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.6/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
   }
   // 2. Mechanic tutorials only on the true debut level (data-driven, no hardcoded ids)
   {
@@ -621,7 +663,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   // 3. Cache busters bumped to v25.11.4
   {
     const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.5/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.4');
+    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.6/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.4');
   }
   // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
   {
