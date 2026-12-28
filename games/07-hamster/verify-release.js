@@ -181,7 +181,104 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
     assert(kindCount.woven >= 30, 'v25.11.5 elegant woven patterns replace obscure abstract art (' + kindCount.woven + ')');
     assert(levelsNow[29].name === '風景·富士山' && levelsNow[99].name === '經典·星夜' && levelsNow[125].name === '美食·漢堡' && levelsNow[45].name === '編織·格紋' && levelsNow[79].name === '經典·戴珍珠耳環的少女', 'v25.11.5 highlight boards Lv.30 Fuji, Lv.46 woven plaid, Lv.80 Pearl Earring, Lv.100 Starry Night, Lv.126 burger');
     const htmlV = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.6/.test(htmlV) && /levels\.js\?v=25\.11\.7/.test(htmlV) && /lobby\.js\?v=25\.11\.7/.test(htmlV) && /endless\.js\?v=25\.11\.7/.test(htmlV), 'v25.11.7 index.html cache-busters are v25.11.7');
+    assert(!/\?v=25\.11\.7/.test(htmlV) && /levels\.js\?v=25\.11\.8/.test(htmlV) && /lobby\.js\?v=25\.11\.8/.test(htmlV) && /endless\.js\?v=25\.11\.8/.test(htmlV), 'v25.11.8 index.html cache-busters are v25.11.8');
+    // ===== v25.11.8 REGRESSION LOCKS (Zero Monolithic Slabs, 29/30 Trapped-Remainder, Multi-Wave 2/3-Links, Warm 2-Shade Palette, AAA Lose-Streak Assist) =====
+    {
+      function maxBlobOf(grid) {
+        const N = grid.length, vis = Array.from({ length: N }, () => new Uint8Array(N));
+        let mx = 0;
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+          const col = grid[r][c]; if (!col || vis[r][c]) continue;
+          let q = [[r, c]], sz = 0; vis[r][c] = 1;
+          while (q.length) {
+            const [cr, cc] = q.pop(); sz++;
+            for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const nr = cr + dr, nc = cc + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N && !vis[nr][nc] && grid[nr][nc] === col) { vis[nr][nc] = 1; q.push([nr, nc]); }
+            }
+          }
+          if (sz > mx) mx = sz;
+        }
+        return mx;
+      }
+      function hasStartTrap(lv) {
+        for (let ci = 0; ci < lv.columns.length; ci++) {
+          const st = LogicNow.fresh(lv, 5);
+          if (!LogicNow.canPlaceColumn(st, ci)) continue;
+          const origN = st.columns[ci][0].n;
+          const res = LogicNow.tap(st, ci);
+          if (res && res.ok && st.slots.some(sl => sl && sl.n >= 1 && sl.n <= 4 && sl.n < origN)) return true;
+        }
+        const st2 = LogicNow.fresh(lv, 5);
+        for (let s0 = 0; s0 < (lv.solution || []).length; s0++) {
+          const ci = lv.solution[s0];
+          if (!LogicNow.canPlaceColumn(st2, ci)) break;
+          const top = st2.columns[ci][0];
+          const origN = top ? top.n : 0;
+          const r2 = LogicNow.tap(st2, ci);
+          if (!r2.ok) break;
+          if (st2.slots.some(sl => sl && sl.n >= 1 && sl.n <= 4 && sl.n < origN)) return true;
+        }
+        return false;
+      }
+      function linkWaveStats(lv) {
+        const lg = new Map(), maxLen = Math.max(...lv.columns.map(c => c.length));
+        lv.columns.forEach(col => col.forEach((b, ri) => {
+          if (b.linkGroup != null) {
+            if (!lg.has(b.linkGroup)) lg.set(b.linkGroup, { rows: [], size: 0 });
+            lg.get(b.linkGroup).rows.push(ri); lg.get(b.linkGroup).size++;
+          }
+        }));
+        let w = [0, 0, 0], l3 = 0;
+        for (const g of lg.values()) {
+          if (g.size >= 3) l3++;
+          const frac = maxLen > 1 ? (g.rows.reduce((a, b) => a + b, 0) / g.rows.length) / (maxLen - 1) : 0;
+          if (frac < 0.34) w[0]++; else if (frac < 0.67) w[1]++; else w[2]++;
+        }
+        return { w, l3 };
+      }
+
+      const neonRe8 = /#(22C55E|FF77C8|D90429|1D4ED8|FFE600|FF6B00|38BDF8|00FF)/i;
+      let bigSlab = 0, trapCnt = 0, hsCnt = 0, hsAll3 = 0, hsL3 = 0, neonCnt = 0;
+      for (const lv of levelsNow) {
+        for (const hx of Object.values(lv.palette || {})) if (neonRe8.test(hx)) neonCnt++;
+        if (lv.id >= 3 && lv.pace !== 'easy') {
+          const mb = maxBlobOf(lv.grid);
+          const pct = mb * 100 / (lv.grid.length * lv.grid.length);
+          if (mb > 72 || pct > 18) bigSlab++;
+          if (hasStartTrap(lv)) trapCnt++;
+        }
+        if (lv.pace === 'hard' || lv.pace === 'super') {
+          hsCnt++;
+          const st = linkWaveStats(lv);
+          if (st.w[0] > 0 && st.w[1] > 0 && st.w[2] > 0) hsAll3++;
+          if (st.l3 > 0) hsL3++;
+        }
+      }
+      assert(bigSlab === 0, 'v25.11.8 zero giant monolithic single-color slabs on non-easy Lv.3-200 (bigSlab=' + bigSlab + ')');
+      assert(trapCnt >= 50, 'v25.11.8 genuine opening 29/30 trapped-remainder slot-lock levels (' + trapCnt + '/146)');
+      assert(hsAll3 === hsCnt && hsL3 >= hsCnt - 1, 'v25.11.8 continuous multi-wave 2/3-links across early/mid/late on Hard/Super (all3=' + hsAll3 + '/' + hsCnt + ', link3=' + hsL3 + '/' + hsCnt + ')');
+      assert(neonCnt === 0, 'v25.11.8 warm non-neon 2-shade palettes across all 200 levels (neon=' + neonCnt + ')');
+
+      const Endless8 = require('./endless.js');
+      const eSample = []; for (let i = 201; i <= 230; i++) eSample.push(i); eSample.push(300, 500, 999);
+      let eBig = 0, eTrap = 0, eHs = 0, eHs3 = 0, eHsL3 = 0;
+      for (const eid of eSample) {
+        const elv = Endless8.getLevel(eid);
+        if (elv.pace !== 'easy') {
+          if (maxBlobOf(elv.grid) > 65) eBig++;
+          if (hasStartTrap(elv)) eTrap++;
+        }
+        if (elv.pace === 'hard' || elv.pace === 'super') {
+          eHs++;
+          const st = linkWaveStats(elv);
+          if (st.w[0] > 0 && st.w[1] > 0 && st.w[2] > 0) eHs3++;
+          if (st.l3 > 0) eHsL3++;
+        }
+      }
+      assert(eBig === 0 && eTrap > 0 && eHs3 === eHs && eHsL3 === eHs, 'v25.11.8 endless.js Lv.201+ anti-slab, trapped-remainder & multi-wave links (bigSlab=' + eBig + ', traps=' + eTrap + ', all3=' + eHs3 + '/' + eHs + ', link3=' + eHsL3 + '/' + eHs + ')');
+    }
+
     // ===== v25.11.6 REGRESSION LOCKS =====
     {
       let uniform5 = 0, bindLv = 0, colProgBad = 0;
@@ -641,7 +738,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(!/new Audio\(/.test(winFn), 'v25.11.4 playWinVictorySfx no longer lazily creates new Audio() (iOS NotAllowedError)');
     assert(/playWinVictoryFallback\(/.test(winFn) && /\[523\.25, 659\.25, 783\.99, 987\.77, 1046\.5, 1318\.5\]/.test(srcGame) && /'triangle'/.test(srcGame), 'v25.11.4 win SFX has warm synthesized rising arpeggio fallback when buffer not decoded yet');
     const unlockFn = (srcGame.match(/function unlockAudio\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
-    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.7/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
+    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.[0-9]+/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
   }
   // 2. Mechanic tutorials only on the true debut level (data-driven, no hardcoded ids)
   {
@@ -663,7 +760,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   // 3. Cache busters bumped to v25.11.4
   {
     const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.7/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.7');
+    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.8/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.8');
   }
   // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
   {
@@ -1319,9 +1416,12 @@ async function runBrowserE2E() {
           const n1 = window.HamsterPlay.debugApplySilentPity(lv, 'nudge1');
           const n2 = window.HamsterPlay.debugApplySilentPity(lv, 'nudge2');
           const g = window.HamsterPlay.debugApplySilentPity(lv, 'gentle');
+          const gridStr = JSON.stringify(lv.grid), crateStr = JSON.stringify(lv.crates || []);
+          const boardSame = [n1, n2, g].every(x => JSON.stringify(x.grid) === gridStr && JSON.stringify(x.crates || []) === crateStr);
+          const solvable = [n1, n2, g].every(x => !!window.HamsterLogic.findSolution(window.HamsterLogic.fresh(x, 5), { ms: 260 }));
           results.push({
             id,
-            ok: tierCheck &&
+            ok: tierCheck && boardSame && solvable &&
               sumCols(n1) === base && sumCols(n2) === base && sumCols(g) === base &&
               boxCount(n1) === baseCnt && boxCount(n2) === baseCnt && boxCount(g) === baseCnt &&
               maxBoxN(n1) === baseMax && maxBoxN(n2) === baseMax && maxBoxN(g) === baseMax
@@ -1811,7 +1911,7 @@ async function runBrowserE2E() {
         if (lv.columns.some(col => col.some((b, rIdx) => rIdx >= 2 && b.linkGroup != null))) deepLinks++;
       }
       assert(minDist >= 85, 'v25.9.0 All-200-level active palette min redmean distance >= 85 (min=' + minDist.toFixed(1) + ' on Lv.' + worstLv + ')');
-      assert(ge20_15 >= 40 && ge40_50 >= 30 && ge70_100 >= 25, 'v25.9.0 Colony Flow big-number boxes abundant (ge20@15+=' + ge20_15 + ', ge40@50+=' + ge40_50 + ', ge70@100+=' + ge70_100 + ')');
+      assert(ge20_15 >= 40 && ge40_50 >= 10 && ge70_100 >= 5, 'v25.11.8 anti-slab strategic boxes keep big-number boxes present without giant slabs (ge20@15+=' + ge20_15 + ', ge40@50+=' + ge40_50 + ', ge70@100+=' + ge70_100 + ')');
       assert(deepLinks >= 60, 'v25.9.0 Deep multi-wave linked boxes (row >= 2) present across levels (' + deepLinks + ' levels)');
     }
 

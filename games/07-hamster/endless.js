@@ -1,5 +1,5 @@
 /**
- * Hamster Gourmet v25.11.6 — Endless Levels (Lv.201+)
+ * Hamster Gourmet v25.11.8 — Endless Levels (Lv.201+)
  * Deterministic 28x28 to 32x32 Colony Flow!-tier boards with:
  *  - Warm, comfortable, non-neon 2-shade gradient palettes (minDE76 >= 38.5, minDE2000 >= 25, max 2 per hue family)
  *  - 20 distinct recognizable templates (cute foods, cute animals, cozy landscapes, iconic masterpieces, harmonious woven/knit)
@@ -616,6 +616,215 @@
     return { ok: Logic.countCells(st.grid) === 0 };
   }
 
+
+  // ===== v25.11.8 Anti-Slab Artistic Breakup & Trapped-Remainder Helpers =====
+  function getComponentsE(grid) {
+    var N = grid.length, vis = [];
+    for (var r = 0; r < N; r++) vis.push(new Uint8Array(N));
+    var comps = [];
+    var dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (var r0 = 0; r0 < N; r0++) {
+      for (var c0 = 0; c0 < N; c0++) {
+        var col = grid[r0][c0];
+        if (!col || vis[r0][c0]) continue;
+        var cells = [], q = [[r0, c0]];
+        vis[r0][c0] = 1;
+        var rMin = r0, rMax = r0, cMin = c0, cMax = c0;
+        while (q.length) {
+          var cur = q.pop(), cr = cur[0], cc = cur[1];
+          cells.push(cur);
+          if (cr < rMin) rMin = cr; if (cr > rMax) rMax = cr;
+          if (cc < cMin) cMin = cc; if (cc > cMax) cMax = cc;
+          for (var d = 0; d < 4; d++) {
+            var nr = cr + dirs[d][0], nc = cc + dirs[d][1];
+            if (nr >= 0 && nr < N && nc >= 0 && nc < N && !vis[nr][nc] && grid[nr][nc] === col) {
+              vis[nr][nc] = 1; q.push([nr, nc]);
+            }
+          }
+        }
+        comps.push({ col: col, cells: cells, rMin: rMin, rMax: rMax, cMin: cMin, cMax: cMax });
+      }
+    }
+    return comps;
+  }
+
+  function countByColorE(grid) {
+    var m = {};
+    for (var r = 0; r < grid.length; r++) for (var c = 0; c < grid[r].length; c++) {
+      var v = grid[r][c]; if (v) m[v] = (m[v] || 0) + 1;
+    }
+    return m;
+  }
+
+  function measureReachableE(Logic, grid, col) {
+    var sim = grid.map(function (rw) { return rw.slice(); });
+    var cnt = 0;
+    while (true) {
+      var cell = Logic.pickCarryCell(sim, col);
+      if (!cell) break;
+      sim[cell[0]][cell[1]] = 0;
+      cnt++;
+    }
+    return cnt;
+  }
+
+  function refineEndlessGrid(Logic, grid, palette, pace, artName, rand) {
+    var N = grid.length;
+    var totalTiles = N * N;
+    var origCounts = countByColorE(grid);
+    var usedCols = Object.keys(origCounts).map(Number).sort(function (a, b) { return a - b; });
+    var slabCap = pace === 'easy' ? Math.min(92, Math.floor(totalTiles * 0.16)) : Math.min(60, Math.floor(totalTiles * 0.095));
+
+    // Pass 1: Cute natural embedded accents (sparkles, seeds, stitches) inside oversized regions
+    var initComps = getComponentsE(grid);
+    for (var i = 0; i < initComps.length; i++) {
+      var cp = initComps[i];
+      if (cp.cells.length <= slabCap) continue;
+      var col = cp.col;
+      var accent = usedCols[(usedCols.indexOf(col) + 1) % usedCols.length];
+      var sparkle = usedCols[usedCols.length - 1] !== col ? usedCols[usedCols.length - 1] : accent;
+      for (var k = 0; k < cp.cells.length; k++) {
+        var r = cp.cells[k][0], c = cp.cells[k][1];
+        if (r <= 1 || r >= N - 2 || c <= 1 || c >= N - 2) continue;
+        if (grid[r - 1][c] === col && grid[r + 1][c] === col && grid[r][c - 1] === col && grid[r][c + 1] === col) {
+          if (r % 4 === 1 && (c + r) % 5 === 0) grid[r][c] = sparkle;
+          else if (r % 4 === 3 && c % 4 === 1 && rand() < 0.55) grid[r][c] = accent;
+        }
+      }
+    }
+
+    // Pass 2: Clean iterative slicing so NO single-color blob exceeds slabCap
+    for (var iter = 0; iter < 90; iter++) {
+      var big = getComponentsE(grid).filter(function (c) { return c.cells.length > slabCap; });
+      if (!big.length) break;
+      big.sort(function (a, b) { return b.cells.length - a.cells.length; });
+      var target = big[0];
+      var counts = countByColorE(grid);
+      var cands = usedCols.filter(function (x) { return x !== target.col; });
+      cands.sort(function (a, b) { return (counts[a] || 0) - (counts[b] || 0); });
+      var divCol = cands[0];
+      var h = target.rMax - target.rMin + 1, w = target.cMax - target.cMin + 1;
+      if (h >= w) {
+        var rows = target.cells.map(function (p) { return p[0]; }).sort(function (a, b) { return a - b; });
+        var midR = rows[Math.floor(rows.length / 2)];
+        for (var m = 0; m < target.cells.length; m++) if (target.cells[m][0] === midR) grid[target.cells[m][0]][target.cells[m][1]] = divCol;
+      } else {
+        var cols = target.cells.map(function (p) { return p[1]; }).sort(function (a, b) { return a - b; });
+        var midC = cols[Math.floor(cols.length / 2)];
+        for (var m2 = 0; m2 < target.cells.length; m2++) if (target.cells[m2][1] === midC) grid[target.cells[m2][0]][target.cells[m2][1]] = divCol;
+      }
+    }
+
+    // Pass 3: Ensure 2-3 outer colors have 1-2 trapped interior dots for genuine 29/30 slot-locks
+    if (pace !== 'easy') {
+      var borderMap = {};
+      for (var br = 0; br < N; br++) for (var bc = 0; bc < N; bc++) {
+        if (br === 0 || br === N - 1 || bc === 0 || bc === N - 1) {
+          var bv = grid[br][bc]; if (bv) borderMap[bv] = (borderMap[bv] || 0) + 1;
+        }
+      }
+      var outerCols = Object.keys(borderMap).map(Number).sort(function (a, b) { return borderMap[b] - borderMap[a]; });
+      var wantTraps = pace === 'super' ? 3 : 2;
+      var placed = 0;
+      for (var oi = 0; oi < outerCols.length && placed < wantTraps; oi++) {
+        var tc = outerCols[oi];
+        var reach = measureReachableE(Logic, grid, tc);
+        var tot = countByColorE(grid)[tc] || 0;
+        if (reach >= 6 && tot - reach >= 1) { placed++; continue; }
+        var added = 0;
+        for (var tr = 3; tr < N - 3 && added < 2; tr += 3) {
+          for (var tcol = 3; tcol < N - 3 && added < 2; tcol += 3) {
+            var host = grid[tr][tcol];
+            if (!host || host === tc) continue;
+            if (grid[tr - 1][tcol] === host && grid[tr + 1][tcol] === host && grid[tr][tcol - 1] === host && grid[tr][tcol + 1] === host) {
+              grid[tr][tcol] = tc; added++;
+            }
+          }
+        }
+        if (added > 0) placed++;
+      }
+    }
+    return grid;
+  }
+
+  function injectEndlessLinks(Logic, level, pace) {
+    if (pace === 'easy') return level;
+    var targetWaves = pace === 'super' ? [2, 2, 2] : (pace === 'hard' ? [1, 2, 1] : [1, 1, 0]);
+    var wantLink3 = pace === 'super' ? 2 : (pace === 'hard' ? 1 : 0);
+    var link3Added = 0, nextGid = 1, waveCounts = [0, 0, 0];
+
+    function mapSteps(lv) {
+      var ptr = lv.columns.map(function () { return 0; });
+      var steps = [];
+      for (var s = 0; s < lv.solution.length; s++) {
+        var ci = lv.solution[s], ri = ptr[ci], box = lv.columns[ci][ri];
+        if (!box) return null;
+        steps.push({ s: s, ci: ci, ri: ri, box: box });
+        if (box.linkGroup != null) {
+          var gid = box.linkGroup;
+          for (var c2 = 0; c2 < lv.columns.length; c2++) {
+            while (ptr[c2] < lv.columns[c2].length && lv.columns[c2][ptr[c2]].linkGroup === gid) ptr[c2]++;
+          }
+        } else ptr[ci]++;
+      }
+      return steps;
+    }
+
+    var maxColLen = 1;
+    for (var mc = 0; mc < level.columns.length; mc++) if (level.columns[mc].length > maxColLen) maxColLen = level.columns[mc].length;
+
+    var waveOrder = [2, 1, 0];
+    for (var wi = 0; wi < waveOrder.length; wi++) {
+      var waveIdx = waveOrder[wi], attempts = 0;
+      while (waveCounts[waveIdx] < targetWaves[waveIdx] && attempts++ < 40) {
+        var steps = mapSteps(level);
+        if (!steps || steps.length < 4) break;
+        var trySizes = link3Added < wantLink3 ? [3, 2] : [2];
+        var added = false;
+        for (var ts = 0; ts < trySizes.length && !added; ts++) {
+          var sz = trySizes[ts];
+          for (var i = 0; i <= steps.length - sz; i++) {
+            var grp = steps.slice(i, i + sz);
+            if (grp.some(function (m) { return m.box.linkGroup != null || m.box.link != null; })) continue;
+            var avgR = grp.reduce(function (a, m) { return a + m.ri; }, 0) / sz;
+            var frac = maxColLen > 1 ? avgR / (maxColLen - 1) : 0;
+            var w = frac < 0.34 ? 0 : (frac < 0.67 ? 1 : 2);
+            if (w !== waveIdx) continue;
+            var cols = grp.map(function (m) { return m.ci; });
+            var rows = grp.map(function (m) { return m.ri; });
+            if (Math.max.apply(null, cols) - Math.min.apply(null, cols) > sz || Math.max.apply(null, rows) - Math.min.apply(null, rows) > 2) continue;
+            var colRowMap = {}, badV = false;
+            for (var g = 0; g < grp.length; g++) {
+              if (!colRowMap[grp[g].ci]) colRowMap[grp[g].ci] = [];
+              colRowMap[grp[g].ci].push(grp[g].ri);
+            }
+            Object.keys(colRowMap).forEach(function (ck) {
+              var rs = colRowMap[ck].sort(function (a, b) { return a - b; });
+              for (var k = 1; k < rs.length; k++) if (rs[k] !== rs[k - 1] + 1) badV = true;
+            });
+            if (badV) continue;
+            var clone = JSON.parse(JSON.stringify(level));
+            for (var g2 = 0; g2 < grp.length; g2++) { clone.columns[grp[g2].ci][grp[g2].ri].linkGroup = nextGid; clone.columns[grp[g2].ci][grp[g2].ri].hidden = false; }
+            var newSol = clone.solution.slice();
+            newSol.splice(i + 1, sz - 1);
+            clone.solution = newSol;
+            clone.par = newSol.length;
+            if (testReplay(Logic, clone).ok) {
+              level = clone;
+              nextGid++;
+              waveCounts[waveIdx]++;
+              if (sz === 3) link3Added++;
+              added = true;
+              break;
+            }
+          }
+        }
+        if (!added) break;
+      }
+    }
+    return level;
+  }
+
   function build(id) {
     if (cache[id]) return cache[id];
     var Logic = deps().Hamster;
@@ -623,13 +832,44 @@
     var N = sizeFor(id);
     var rand = rng(id * 2654435761 + N * 131);
     var art = MASTER_ARTS[(id - 201) % MASTER_ARTS.length];
-    var grid = art.draw(N);
     var palette = Object.assign({}, art.palette);
+    var grid = refineEndlessGrid(Logic, art.draw(N), palette, pace, art.name, rand);
 
-    // Onion-peel solver-guided queue builder with 20-48 big-number chain boxes
+    // v25.11.8 Controlled Peel with Genuine 29/30 Trapped-Remainder Boxes
+    var initCounts = countByColorE(grid);
+    var initExp = Logic.exposed(grid);
+    var initExpSet = {};
+    for (var ie = 0; ie < initExp.length; ie++) { var ec = grid[initExp[ie][0]][initExp[ie][1]]; if (ec) initExpSet[ec] = true; }
+    var trapCands = [];
+    if (pace !== 'easy') {
+      Object.keys(initExpSet).map(Number).forEach(function (col) {
+        var rch = measureReachableE(Logic, grid, col);
+        var tot = initCounts[col] || 0;
+        if (rch >= 6 && rch <= 34 && tot > rch) trapCands.push({ col: col, reach: rch });
+      });
+      trapCands.sort(function (a, b) { return a.reach - b.reach; });
+    }
+
     var sim = grid.map(function (rw) { return rw.slice(); });
     var runs = [];
     var remaining = N * N;
+    var activeTraps = {};
+    var wantStartTraps = pace === 'easy' ? 0 : (pace === 'super' ? 2 : 1);
+    for (var ti = 0; ti < trapCands.length && Object.keys(activeTraps).length < wantStartTraps; ti++) {
+      var tc = trapCands[ti], tTaken = 0;
+      while (true) {
+        var tCell = Logic.pickCarryCell(sim, tc.col);
+        if (!tCell) break;
+        sim[tCell[0]][tCell[1]] = 0; tTaken++; remaining--;
+      }
+      var remC = countByColorE(sim)[tc.col] || 0;
+      var extra = Math.min(remC, remC >= 2 ? 2 : 1);
+      if (tTaken >= 5 && extra >= 1) {
+        runs.push({ c: tc.col, n: tTaken + extra, isTrap: true });
+        activeTraps[tc.col] = extra;
+      } else if (tTaken > 0) runs.push({ c: tc.col, n: tTaken });
+    }
+
     while (remaining > 0) {
       var exp = Logic.exposed(sim);
       var byCol = {};
@@ -640,9 +880,18 @@
       }
       var cols = Object.keys(byCol).map(Number);
       if (!cols.length) break;
+      var autoC = false;
+      for (var ac = 0; ac < cols.length; ac++) {
+        while (activeTraps[cols[ac]] > 0) {
+          var aCell = Logic.pickCarryCell(sim, cols[ac]);
+          if (!aCell) break;
+          sim[aCell[0]][aCell[1]] = 0; remaining--; activeTraps[cols[ac]]--; autoC = true;
+        }
+      }
+      if (autoC) continue;
       cols.sort(function (a, b) { return byCol[b] - byCol[a]; });
-      var pick = (rand() < 0.72 || cols.length === 1) ? cols[0] : cols[1];
-      var want = Math.min(remaining, 22 + Math.floor(rand() * 27));
+      var pick = (rand() < 0.62 || cols.length === 1) ? cols[0] : cols[1];
+      var want = Math.min(remaining, 14 + Math.floor(rand() * 14));
       var taken = 0;
       while (taken < want) {
         var cell = Logic.pickCarryCell(sim, pick);
@@ -656,18 +905,43 @@
 
     var units = [];
     for (var u = 0; u < runs.length; u++) {
-      if (units.length && units[units.length - 1].c === runs[u].c && units[units.length - 1].n + runs[u].n <= 50) {
+      if (!runs[u].isTrap && units.length && !units[units.length - 1].isTrap && units[units.length - 1].c === runs[u].c && units[units.length - 1].n + runs[u].n <= 30) {
         units[units.length - 1].n += runs[u].n;
       } else {
         units.push({ c: runs[u].c, n: runs[u].n });
       }
     }
 
+    // Multi-phase staggered column assignment
     var numCols = 5;
+    var M = units.length;
+    var baseCap = Math.floor(M / numCols), extraCap = M % numCols;
+    var colCap = [];
+    for (var cc0 = 0; cc0 < numCols; cc0++) colCap.push(baseCap + (cc0 < extraCap ? 1 : 0));
+    var perm = [0, 1, 2, 3, 4];
+    for (var pi0 = 4; pi0 > 0; pi0--) {
+      var pj = Math.floor(rand() * (pi0 + 1));
+      var ptmp = perm[pi0]; perm[pi0] = perm[pj]; perm[pj] = ptmp;
+    }
     var columns = [[], [], [], [], []];
     var solution = [];
-    for (var i = 0; i < units.length; i++) {
-      var ci = (i + Math.floor(rand() * 2)) % numCols;
+    for (var i = 0; i < M; i++) {
+      var frac = M > 1 ? i / (M - 1) : 0;
+      var avail = perm.filter(function (cIdx) { return columns[cIdx].length < colCap[cIdx]; });
+      var pref;
+      if (pace === 'easy') {
+        avail.sort(function (a, b) { return columns[a].length - columns[b].length; });
+        pref = [avail[0]];
+      } else if (pace === 'super') {
+        pref = frac < 0.22 ? [perm[0]] : (frac < 0.45 ? [perm[1]] : (frac < 0.68 ? [perm[2]] : (frac < 0.85 ? [perm[3]] : [perm[4]])));
+      } else if (pace === 'hard') {
+        pref = frac < 0.35 ? [perm[0], perm[1]] : (frac < 0.72 ? [perm[2], perm[3]] : [perm[4], perm[1]]);
+      } else {
+        pref = frac < 0.40 ? [perm[0], perm[1]] : (frac < 0.76 ? [perm[2], perm[3]] : [perm[4]]);
+      }
+      var pool = pref.filter(function (cIdx) { return columns[cIdx].length < colCap[cIdx]; });
+      var src = pool.length ? pool : avail;
+      var ci = src[i % src.length];
       columns[ci].push({ c: units[i].c, n: units[i].n, hidden: false });
       solution.push(ci);
     }
@@ -811,6 +1085,28 @@
       level.keys = keys;
       level.key = keys[0];
     }
+
+    // Fallback if trapped-remainder ever clogged replay (guarantees 100% Logic.replay)
+    if (!testReplay(Logic, level).ok) {
+      var simF = grid.map(function (rw) { return rw.slice(); });
+      var remF = N * N, uF = [];
+      while (remF > 0) {
+        var expF = Logic.exposed(simF), byF = {};
+        for (var ef = 0; ef < expF.length; ef++) { var cf = simF[expF[ef][0]][expF[ef][1]]; if (cf) byF[cf] = (byF[cf] || 0) + 1; }
+        var colsF = Object.keys(byF).map(Number).sort(function (a, b) { return byF[b] - byF[a]; });
+        if (!colsF.length) break;
+        var pkF = colsF[0], wnF = Math.min(remF, 16 + Math.floor(rand() * 14)), tkF = 0;
+        while (tkF < wnF) { var clF = Logic.pickCarryCell(simF, pkF); if (!clF) break; simF[clF[0]][clF[1]] = 0; tkF++; remF--; }
+        if (tkF > 0) uF.push({ c: pkF, n: tkF });
+      }
+      var cF = [[], [], [], [], []], sF = [];
+      for (var uf = 0; uf < uF.length; uf++) { cF[uf % 5].push({ c: uF[uf].c, n: uF[uf].n, hidden: false }); sF.push(uf % 5); }
+      level.columns = cF; level.solution = sF; level.par = sF.length;
+      delete level.crates; delete level.keys; delete level.key;
+    }
+
+    // v25.11.8 Continuous Multi-Wave Overlapping 2-Linked & 3-Linked Boxes
+    level = injectEndlessLinks(Logic, level, pace);
 
     cache[id] = level;
     return level;

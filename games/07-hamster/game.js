@@ -1424,6 +1424,37 @@
       }
     }
 
+    // Step 1b (v25.11.8): If swaps < maxSwaps (e.g. front box is a trapped-remainder decoy that stalls in a slot),
+    // gently nudge 1 clean-peel non-linked exposed box from row 1-3 up to row 0 without touching board/crates/box counts.
+    if (swaps < maxSwaps) {
+      for (var c4 = 0; c4 < clone.columns.length && swaps < maxSwaps; c4++) {
+        if (lockedCols[c4]) continue;
+        var col4 = clone.columns[c4];
+        if (!col4 || col4.length < 2) continue;
+        var f0 = col4[0];
+        if (!f0 || f0.link || f0.linkGroup != null || f0.locked) continue;
+        // Check if tapping f0 right now would stall in a slot
+        var f0Stalls = false;
+        try {
+          var stProbe = Logic.fresh(clone, 5);
+          if (Logic.canPlaceColumn(stProbe, c4)) {
+            Logic.tap(stProbe, c4);
+            f0Stalls = stProbe.slots.some(function (sl) { return !!sl; });
+          }
+        } catch (ePr) {}
+        if (!f0Stalls) continue;
+        for (var j4 = 1; j4 < Math.min(col4.length, 4); j4++) {
+          var bx4 = col4[j4];
+          if (bx4 && expSet[bx4.c] && !bx4.link && bx4.linkGroup == null && !bx4.locked && bx4.c !== f0.c) {
+            col4[0] = bx4;
+            col4[j4] = f0;
+            swaps++;
+            break;
+          }
+        }
+      }
+    }
+
     // v25.11.2: Never auto-reveal '?' hidden mystery boxes at level start (preserves Lv.5/Lv.8+ mystery boxes 100%).
 
     // Step 3 (gentle only, >= 10 fails): Unlink at most 1 deepest blocking linked group, leaving all other links intact
