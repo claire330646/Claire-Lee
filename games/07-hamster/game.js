@@ -405,6 +405,14 @@
   // v25.11.7: 7-streak board gift pickup -> gift icon pops ABOVE the right peeking hamster's
   // head for a full 1500ms + gift pickup ding (dingDong respects the SFX toggle).
   // Mounted on <body> (position: fixed) so no board/queue/dock stacking context can cover it.
+  // v25.11.9: Preload 7-streak gift WebP at startup so it is decoded before pickup on iPhone Safari
+  var _giftImgPreload = null;
+  try {
+    _giftImgPreload = new Image();
+    _giftImgPreload.decoding = 'async';
+    _giftImgPreload.src = 'assets/items/ui_gift_3d.webp?v=25.6.0';
+  } catch (eGP) {}
+
   function popGiftGet() {
     var peek = document.querySelector('.ham-peek-right');
     var old = document.querySelector('.ham-gift-get');
@@ -412,25 +420,40 @@
     var b = document.createElement('span');
     b.className = 'ham-gift-get is-head-pop';
     b.setAttribute('aria-hidden', 'true');
-    b.setAttribute('data-gift-pop-ms', '1500');
-    b.innerHTML = '<span class="ham-gift-get-glow" aria-hidden="true"></span><img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false">';
-    var size = 58;
-    var cx = window.innerWidth - 60;
-    var topY = window.innerHeight - 260;
+    b.setAttribute('data-gift-pop-ms', '1550');
+    // Instant-visible golden circular badge + inline SVG gift fallback behind the preloaded 3D WebP
+    b.innerHTML =
+      '<span class="ham-gift-get-glow" aria-hidden="true"></span>' +
+      '<span class="ham-gift-get-badge" aria-hidden="true">' +
+        '<svg class="ham-gift-get-svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">' +
+          '<rect x="12" y="28" width="40" height="26" rx="5" fill="#E63956" stroke="#8F162C" stroke-width="2.5"/>' +
+          '<rect x="9" y="20" width="46" height="10" rx="4" fill="#FF5A76" stroke="#8F162C" stroke-width="2.5"/>' +
+          '<rect x="28" y="20" width="8" height="34" fill="#FFD954"/>' +
+          '<path d="M32 20 C24 10, 14 14, 18 20 C20 22, 26 21, 32 20 Z" fill="#FFD954" stroke="#B87410" stroke-width="2"/>' +
+          '<path d="M32 20 C40 10, 50 14, 46 20 C44 22, 38 21, 32 20 Z" fill="#FFD954" stroke="#B87410" stroke-width="2"/>' +
+        '</svg>' +
+        '<img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false" decoding="sync">' +
+      '</span>';
+    var size = 64;
+    var cx = window.innerWidth - 52;
+    var topY = window.innerHeight - 250;
     if (peek) {
       var pr = peek.getBoundingClientRect();
       if (pr.width > 0) {
-        cx = pr.left + pr.width / 2;
+        // Center above the visible portion of .ham-peek-right even on short iPhones where right:-36px
+        var visLeft = Math.max(0, pr.left);
+        var visRight = Math.min(window.innerWidth, pr.right);
+        cx = visRight > visLeft ? (visLeft + visRight) / 2 : (pr.left + pr.width / 2);
         topY = pr.top;
       }
     }
-    var left = Math.max(4, Math.min(window.innerWidth - size - 4, cx - size / 2));
-    var top = Math.max(4, topY - size - 6);
+    var left = Math.max(8, Math.min(window.innerWidth - 76, cx - size / 2));
+    var top = Math.max(56, topY - 66);
     b.style.left = Math.round(left) + 'px';
     b.style.top = Math.round(top) + 'px';
     document.body.appendChild(b);
     dingDong();
-    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1500);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1550);
   }
   function collectGiftTile(r, c) {
     if (!state || !state.giftCell || state.giftCollected) return;

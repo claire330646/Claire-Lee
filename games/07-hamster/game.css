@@ -5967,28 +5967,57 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
     0 3px 6px rgba(0, 0, 0, 0.58);
 }
 
-/* ===== v25.11.7: 7-streak gift pickup icon pops above the hamster head for a full 1.5s ===== */
+/* ===== v25.11.9: 7-streak gift pickup icon pops above the hamster head for a full 1.5s (bulletproof on iPhone Safari) ===== */
 .ham-gift-get.is-head-pop {
   position: fixed !important;
-  width: 58px !important;
-  height: 58px !important;
+  width: 64px !important;
+  height: 64px !important;
   margin: 0 !important;
   overflow: visible !important;
-  z-index: 95 !important;
+  z-index: 9999 !important;
   pointer-events: none !important;
   transform-origin: 50% 100% !important;
+  will-change: transform, opacity !important;
   animation: ham-gift-head-pop 1.5s ease-out forwards !important;
+}
+.ham-gift-get.is-head-pop .ham-gift-get-glow {
+  position: absolute !important;
+  inset: -10px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, rgba(255, 224, 96, 0.92) 0%, rgba(255, 190, 56, 0.45) 55%, rgba(255, 190, 56, 0) 78%) !important;
+  pointer-events: none !important;
+}
+.ham-gift-get.is-head-pop .ham-gift-get-badge {
+  position: relative !important;
+  z-index: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 32% 28%, #FFFDF2 0%, #FFE48A 62%, #F5B838 100%) !important;
+  border: 3px solid #FFFDF6 !important;
+  box-shadow: 0 6px 18px rgba(154, 82, 8, 0.45), 0 0 18px rgba(255, 214, 74, 0.85) !important;
+}
+.ham-gift-get.is-head-pop .ham-gift-get-svg {
+  position: absolute !important;
+  z-index: 1 !important;
+  width: 44px !important;
+  height: 44px !important;
 }
 .ham-gift-get.is-head-pop img {
   position: relative !important;
-  z-index: 1 !important;
-  width: 50px !important;
-  height: 50px !important;
+  z-index: 2 !important;
+  width: 52px !important;
+  height: 52px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 3px 6px rgba(120, 48, 8, 0.35)) !important;
 }
 @keyframes ham-gift-head-pop {
-  0%   { opacity: 0; transform: translateY(10px) scale(0.4); }
-  10%  { opacity: 1; transform: translateY(-4px) scale(1.18); }
+  0%   { opacity: 0; transform: translateY(10px) scale(0.45); }
+  10%  { opacity: 1; transform: translateY(-4px) scale(1.16); }
   18%  { opacity: 1; transform: translateY(0) scale(1); }
-  90%  { opacity: 1; transform: translateY(-6px) scale(1.02); }
-  100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+  86%  { opacity: 1; transform: translateY(-6px) scale(1.02); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.92); }
 }
