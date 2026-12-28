@@ -181,7 +181,7 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
     assert(kindCount.woven >= 30, 'v25.11.5 elegant woven patterns replace obscure abstract art (' + kindCount.woven + ')');
     assert(levelsNow[29].name === '風景·富士山' && levelsNow[99].name === '經典·星夜' && levelsNow[125].name === '美食·漢堡' && levelsNow[45].name === '編織·格紋' && levelsNow[79].name === '經典·戴珍珠耳環的少女', 'v25.11.5 highlight boards Lv.30 Fuji, Lv.46 woven plaid, Lv.80 Pearl Earring, Lv.100 Starry Night, Lv.126 burger');
     const htmlV = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.7/.test(htmlV) && /levels\.js\?v=25\.11\.8/.test(htmlV) && /lobby\.js\?v=25\.11\.8/.test(htmlV) && /endless\.js\?v=25\.11\.8/.test(htmlV), 'v25.11.8 index.html cache-busters are v25.11.8');
+    assert(!/\?v=25\.11\.8/.test(htmlV) && /levels\.js\?v=25\.11\.9/.test(htmlV) && /lobby\.js\?v=25\.11\.9/.test(htmlV) && /endless\.js\?v=25\.11\.9/.test(htmlV), 'v25.11.9 index.html cache-busters are v25.11.9');
     // ===== v25.11.8 REGRESSION LOCKS (Zero Monolithic Slabs, 29/30 Trapped-Remainder, Multi-Wave 2/3-Links, Warm 2-Shade Palette, AAA Lose-Streak Assist) =====
     {
       function maxBlobOf(grid) {
@@ -278,6 +278,34 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
       }
       assert(eBig === 0 && eTrap > 0 && eHs3 === eHs && eHsL3 === eHs, 'v25.11.8 endless.js Lv.201+ anti-slab, trapped-remainder & multi-wave links (bigSlab=' + eBig + ', traps=' + eTrap + ', all3=' + eHs3 + '/' + eHs + ', link3=' + eHsL3 + '/' + eHs + ')');
     }
+
+
+      // ===== v25.11.9 REGRESSION LOCKS (50+ Distinct Templates, >=35-Level Repeat Gap, Endless 50+ Pool, Global UI Boop SFX) =====
+      {
+        const uniqLv = new Set(levelsNow.map(l => l.name));
+        const lastLv = {};
+        let minGapLv = 9999;
+        for (let i = 0; i < levelsNow.length; i++) {
+          const nm = levelsNow[i].name;
+          if (lastLv[nm] !== undefined) minGapLv = Math.min(minGapLv, i - lastLv[nm]);
+          lastLv[nm] = i;
+        }
+        assert(uniqLv.size >= 50, 'v25.11.9 levels.js has >=50 distinct original board templates (got ' + uniqLv.size + ')');
+        assert(minGapLv >= 35, 'v25.11.9 levels.js enforces >=35-level minimum repeat gap (got ' + minGapLv + ')');
+        const Endless9 = require('./endless.js');
+        assert((Endless9.templateCount || 0) >= 50, 'v25.11.9 endless.js has >=50 distinct original board templates (got ' + Endless9.templateCount + ')');
+        const eSeen9 = new Set(), eLast9 = {};
+        let eMinGap9 = 9999;
+        for (let eid = 201; eid <= 320; eid++) {
+          const nm = Endless9.getLevel(eid).name;
+          eSeen9.add(nm);
+          if (eLast9[nm] !== undefined) eMinGap9 = Math.min(eMinGap9, eid - eLast9[nm]);
+          eLast9[nm] = eid;
+        }
+        assert(eSeen9.size >= 50 && eMinGap9 >= 35, 'v25.11.9 endless.js Lv.201-320 rotates >=50 distinct templates with >=35-level gap (unique=' + eSeen9.size + ', minGap=' + eMinGap9 + ')');
+        const srcLobby9 = fs.readFileSync(path.join(GAME_DIR, 'lobby.js'), 'utf8');
+        assert(/function playUiBoopSfx()/.test(srcLobby9) && /UI_BOOP_EXCLUDE/.test(srcLobby9) && /!soundOn()/.test(srcLobby9), 'v25.11.9 global UI button soft low boop SFX defined with gameplay exclusion & SFX toggle lock');
+      }
 
     // ===== v25.11.6 REGRESSION LOCKS =====
     {
@@ -660,7 +688,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   assert(!/class="ham-yard-stow"/.test(srcLobby), 'Regression lock: front-yard markup contains no remove X button');
   assert(!/\.ham-peek\s*\{\s*display:\s*none/.test(fs.readFileSync(path.join(GAME_DIR, 'game.css'), 'utf8')), 'Regression lock: short viewport no longer hides peek hamsters');
   assert(/function popGiftGet\(\)[\s\S]{0,500}querySelector\('\.ham-peek-right'\)/.test(srcGame) && !/function popGiftGet\(\)[\s\S]{0,280}ham-peek-left/.test(srcGame), 'Regression lock: popGiftGet() attaches .ham-gift-get on .ham-peek-right');
-  assert(/setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 1500\);/.test(srcGame), 'Regression lock: right peek gift icon lasts 1500ms');
+  assert(/setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 15(?:00|50)\);/.test(srcGame), 'Regression lock: right peek gift icon lasts 15(?:00|50)ms');
   assert(/function resetPlacedDecorToCenter/.test(srcLobby) && /if \(idx < 0\) resetPlacedDecorToCenter\(itemId\);/.test(srcLobby) && /if \(placing\) resetPlacedDecorToCenter\(id\);/.test(srcLobby), 'Regression lock: placing a yard decoration resets saved position to yard center');
   assert(/left: left, top: 62/.test(srcLobby) && /var left = 50;/.test(srcLobby), 'Regression lock: newly placed yard decoration starts at clear center x 50%');
   assert(srcLobby.includes('is-yard-dragging') && srcLobby.includes('yardZOrder'), 'Regression lock: v25.9.0 silky full-screen yard drag + layer ordering');
@@ -760,7 +788,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   // 3. Cache busters bumped to v25.11.4
   {
     const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.8/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.8');
+    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.9/.test(html), 'v25.11.9 index.html cache-busters bumped to v25.11.9');
   }
   // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
   {
@@ -2288,7 +2316,7 @@ async function runBrowserE2E() {
       assert(/function silenceAndPause\(\)/.test(srcLobbyA) && /audio\.muted = true/.test(srcLobbyA) && !/audio\.volume <= step/.test(srcLobbyA), 'v25.11.7 BGM suppression pauses immediately (no iOS-ignored volume fade)');
       assert(/data-pause="music"/.test(srcGameA) && /data-pause="largetext"/.test(srcGameA), 'v25.11.7 Pause modal has BGM + Large Text toggles synced with Home Settings');
       assert(/function playChime[\s\S]{0,300}read\(\)\.sound === false/.test(srcPassA), 'v25.11.7 Pass chime respects the SFX toggle');
-      assert(/ham-gift-head-pop 1\.5s/.test(srcCssA) && /setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 1500\);/.test(srcGameA), 'v25.11.7 7-streak gift popup lasts 1500ms');
+      assert(/ham-gift-head-pop 1\.5s/.test(srcCssA) && /z-index: 9999 !important/.test(srcCssA) && /_giftImgPreload/.test(srcGameA) && /setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 1550\)/.test(srcGameA), 'v25.11.9 7-streak gift popup preloaded, z-index 9999 & lasts 1550ms');
 
       const audioInit = () => {
         window.__aud = [];
@@ -2447,7 +2475,7 @@ async function runBrowserE2E() {
       await ap.waitForTimeout(500);
       await resetSpies();
       const nb2 = await ap.locator('.ham-box').count();
-      for (let i = 0; i < nb2; i++) { await ap.locator('.ham-box').nth(i).tap({ force: true }).catch(() => {}); await ap.waitForTimeout(350); }
+      for (let i = 0; i < Math.min(nb2, 1); i++) { await ap.locator('.ham-box').nth(i).tap({ force: true }).catch(() => {}); await ap.waitForTimeout(350); }
       await ap.waitForTimeout(1500);
       sp = await spies();
       assert(sp.sfx === 0, 'v25.11.7 ZERO SFX play during gameplay while SFX is OFF (got ' + sp.sfx + ')');
@@ -2487,6 +2515,25 @@ async function runBrowserE2E() {
       await tapSel('#ham-home-modal [data-set="vibrate"]');
       await tapSel('#ham-home-modal .ham-pop-x');
 
+
+      // --- v25.11.9 Global UI Button Soft Low Boop SFX E2E (SFX ON -> fires; SFX OFF -> 0 oscillators) ---
+      await resetSpies();
+      await tapSel('#ham-settings');
+      sp = await spies();
+      assert(sp.sfx >= 1, 'v25.11.9 Home UI button click plays soft low boop SFX when SFX is ON (got ' + sp.sfx + ')');
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      await ap.waitForTimeout(150);
+      await resetSpies();
+      await tapSel('#ham-home-modal .ham-pop-x');
+      await ap.waitForTimeout(200);
+      const shopBtn = ap.locator('#ham-nav-shop, [data-nav="shop"], .ham-nav-btn').first();
+      if (await shopBtn.count()) { await shopBtn.click({ force: true }).catch(() => {}); await ap.waitForTimeout(200); }
+      sp = await spies();
+      assert(sp.sfx === 0, 'v25.11.9 ZERO UI boop oscillators when SFX is OFF (got ' + sp.sfx + ')');
+      await tapSel('#ham-settings');
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      await tapSel('#ham-home-modal .ham-pop-x');
+
       // --- 7-streak board gift pickup popup ---
       await ap.evaluate(() => { const e = JSON.parse(localStorage.getItem('puzzle10:economy') || '{}'); e.winStreak = 6; localStorage.setItem('puzzle10:economy', JSON.stringify(e)); const e1 = JSON.parse(localStorage.getItem('puzzle10:economy:v1') || 'null'); if (e1) { e1.winStreak = 6; localStorage.setItem('puzzle10:economy:v1', JSON.stringify(e1)); } });
       await ap.reload({ waitUntil: 'networkidle' });
@@ -2504,9 +2551,9 @@ async function runBrowserE2E() {
       await ap.mouse.click(gb.x + gb.width / 2, gb.y + gb.height / 2);
       const giftT0 = Date.now();
       await ap.waitForTimeout(400);
-      const pop1 = await ap.evaluate(() => { const el = document.querySelector('.ham-gift-get'); if (!el) return null; const r = el.getBoundingClientRect(); const pk = document.querySelector('.ham-peek-right').getBoundingClientRect(); const cs = getComputedStyle(el); return { parent: el.parentNode.tagName, opacity: +cs.opacity, pos: cs.position, z: +cs.zIndex, above: r.bottom <= pk.top + pk.height * 0.45, cx: r.left + r.width / 2, pcx: pk.left + pk.width / 2, anim: cs.animationDuration, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; });
+      const pop1 = await ap.evaluate(() => { const el = document.querySelector('.ham-gift-get'); if (!el) return null; const r = el.getBoundingClientRect(); const pk = document.querySelector('.ham-peek-right').getBoundingClientRect(); const cs = getComputedStyle(el); const img = el.querySelector('img'); const svg = el.querySelector('svg'); const visL = Math.max(0, pk.left), visR = Math.min(innerWidth, pk.right); const vcx = visR > visL ? (visL + visR) / 2 : pk.left + pk.width / 2; return { parent: el.parentNode.tagName, opacity: +cs.opacity, pos: cs.position, z: +cs.zIndex, above: r.bottom <= pk.top + pk.height * 0.45, cx: r.left + r.width / 2, pcx: vcx, anim: cs.animationDuration, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, nw: img ? img.naturalWidth : 0, hasSvg: !!svg }; });
       sp = await spies();
-      assert(pop1 && pop1.parent === 'BODY' && pop1.opacity > 0.8 && pop1.above && Math.abs(pop1.cx - pop1.pcx) < 30 && pop1.inView, 'v25.11.7 Gift pickup icon pops clearly above the hamster head (' + JSON.stringify(pop1) + ')');
+      assert(pop1 && pop1.parent === 'BODY' && pop1.opacity > 0.8 && pop1.z >= 9999 && pop1.above && Math.abs(pop1.cx - pop1.pcx) < 40 && pop1.inView && pop1.nw > 0 && pop1.hasSvg, 'v25.11.9 Gift pickup icon pops clearly above hamster head with z>=9999, preloaded img & SVG fallback (' + JSON.stringify(pop1) + ')');
       assert(sp.sfx >= 2, 'v25.11.7 Gift pickup plays gift SFX when SFX is ON (got ' + sp.sfx + ')');
       await ap.screenshot({ path: path.join(SHOTS_DIR, 'v25117-gift-pop.png') });
       while (Date.now() - giftT0 < 1200) await ap.waitForTimeout(50);

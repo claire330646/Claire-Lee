@@ -1016,6 +1016,55 @@
   })();
   root.HamsterBGM = HamsterBGM;
 
+  /* ===== v25.11.9: Unified Global UI Button Soft Low "Boop/Pop" SFX (低沉溫潤啵聲) ===== */
+  var _lastUiBoopAt = 0;
+  function playUiBoopSfx() {
+    if (!soundOn()) return false;
+    var nowMs = Date.now();
+    if (nowMs - _lastUiBoopAt < 55) return false;
+    _lastUiBoopAt = nowMs;
+    try {
+      var AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return false;
+      var c = root.__hamsterAudioCtx;
+      if (!c || c.state === 'closed') { c = new AC(); root.__hamsterAudioCtx = c; }
+      if (c.state === 'suspended' || c.state === 'interrupted') {
+        try { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } catch (eR) {}
+      }
+      var t = c.currentTime;
+      var osc = c.createOscillator();
+      var g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(235, t);
+      osc.frequency.exponentialRampToValueAtTime(132, t + 0.068);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.14, t + 0.010);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.078);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      osc.stop(t + 0.088);
+      return true;
+    } catch (e) { return false; }
+  }
+  root.playUiBoopSfx = playUiBoopSfx;
+  if (!root.__hamUiBoopBound) {
+    root.__hamUiBoopBound = true;
+    var UI_BOOP_SEL = 'button, [role="button"], .ham-btn, .ham-pill, .ham-tab, .ham-nav-btn, .ham-icon-btn, .ham-side-btn, .ham-pop-x, [data-set], [data-pause], [data-shop-buy], [data-buy], [data-claim], [data-tab]';
+    var UI_BOOP_EXCLUDE = '.ham-cell, .ham-box, .ham-col, #ham-board, #ham-queue, #ham-slots';
+    document.addEventListener('click', function (ev) {
+      try {
+        var t = ev && ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest(UI_BOOP_EXCLUDE)) return;
+        var btn = t.closest(UI_BOOP_SEL);
+        if (!btn) return;
+        if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+        playUiBoopSfx();
+      } catch (e) {}
+    }, true);
+  }
+
   function leftText(ms) {
     var sec = Math.max(0, Math.floor(ms / 1000));
     var h = Math.floor(sec / 3600);
