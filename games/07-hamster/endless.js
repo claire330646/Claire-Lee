@@ -1,8 +1,8 @@
 /**
- * Hamster Gourmet v25.11.9 — Endless Levels (Lv.201+)
+ * Hamster Gourmet v25.11.10 — Endless Levels (Lv.201+)
  * Deterministic 28x28 to 32x32 Colony Flow!-tier boards with:
  *  - Warm, comfortable, non-neon 2-shade gradient palettes (minDE76 >= 38.5, minDE2000 >= 25, max 2 per hue family)
- *  - 56 distinct recognizable templates with deterministic long-gap shuffled cycling (cute foods, cute animals, cozy landscapes, iconic masterpieces, harmonious woven/knit)
+ *  - 108 distinct recognizable templates with deterministic long-gap shuffled cycling (cute foods, cute animals, cozy landscapes, iconic masterpieces, harmonious woven/knit)
  *  - 4 diverse strategic board structures: open multi-color silhouettes, nested frame-inside-frame onion rings,
  *    interlocking woven pockets, and selective multi-layer frames
  *  - 1-2 strategic wooden shutter crates (including color-locked bindColor crates!)
@@ -1436,7 +1436,1083 @@
         }
         return g;
       }
+    },
+    // ===== v25.11.10 WAVE 2 EXPANSION: +52 BRAND-NEW ORIGINAL TEMPLATES (TOTAL 108) =====
+    // 57. Food: Strawberry Daifuku
+    {
+      name: '美食·草莓大福',
+      structure: 'open',
+      palette: PAL.sakuraTea, // 1:pink 2:berry 3:leaf 4:forest 5:sky 6:butter 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.62 ? ((r + c) % 4 === 0 ? 6 : 5) : 3;
+        fillRect(g, N, 0.10, 0.78, 0.90, 0.88, 4);
+        fillEllipse(g, N, 0.50, 0.62, 0.34, 0.24, 8);
+        fillEllipse(g, N, 0.50, 0.66, 0.30, 0.16, 1);
+        fillEllipse(g, N, 0.50, 0.38, 0.17, 0.18, 2);
+        fillEllipse(g, N, 0.50, 0.22, 0.10, 0.05, 4);
+        fillCircle(g, N, 0.44, 0.36, 0.028, 6);
+        fillCircle(g, N, 0.56, 0.40, 0.028, 6);
+        fillCircle(g, N, 0.38, 0.64, 0.035, 7);
+        fillCircle(g, N, 0.62, 0.64, 0.035, 7);
+        return g;
+      }
+    },
+    // 58. Food: Takoyaki Boat
+    {
+      name: '美食·章魚燒',
+      structure: 'open',
+      palette: PAL.autumnHarv, // 1:butter 2:amber 3:pink 4:berry 5:blue 6:forest 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.55 ? 5 : 8;
+        fillEllipse(g, N, 0.50, 0.68, 0.42, 0.20, 7);
+        fillEllipse(g, N, 0.50, 0.64, 0.37, 0.15, 2);
+        var xs = [0.28, 0.50, 0.72];
+        for (var i = 0; i < 3; i++) {
+          fillCircle(g, N, xs[i], 0.46, 0.14, 2);
+          fillEllipse(g, N, xs[i], 0.39, 0.11, 0.06, 7);
+          fillRect(g, N, xs[i] - 0.08, 0.40, xs[i] + 0.08, 0.44, 1);
+          fillCircle(g, N, xs[i], 0.36, 0.035, 6);
+        }
+        fillRect(g, N, 0.70, 0.14, 0.76, 0.38, 1);
+        fillCircle(g, N, 0.22, 0.24, 0.06, 3);
+        fillCircle(g, N, 0.34, 0.20, 0.05, 4);
+        return g;
+      }
+    },
+    // 59. Food: Cream Puff
+    {
+      name: '美食·奶油泡芙',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.65 ? ((r + c) % 5 === 0 ? 3 : 5) : 6;
+        fillRect(g, N, 0.12, 0.78, 0.88, 0.88, 8);
+        fillEllipse(g, N, 0.50, 0.62, 0.34, 0.18, 2);
+        fillEllipse(g, N, 0.50, 0.54, 0.36, 0.10, 8);
+        fillEllipse(g, N, 0.50, 0.40, 0.32, 0.18, 2);
+        fillEllipse(g, N, 0.50, 0.34, 0.22, 0.08, 1);
+        fillCircle(g, N, 0.42, 0.30, 0.03, 8);
+        fillCircle(g, N, 0.58, 0.32, 0.03, 8);
+        fillCircle(g, N, 0.50, 0.22, 0.07, 4);
+        fillCircle(g, N, 0.57, 0.20, 0.04, 6);
+        return g;
+      }
+    },
+    // 60. Food: Mango Shaved Ice
+    {
+      name: '美食·芒果刨冰',
+      structure: 'open',
+      palette: PAL.starryNight, // 1:sky 2:ocean 3:butter 4:amber 5:forest 6:berry 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.65 ? 1 : 2;
+        fillEllipse(g, N, 0.50, 0.48, 0.32, 0.28, 3);
+        fillEllipse(g, N, 0.50, 0.30, 0.20, 0.16, 8);
+        fillRect(g, N, 0.30, 0.44, 0.40, 0.54, 4);
+        fillRect(g, N, 0.54, 0.40, 0.66, 0.50, 4);
+        fillRect(g, N, 0.42, 0.52, 0.54, 0.62, 4);
+        fillCircle(g, N, 0.50, 0.16, 0.06, 6);
+        fillEllipse(g, N, 0.59, 0.18, 0.06, 0.04, 5);
+        fillEllipse(g, N, 0.50, 0.72, 0.36, 0.15, 2);
+        fillRect(g, N, 0.32, 0.80, 0.68, 0.89, 7);
+        return g;
+      }
+    },
+    // 61. Food: Blueberry Pie
+    {
+      name: '美食·藍莓派',
+      structure: 'onion',
+      palette: PAL.starryNight,
+      draw: function (N) {
+        var g = makeGrid(N, 8);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = ((r + c) % 4 === 0) ? 1 : 8;
+        fillCircle(g, N, 0.50, 0.50, 0.42, 4);
+        fillCircle(g, N, 0.50, 0.50, 0.34, 2);
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          if (Math.hypot((c2 + 0.5) / N - 0.5, (r2 + 0.5) / N - 0.5) <= 0.33) {
+            if ((r2 % 5 === 0) || (c2 % 5 === 0)) g[r2][c2] = 3;
+            else if ((r2 + c2) % 3 === 0) g[r2][c2] = 1;
+          }
+        }
+        fillCircle(g, N, 0.50, 0.50, 0.09, 6);
+        fillEllipse(g, N, 0.58, 0.46, 0.06, 0.04, 5);
+        return g;
+      }
+    },
+    // 62. Food: Matcha Mille-Crepe
+    {
+      name: '美食·抹茶千層',
+      structure: 'open',
+      palette: PAL.meadowSky, // 1:leaf 2:forest 3:sky 4:ocean 5:berry 6:butter 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.68 ? 3 : 4;
+        fillRect(g, N, 0.10, 0.78, 0.90, 0.88, 7);
+        for (var layer = 0; layer < 8; layer++) {
+          var y0 = 0.28 + layer * 0.062;
+          fillRect(g, N, 0.18, y0, 0.82, y0 + 0.032, layer % 2 === 0 ? 1 : 8);
+          fillRect(g, N, 0.18, y0 + 0.032, 0.82, y0 + 0.062, 2);
+        }
+        fillEllipse(g, N, 0.50, 0.24, 0.16, 0.08, 8);
+        fillCircle(g, N, 0.50, 0.18, 0.07, 5);
+        fillCircle(g, N, 0.36, 0.24, 0.045, 6);
+        fillCircle(g, N, 0.64, 0.24, 0.045, 6);
+        return g;
+      }
+    },
+    // 63. Food: Honey Toast
+    {
+      name: '美食·蜂蜜吐司',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.64 ? 5 : 6;
+        fillRect(g, N, 0.16, 0.30, 0.84, 0.84, 7);
+        fillRect(g, N, 0.22, 0.36, 0.78, 0.78, 2);
+        fillRect(g, N, 0.28, 0.42, 0.72, 0.72, 1);
+        fillRect(g, N, 0.38, 0.46, 0.62, 0.64, 8);
+        fillCircle(g, N, 0.34, 0.34, 0.08, 4);
+        fillCircle(g, N, 0.66, 0.34, 0.08, 3);
+        fillEllipse(g, N, 0.50, 0.28, 0.10, 0.05, 6);
+        return g;
+      }
+    },
+    // 64. Food: Tanghulu Skewer
+    {
+      name: '美食·糖葫蘆',
+      structure: 'open',
+      palette: PAL.oceanBerry, // 1:sky 2:ocean 3:pink 4:berry 5:butter 6:forest 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          g[r][c] = ((r + c) % 6 === 0) ? 2 : 1;
+          if (Math.abs((r / N) - (1 - c / N)) < 0.04) g[r][c] = 7;
+        }
+        var pts = [[0.24, 0.76], [0.41, 0.59], [0.58, 0.42], [0.75, 0.25]];
+        for (var i = 0; i < pts.length; i++) {
+          fillCircle(g, N, pts[i][0], pts[i][1], 0.12, i % 2 === 0 ? 4 : 3);
+          fillCircle(g, N, pts[i][0] - 0.04, pts[i][1] - 0.04, 0.035, 8);
+        }
+        fillCircle(g, N, 0.22, 0.24, 0.07, 5);
+        fillCircle(g, N, 0.78, 0.76, 0.08, 6);
+        return g;
+      }
+    },
+    // 65. Food: Omurice
+    {
+      name: '美食·蛋包飯',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = (r + c) % 2 === 0 ? 5 : 3;
+        fillEllipse(g, N, 0.50, 0.54, 0.42, 0.34, 8);
+        fillEllipse(g, N, 0.50, 0.54, 0.34, 0.22, 1);
+        fillEllipse(g, N, 0.50, 0.62, 0.30, 0.10, 2);
+        // Ketchup heart in center
+        fillCircle(g, N, 0.45, 0.49, 0.06, 4);
+        fillCircle(g, N, 0.55, 0.49, 0.06, 4);
+        fillEllipse(g, N, 0.50, 0.55, 0.08, 0.06, 4);
+        // Side broccoli
+        fillCircle(g, N, 0.22, 0.34, 0.08, 6);
+        fillCircle(g, N, 0.78, 0.34, 0.08, 6);
+        fillRect(g, N, 0.14, 0.80, 0.86, 0.88, 7);
+        return g;
+      }
+    },
+    // 66. Food: Crepe Cone
+    {
+      name: '美食·可麗餅',
+      structure: 'open',
+      palette: PAL.sunsetCozy, // 1:pink 2:berry 3:sky 4:ocean 5:amber 6:leaf 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var x = c / N, y = r / N;
+          g[r][c] = y < 0.5 ? 3 : 4;
+          if (y >= 0.40 && y <= 0.90 && Math.abs(x - 0.50) <= (0.92 - y) * 0.62) {
+            g[r][c] = (Math.floor((x + y) * 14) % 2 === 0) ? 5 : 7;
+          }
+        }
+        fillEllipse(g, N, 0.50, 0.36, 0.28, 0.16, 8);
+        fillCircle(g, N, 0.36, 0.30, 0.09, 2);
+        fillCircle(g, N, 0.64, 0.30, 0.09, 1);
+        fillCircle(g, N, 0.50, 0.22, 0.09, 2);
+        fillEllipse(g, N, 0.58, 0.18, 0.07, 0.04, 6);
+        return g;
+      }
+    },
+    // 67. Food: Pineapple Cake
+    {
+      name: '美食·鳳梨酥',
+      structure: 'frame',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 6);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = ((r + c) % 4 === 0) ? 5 : 6;
+        fillRect(g, N, 0.16, 0.20, 0.84, 0.82, 2);
+        fillRect(g, N, 0.22, 0.26, 0.78, 0.76, 1);
+        for (var r2 = Math.floor(N * 0.26); r2 <= Math.floor(N * 0.76); r2++) {
+          for (var c2 = Math.floor(N * 0.22); c2 <= Math.floor(N * 0.78); c2++) {
+            if ((r2 + c2) % 6 === 0 || (r2 - c2 + 60) % 6 === 0) g[r2][c2] = 2;
+          }
+        }
+        fillEllipse(g, N, 0.50, 0.44, 0.14, 0.10, 4);
+        fillEllipse(g, N, 0.50, 0.32, 0.12, 0.05, 6);
+        fillRect(g, N, 0.12, 0.84, 0.88, 0.92, 8);
+        return g;
+      }
+    },
+    // 68. Food: Apple Pie
+    {
+      name: '美食·蘋果派',
+      structure: 'onion',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = ((r % 4 === 0) || (c % 4 === 0)) ? 8 : 5;
+        fillCircle(g, N, 0.50, 0.50, 0.42, 7);
+        fillCircle(g, N, 0.50, 0.50, 0.36, 2);
+        fillCircle(g, N, 0.50, 0.50, 0.28, 4);
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          if (Math.hypot((c2 + 0.5) / N - 0.5, (r2 + 0.5) / N - 0.5) <= 0.28) {
+            if (r2 % 4 === 0 || c2 % 4 === 0) g[r2][c2] = 1;
+          }
+        }
+        fillCircle(g, N, 0.50, 0.50, 0.08, 3);
+        fillEllipse(g, N, 0.58, 0.46, 0.06, 0.04, 6);
+        return g;
+      }
+    },
+    // 69. Food: Grape Parfait
+    {
+      name: '美食·葡萄聖代',
+      structure: 'open',
+      palette: PAL.lavenderGdn, // 1:lav 2:purple 3:leaf 4:forest 5:butter 6:berry 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.65 ? ((r + c) % 5 === 0 ? 3 : 5) : 4;
+        fillRect(g, N, 0.30, 0.46, 0.70, 0.78, 8);
+        fillRect(g, N, 0.34, 0.52, 0.66, 0.62, 1);
+        fillRect(g, N, 0.34, 0.64, 0.66, 0.74, 2);
+        fillRect(g, N, 0.44, 0.78, 0.56, 0.88, 7);
+        fillRect(g, N, 0.30, 0.86, 0.70, 0.92, 7);
+        fillEllipse(g, N, 0.50, 0.42, 0.24, 0.12, 8);
+        var gp = [[0.40, 0.30], [0.50, 0.26], [0.60, 0.30], [0.45, 0.20], [0.55, 0.20]];
+        for (var i = 0; i < gp.length; i++) fillCircle(g, N, gp[i][0], gp[i][1], 0.065, i % 2 === 0 ? 2 : 1);
+        fillEllipse(g, N, 0.62, 0.18, 0.07, 0.04, 3);
+        fillCircle(g, N, 0.34, 0.22, 0.05, 6);
+        return g;
+      }
+    },
+    // 70. Food: Club Sandwich
+    {
+      name: '美食·三明治',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.68 ? 3 : 4;
+        fillRect(g, N, 0.14, 0.24, 0.86, 0.34, 7);
+        fillRect(g, N, 0.18, 0.28, 0.82, 0.38, 8);
+        fillRect(g, N, 0.16, 0.38, 0.84, 0.46, 1);
+        fillRect(g, N, 0.18, 0.46, 0.82, 0.54, 5);
+        fillRect(g, N, 0.18, 0.54, 0.82, 0.62, 6);
+        fillRect(g, N, 0.16, 0.62, 0.84, 0.70, 2);
+        fillRect(g, N, 0.14, 0.70, 0.86, 0.82, 8);
+        fillRect(g, N, 0.14, 0.78, 0.86, 0.86, 7);
+        fillCircle(g, N, 0.50, 0.16, 0.07, 5);
+        return g;
+      }
+    },
+    // 71. Food: Cheesecake Wedge
+    {
+      name: '美食·起司蛋糕',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.68 ? 5 : 8;
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          var x = c2 / N, y = r2 / N;
+          if (y >= 0.34 && y <= 0.76 && x >= 0.16 && x <= 0.84) {
+            if (y < 0.44 && x > 0.16 + (0.44 - y) * 3.0) g[r2][c2] = 2;
+            else if (y >= 0.44) g[r2][c2] = 1;
+          }
+        }
+        fillRect(g, N, 0.16, 0.74, 0.84, 0.84, 7);
+        fillCircle(g, N, 0.38, 0.34, 0.08, 4);
+        fillCircle(g, N, 0.54, 0.36, 0.065, 3);
+        fillEllipse(g, N, 0.64, 0.34, 0.07, 0.04, 6);
+        return g;
+      }
+    },
+    // 72. Food: Peach Soda
+    {
+      name: '美食·蜜桃氣泡飲',
+      structure: 'open',
+      palette: PAL.sakuraTea,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.72 ? 5 : 3;
+        fillRect(g, N, 0.28, 0.28, 0.72, 0.86, 8);
+        fillRect(g, N, 0.32, 0.34, 0.68, 0.58, 1);
+        fillRect(g, N, 0.32, 0.58, 0.68, 0.82, 2);
+        fillRect(g, N, 0.38, 0.40, 0.48, 0.50, 8);
+        fillRect(g, N, 0.52, 0.50, 0.62, 0.60, 8);
+        fillCircle(g, N, 0.44, 0.68, 0.04, 6);
+        fillCircle(g, N, 0.58, 0.72, 0.035, 8);
+        fillRect(g, N, 0.58, 0.10, 0.64, 0.36, 4);
+        fillCircle(g, N, 0.30, 0.28, 0.10, 6);
+        fillCircle(g, N, 0.30, 0.28, 0.06, 1);
+        return g;
+      }
+    },
+    // 73. Food: Pineapple Bun
+    {
+      name: '美食·甜甜菠蘿包',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.68 ? 5 : 6;
+        fillEllipse(g, N, 0.50, 0.56, 0.38, 0.28, 2);
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          var dx = ((c2 + 0.5) / N - 0.50) / 0.36, dy = ((r2 + 0.5) / N - 0.46) / 0.22;
+          if (dx * dx + dy * dy <= 1 && r2 < N * 0.58) {
+            g[r2][c2] = ((r2 + c2) % 5 === 0 || (r2 - c2 + 50) % 5 === 0) ? 7 : 1;
+          }
+        }
+        fillRect(g, N, 0.22, 0.58, 0.78, 0.68, 8);
+        fillRect(g, N, 0.34, 0.60, 0.66, 0.66, 1);
+        fillRect(g, N, 0.14, 0.82, 0.86, 0.90, 4);
+        return g;
+      }
+    },
+    // 74. Food: Shrimp Tempura
+    {
+      name: '美食·鮮蝦天婦羅',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.65 ? 5 : 7;
+        fillEllipse(g, N, 0.50, 0.54, 0.42, 0.32, 8);
+        fillEllipse(g, N, 0.32, 0.44, 0.16, 0.12, 6);
+        fillEllipse(g, N, 0.48, 0.50, 0.24, 0.13, 1);
+        fillEllipse(g, N, 0.46, 0.54, 0.18, 0.08, 2);
+        fillEllipse(g, N, 0.74, 0.42, 0.11, 0.09, 4);
+        fillCircle(g, N, 0.78, 0.36, 0.06, 3);
+        fillCircle(g, N, 0.24, 0.68, 0.08, 7);
+        fillCircle(g, N, 0.24, 0.68, 0.05, 2);
+        return g;
+      }
+    },
+
+    // ===== 14 NEW CUTE ANIMALS =====
+    // 75. Animal: Baby Sea Otter
+    {
+      name: '萌寵·海獺寶寶',
+      structure: 'open',
+      palette: PAL.starryNight, // 1:sky 2:ocean 3:butter 4:amber 5:forest 6:berry 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = (r % 4 === 0) ? 2 : 1;
+        fillEllipse(g, N, 0.50, 0.56, 0.34, 0.32, 4);
+        fillEllipse(g, N, 0.50, 0.62, 0.24, 0.22, 8);
+        fillCircle(g, N, 0.24, 0.32, 0.09, 7);
+        fillCircle(g, N, 0.76, 0.32, 0.09, 7);
+        fillCircle(g, N, 0.38, 0.42, 0.045, 7);
+        fillCircle(g, N, 0.62, 0.42, 0.045, 7);
+        fillEllipse(g, N, 0.50, 0.48, 0.06, 0.04, 7);
+        // Yellow scallop shell in paws
+        fillCircle(g, N, 0.50, 0.68, 0.13, 3);
+        fillCircle(g, N, 0.34, 0.66, 0.06, 7);
+        fillCircle(g, N, 0.66, 0.66, 0.06, 7);
+        return g;
+      }
+    },
+    // 76. Animal: Smiling Dolphin
+    {
+      name: '萌寵·微笑海豚',
+      structure: 'open',
+      palette: PAL.oceanBerry, // 1:sky 2:ocean 3:pink 4:berry 5:butter 6:forest 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var y = r / N;
+          g[r][c] = y < 0.66 ? 1 : (y < 0.74 ? 8 : 2);
+        }
+        fillCircle(g, N, 0.80, 0.20, 0.11, 5);
+        fillEllipse(g, N, 0.48, 0.48, 0.32, 0.20, 2);
+        fillEllipse(g, N, 0.46, 0.54, 0.24, 0.10, 8);
+        fillEllipse(g, N, 0.20, 0.52, 0.10, 0.05, 2);
+        fillEllipse(g, N, 0.54, 0.30, 0.09, 0.10, 2);
+        fillEllipse(g, N, 0.78, 0.60, 0.11, 0.07, 2);
+        fillCircle(g, N, 0.34, 0.44, 0.04, 7);
+        fillCircle(g, N, 0.38, 0.50, 0.04, 3);
+        return g;
+      }
+    },
+    // 77. Animal: Fluffy Alpaca
+    {
+      name: '萌寵·草泥馬',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.68 ? 3 : 1;
+        fillEllipse(g, N, 0.34, 0.20, 0.07, 0.14, 8);
+        fillEllipse(g, N, 0.66, 0.20, 0.07, 0.14, 8);
+        fillEllipse(g, N, 0.50, 0.44, 0.28, 0.24, 8);
+        fillRect(g, N, 0.34, 0.60, 0.66, 0.88, 8);
+        // Colorful scarf
+        fillRect(g, N, 0.30, 0.64, 0.70, 0.74, 5);
+        fillRect(g, N, 0.30, 0.70, 0.70, 0.76, 6);
+        fillCircle(g, N, 0.40, 0.42, 0.045, 7);
+        fillCircle(g, N, 0.60, 0.42, 0.045, 7);
+        fillEllipse(g, N, 0.50, 0.50, 0.06, 0.04, 7);
+        fillCircle(g, N, 0.20, 0.78, 0.06, 2);
+        fillCircle(g, N, 0.80, 0.78, 0.06, 2);
+        return g;
+      }
+    },
+    // 78. Animal: Baby Giraffe
+    {
+      name: '萌寵·長頸鹿',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.72 ? 5 : 6;
+        fillRect(g, N, 0.38, 0.10, 0.44, 0.26, 7);
+        fillRect(g, N, 0.56, 0.10, 0.62, 0.26, 7);
+        fillCircle(g, N, 0.41, 0.10, 0.045, 2);
+        fillCircle(g, N, 0.59, 0.10, 0.045, 2);
+        fillEllipse(g, N, 0.50, 0.42, 0.28, 0.22, 1);
+        fillRect(g, N, 0.36, 0.58, 0.64, 0.90, 1);
+        fillCircle(g, N, 0.42, 0.70, 0.06, 2);
+        fillCircle(g, N, 0.58, 0.80, 0.06, 2);
+        fillCircle(g, N, 0.50, 0.30, 0.05, 2);
+        fillEllipse(g, N, 0.50, 0.52, 0.20, 0.10, 8);
+        fillCircle(g, N, 0.38, 0.40, 0.045, 7);
+        fillCircle(g, N, 0.62, 0.40, 0.045, 7);
+        fillCircle(g, N, 0.28, 0.48, 0.045, 3);
+        fillCircle(g, N, 0.72, 0.48, 0.045, 3);
+        return g;
+      }
+    },
+    // 79. Animal: White Seal Pup
+    {
+      name: '萌寵·小海豹',
+      structure: 'open',
+      palette: PAL.oceanBerry,
+      draw: function (N) {
+        var g = makeGrid(N, 2);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.64 ? 1 : 2;
+        fillEllipse(g, N, 0.50, 0.74, 0.44, 0.14, 1);
+        fillEllipse(g, N, 0.50, 0.56, 0.34, 0.28, 8);
+        fillCircle(g, N, 0.38, 0.48, 0.05, 7);
+        fillCircle(g, N, 0.62, 0.48, 0.05, 7);
+        fillEllipse(g, N, 0.50, 0.55, 0.06, 0.04, 7);
+        fillCircle(g, N, 0.30, 0.56, 0.05, 3);
+        fillCircle(g, N, 0.70, 0.56, 0.05, 3);
+        fillCircle(g, N, 0.22, 0.22, 0.08, 5);
+        fillEllipse(g, N, 0.78, 0.72, 0.10, 0.05, 4);
+        return g;
+      }
+    },
+    // 80. Animal: Pink Flamingo
+    {
+      name: '萌寵·粉紅紅鶴',
+      structure: 'open',
+      palette: PAL.sakuraTea,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.68 ? 5 : 3;
+        fillEllipse(g, N, 0.52, 0.56, 0.28, 0.20, 1);
+        fillEllipse(g, N, 0.56, 0.58, 0.20, 0.12, 2);
+        fillRect(g, N, 0.34, 0.26, 0.44, 0.56, 1);
+        fillCircle(g, N, 0.38, 0.24, 0.10, 1);
+        fillRect(g, N, 0.20, 0.22, 0.30, 0.28, 7);
+        fillCircle(g, N, 0.36, 0.22, 0.03, 7);
+        fillRect(g, N, 0.46, 0.72, 0.52, 0.92, 2);
+        fillRect(g, N, 0.58, 0.72, 0.64, 0.92, 2);
+        fillCircle(g, N, 0.80, 0.22, 0.09, 6);
+        fillRect(g, N, 0.12, 0.56, 0.18, 0.88, 4);
+        return g;
+      }
+    },
+    // 81. Animal: Baby Sloth
+    {
+      name: '萌寵·樹懶寶寶',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.30 ? 1 : 3;
+        fillRect(g, N, 0.06, 0.22, 0.94, 0.32, 7);
+        fillCircle(g, N, 0.16, 0.16, 0.10, 2);
+        fillCircle(g, N, 0.84, 0.16, 0.10, 2);
+        fillEllipse(g, N, 0.50, 0.56, 0.34, 0.28, 7);
+        fillEllipse(g, N, 0.50, 0.56, 0.26, 0.20, 8);
+        fillEllipse(g, N, 0.36, 0.54, 0.09, 0.06, 7);
+        fillEllipse(g, N, 0.64, 0.54, 0.09, 0.06, 7);
+        fillCircle(g, N, 0.50, 0.60, 0.05, 7);
+        fillCircle(g, N, 0.32, 0.64, 0.04, 5);
+        fillCircle(g, N, 0.68, 0.64, 0.04, 5);
+        fillCircle(g, N, 0.24, 0.82, 0.07, 6);
+        return g;
+      }
+    },
+    // 82. Animal: Onsen Capybara
+    {
+      name: '萌寵·小水豚',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.62 ? 6 : 5;
+        fillEllipse(g, N, 0.50, 0.58, 0.36, 0.28, 2);
+        fillEllipse(g, N, 0.50, 0.66, 0.30, 0.18, 7);
+        fillCircle(g, N, 0.26, 0.36, 0.08, 7);
+        fillCircle(g, N, 0.74, 0.36, 0.08, 7);
+        fillRect(g, N, 0.34, 0.50, 0.44, 0.54, 7);
+        fillRect(g, N, 0.56, 0.50, 0.66, 0.54, 7);
+        fillEllipse(g, N, 0.50, 0.60, 0.09, 0.06, 7);
+        // Yuzu citrus on head!
+        fillCircle(g, N, 0.50, 0.24, 0.11, 1);
+        fillEllipse(g, N, 0.58, 0.16, 0.06, 0.04, 6);
+        fillEllipse(g, N, 0.22, 0.78, 0.12, 0.05, 8);
+        fillEllipse(g, N, 0.78, 0.78, 0.12, 0.05, 8);
+        return g;
+      }
+    },
+    // 83. Animal: Baby Blue Whale
+    {
+      name: '萌寵·藍鯨寶寶',
+      structure: 'open',
+      palette: PAL.oceanBerry,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.66 ? 1 : 2;
+        // Water spout
+        fillRect(g, N, 0.47, 0.14, 0.53, 0.34, 8);
+        fillCircle(g, N, 0.38, 0.18, 0.07, 8);
+        fillCircle(g, N, 0.62, 0.18, 0.07, 8);
+        fillEllipse(g, N, 0.48, 0.56, 0.36, 0.24, 2);
+        fillEllipse(g, N, 0.44, 0.64, 0.28, 0.12, 8);
+        fillCircle(g, N, 0.30, 0.54, 0.045, 7);
+        fillCircle(g, N, 0.36, 0.60, 0.04, 3);
+        fillEllipse(g, N, 0.82, 0.46, 0.10, 0.08, 2);
+        fillCircle(g, N, 0.18, 0.22, 0.08, 5);
+        return g;
+      }
+    },
+    // 84. Animal: Little Raccoon
+    {
+      name: '萌寵·小浣熊',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.55 ? 3 : 2;
+        fillCircle(g, N, 0.24, 0.24, 0.11, 7);
+        fillCircle(g, N, 0.76, 0.24, 0.11, 7);
+        fillEllipse(g, N, 0.50, 0.54, 0.36, 0.30, 8);
+        fillEllipse(g, N, 0.34, 0.50, 0.13, 0.09, 7);
+        fillEllipse(g, N, 0.66, 0.50, 0.13, 0.09, 7);
+        fillCircle(g, N, 0.36, 0.50, 0.035, 6);
+        fillCircle(g, N, 0.64, 0.50, 0.035, 6);
+        fillCircle(g, N, 0.50, 0.62, 0.06, 7);
+        fillCircle(g, N, 0.28, 0.66, 0.05, 5);
+        fillCircle(g, N, 0.72, 0.66, 0.05, 5);
+        return g;
+      }
+    },
+    // 85. Animal: Chipmunk
+    {
+      name: '萌寵·花栗鼠',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 6);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.58 ? 5 : 6;
+        fillCircle(g, N, 0.28, 0.24, 0.10, 2);
+        fillCircle(g, N, 0.72, 0.24, 0.10, 2);
+        fillEllipse(g, N, 0.50, 0.52, 0.34, 0.30, 2);
+        fillRect(g, N, 0.46, 0.22, 0.54, 0.44, 7);
+        fillEllipse(g, N, 0.32, 0.60, 0.14, 0.12, 1);
+        fillEllipse(g, N, 0.68, 0.60, 0.14, 0.12, 1);
+        fillCircle(g, N, 0.38, 0.46, 0.045, 7);
+        fillCircle(g, N, 0.62, 0.46, 0.045, 7);
+        fillCircle(g, N, 0.50, 0.54, 0.045, 4);
+        // Acorn
+        fillCircle(g, N, 0.50, 0.78, 0.10, 7);
+        fillEllipse(g, N, 0.50, 0.72, 0.11, 0.05, 8);
+        return g;
+      }
+    },
+    // 86. Animal: Sea Turtle
+    {
+      name: '萌寵·小海龜',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = ((r + c) % 5 === 0) ? 4 : 3;
+        fillEllipse(g, N, 0.26, 0.34, 0.12, 0.08, 1);
+        fillEllipse(g, N, 0.74, 0.34, 0.12, 0.08, 1);
+        fillEllipse(g, N, 0.28, 0.74, 0.10, 0.08, 1);
+        fillEllipse(g, N, 0.72, 0.74, 0.10, 0.08, 1);
+        fillCircle(g, N, 0.50, 0.22, 0.11, 1);
+        fillCircle(g, N, 0.45, 0.20, 0.03, 7);
+        fillCircle(g, N, 0.55, 0.20, 0.03, 7);
+        fillEllipse(g, N, 0.50, 0.56, 0.28, 0.26, 2);
+        fillEllipse(g, N, 0.50, 0.56, 0.16, 0.15, 6);
+        fillCircle(g, N, 0.16, 0.18, 0.05, 8);
+        fillCircle(g, N, 0.84, 0.82, 0.05, 5);
+        return g;
+      }
+    },
+    // 87. Animal: Fluffy Sheep
+    {
+      name: '萌寵·綿羊雲朵',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.62 ? 3 : 1;
+        var puffs = [[0.32, 0.36], [0.50, 0.28], [0.68, 0.36], [0.28, 0.56], [0.72, 0.56], [0.50, 0.68]];
+        for (var i = 0; i < puffs.length; i++) fillCircle(g, N, puffs[i][0], puffs[i][1], 0.16, 8);
+        fillEllipse(g, N, 0.50, 0.52, 0.20, 0.18, 7);
+        fillCircle(g, N, 0.43, 0.50, 0.035, 8);
+        fillCircle(g, N, 0.57, 0.50, 0.035, 8);
+        fillCircle(g, N, 0.38, 0.58, 0.04, 5);
+        fillCircle(g, N, 0.62, 0.58, 0.04, 5);
+        fillCircle(g, N, 0.82, 0.18, 0.09, 6);
+        fillCircle(g, N, 0.18, 0.80, 0.06, 2);
+        return g;
+      }
+    },
+    // 88. Animal: Mini Unicorn
+    {
+      name: '萌寵·獨角獸',
+      structure: 'open',
+      palette: PAL.royalWoven, // 1:lav 2:purple 3:butter 4:amber 5:sky 6:forest 7:cocoa 8:ivory
+      draw: function (N) {
+        var g = makeGrid(N, 2);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = ((r * 7 + c * 11) % 13 === 0) ? 3 : (r < N * 0.6 ? 5 : 2);
+        // Spiral horn
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          var x = c2 / N, y = r2 / N;
+          if (y >= 0.08 && y <= 0.32 && Math.abs(x - 0.50) <= (y - 0.06) * 0.32) g[r2][c2] = (r2 % 3 === 0) ? 4 : 3;
+        }
+        fillEllipse(g, N, 0.50, 0.54, 0.30, 0.26, 8);
+        fillCircle(g, N, 0.30, 0.36, 0.11, 1);
+        fillCircle(g, N, 0.70, 0.36, 0.11, 1);
+        fillCircle(g, N, 0.24, 0.54, 0.10, 2);
+        fillCircle(g, N, 0.76, 0.54, 0.10, 2);
+        fillCircle(g, N, 0.40, 0.50, 0.045, 7);
+        fillCircle(g, N, 0.60, 0.50, 0.045, 7);
+        fillEllipse(g, N, 0.50, 0.62, 0.14, 0.08, 1);
+        return g;
+      }
+    },
+
+    // ===== 10 NEW COZY LANDSCAPES =====
+    // 89. Scene: Aurora Snowfield
+    {
+      name: '風景·極光雪原',
+      structure: 'open',
+      palette: PAL.lavenderGdn,
+      draw: function (N) {
+        var g = makeGrid(N, 2);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var x = c / N, y = r / N;
+          var w1 = 0.28 + 0.10 * Math.sin(x * 8);
+          var w2 = 0.44 + 0.08 * Math.cos(x * 7);
+          if (y < 0.62) g[r][c] = Math.abs(y - w1) < 0.08 ? 3 : (Math.abs(y - w2) < 0.07 ? 1 : 2);
+          else g[r][c] = 8;
+        }
+        fillRect(g, N, 0.34, 0.56, 0.66, 0.78, 7);
+        fillRect(g, N, 0.44, 0.62, 0.56, 0.72, 5);
+        fillEllipse(g, N, 0.18, 0.62, 0.10, 0.14, 4);
+        fillEllipse(g, N, 0.82, 0.62, 0.10, 0.14, 4);
+        return g;
+      }
+    },
+    // 90. Scene: Sunflower Field
+    {
+      name: '風景·向日葵田',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var y = r / N;
+          g[r][c] = y < 0.42 ? 3 : (y < 0.70 ? 1 : 2);
+        }
+        fillCircle(g, N, 0.80, 0.18, 0.10, 6);
+        var fls = [[0.24, 0.52], [0.52, 0.48], [0.78, 0.56], [0.36, 0.74], [0.66, 0.76]];
+        for (var i = 0; i < fls.length; i++) {
+          fillCircle(g, N, fls[i][0], fls[i][1], 0.12, 6);
+          fillCircle(g, N, fls[i][0], fls[i][1], 0.055, 7);
+        }
+        fillCircle(g, N, 0.22, 0.20, 0.09, 8);
+        return g;
+      }
+    },
+    // 91. Scene: Tropical Island
+    {
+      name: '風景·熱帶小島',
+      structure: 'open',
+      palette: PAL.starryNight,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.58 ? 1 : 2;
+        fillCircle(g, N, 0.22, 0.22, 0.11, 3);
+        fillEllipse(g, N, 0.52, 0.74, 0.36, 0.18, 3);
+        fillEllipse(g, N, 0.52, 0.78, 0.30, 0.10, 4);
+        fillRect(g, N, 0.48, 0.34, 0.56, 0.68, 7);
+        fillEllipse(g, N, 0.36, 0.34, 0.16, 0.07, 5);
+        fillEllipse(g, N, 0.66, 0.34, 0.16, 0.07, 5);
+        fillEllipse(g, N, 0.52, 0.24, 0.14, 0.07, 5);
+        fillCircle(g, N, 0.52, 0.36, 0.05, 6);
+        fillEllipse(g, N, 0.80, 0.24, 0.10, 0.05, 8);
+        return g;
+      }
+    },
+    // 92. Scene: Waterfall Valley
+    {
+      name: '風景·瀑布溪谷',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var x = c / N, y = r / N;
+          if (y < 0.26) g[r][c] = 3;
+          else if (x < 0.34 || x > 0.66) g[r][c] = y < 0.52 ? 1 : (y < 0.78 ? 2 : 7);
+          else g[r][c] = y > 0.74 ? 4 : ((r % 3 === 0) ? 8 : 3);
+        }
+        fillCircle(g, N, 0.50, 0.78, 0.14, 8);
+        fillCircle(g, N, 0.20, 0.16, 0.08, 6);
+        fillCircle(g, N, 0.80, 0.36, 0.06, 5);
+        return g;
+      }
+    },
+    // 93. Scene: Sakura Tram
+    {
+      name: '風景·櫻花電車',
+      structure: 'open',
+      palette: PAL.sakuraTea,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.74 ? 5 : 3;
+        // Sakura canopy
+        fillCircle(g, N, 0.20, 0.20, 0.18, 1);
+        fillCircle(g, N, 0.50, 0.14, 0.16, 1);
+        fillCircle(g, N, 0.80, 0.20, 0.18, 1);
+        fillCircle(g, N, 0.34, 0.22, 0.09, 2);
+        fillCircle(g, N, 0.66, 0.22, 0.09, 2);
+        // Vintage tram
+        fillRect(g, N, 0.24, 0.36, 0.76, 0.78, 2);
+        fillRect(g, N, 0.28, 0.42, 0.72, 0.60, 8);
+        fillRect(g, N, 0.34, 0.46, 0.46, 0.56, 5);
+        fillRect(g, N, 0.54, 0.46, 0.66, 0.56, 5);
+        fillCircle(g, N, 0.50, 0.68, 0.06, 6);
+        fillRect(g, N, 0.14, 0.80, 0.86, 0.88, 7);
+        return g;
+      }
+    },
+    // 94. Scene: Sunset Castle
+    {
+      name: '風景·古堡夕陽',
+      structure: 'frame',
+      palette: PAL.sunsetCozy,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.35 ? 3 : (r < N * 0.68 ? 1 : 6);
+        fillCircle(g, N, 0.50, 0.34, 0.14, 5);
+        fillRect(g, N, 0.26, 0.40, 0.40, 0.78, 8);
+        fillRect(g, N, 0.60, 0.40, 0.74, 0.78, 8);
+        fillRect(g, N, 0.38, 0.50, 0.62, 0.78, 8);
+        // Roofs
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          var x = c2 / N, y = r2 / N;
+          if (y >= 0.20 && y <= 0.40 && (Math.abs(x - 0.33) <= (y - 0.18) * 0.55 || Math.abs(x - 0.67) <= (y - 0.18) * 0.55)) g[r2][c2] = 2;
+        }
+        fillRect(g, N, 0.46, 0.60, 0.54, 0.78, 7);
+        fillCircle(g, N, 0.33, 0.52, 0.04, 4);
+        fillCircle(g, N, 0.67, 0.52, 0.04, 4);
+        return g;
+      }
+    },
+    // 95. Scene: Lavender Field
+    {
+      name: '風景·薰衣草田',
+      structure: 'open',
+      palette: PAL.lavenderGdn,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var y = r / N, x = c / N;
+          if (y < 0.38) g[r][c] = 8;
+          else if (y < 0.50) g[r][c] = 3;
+          else g[r][c] = (Math.floor((x - 0.5) * 16 / (y - 0.32)) % 2 === 0) ? 1 : 2;
+        }
+        fillCircle(g, N, 0.22, 0.18, 0.10, 5);
+        fillRect(g, N, 0.60, 0.26, 0.80, 0.44, 8);
+        fillRect(g, N, 0.58, 0.20, 0.82, 0.28, 6);
+        fillRect(g, N, 0.67, 0.32, 0.73, 0.44, 7);
+        return g;
+      }
+    },
+    // 96. Scene: Bamboo Grove
+    {
+      name: '風景·竹林小徑',
+      structure: 'open',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 3);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var x = c / N, y = r / N;
+          g[r][c] = y < 0.66 ? 3 : 6;
+          if (Math.abs(x - 0.18) < 0.06 || Math.abs(x - 0.34) < 0.05 || Math.abs(x - 0.66) < 0.05 || Math.abs(x - 0.82) < 0.06) {
+            g[r][c] = (r % 6 === 0) ? 8 : ((x < 0.26 || x > 0.74) ? 2 : 1);
+          }
+        }
+        // Warm stone lantern in center
+        fillRect(g, N, 0.44, 0.54, 0.56, 0.82, 7);
+        fillRect(g, N, 0.40, 0.48, 0.60, 0.56, 7);
+        fillRect(g, N, 0.46, 0.58, 0.54, 0.68, 6);
+        fillCircle(g, N, 0.50, 0.22, 0.08, 8);
+        return g;
+      }
+    },
+    // 97. Scene: Night Ferris Wheel
+    {
+      name: '風景·摩天輪夜色',
+      structure: 'onion',
+      palette: PAL.starryNight,
+      draw: function (N) {
+        var g = makeGrid(N, 2);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var x = (c + 0.5) / N - 0.50, y = (r + 0.5) / N - 0.44;
+          var d = Math.hypot(x, y);
+          g[r][c] = ((r * 5 + c * 9) % 17 === 0) ? 8 : 2;
+          if (Math.abs(d - 0.32) < 0.045) g[r][c] = 3;
+          else if (d < 0.32 && (Math.abs(x) < 0.03 || Math.abs(y) < 0.03 || Math.abs(Math.abs(x) - Math.abs(y)) < 0.03)) g[r][c] = 1;
+        }
+        fillCircle(g, N, 0.50, 0.44, 0.08, 6);
+        var cabs = [[0.50, 0.12], [0.82, 0.44], [0.50, 0.76], [0.18, 0.44], [0.72, 0.22], [0.28, 0.22], [0.72, 0.66], [0.28, 0.66]];
+        for (var i = 0; i < cabs.length; i++) fillCircle(g, N, cabs[i][0], cabs[i][1], 0.06, i % 2 === 0 ? 6 : 4);
+        fillRect(g, N, 0.30, 0.80, 0.70, 0.90, 7);
+        return g;
+      }
+    },
+    // 98. Scene: Autumn Maple Bridge
+    {
+      name: '風景·秋日楓橋',
+      structure: 'open',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 5);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) g[r][c] = r < N * 0.58 ? 8 : 5;
+        fillCircle(g, N, 0.18, 0.26, 0.16, 4);
+        fillCircle(g, N, 0.82, 0.26, 0.16, 2);
+        fillCircle(g, N, 0.30, 0.20, 0.11, 1);
+        fillCircle(g, N, 0.70, 0.20, 0.11, 4);
+        for (var r2 = 0; r2 < N; r2++) for (var c2 = 0; c2 < N; c2++) {
+          var x = c2 / N, y = r2 / N;
+          var arch = 0.52 + 0.36 * (x - 0.5) * (x - 0.5);
+          if (y >= arch && y <= arch + 0.12) g[r2][c2] = 4;
+          else if (y >= arch - 0.08 && y < arch && c2 % 4 === 0) g[r2][c2] = 7;
+        }
+        fillRect(g, N, 0.06, 0.78, 0.94, 0.90, 6);
+        return g;
+      }
+    },
+
+    // ===== 10 NEW HARMONIOUS WOVEN / KNIT PATTERNS =====
+    // 99. Woven: Scottish Tartan
+    {
+      name: '編織·蘇格蘭格',
+      structure: 'woven',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 6);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var rBand = r % 10, cBand = c % 10;
+          if (rBand === 0 || cBand === 0) g[r][c] = 1;
+          else if (rBand <= 3 && cBand <= 3) g[r][c] = 4;
+          else if (rBand <= 3 || cBand <= 3) g[r][c] = 3;
+          else if (rBand === 6 || cBand === 6) g[r][c] = 8;
+          else g[r][c] = (r + c) % 2 === 0 ? 6 : 5;
+        }
+        return g;
+      }
+    },
+    // 100. Woven: Honeycomb Knit
+    {
+      name: '編織·蜂巢針織',
+      structure: 'woven',
+      palette: PAL.autumnHarv,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var hr = Math.floor(r / 6);
+          var cc = (c + (hr % 2) * 3) % 6;
+          var rr = r % 6;
+          if (rr === 0 || cc === 0) g[r][c] = 7;
+          else if (rr === 1 || cc === 1) g[r][c] = 2;
+          else if ((hr + Math.floor((c + (hr % 2) * 3) / 6)) % 3 === 0) g[r][c] = 8;
+          else g[r][c] = ((r + c) % 3 === 0) ? 3 : 1;
+        }
+        return g;
+      }
+    },
+    // 101. Woven: Wave Cable Knit
+    {
+      name: '編織·波浪毛衣',
+      structure: 'woven',
+      palette: PAL.oceanBerry,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var w = Math.floor(r + 2.5 * Math.sin(c * 0.65));
+          var m = ((w % 8) + 8) % 8;
+          g[r][c] = m < 2 ? 1 : (m < 4 ? 2 : (m === 4 ? 8 : (m < 7 ? 3 : 5)));
+        }
+        return g;
+      }
+    },
+    // 102. Woven: Sakura Embroidery
+    {
+      name: '編織·櫻花刺繡',
+      structure: 'woven',
+      palette: PAL.sakuraTea,
+      draw: function (N) {
+        var g = makeGrid(N, 8);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var rr = r % 8, cc = c % 8;
+          var d = Math.abs(rr - 4) + Math.abs(cc - 4);
+          if (d === 0) g[r][c] = 6;
+          else if (d <= 2) g[r][c] = ((Math.floor(r / 8) + Math.floor(c / 8)) % 2 === 0) ? 1 : 2;
+          else if (rr === 0 || cc === 0) g[r][c] = 3;
+          else g[r][c] = (r + c) % 2 === 0 ? 8 : 5;
+        }
+        return g;
+      }
+    },
+    // 103. Woven: Nordic Fair Isle
+    {
+      name: '編織·北歐馴鹿紋',
+      structure: 'woven',
+      palette: PAL.oceanBerry,
+      draw: function (N) {
+        var g = makeGrid(N, 2);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var band = Math.floor(r / 6) % 3;
+          var rr = r % 6, cc = c % 6;
+          if (rr === 0) g[r][c] = 8;
+          else if (band === 0) g[r][c] = (Math.abs(rr - 3) + Math.abs(cc - 3) <= 2) ? 4 : 2;
+          else if (band === 1) g[r][c] = ((rr + cc) % 2 === 0) ? 5 : 1;
+          else g[r][c] = (rr === 3 || cc === 3) ? 8 : 6;
+        }
+        return g;
+      }
+    },
+    // 104. Woven: Cozy Striped Blanket
+    {
+      name: '編織·彩色條紋毯',
+      structure: 'woven',
+      palette: PAL.sunsetCozy,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        var seq = [1, 2, 8, 3, 4, 5, 6, 7];
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var band = Math.floor(r / 3) % seq.length;
+          g[r][c] = (r % 3 === 1 && c % 4 === 0) ? 8 : seq[band];
+        }
+        return g;
+      }
+    },
+    // 105. Woven: Argyle Sweater
+    {
+      name: '編織·阿蓋爾菱格',
+      structure: 'woven',
+      palette: PAL.royalWoven,
+      draw: function (N) {
+        var g = makeGrid(N, 1);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var rr = r % 10, cc = c % 10;
+          var d = Math.abs(rr - 5) + Math.abs(cc - 5);
+          if (rr === cc || rr + cc === 10) g[r][c] = 8;
+          else if (d <= 3) g[r][c] = ((Math.floor(r / 10) + Math.floor(c / 10)) % 2 === 0) ? 2 : 3;
+          else g[r][c] = (Math.floor(r / 10) % 2 === 0) ? 1 : 5;
+        }
+        return g;
+      }
+    },
+    // 106. Woven: Cross-Stitch Floral
+    {
+      name: '編織·十字繡花布',
+      structure: 'woven',
+      palette: PAL.meadowSky,
+      draw: function (N) {
+        var g = makeGrid(N, 8);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var rr = r % 7, cc = c % 7;
+          if ((rr === 3 && Math.abs(cc - 3) <= 2) || (cc === 3 && Math.abs(rr - 3) <= 2)) {
+            g[r][c] = (rr === 3 && cc === 3) ? 6 : 5;
+          } else if (rr === 0 && cc === 0) g[r][c] = 2;
+          else if (Math.abs(rr - 3) === 2 && Math.abs(cc - 3) === 2) g[r][c] = 1;
+          else g[r][c] = (r + c) % 2 === 0 ? 8 : 3;
+        }
+        return g;
+      }
+    },
+    // 107. Woven: Indigo Shibori
+    {
+      name: '編織·藍染絞り',
+      structure: 'onion',
+      palette: PAL.starryNight,
+      draw: function (N) {
+        var g = makeGrid(N, 2);
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var rr = (r % 12) - 6, cc = (c % 12) - 6;
+          var d = Math.floor(Math.hypot(rr, cc));
+          g[r][c] = d <= 1 ? 3 : (d === 2 ? 8 : (d === 3 ? 1 : (d === 4 ? 2 : ((r + c) % 2 === 0 ? 1 : 2))));
+        }
+        return g;
+      }
+    },
+    // 108. Woven: Patchwork Quilt
+    {
+      name: '編織·拼布被毯',
+      structure: 'woven',
+      palette: PAL.oceanBerry,
+      draw: function (N) {
+        var g = makeGrid(N, 8);
+        var blk = Math.max(8, Math.floor(N / 3));
+        for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+          var br = Math.floor(r / blk), bc = Math.floor(c / blk);
+          var lr = r % blk, lc = c % blk;
+          if (lr === 0 || lc === 0) g[r][c] = 7;
+          else if ((br + bc) % 3 === 0) g[r][c] = (lr < lc) ? 3 : 4;
+          else if ((br + bc) % 3 === 1) g[r][c] = (lr + lc < blk) ? 1 : 2;
+          else g[r][c] = ((lr + lc) % 2 === 0) ? 5 : 6;
+        }
+        return g;
+      }
     }
+
   ];
 
   var cache = {};
@@ -1445,7 +2521,7 @@
   function getCycleOrder(cyc) {
     if (_cycleOrders[cyc]) return _cycleOrders[cyc];
     var M = MASTER_ARTS.length;
-    var r = rng(cyc * 7919 + 25119);
+    var r = rng(cyc * 7919 + 251110);
     if (cyc === 0) {
       var arr0 = [];
       for (var i0 = 0; i0 < M; i0++) arr0.push(i0);
@@ -1456,9 +2532,9 @@
       _cycleOrders[0] = arr0;
       return arr0;
     }
-    // Guarantee minimum repeat gap >= 40 across cycle seams by shuffling within bounded shifts
+    // Guarantee minimum repeat gap >= 60 across cycle seams by shuffling within bounded shifts
     var prev = getCycleOrder(cyc - 1).slice();
-    var minGap = Math.min(40, M - 8);
+    var minGap = Math.min(60, M - 8);
     var maxShift = M - minGap;
     var out = prev.slice();
     for (var pass = 0; pass < 3; pass++) {
@@ -1861,11 +2937,7 @@
       solution.push(ci);
     }
 
-    for (var cc = 0; cc < numCols; cc++) {
-      for (var rr = 1; rr < columns[cc].length; rr++) {
-        if (rand() < (pace === 'super' ? 0.48 : 0.36)) columns[cc][rr].hidden = true;
-      }
-    }
+    // v25.11.10: '?' mystery boxes assigned deterministically after multi-wave links (2 on hard, 3 on super)
 
     var level = {
       id: id,
@@ -2022,6 +3094,28 @@
 
     // v25.11.8 Continuous Multi-Wave Overlapping 2-Linked & 3-Linked Boxes
     level = injectEndlessLinks(Logic, level, pace);
+
+    // v25.11.10 Permanent Rule: 2-3 '?' mystery boxes on Hard/Super (2 on hard, 3 on super, 1 on normal, 0 on easy), strictly non-linked
+    var wantHidden = (pace === 'super') ? 3 : (pace === 'hard' ? 2 : (pace === 'normal' ? 1 : 0));
+    if (wantHidden > 0) {
+      var hCands = [];
+      for (var hr = 1; hr <= 5; hr++) {
+        for (var hc = 0; hc < level.columns.length; hc++) {
+          var hb = level.columns[hc][hr];
+          if (hb && hb.linkGroup == null && !hb.link) hCands.push({ ci: hc, ri: hr, b: hb });
+        }
+      }
+      var hUsed = {}, hPlaced = 0;
+      for (var hi = 0; hi < hCands.length && hPlaced < wantHidden; hi++) {
+        if (hUsed[hCands[hi].ci]) continue;
+        hCands[hi].b.hidden = true;
+        hUsed[hCands[hi].ci] = true;
+        hPlaced++;
+      }
+      for (var hi2 = 0; hi2 < hCands.length && hPlaced < wantHidden; hi2++) {
+        if (!hCands[hi2].b.hidden) { hCands[hi2].b.hidden = true; hPlaced++; }
+      }
+    }
 
     cache[id] = level;
     return level;

@@ -181,7 +181,7 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
     assert(kindCount.woven >= 30, 'v25.11.5 elegant woven patterns replace obscure abstract art (' + kindCount.woven + ')');
     assert(levelsNow[29].name === '風景·富士山' && levelsNow[99].name === '經典·星夜' && levelsNow[125].name === '美食·漢堡' && levelsNow[45].name === '編織·格紋' && levelsNow[79].name === '經典·戴珍珠耳環的少女', 'v25.11.5 highlight boards Lv.30 Fuji, Lv.46 woven plaid, Lv.80 Pearl Earring, Lv.100 Starry Night, Lv.126 burger');
     const htmlV = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.8/.test(htmlV) && /levels\.js\?v=25\.11\.9/.test(htmlV) && /lobby\.js\?v=25\.11\.9/.test(htmlV) && /endless\.js\?v=25\.11\.9/.test(htmlV), 'v25.11.9 index.html cache-busters are v25.11.9');
+    assert(!/\?v=25\.11\.9/.test(htmlV) && /levels\.js\?v=25\.11\.10/.test(htmlV) && /lobby\.js\?v=25\.11\.10/.test(htmlV) && /endless\.js\?v=25\.11\.10/.test(htmlV), 'v25.11.10 index.html cache-busters are v25.11.10');
     // ===== v25.11.8 REGRESSION LOCKS (Zero Monolithic Slabs, 29/30 Trapped-Remainder, Multi-Wave 2/3-Links, Warm 2-Shade Palette, AAA Lose-Streak Assist) =====
     {
       function maxBlobOf(grid) {
@@ -305,6 +305,48 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
         assert(eSeen9.size >= 50 && eMinGap9 >= 35, 'v25.11.9 endless.js Lv.201-320 rotates >=50 distinct templates with >=35-level gap (unique=' + eSeen9.size + ', minGap=' + eMinGap9 + ')');
         const srcLobby9 = fs.readFileSync(path.join(GAME_DIR, 'lobby.js'), 'utf8');
         assert(/function playUiBoopSfx()/.test(srcLobby9) && /UI_BOOP_EXCLUDE/.test(srcLobby9) && /!soundOn()/.test(srcLobby9), 'v25.11.9 global UI button soft low boop SFX defined with gameplay exclusion & SFX toggle lock');
+      }
+
+      // ===== v25.11.10 REGRESSION LOCKS (Wave 2: >=100 Distinct Original Templates, >=50-Level Repeat Gap in Levels & Endless) =====
+      {
+        const uniqLv10 = new Set(levelsNow.map(l => l.name));
+        const lastLv10 = {};
+        let minGapLv10 = 9999;
+        for (let i = 0; i < levelsNow.length; i++) {
+          const nm = levelsNow[i].name;
+          if (lastLv10[nm] !== undefined) minGapLv10 = Math.min(minGapLv10, i - lastLv10[nm]);
+          lastLv10[nm] = i;
+        }
+        assert(uniqLv10.size >= 100, 'v25.11.10 levels.js has >=100 distinct original board templates (got ' + uniqLv10.size + ')');
+        assert(minGapLv10 >= 50, 'v25.11.10 levels.js enforces >=50-level minimum repeat gap (got ' + minGapLv10 + ')');
+        const Endless10 = require('./endless.js');
+        assert((Endless10.templateCount || 0) >= 100, 'v25.11.10 endless.js has >=100 distinct original board templates (got ' + Endless10.templateCount + ')');
+        const eSeen10 = new Set(), eLast10 = {};
+        let eMinGap10 = 9999;
+        for (let eid = 201; eid <= 350; eid++) {
+          const nm = Endless10.getLevel(eid).name;
+          eSeen10.add(nm);
+          if (eLast10[nm] !== undefined) eMinGap10 = Math.min(eMinGap10, eid - eLast10[nm]);
+          eLast10[nm] = eid;
+        }
+        assert(eSeen10.size >= 100 && eMinGap10 >= 50, 'v25.11.10 endless.js Lv.201-350 rotates >=100 distinct templates with >=50-level gap (unique=' + eSeen10.size + ', minGap=' + eMinGap10 + ')');
+        let hsMain23 = 0, hsMainTot = 0, hsEnd23 = 0, hsEndTot = 0;
+        for (const lv of levelsNow) {
+          if (lv.id >= 31 && (lv.pace === 'hard' || lv.pace === 'super')) {
+            hsMainTot++;
+            const hc = lv.columns.flat().filter(b => b.hidden).length;
+            if (hc >= 2 && hc <= 3) hsMain23++;
+          }
+        }
+        for (let eid = 201; eid <= 260; eid++) {
+          const elv = Endless10.getLevel(eid);
+          if (elv.pace === 'hard' || elv.pace === 'super') {
+            hsEndTot++;
+            const hc = elv.columns.flat().filter(b => b.hidden).length;
+            if (hc >= 2 && hc <= 3) hsEnd23++;
+          }
+        }
+        assert(hsMain23 >= 10 && hsEnd23 >= 8, 'v25.11.10 Hard/Super levels feature 2-3 mystery ? boxes (main=' + hsMain23 + '/' + hsMainTot + ', endless=' + hsEnd23 + '/' + hsEndTot + ')');
       }
 
     // ===== v25.11.6 REGRESSION LOCKS =====
@@ -788,7 +830,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   // 3. Cache busters bumped to v25.11.4
   {
     const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.9/.test(html), 'v25.11.9 index.html cache-busters bumped to v25.11.9');
+    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.9/.test(html) && /game\.js\?v=25\.11\.10/.test(html), 'v25.11.10 index.html cache-busters bumped to v25.11.10');
   }
   // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
   {
