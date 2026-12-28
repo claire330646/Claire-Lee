@@ -181,7 +181,7 @@ console.log('\n=== 1b. 200-Level Key/Lock 2-Phase Solvability (real bottom-up ca
     assert(kindCount.woven >= 30, 'v25.11.5 elegant woven patterns replace obscure abstract art (' + kindCount.woven + ')');
     assert(levelsNow[29].name === '風景·富士山' && levelsNow[99].name === '經典·星夜' && levelsNow[125].name === '美食·漢堡' && levelsNow[45].name === '編織·格紋' && levelsNow[79].name === '經典·戴珍珠耳環的少女', 'v25.11.5 highlight boards Lv.30 Fuji, Lv.46 woven plaid, Lv.80 Pearl Earring, Lv.100 Starry Night, Lv.126 burger');
     const htmlV = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.5/.test(htmlV) && /levels\.js\?v=25\.11\.6/.test(htmlV) && /lobby\.js\?v=25\.11\.6/.test(htmlV) && /endless\.js\?v=25\.11\.6/.test(htmlV), 'v25.11.6 index.html cache-busters are v25.11.6');
+    assert(!/\?v=25\.11\.6/.test(htmlV) && /levels\.js\?v=25\.11\.7/.test(htmlV) && /lobby\.js\?v=25\.11\.7/.test(htmlV) && /endless\.js\?v=25\.11\.7/.test(htmlV), 'v25.11.7 index.html cache-busters are v25.11.7');
     // ===== v25.11.6 REGRESSION LOCKS =====
     {
       let uniform5 = 0, bindLv = 0, colProgBad = 0;
@@ -641,7 +641,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
     assert(!/new Audio\(/.test(winFn), 'v25.11.4 playWinVictorySfx no longer lazily creates new Audio() (iOS NotAllowedError)');
     assert(/playWinVictoryFallback\(/.test(winFn) && /\[523\.25, 659\.25, 783\.99, 987\.77, 1046\.5, 1318\.5\]/.test(srcGame) && /'triangle'/.test(srcGame), 'v25.11.4 win SFX has warm synthesized rising arpeggio fallback when buffer not decoded yet');
     const unlockFn = (srcGame.match(/function unlockAudio\(\) \{[\s\S]*?\n  \}\n/) || [''])[0];
-    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.6/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
+    assert(/decodeWinSfx\(\)/.test(unlockFn) && /prefetchWinSfx\(\);/.test(srcGame) && /win-sfx\.mp3\?v=25\.11\.7/.test(srcGame), 'v25.11.4 win SFX pre-fetched on load and decoded inside unlockAudio()');
   }
   // 2. Mechanic tutorials only on the true debut level (data-driven, no hardcoded ids)
   {
@@ -663,7 +663,7 @@ console.log('\n=== REGRESSION LOCK SUITE (v25.8.0) ===');
   // 3. Cache busters bumped to v25.11.4
   {
     const html = fs.readFileSync(path.join(GAME_DIR, 'index.html'), 'utf8');
-    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.6/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.4');
+    assert(!/\?v=25\.11\.3/.test(html) && !/\?v=25\.11\.4/.test(html) && /game\.js\?v=25\.11\.7/.test(html), 'v25.11.4 index.html cache-busters bumped to v25.11.7');
   }
   // 4. iPad smoothness: moving runners use GPU translate3d and no filter on the moving node
   {
@@ -2177,6 +2177,247 @@ async function runBrowserE2E() {
 
       await ctx10.close();
     }
+
+    // ===== v25.11.7 AUDIO + 7-STREAK GIFT REGRESSION GATE =====
+    console.log('\n=== v25.11.7 BGM-in-gameplay / Settings & Pause toggles / 7-streak gift popup ===');
+    {
+      const srcLobbyA = fs.readFileSync(path.join(GAME_DIR, 'lobby.js'), 'utf8');
+      const srcGameA = fs.readFileSync(path.join(GAME_DIR, 'game.js'), 'utf8');
+      const srcPassA = fs.readFileSync(path.join(GAME_DIR, 'pass.js'), 'utf8');
+      const srcCssA = fs.readFileSync(path.join(GAME_DIR, 'game.css'), 'utf8');
+      assert(/function silenceAndPause\(\)/.test(srcLobbyA) && /audio\.muted = true/.test(srcLobbyA) && !/audio\.volume <= step/.test(srcLobbyA), 'v25.11.7 BGM suppression pauses immediately (no iOS-ignored volume fade)');
+      assert(/data-pause="music"/.test(srcGameA) && /data-pause="largetext"/.test(srcGameA), 'v25.11.7 Pause modal has BGM + Large Text toggles synced with Home Settings');
+      assert(/function playChime[\s\S]{0,300}read\(\)\.sound === false/.test(srcPassA), 'v25.11.7 Pass chime respects the SFX toggle');
+      assert(/ham-gift-head-pop 1\.5s/.test(srcCssA) && /setTimeout\(function \(\) \{ if \(b\.parentNode\) b\.parentNode\.removeChild\(b\); \}, 1500\);/.test(srcGameA), 'v25.11.7 7-streak gift popup lasts 1500ms');
+
+      const audioInit = () => {
+        window.__aud = [];
+        window.__media = [];
+        const NA = window.Audio;
+        window.Audio = function () { const a = new NA(...arguments); window.__media.push(a); return a; };
+        window.Audio.prototype = NA.prototype;
+        // Emulate iOS/iPadOS Safari: HTMLMediaElement.volume is read-only (always 1)
+        try { Object.defineProperty(HTMLMediaElement.prototype, 'volume', { get() { return 1; }, set() {}, configurable: true }); } catch (e) {}
+        const op = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () { window.__aud.push({ t: 'media.play', src: (this.currentSrc || this.src || '').split('/').pop() }); return op.apply(this, arguments); };
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          const co = AC.prototype.createOscillator;
+          AC.prototype.createOscillator = function () { window.__aud.push({ t: 'osc' }); return co.apply(this, arguments); };
+          const cb = AC.prototype.createBufferSource;
+          AC.prototype.createBufferSource = function () { const s = cb.apply(this, arguments); const st = s.start.bind(s); s.start = function () { if (s.buffer && s.buffer.length > 1) window.__aud.push({ t: 'buf' }); return st.apply(s, arguments); }; return s; };
+        }
+        window.__vib = 0;
+        try { Object.defineProperty(Navigator.prototype, 'vibrate', { value: function () { window.__vib++; return true; }, configurable: true }); } catch (e) {}
+      };
+      const actx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+      await actx.addInitScript(audioInit);
+      const ap = await actx.newPage();
+      const aErr = [];
+      ap.on('pageerror', e => aErr.push('PAGEERROR: ' + e.message));
+      ap.on('console', m => { if (m.type() === 'error') aErr.push('CONSOLE: ' + m.text()); });
+      const bgm = () => ap.evaluate(() => window.__media.filter(a => /bgm-waltz/.test(a.src || '')).map(a => ({ paused: a.paused, muted: a.muted })));
+      const bgmSilent = async () => { const m = await bgm(); return m.length > 0 && m.every(a => a.paused || a.muted); };
+      const bgmAudible = async () => { const m = await bgm(); return m.some(a => !a.paused && !a.muted); };
+      const resetSpies = () => ap.evaluate(() => { window.__aud = []; window.__vib = 0; });
+      const spies = () => ap.evaluate(() => ({ sfx: window.__aud.filter(a => a.t !== 'media.play').length, bgmPlays: window.__aud.filter(a => a.t === 'media.play').length, vib: window.__vib }));
+      const swState = (scope, attr, key) => ap.evaluate(([scope, attr, key]) => { const b = document.querySelector(scope + ' [' + attr + '="' + key + '"]'); if (!b) return 'missing'; const s = b.querySelector('.ham-switch'); return s ? (s.classList.contains('is-on') ? 'ON' : 'OFF') : 'nosw'; }, [scope, attr, key]);
+      const ls = () => ap.evaluate(() => ({ settings: JSON.parse(localStorage.getItem('puzzle10:settings') || '{}'), music: localStorage.getItem('puzzle10:hamster-music'), large: localStorage.getItem('puzzle10:hamster-large-text'), largeClass: document.body.classList.contains('ham-large-text') }));
+      const dismiss = async () => { await ap.waitForTimeout(800); for (let i = 0; i < 4; i++) { const x = ap.locator('.ham-event-launch-x:visible, #ham-home-modal:not([hidden]) .ham-pop-x:visible, #ham-home-modal:not([hidden]) .ham-daily-x:visible').first(); if (await x.count() > 0) { await x.click({ force: true }); await ap.waitForTimeout(300); } else break; } };
+      const tapSel = async (sel) => { await ap.locator(sel).first().tap({ force: true }); await ap.waitForTimeout(450); };
+
+      await ap.goto(baseUrl, { waitUntil: 'networkidle' });
+      await ap.evaluate(() => { localStorage.clear(); localStorage.setItem('hamster_event_intro_seen_2027_lny', '1'); localStorage.setItem('puzzle10:progress:hamster', JSON.stringify({ unlocked: 12, current: 12, done: {} })); });
+      await ap.reload({ waitUntil: 'networkidle' });
+      await ap.waitForSelector('#ham-home', { timeout: 15000 });
+      await dismiss();
+      await ap.touchscreen.tap(195, 420);
+      await ap.waitForTimeout(700);
+      assert(await bgmAudible(), 'v25.11.7 Home lobby plays BGM after first gesture (iOS volume-readonly emulation)');
+
+      // --- Home Settings toggles ---
+      await tapSel('#ham-settings');
+      assert(await ap.locator('#ham-home-modal [data-set="music"]').isVisible(), 'v25.11.7 Home Settings modal opens with BGM toggle');
+      await tapSel('#ham-home-modal [data-set="music"]');
+      let st = await ls();
+      assert((await swState('#ham-home-modal', 'data-set', 'music')) === 'OFF' && st.music === '0', 'v25.11.7 Home Settings BGM toggle ON->OFF updates switch + localStorage');
+      await ap.waitForTimeout(300);
+      assert(await bgmSilent(), 'v25.11.7 Home Settings BGM OFF immediately silences BGM (iOS volume-readonly emulation)');
+      await ap.touchscreen.tap(30, 420);
+      await ap.waitForTimeout(500);
+      assert(await bgmSilent(), 'v25.11.7 BGM stays OFF after further taps while music toggle is OFF');
+      await tapSel('#ham-home-modal [data-set="music"]');
+      st = await ls();
+      assert((await swState('#ham-home-modal', 'data-set', 'music')) === 'ON' && st.music === '1', 'v25.11.7 Home Settings BGM toggle OFF->ON updates switch + localStorage');
+      await ap.waitForTimeout(400);
+      assert(await bgmAudible(), 'v25.11.7 BGM resumes in lobby when toggled back ON');
+
+      await resetSpies();
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      st = await ls();
+      assert((await swState('#ham-home-modal', 'data-set', 'sound')) === 'OFF' && st.settings.sound === false, 'v25.11.7 Home Settings SFX toggle ON->OFF updates switch + puzzle10:settings');
+      await resetSpies();
+      await tapSel('#ham-home-modal [data-set="vibrate"]'); // re-render settings, should be silent
+      await tapSel('#ham-home-modal [data-set="vibrate"]');
+      let sp = await spies();
+      assert(sp.sfx === 0, 'v25.11.7 ZERO SFX (oscillators/buffers) play while SFX is OFF in Home Settings (got ' + sp.sfx + ')');
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      st = await ls();
+      assert((await swState('#ham-home-modal', 'data-set', 'sound')) === 'ON' && st.settings.sound === true, 'v25.11.7 Home Settings SFX toggle OFF->ON updates switch + puzzle10:settings');
+      await resetSpies();
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      sp = await spies();
+      assert(sp.sfx > 0, 'v25.11.7 SFX plays again when SFX is ON (spy works, got ' + sp.sfx + ')');
+
+      st = await ls();
+      if (st.settings.vibrate === false) await tapSel('#ham-home-modal [data-set="vibrate"]');
+      await tapSel('#ham-home-modal [data-set="vibrate"]');
+      st = await ls();
+      assert((await swState('#ham-home-modal', 'data-set', 'vibrate')) === 'OFF' && st.settings.vibrate === false, 'v25.11.7 Home Settings Vibration toggle ON->OFF updates switch + localStorage');
+      await resetSpies();
+      await tapSel('#ham-home-modal [data-set="vibrate"]');
+      sp = await spies();
+      assert(sp.vib === 1 && (await swState('#ham-home-modal', 'data-set', 'vibrate')) === 'ON', 'v25.11.7 Vibration toggle OFF->ON gives one haptic and shows ON');
+      await tapSel('#ham-home-modal [data-set="vibrate"]');
+      await resetSpies();
+      await tapSel('#ham-home-modal [data-set="sound"]'); await tapSel('#ham-home-modal [data-set="sound"]');
+      sp = await spies();
+      assert(sp.vib === 0 && (await ls()).settings.vibrate === false, 'v25.11.7 navigator.vibrate never called while Vibration is OFF');
+      await tapSel('#ham-home-modal [data-set="vibrate"]'); // back ON
+
+      {
+        const ltBefore = (await ls()).large === '1';
+        await tapSel('#ham-home-modal [data-set="largetext"]');
+        st = await ls();
+        assert((await swState('#ham-home-modal', 'data-set', 'largetext')) === (ltBefore ? 'OFF' : 'ON') && st.large === (ltBefore ? '0' : '1') && st.largeClass === !ltBefore, 'v25.11.7 Home Settings Large Text toggle flips switch + localStorage + body class');
+        await tapSel('#ham-home-modal [data-set="largetext"]');
+        st = await ls();
+        assert((await swState('#ham-home-modal', 'data-set', 'largetext')) === (ltBefore ? 'ON' : 'OFF') && st.large === (ltBefore ? '1' : '0') && st.largeClass === ltBefore, 'v25.11.7 Home Settings Large Text toggle flips back');
+        if (ltBefore) await tapSel('#ham-home-modal [data-set="largetext"]');
+      }
+      for (const lang of ['en', 'ja', 'ko', 'zh-CN', 'zh-TW']) {
+        await tapSel('#ham-home-modal [data-lang="' + lang + '"]');
+        const hl = await ap.evaluate(() => document.documentElement.lang);
+        assert((await ap.locator('#ham-home-modal [data-lang="' + lang + '"]').getAttribute('class')).includes('is-on'), 'v25.11.7 Home Settings language pill ' + lang + ' responds (html lang=' + hl + ')');
+      }
+      await ap.screenshot({ path: path.join(SHOTS_DIR, 'v25117-home-settings.png') });
+      await tapSel('#ham-home-modal .ham-pop-x');
+
+      // --- Enter level: BGM must stop and stay stopped ---
+      await tapSel('#ham-start');
+      await ap.waitForSelector('#ham-board', { timeout: 10000 });
+      await ap.waitForTimeout(600);
+      assert(await bgmSilent(), 'v25.11.7 BGM paused immediately on entering a level');
+      const nb = await ap.locator('.ham-box').count();
+      for (let i = 0; i < Math.min(nb, 3); i++) { await ap.locator('.ham-box').nth(i).tap({ force: true }).catch(() => {}); await ap.waitForTimeout(500); }
+      await ap.touchscreen.tap(8, 400);
+      await ap.waitForTimeout(500);
+      assert(await bgmSilent(), 'v25.11.7 BGM stays paused after tapping queue boxes / board during gameplay');
+      await ap.locator('.ham-boost-btn[data-boost="shuffle"]').tap({ force: true }).catch(() => {});
+      await ap.waitForTimeout(400);
+      if (await ap.locator('#ham-boost-confirm-cancel').count()) await ap.locator('#ham-boost-confirm-cancel').tap({ force: true });
+      await ap.waitForTimeout(400);
+      assert(await bgmSilent(), 'v25.11.7 BGM stays paused after tapping a booster');
+
+      // SFX OFF from gameplay, then pause modal
+      await tapSel('#ham-pause');
+      assert(await ap.locator('#ham-modal [data-pause="sound"]').isVisible(), 'v25.11.7 Pause modal opens');
+      for (const k of ['music', 'sound', 'vibrate', 'largetext']) assert((await swState('#ham-modal', 'data-pause', k)) !== 'missing', 'v25.11.7 Pause modal contains ' + k + ' toggle');
+      assert((await swState('#ham-modal', 'data-pause', 'music')) === 'ON' && (await swState('#ham-modal', 'data-pause', 'sound')) === 'ON', 'v25.11.7 Pause modal toggles reflect Home Settings state');
+      await ap.screenshot({ path: path.join(SHOTS_DIR, 'v25117-pause.png') });
+      await tapSel('#ham-modal [data-pause="music"]');
+      st = await ls();
+      assert((await swState('#ham-modal', 'data-pause', 'music')) === 'OFF' && st.music === '0', 'v25.11.7 Pause BGM toggle ON->OFF updates switch + localStorage');
+      await tapSel('#ham-modal [data-pause="sound"]');
+      st = await ls();
+      assert((await swState('#ham-modal', 'data-pause', 'sound')) === 'OFF' && st.settings.sound === false, 'v25.11.7 Pause SFX toggle ON->OFF updates switch + puzzle10:settings');
+      await tapSel('#ham-modal [data-pause="vibrate"]');
+      st = await ls();
+      assert((await swState('#ham-modal', 'data-pause', 'vibrate')) === 'OFF' && st.settings.vibrate === false, 'v25.11.7 Pause Vibration toggle ON->OFF updates switch + localStorage');
+      {
+        const ltB = (await ls()).large === '1';
+        await tapSel('#ham-modal [data-pause="largetext"]');
+        st = await ls();
+        assert((await swState('#ham-modal', 'data-pause', 'largetext')) === (ltB ? 'OFF' : 'ON') && st.large === (ltB ? '0' : '1'), 'v25.11.7 Pause Large Text toggle flips switch + localStorage');
+        await tapSel('#ham-modal [data-pause="largetext"]');
+      }
+      // resume and play with SFX + vibration OFF
+      await ap.locator('#ham-modal .ham-card-actions button').last().tap({ force: true });
+      await ap.waitForTimeout(500);
+      await resetSpies();
+      const nb2 = await ap.locator('.ham-box').count();
+      for (let i = 0; i < nb2; i++) { await ap.locator('.ham-box').nth(i).tap({ force: true }).catch(() => {}); await ap.waitForTimeout(350); }
+      await ap.waitForTimeout(1500);
+      sp = await spies();
+      assert(sp.sfx === 0, 'v25.11.7 ZERO SFX play during gameplay while SFX is OFF (got ' + sp.sfx + ')');
+      assert(sp.vib === 0, 'v25.11.7 ZERO vibration during gameplay while Vibration is OFF (got ' + sp.vib + ')');
+      assert(await bgmSilent(), 'v25.11.7 BGM stays paused during gameplay after pause -> resume');
+      // pause restart
+      await tapSel('#ham-pause');
+      assert((await swState('#ham-modal', 'data-pause', 'sound')) === 'OFF' && (await swState('#ham-modal', 'data-pause', 'music')) === 'OFF', 'v25.11.7 Pause modal keeps OFF state after resume');
+      await tapSel('#ham-modal [data-pause="restart"]');
+      await ap.waitForTimeout(900);
+      assert(await bgmSilent(), 'v25.11.7 BGM stays paused after restart');
+      // win -> next level
+      await ap.evaluate(() => { window.HamsterPlay.triggerWinForTest(false); });
+      await ap.waitForTimeout(1200);
+      await resetSpies();
+      await ap.waitForTimeout(800);
+      sp = await spies();
+      assert(sp.sfx === 0, 'v25.11.7 Win SFX silent while SFX is OFF (got ' + sp.sfx + ')');
+      const nextBtn = ap.locator('#ham-modal:not([hidden]) button', { hasText: /Level|下一關|关/ }).first();
+      if (await nextBtn.count()) { await nextBtn.tap({ force: true }).catch(() => {}); }
+      else { await ap.evaluate(() => { window.HamsterPlay.start(12); }); }
+      await ap.waitForTimeout(1200);
+      assert(await ap.locator('#ham-board').count() === 1 && await bgmSilent(), 'v25.11.7 BGM stays paused on win -> next level');
+      // back home with music OFF -> stays silent even after taps
+      await ap.evaluate(() => { window.HamsterPlay.goHome(); });
+      await ap.waitForSelector('#ham-home', { timeout: 10000 });
+      await dismiss();
+      await ap.touchscreen.tap(195, 420);
+      await ap.waitForTimeout(700);
+      assert(await bgmSilent(), 'v25.11.7 Returning Home with BGM OFF keeps BGM silent after taps');
+      await tapSel('#ham-settings');
+      assert((await swState('#ham-home-modal', 'data-set', 'music')) === 'OFF' && (await swState('#ham-home-modal', 'data-set', 'sound')) === 'OFF' && (await swState('#ham-home-modal', 'data-set', 'vibrate')) === 'OFF', 'v25.11.7 Pause modal OFF states sync back to Home Settings');
+      await tapSel('#ham-home-modal [data-set="music"]');
+      await ap.waitForTimeout(400);
+      assert(await bgmAudible(), 'v25.11.7 Home BGM resumes when toggled ON again');
+      await tapSel('#ham-home-modal [data-set="sound"]');
+      await tapSel('#ham-home-modal [data-set="vibrate"]');
+      await tapSel('#ham-home-modal .ham-pop-x');
+
+      // --- 7-streak board gift pickup popup ---
+      await ap.evaluate(() => { const e = JSON.parse(localStorage.getItem('puzzle10:economy') || '{}'); e.winStreak = 6; localStorage.setItem('puzzle10:economy', JSON.stringify(e)); const e1 = JSON.parse(localStorage.getItem('puzzle10:economy:v1') || 'null'); if (e1) { e1.winStreak = 6; localStorage.setItem('puzzle10:economy:v1', JSON.stringify(e1)); } });
+      await ap.reload({ waitUntil: 'networkidle' });
+      await ap.waitForSelector('#ham-home', { timeout: 15000 });
+      await dismiss();
+      await tapSel('#ham-start');
+      await ap.waitForSelector('#ham-board', { timeout: 10000 });
+      await ap.waitForTimeout(800);
+      const giftMarks = await ap.locator('.ham-gift-mark').count();
+      assert(giftMarks === 1, 'v25.11.7 7-streak level shows the board gift tile (got ' + giftMarks + ')');
+      await tapSel('.ham-boost-btn[data-boost="vac"]');
+      await tapSel('#ham-boost-confirm-ok');
+      await resetSpies();
+      const gb = await ap.locator('.ham-cell.has-gift').boundingBox();
+      await ap.mouse.click(gb.x + gb.width / 2, gb.y + gb.height / 2);
+      const giftT0 = Date.now();
+      await ap.waitForTimeout(400);
+      const pop1 = await ap.evaluate(() => { const el = document.querySelector('.ham-gift-get'); if (!el) return null; const r = el.getBoundingClientRect(); const pk = document.querySelector('.ham-peek-right').getBoundingClientRect(); const cs = getComputedStyle(el); return { parent: el.parentNode.tagName, opacity: +cs.opacity, pos: cs.position, z: +cs.zIndex, above: r.bottom <= pk.top + pk.height * 0.45, cx: r.left + r.width / 2, pcx: pk.left + pk.width / 2, anim: cs.animationDuration, inView: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; });
+      sp = await spies();
+      assert(pop1 && pop1.parent === 'BODY' && pop1.opacity > 0.8 && pop1.above && Math.abs(pop1.cx - pop1.pcx) < 30 && pop1.inView, 'v25.11.7 Gift pickup icon pops clearly above the hamster head (' + JSON.stringify(pop1) + ')');
+      assert(sp.sfx >= 2, 'v25.11.7 Gift pickup plays gift SFX when SFX is ON (got ' + sp.sfx + ')');
+      await ap.screenshot({ path: path.join(SHOTS_DIR, 'v25117-gift-pop.png') });
+      while (Date.now() - giftT0 < 1200) await ap.waitForTimeout(50);
+      const stillThere = await ap.evaluate(() => { const el = document.querySelector('.ham-gift-get'); return el ? +getComputedStyle(el).opacity : 0; });
+      assert(stillThere > 0.8, 'v25.11.7 Gift popup still fully visible ~1.2s after pickup (opacity ' + stillThere + ')');
+      while (Date.now() - giftT0 < 1700) await ap.waitForTimeout(50);
+      assert(await ap.locator('.ham-gift-get').count() === 0, 'v25.11.7 Gift popup removed after 1500ms');
+      assert(aErr.length === 0, 'v25.11.7 Zero console/page errors in audio E2E (' + aErr.join('; ') + ')');
+      await actx.close();
+    }
+
   } finally {
     await browser.close();
     server.close();

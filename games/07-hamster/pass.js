@@ -252,6 +252,8 @@
   }
 
   function playChime(freq, dur) {
+    // v25.11.7: respect the single SFX setting (puzzle10:settings via Feel)
+    try { if (root.Feel && root.Feel.read && root.Feel.read().sound === false) return; } catch (eS) {}
     try {
       var AC = root.AudioContext || root.webkitAudioContext;
       if (!AC) return;

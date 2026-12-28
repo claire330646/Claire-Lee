@@ -5966,3 +5966,29 @@ html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham
     -1.5px 0 0 rgba(36, 16, 4, 0.86),
     0 3px 6px rgba(0, 0, 0, 0.58);
 }
+
+/* ===== v25.11.7: 7-streak gift pickup icon pops above the hamster head for a full 1.5s ===== */
+.ham-gift-get.is-head-pop {
+  position: fixed !important;
+  width: 58px !important;
+  height: 58px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  z-index: 95 !important;
+  pointer-events: none !important;
+  transform-origin: 50% 100% !important;
+  animation: ham-gift-head-pop 1.5s ease-out forwards !important;
+}
+.ham-gift-get.is-head-pop img {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 50px !important;
+  height: 50px !important;
+}
+@keyframes ham-gift-head-pop {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.4); }
+  10%  { opacity: 1; transform: translateY(-4px) scale(1.18); }
+  18%  { opacity: 1; transform: translateY(0) scale(1); }
+  90%  { opacity: 1; transform: translateY(-6px) scale(1.02); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+}
