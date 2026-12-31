@@ -10581,3 +10581,8 @@ gap: 6px !important;
 #ham-home.is-fl-side-snap .ham-side { visibility: hidden !important; }
 #ham-home.is-fl-side-snap .ham-side * { animation-play-state: paused !important; }
 .ham-side-snap { max-width: none !important; }
+
+/* Short iPad in-app browser: keep the baseline hamster position on standard iPad, lift only when the Level button would overlap. */
+@media (min-width: 700px) and (max-height: 950px) {
+.home-hamster-actor { bottom: calc(24.5% + 32px); }
+}
