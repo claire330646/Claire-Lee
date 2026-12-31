@@ -1,0 +1,1247 @@
+/* ===== v25.4.0: Golden Croissant Dual-Track Pass, Deluxe 3D Card-Flip Gacha, Gift Delivery & Offline Claim ===== */
+/* Strictly scoped with .hpass- prefix to prevent ANY collision with lobby.css or game.css */
+
+.hpass-overlay,
+.hpass-draw-overlay,
+.hpass-gift-overlay,
+.hpass-offline-overlay,
+.hpass-help-overlay,
+.hpass-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top, 0px)) 12px max(18px, env(safe-area-inset-bottom, 0px));
+  background: rgba(34, 16, 4, 0.66);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-sizing: border-box;
+  font-family: 'Fredoka', 'M PLUS Rounded 1c', 'Jua', 'PingFang TC', 'Noto Sans TC', sans-serif;
+}
+.hpass-confirm-overlay { z-index: 132; }
+.hpass-draw-overlay { z-index: 140; }
+.hpass-gift-overlay { z-index: 142; }
+.hpass-offline-overlay { z-index: 144; }
+.hpass-help-overlay { z-index: 148; }
+
+.hpass-modal {
+  position: relative;
+  width: min(94vw, 440px);
+  max-height: calc(100dvh - 44px);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF3D4 100%);
+  border: 4px solid #F59E0B;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 3px #FFF8E7,
+    0 12px 32px rgba(58, 24, 4, 0.45);
+  box-sizing: border-box;
+  animation: hpass-pop-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (min-width: 680px) {
+  .hpass-modal {
+    width: min(86vw, 540px);
+  }
+}
+
+@keyframes hpass-pop-in {
+  0% { opacity: 0; transform: scale(0.86) translateY(18px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Perfect-circle floating red X close button — NEVER clipped, NEVER oval */
+.hpass-x {
+  position: absolute;
+  top: -16px;
+  right: -12px;
+  z-index: 30;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #FF7B7B 0%, #E52525 58%, #B91C1C 100%);
+  color: #FFFFFF;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 4px 0 #7F1D1D,
+    0 8px 16px rgba(0, 0, 0, 0.32);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hpass-x:active { transform: scale(0.92) translateY(2px); }
+
+/* Glossy round ? help button on top-left */
+.hpass-help-btn {
+  position: absolute;
+  top: -14px;
+  left: -10px;
+  z-index: 30;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1 !important;
+  box-sizing: border-box !important;
+  border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 60%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 4px 0 #1E3A8A,
+    0 6px 12px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hpass-help-btn:active { transform: scale(0.92) translateY(2px); }
+
+/* Header Banner — Candy Crush Warm Golden-Caramel Aesthetic */
+.hpass-head {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 16px 16px 14px;
+  border-radius: 24px 24px 22px 22px;
+  background: linear-gradient(180deg, #FFD84D 0%, #F59E0B 58%, #D97706 100%);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.65), 0 4px 12px rgba(146, 64, 14, 0.28);
+  overflow: hidden;
+  text-align: center;
+}
+.hpass-head-rays {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 340px;
+  height: 340px;
+  margin: -170px 0 0 -170px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 252, 224, 0.38) 0deg 10deg, rgba(255, 252, 224, 0) 10deg 24deg);
+  animation: hpass-spin 16s linear infinite;
+}
+@keyframes hpass-spin { to { transform: rotate(360deg); } }
+
+.hpass-title-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hpass-head-chest {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(90, 45, 12, 0.36));
+  animation: hpass-bob 2.2s ease-in-out infinite;
+}
+@keyframes hpass-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.05); }
+}
+
+.hpass-ribbon {
+  display: inline-block;
+  padding: 6px 18px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9A3412 0%, #5A2D0C 100%);
+  border: 2.5px solid #FEF08A;
+  box-shadow: 0 4px 0 rgba(69, 26, 3, 0.55);
+}
+.hpass-ribbon h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #FFFDF2;
+  text-shadow: 0 2px 0 #451A03;
+}
+
+/* Progress + Check-in Action Strip */
+.hpass-prog-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.hpass-tier-pill {
+  flex: 0 0 auto;
+  min-width: 54px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FDE68A 100%);
+  border: 2.5px solid #92400E;
+  color: #5A2D0C;
+  font-size: 16px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 rgba(90, 45, 12, 0.35);
+}
+.hpass-bar-box {
+  flex: 1 1 auto;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(69, 26, 3, 0.52);
+  border: 2px solid #FEF08A;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.hpass-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4ADE80 0%, #22C55E 65%, #86EFAC 100%);
+  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hpass-bar-txt {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 1px 3px rgba(45, 16, 0, 0.9);
+}
+
+.hpass-actions {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hpass-checkin-btn {
+  flex: 1 1 auto;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2.5px solid #FFFDF5;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 68%, #15803D 100%);
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 4px 0 #14532D, 0 6px 12px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease;
+  white-space: nowrap;
+}
+.hpass-checkin-btn.is-pulse {
+  animation: hpass-btn-pulse 1.8s ease-in-out infinite;
+}
+@keyframes hpass-btn-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.hpass-checkin-btn:active { transform: translateY(2px) scale(0.97); }
+.hpass-checkin-btn.is-done {
+  background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+  color: #5A2D0C;
+  box-shadow: 0 3px 0 #94A3B8;
+  cursor: default;
+  animation: none;
+}
+
+.hpass-unlock-btn {
+  position: relative;
+  z-index: 6;
+  flex: 1.15 1 auto;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2.5px solid #FEF08A;
+  background: linear-gradient(180deg, #FB7185 0%, #E11D48 62%, #BE123C 100%);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 4px 0 #881337, 0 6px 12px rgba(0, 0, 0, 0.24);
+  white-space: nowrap;
+}
+.hpass-unlock-btn:active { transform: translateY(2px) scale(0.97); }
+.hpass-gold-badge {
+  flex: 1.15 1 auto;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2.5px solid #FEF08A;
+  background: linear-gradient(180deg, #FFF7CC 0%, #FACC15 100%);
+  color: #5A2D0C;
+  font-size: 15px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: inset 0 2px 0 #FFFFFF, 0 3px 0 #B45309;
+  white-space: nowrap;
+}
+.hpass-gold-badge img { width: 22px; height: 22px; object-fit: contain; }
+
+/* Column Header Bar */
+.hpass-col-heads {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr;
+  align-items: center;
+  padding: 8px 12px 6px;
+  background: #FFF6DF;
+  border-bottom: 2px solid #F3D59B;
+}
+.hpass-col-tag {
+  text-align: center;
+  font-size: 16px;
+  font-weight: 900;
+  padding: 5px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.hpass-col-tag.is-free {
+  background: #FFFDF8;
+  color: #5A2D0C;
+  border: 2px solid #E5C287;
+}
+.hpass-col-tag.is-gold {
+  background: linear-gradient(180deg, #FFE875 0%, #F59E0B 100%);
+  color: #5A2D0C;
+  border: 2px solid #B45309;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.hpass-col-mid {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #92400E;
+}
+
+/* Scrollable 15-Tier Vertical Ladder */
+.hpass-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 0 0 24px 24px;
+}
+
+.hpass-row {
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.hpass-spine {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.hpass-spine::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: 50%;
+  width: 6px;
+  margin-left: -3px;
+  background: #E7C891;
+  z-index: 0;
+}
+.hpass-row.is-reached .hpass-spine::before {
+  background: linear-gradient(180deg, #FACC15, #F59E0B);
+}
+.hpass-num {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #FFF8E7;
+  border: 3px solid #D4A35A;
+  color: #5A2D0C;
+  font-size: 16px;
+  font-weight: 900;
+  display: inline-grid;
+  place-items: center;
+  box-shadow: 0 2px 4px rgba(90, 45, 12, 0.2);
+}
+.hpass-row.is-reached .hpass-num {
+  background: linear-gradient(180deg, #FFE875 0%, #F59E0B 100%);
+  border-color: #92400E;
+  color: #5A2D0C;
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45), 0 3px 6px rgba(146, 64, 14, 0.35);
+}
+
+/* Reward Tile (Big 3D Icon on top + Bold #5A2D0C Quantity BELOW, ZERO small text!) */
+.hpass-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 92px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  border: 2.5px solid #E5C287;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF7E4 100%);
+  box-shadow: 0 3px 0 rgba(180, 120, 40, 0.22);
+  cursor: default;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-sizing: border-box;
+}
+.hpass-tile.is-gold {
+  background: linear-gradient(180deg, #FFFBE0 0%, #FDE68A 100%);
+  border-color: #F59E0B;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 3px 0 rgba(180, 83, 9, 0.32);
+}
+.hpass-tile.is-claimable {
+  cursor: pointer;
+  border-color: #16A34A;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.45), 0 4px 0 #15803D;
+  animation: hpass-tile-glow 1.6s ease-in-out infinite;
+}
+.hpass-tile.is-claimable:active { transform: scale(0.95); }
+@keyframes hpass-tile-glow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+.hpass-tile.is-claimed {
+  opacity: 0.72;
+}
+.hpass-tile.is-locked-gold {
+  cursor: pointer;
+}
+
+.hpass-ico-wrap {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  display: inline-grid;
+  place-items: center;
+}
+.hpass-ico-wrap img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(90, 45, 12, 0.28));
+}
+.hpass-ico-wrap.is-chest::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 96, 0.85) 0%, rgba(255, 200, 60, 0) 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+.hpass-ico-wrap.is-chest img { position: relative; z-index: 1; }
+
+.hpass-inf-heart {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  display: inline-grid;
+  place-items: center;
+}
+.hpass-inf-heart img { width: 52px; height: 52px; object-fit: contain; }
+.hpass-inf-heart b {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(120, 0, 24, 0.75);
+}
+
+.hpass-qty {
+  font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #5A2D0C;
+  white-space: nowrap;
+}
+
+.hpass-claim-pill {
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4ADE80, #16A34A);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  border: 2px solid #FFFDF5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.hpass-check-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #22C55E;
+  border: 2px solid #FFFFFF;
+  display: inline-grid;
+  place-items: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+.hpass-lock-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(90, 45, 12, 0.85);
+  border: 2px solid #FEF08A;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ===== Purchase Confirmation Modal ($4.99) ===== */
+.hpass-confirm-card {
+  position: relative;
+  width: min(92vw, 390px);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF1C9 100%);
+  border: 4px solid #F59E0B;
+  box-shadow: 0 0 0 3px #FFFDF5, 0 14px 36px rgba(45, 16, 0, 0.5);
+  padding: 20px 18px 18px;
+  text-align: center;
+  overflow: visible;
+  box-sizing: border-box;
+  animation: hpass-pop-in 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hpass-confirm-inner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 8px 6px 6px;
+}
+.hpass-confirm-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 900;
+  color: #5A2D0C;
+}
+.hpass-confirm-hero {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 4px auto 4px;
+  display: grid;
+  place-items: center;
+}
+.hpass-confirm-hero img {
+  position: relative;
+  z-index: 2;
+  width: 102px;
+  height: 102px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(90, 45, 12, 0.35));
+}
+.hpass-price-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px auto 12px;
+  padding: 6px 26px;
+  isolation: isolate;
+}
+.hpass-price-stage::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 210px;
+  height: 210px;
+  margin: -105px 0 0 -105px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(circle, rgba(255, 252, 230, 0.95) 0%, rgba(255, 214, 80, 0.85) 32%, rgba(255, 196, 48, 0) 70%),
+    repeating-conic-gradient(from 0deg, rgba(255, 196, 32, 0.9) 0deg 9deg, rgba(255, 244, 190, 0) 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.8) 42%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.8) 42%, transparent 70%);
+  animation: hpass-spin 8s linear infinite;
+}
+.hpass-price-num {
+  position: relative;
+  z-index: 2;
+  font-size: 40px;
+  font-weight: 900;
+  color: #FFE44D;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #78350F, 0 6px 12px rgba(90, 45, 12, 0.35);
+}
+.hpass-perks {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #F3D59B;
+  text-align: left;
+}
+.hpass-perk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #5A2D0C;
+}
+.hpass-perk img { width: 32px; height: 32px; object-fit: contain; flex: 0 0 32px; }
+
+.hpass-buy-btn {
+  position: relative;
+  z-index: 8;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 65%, #15803D 100%);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #14532D, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+.hpass-buy-btn:active { transform: translateY(2px) scale(0.98); }
+
+/* ===== Deluxe 3D Golden Card-Flip Gacha ===== */
+.hpass-draw-card {
+  position: relative;
+  width: min(94vw, 430px);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFEBC2 100%);
+  border: 4px solid #F59E0B;
+  box-shadow: 0 0 0 3px #FFFDF5, 0 16px 40px rgba(45, 16, 0, 0.55);
+  padding: 20px 14px 18px;
+  text-align: center;
+  overflow: visible;
+  box-sizing: border-box;
+  animation: hpass-pop-in 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hpass-draw-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 900;
+  color: #5A2D0C;
+}
+.hpass-draw-sub {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #92400E;
+}
+.hpass-cards-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 184px;
+  margin: 4px 0 16px;
+  perspective: 1100px;
+}
+.hpass-flip-slot {
+  position: relative;
+  width: 112px;
+  height: 162px;
+  perspective: 1100px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+.hpass-flip-slot.is-fan-0 { transform: rotate(-6deg) translateY(5px); }
+.hpass-flip-slot.is-fan-1 { transform: rotate(0deg) translateY(-4px); }
+.hpass-flip-slot.is-fan-2 { transform: rotate(6deg) translateY(5px); }
+.hpass-flip-slot.is-flipped { transform: rotate(0deg) translateY(0) !important; cursor: default; }
+.hpass-flip-slot.is-dim { opacity: 0.32; pointer-events: none; transform: scale(0.9); }
+.hpass-flip-slot.is-wiggle {
+  animation: hpass-wiggle 0.26s ease-in-out;
+}
+@keyframes hpass-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-8deg) scale(1.06); }
+  75% { transform: rotate(8deg) scale(1.08); }
+}
+
+.hpass-flip-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle, rgba(255, 250, 210, 0.95) 0%, rgba(255, 206, 56, 0.72) 35%, rgba(255, 206, 56, 0) 70%),
+    repeating-conic-gradient(from 0deg, rgba(255, 210, 64, 0.95) 0deg 10deg, rgba(255, 255, 255, 0) 10deg 24deg);
+}
+.hpass-flip-slot.is-flipped .hpass-flip-burst {
+  opacity: 1;
+  animation: hpass-spin 6s linear infinite, hpass-burst-pop 0.45s ease-out both;
+}
+@keyframes hpass-burst-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.92; }
+}
+
+.hpass-flip-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.34, 1.48, 0.64, 1);
+}
+.hpass-flip-slot.is-flipped .hpass-flip-inner {
+  transform: rotateY(180deg);
+}
+.hpass-flip-slot.is-flipped .hpass-card-back {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.hpass-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ornate Royal Golden Card Back with animated foil shimmer sweep */
+.hpass-card-back {
+  background: linear-gradient(155deg, #B45309 0%, #991B1B 48%, #78350F 100%);
+  border: 3.5px solid #FFE46B;
+  box-shadow:
+    inset 0 0 0 3px rgba(254, 240, 138, 0.45),
+    0 6px 0 #451A03,
+    0 10px 18px rgba(45, 16, 0, 0.36);
+  overflow: hidden;
+}
+.hpass-card-back::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 36%, rgba(255, 252, 220, 0.68) 49%, transparent 62%);
+  transform: translateX(-120%);
+  animation: hpass-foil 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hpass-foil {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+.hpass-card-back img {
+  position: relative;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(45, 16, 0, 0.55));
+}
+
+/* Card Front — Big 3D Booster Icon + Bold #5A2D0C Quantity Below */
+.hpass-card-front {
+  -webkit-transform: rotateY(180deg) translateZ(2px);
+  transform: rotateY(180deg) translateZ(2px);
+  z-index: 3;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FEF3C7 100%);
+  border: 3.5px solid #F59E0B;
+  box-shadow:
+    inset 0 2px 0 #FFFFFF,
+    0 6px 0 #B45309,
+    0 10px 18px rgba(90, 45, 12, 0.3);
+  gap: 8px;
+  padding: 10px 6px;
+}
+.hpass-card-front img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(90, 45, 12, 0.28));
+}
+.hpass-card-front .hpass-qty {
+  font-size: 24px;
+}
+
+.hpass-draw-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  border: 3px solid #FFFDF5;
+  background: linear-gradient(180deg, #4ADE80 0%, #16A34A 65%, #15803D 100%);
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #14532D;
+}
+.hpass-draw-btn.is-gold {
+  background: linear-gradient(180deg, #FDE047 0%, #F59E0B 68%, #D97706 100%);
+  color: #5A2D0C;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 5px 0 #92400E;
+}
+
+/* ===== Universal 3D Hamster Gift-Pack Delivery & Unboxing ===== */
+.hpass-gift-card {
+  position: relative;
+  width: min(92vw, 400px);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFEBC2 100%);
+  border: 4px solid #F59E0B;
+  box-shadow: 0 0 0 3px #FFFDF5, 0 16px 40px rgba(45, 16, 0, 0.55);
+  padding: 20px 18px 18px;
+  text-align: center;
+  overflow: visible;
+  box-sizing: border-box;
+  animation: hpass-pop-in 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hpass-gift-stage {
+  position: relative;
+  height: 196px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 6px 0 14px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.hpass-gift-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 252, 224, 0.92) 0%, rgba(255, 210, 64, 0.65) 36%, rgba(255, 210, 64, 0) 70%),
+    repeating-conic-gradient(from 0deg, rgba(255, 206, 56, 0.85) 0deg 10deg, rgba(255, 255, 255, 0) 10deg 22deg);
+  animation: hpass-spin 9s linear infinite;
+  pointer-events: none;
+}
+.hpass-gift-ham {
+  position: relative;
+  z-index: 2;
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(90, 45, 12, 0.32));
+}
+.hpass-gift-box {
+  position: relative;
+  z-index: 3;
+  width: 108px;
+  height: 108px;
+  margin-left: -36px;
+  margin-bottom: 6px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(180, 83, 9, 0.45));
+  animation: hpass-gift-inflate 1.15s ease-in-out infinite;
+  cursor: pointer;
+}
+@keyframes hpass-gift-inflate {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  50% { transform: scale(1.13) rotate(3deg); }
+}
+
+.hpass-loot-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 10px 0 16px;
+}
+.hpass-loot-item {
+  width: 92px;
+  padding: 10px 6px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF5D6 100%);
+  border: 2.5px solid #F59E0B;
+  box-shadow: 0 4px 0 rgba(180, 83, 9, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  animation: hpass-pop-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hpass-loot-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(90, 45, 12, 0.28));
+}
+
+/* ===== Rule & Scoring Help Modal (with Cute 3D Hamster at Bottom) ===== */
+.hpass-help-card {
+  position: relative;
+  width: min(92vw, 390px);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFF3D4 100%);
+  border: 4px solid #3B82F6;
+  box-shadow: 0 0 0 3px #FFFDF5, 0 16px 38px rgba(30, 58, 138, 0.42);
+  padding: 20px 18px 16px;
+  text-align: center;
+  overflow: visible;
+  box-sizing: border-box;
+  animation: hpass-pop-in 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.hpass-help-title {
+  margin: 0 0 12px;
+  font-size: 23px;
+  font-weight: 900;
+  color: #5A2D0C;
+}
+.hpass-help-list {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  list-style: none;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #E5C287;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hpass-help-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.45;
+  color: #5A2D0C;
+}
+.hpass-help-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F59E0B;
+}
+.hpass-help-ham {
+  width: 104px;
+  height: 104px;
+  margin: 0 auto 10px;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(90, 45, 12, 0.26));
+}
+
+/* Home Screen Golden Avatar Ring when Gold Pass is Active */
+.ham-avatar.is-gold-pass {
+  box-shadow:
+    0 0 0 3px #FFE875,
+    0 0 0 6px #D97706,
+    0 0 16px rgba(255, 212, 64, 0.9) !important;
+}
+
+/* ===== v25.4.1: infinite-heart symbol optically centered (font-independent SVG) ===== */
+.hpass-inf-heart > b {
+  position: absolute !important;
+  left: 50% !important;
+  top: 46.5% !important;
+  width: 58% !important;
+  height: 31% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%) !important;
+  display: block !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+  pointer-events: none;
+}
+.hpass-inf-heart > b > .ham-inf-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ===== v25.4.1: pass overlays keep header + floating red X fully on-screen on short iPad in-app viewports ===== */
+.hpass-overlay,
+.hpass-draw-overlay,
+.hpass-gift-overlay,
+.hpass-offline-overlay,
+.hpass-help-overlay,
+.hpass-confirm-overlay {
+  padding: max(46px, calc(env(safe-area-inset-top, 0px) + 38px)) 16px max(26px, calc(env(safe-area-inset-bottom, 0px) + 18px)) !important;
+  box-sizing: border-box !important;
+}
+.hpass-modal,
+.hpass-draw-card,
+.hpass-gift-card,
+.hpass-offline-card,
+.hpass-help-card,
+.hpass-confirm-card {
+  max-height: 100% !important;
+  overflow: visible !important;
+}
+.hpass-x { z-index: 30 !important; }
+
+/* v25.5.1: 可愛倉鼠 check-in shows a video/ad icon */
+.hpass-checkin-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.hpass-checkin-btn .hpass-ad-ico { display: inline-grid; place-items: center; flex: 0 0 auto; }
+.hpass-checkin-btn .hpass-ad-ico svg { display: block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.18)); }
+
+/* ===== v25.7.0: Free-Track Every-3rd-Tier Ad Gate & Sequential Blocking (t1355u-t1357u) ===== */
+.hpass-ad-corner-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 5px rgba(20, 83, 45, 0.25);
+  z-index: 3;
+}
+.hpass-claim-pill.is-ad-pill {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px !important;
+}
+.hpass-tile.is-ad-blocked {
+  opacity: 0.62 !important;
+  filter: grayscale(0.25);
+  cursor: not-allowed !important;
+}
+.hpass-tile.is-shake-lock {
+  animation: hpass-lock-shake 0.35s ease;
+}
+@keyframes hpass-lock-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.hpass-actions.is-centered {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+.hpass-actions.is-centered #hpass-unlock-btn,
+.hpass-actions.is-centered .hpass-gold-badge {
+  margin: 0 auto !important;
+}
+
+/* ===== v25.7.0: iOS Safari CJK Font Unification (t1361u — fixes mismatched 「黃」 glyph!) ===== */
+:lang(zh-Hant),
+:lang(zh-Hant) body,
+:lang(zh-Hant) button,
+:lang(zh-Hant) input,
+:lang(zh-Hant) h1,
+:lang(zh-Hant) h2,
+:lang(zh-Hant) h3,
+:lang(zh-Hant) .hpass-modal,
+:lang(zh-Hant) .hpass-modal *,
+:lang(zh-Hant) .ham-home,
+:lang(zh-Hant) .ham-home *,
+:lang(zh-Hant) .ham-app,
+:lang(zh-Hant) .ham-app * {
+  font-family: 'Fredoka', 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans TC', 'Microsoft JhengHei', sans-serif !important;
+}
+:lang(zh-Hans),
+:lang(zh-Hans) body,
+:lang(zh-Hans) button {
+  font-family: 'Fredoka', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif !important;
+}
+
+/* ===== v25.7.0: Bulletproof Pass X Layering (t1369u, t1370u) ===== */
+.hpass-overlay, .hpass-help-overlay, .hpass-cf-overlay {
+  padding: 22px 12px 14px !important;
+  overflow: visible !important;
+}
+.hpass-card, .hpass-help-card, .hpass-cf-card {
+  overflow: visible !important;
+  max-height: calc(100dvh - 38px) !important;
+}
+.hpass-x {
+  z-index: 9999 !important;
+  top: -12px !important;
+  right: -4px !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.hpass-help-btn { z-index: 9999 !important; top: -12px !important; left: -4px !important; width: 38px !important; height: 38px !important; }
+
+/* v25.8.0 thermal: warm translucent dim, no backdrop blur */
+.hpass-overlay,
+.hpass-draw-overlay,
+.hpass-gift-overlay,
+.hpass-offline-overlay,
+.hpass-help-overlay,
+.hpass-confirm-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(32, 18, 10, 0.56) !important;
+}
+.hpass-noads-logo {
+  position: absolute;
+  top: -10px;
+  right: 58px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 4;
+  cursor: pointer;
+}
+.hpass-noads-logo svg { width: 28px; height: 28px; display: block; }
+.hpass-tile.is-ad-gate:not(.is-claimable) .hpass-noads-logo {
+  top: 4px;
+  right: 32px;
+}
+
+/* v25.9.0-I18N-LINEBREAK */
+.ham-nowrap { white-space: nowrap !important; }
+.ham-mega-duo-card b, .ham-pop h2, .ham-pop p, .ham-card-btn, .ham-home-modal button, .ham-home-modal h2, .ham-home-modal p, .hpass-tier-name, .hpass-head h2, .hpass-sub {
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham-card-btn, html:lang(en) .ham-mega-duo-card b, html:lang(en) .ham-pop p, html:lang(en) .ham-card-btn {
+  word-break: keep-all;
+}
+
+/* v25.10.0 nowrap */
+.hpass-bar-txt { white-space: nowrap !important; }
+
+
+/* ===== v25.11.3: Golden Croissant Pass 3-Month Validity Compliance Copy ===== */
+.hpass-actions.is-centered {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.hpass-validity-note {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #FFF8DC;
+  text-align: center;
+  line-height: 1.35;
+  padding: 2px 10px;
+  max-width: 310px;
+  text-shadow: 0 1px 2px rgba(60, 24, 0, 0.55);
+}
+.hpass-validity-note.is-confirm {
+  color: #7C2D12;
+  text-shadow: none;
+  margin: 8px auto 0;
+  font-size: 11.5px;
+}
+.hpass-price-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.hpass-price-term {
+  font-size: 12px;
+  font-weight: 900;
+  color: #9A3412;
+  background: #FEF3C7;
+  border: 1.5px solid #F59E0B;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+/* v25.11.12: No-Ads scope disclosure */
+.ham-ads-scope {
+  display: block;
+  margin: 6px 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: #4c352a !important;
+  -webkit-text-fill-color: #4c352a !important;
+  text-shadow: none !important;
+  background: #fff8e8;
+  border-radius: 10px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
