@@ -1,0 +1,12 @@
+{
+  "name": "益智小遊戲合集",
+  "short_name": "益智合集",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3ecdf",
+  "theme_color": "#1f7a6b",
+  "icons": [
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
