@@ -1864,6 +1864,10 @@
       hh.classList.add('is-hearts');
       var hb = hh.querySelectorAll('.ham-home-actions button');
       ['is-hcoin', 'is-had', 'is-hunl', 'is-hclose'].forEach(function (c, i) { if (hb[i]) hb[i].classList.add(c); });
+      var dfh = hh.querySelector('#ham-dfh-go');
+      if (dfh) dfh.onclick = function () {
+        if (claimDailyFreeHeart30m(function () { openHeartModal(opts); })) return;
+      };
     }
   }
 
@@ -7237,7 +7241,8 @@
   }
 
   function openInviteFriendsModal(initialTab) {
-    if (initialTab === 'hearts' || initialTab === 'invite') friendsModalTab = initialTab;
+    if (!FRIENDS_TAB_ENABLED) friendsModalTab = 'invite';
+    else if (initialTab === 'hearts' || initialTab === 'invite') friendsModalTab = initialTab;
     var st = readFriendsState(), code = getReferralCode(), url = inviteLinkFor(code);
     var rowsHtml = st.list.map(function (f, idx) {
       var cl = f.claimed || {};
@@ -7262,7 +7267,7 @@
     var html = '<div class="ham-fr-wrap"><div class="ham-fr-hero"><p class="ham-fr-lead">' + L({ 'zh-TW': '邀好友闖關，達標再送 4 道具！', 'zh-CN': '邀好友闯关，达标再送 4 道具！', en: 'Invite friends, earn coins, get 4 boosters!', ja: '友達を誘ってコインGET！', ko: '친구 초대하고 코인 받기!' }) + '</p>' + renderInviteMilestonesHtml() + '<div class="ham-fr-code-row"><span>' + L({ 'zh-TW': '我的邀請碼', 'zh-CN': '我的邀请码', en: 'My Invite Code', ja: '招待コード', ko: '내 초대 코드' }) + '</span><b>' + code + '</b></div><div class="ham-gc-fr-bar"><button type="button" class="ham-gc-fr-btn is-ext" id="ham-fr-gc-ext"><span>' + L({ 'zh-TW': '分享給親友', 'zh-CN': '分享给亲友', en: 'Share Card', ja: '親友へ送る', ko: '지인에게 공유' }) + '</span></button><button type="button" class="ham-gc-fr-btn is-in" id="ham-fr-gc-in"><span>' + L({ 'zh-TW': '寄給遊戲好友', 'zh-CN': '寄给游戏好友', en: 'Send to Friend', ja: 'フレンドへ送る', ko: '게임 친구에게' }) + '</span></button></div><div class="ham-fr-actions"><button type="button" class="ham-fr-act is-photo" id="ham-fr-photo">' + L({ 'zh-TW': '拍倉鼠美照邀好友', 'zh-CN': '拍仓鼠美照邀好友', en: 'Snap Photo to Invite', ja: 'スナップ写真で招待', ko: '스냅 사진으로 초대' }) + '</button><button type="button" class="ham-fr-act is-copy" id="ham-fr-copy">' + L({ 'zh-TW': '複製邀請連結', 'zh-CN': '复制邀请链接', en: 'Copy Invite Link', ja: '招待リンクをコピー', ko: '초대 링크 복사' }) + '</button><button type="button" class="ham-fr-act is-share" id="ham-fr-share">' + L({ 'zh-TW': '直接分享', 'zh-CN': '直接分享', en: 'Share', ja: 'シェア', ko: '공유하기' }) + '</button></div></div><div class="ham-fr-sec-title">' + L({ 'zh-TW': '我的好友進度（本機模擬）', 'zh-CN': '我的好友进度（本机模拟）', en: 'My Friends Progress (Local Sim)', ja: '友達の進捗（模擬）', ko: '내 친구 진행도 (모의)' }) + '</div><div class="ham-fr-list">' + rowsHtml + '</div></div>';
         var flT = flTxt();
     var tabbedHtml = '<div class="ham-sq-tabs ham-fl-tabs">' +
-      '<button type="button" class="' + (friendsModalTab === 'hearts' ? 'is-on' : '') + '" data-fl-tab="hearts">' + flT.tabHearts + '</button>' +
+      (FRIENDS_TAB_ENABLED ? '<button type="button" class="' + (friendsModalTab === 'hearts' ? 'is-on' : '') + '" data-fl-tab="hearts">' + flT.tabHearts + '</button>' : '') +
       '<button type="button" class="' + (friendsModalTab === 'invite' ? 'is-on' : '') + '" data-fl-tab="invite">' + flT.tabInvite + '</button>' +
     '</div>' +
     '<div id="ham-fl-tab-body"' + (friendsModalTab === 'hearts' ? '' : ' hidden') + '></div>' +
