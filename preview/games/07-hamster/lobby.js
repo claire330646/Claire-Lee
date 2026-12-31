@@ -7264,7 +7264,7 @@
         : '';
       return '<div class="ham-fr-row"><div class="ham-fr-top"><img class="ham-fr-ava" src="assets/avatar-hamster-' + (f.ava || 2) + '.webp" alt=""><div class="ham-fr-info"><b>' + esc(f.name) + '</b><span>Lv.' + f.level + '</span></div><div class="ham-fr-env-acts">' + incBtn + '</div></div><div class="ham-fr-pills">' + pills + '</div></div>';
     }).join('');
-    var html = '<div class="ham-fr-wrap"><div class="ham-fr-hero"><p class="ham-fr-lead">' + L({ 'zh-TW': '邀好友闖關，達標再送 4 道具！', 'zh-CN': '邀好友闯关，达标再送 4 道具！', en: 'Invite friends, earn coins, get 4 boosters!', ja: '友達を誘ってコインGET！', ko: '친구 초대하고 코인 받기!' }) + '</p>' + renderInviteMilestonesHtml() + '<div class="ham-fr-code-row"><span>' + L({ 'zh-TW': '我的邀請碼', 'zh-CN': '我的邀请码', en: 'My Invite Code', ja: '招待コード', ko: '내 초대 코드' }) + '</span><b>' + code + '</b></div><div class="ham-gc-fr-bar"><button type="button" class="ham-gc-fr-btn is-ext" id="ham-fr-gc-ext"><span>' + L({ 'zh-TW': '分享給親友', 'zh-CN': '分享给亲友', en: 'Share Card', ja: '親友へ送る', ko: '지인에게 공유' }) + '</span></button><button type="button" class="ham-gc-fr-btn is-in" id="ham-fr-gc-in"><span>' + L({ 'zh-TW': '寄給遊戲好友', 'zh-CN': '寄给游戏好友', en: 'Send to Friend', ja: 'フレンドへ送る', ko: '게임 친구에게' }) + '</span></button></div><div class="ham-fr-actions"><button type="button" class="ham-fr-act is-photo" id="ham-fr-photo">' + L({ 'zh-TW': '拍倉鼠美照邀好友', 'zh-CN': '拍仓鼠美照邀好友', en: 'Snap Photo to Invite', ja: 'スナップ写真で招待', ko: '스냅 사진으로 초대' }) + '</button><button type="button" class="ham-fr-act is-copy" id="ham-fr-copy">' + L({ 'zh-TW': '複製邀請連結', 'zh-CN': '复制邀请链接', en: 'Copy Invite Link', ja: '招待リンクをコピー', ko: '초대 링크 복사' }) + '</button><button type="button" class="ham-fr-act is-share" id="ham-fr-share">' + L({ 'zh-TW': '直接分享', 'zh-CN': '直接分享', en: 'Share', ja: 'シェア', ko: '공유하기' }) + '</button></div></div><div class="ham-fr-sec-title">' + L({ 'zh-TW': '我的好友進度（本機模擬）', 'zh-CN': '我的好友进度（本机模拟）', en: 'My Friends Progress (Local Sim)', ja: '友達の進捗（模擬）', ko: '내 친구 진행도 (모의)' }) + '</div><div class="ham-fr-list">' + rowsHtml + '</div></div>';
+    var html = '<div class="ham-fr-wrap"><div class="ham-fr-hero"' + (FRIENDS_TAB_ENABLED ? '' : ' style="margin-bottom: 0"') + '><p class="ham-fr-lead">' + L({ 'zh-TW': '邀好友闖關，達標再送 4 道具！', 'zh-CN': '邀好友闯关，达标再送 4 道具！', en: 'Invite friends, earn coins, get 4 boosters!', ja: '友達を誘ってコインGET！', ko: '친구 초대하고 코인 받기!' }) + '</p>' + renderInviteMilestonesHtml() + '<div class="ham-fr-code-row"><span>' + L({ 'zh-TW': '我的邀請碼', 'zh-CN': '我的邀请码', en: 'My Invite Code', ja: '招待コード', ko: '내 초대 코드' }) + '</span><b>' + code + '</b></div><div class="ham-gc-fr-bar"' + (FRIENDS_TAB_ENABLED ? '' : ' style="grid-template-columns: 1fr"') + '><button type="button" class="ham-gc-fr-btn is-ext" id="ham-fr-gc-ext"><span>' + L({ 'zh-TW': '分享給親友', 'zh-CN': '分享给亲友', en: 'Share Card', ja: '親友へ送る', ko: '지인에게 공유' }) + '</span></button>' + (FRIENDS_TAB_ENABLED ? '<button type="button" class="ham-gc-fr-btn is-in" id="ham-fr-gc-in"><span>' + L({ 'zh-TW': '寄給遊戲好友', 'zh-CN': '寄给游戏好友', en: 'Send to Friend', ja: 'フレンドへ送る', ko: '게임 친구에게' }) + '</span></button>' : '') + '</div><div class="ham-fr-actions"><button type="button" class="ham-fr-act is-photo" id="ham-fr-photo">' + L({ 'zh-TW': '拍倉鼠美照邀好友', 'zh-CN': '拍仓鼠美照邀好友', en: 'Snap Photo to Invite', ja: 'スナップ写真で招待', ko: '스냅 사진으로 초대' }) + '</button><button type="button" class="ham-fr-act is-copy" id="ham-fr-copy">' + L({ 'zh-TW': '複製邀請連結', 'zh-CN': '复制邀请链接', en: 'Copy Invite Link', ja: '招待リンクをコピー', ko: '초대 링크 복사' }) + '</button><button type="button" class="ham-fr-act is-share" id="ham-fr-share">' + L({ 'zh-TW': '直接分享', 'zh-CN': '直接分享', en: 'Share', ja: 'シェア', ko: '공유하기' }) + '</button></div></div>' + (FRIENDS_TAB_ENABLED ? '<div class="ham-fr-sec-title">' + L({ 'zh-TW': '我的好友進度（本機模擬）', 'zh-CN': '我的好友进度（本机模拟）', en: 'My Friends Progress (Local Sim)', ja: '友達の進捗（模擬）', ko: '내 친구 진행도 (모의)' }) + '</div><div class="ham-fr-list">' + rowsHtml + '</div>' : '') + '</div>';
         var flT = flTxt();
     var tabbedHtml = '<div class="ham-sq-tabs ham-fl-tabs">' +
       (FRIENDS_TAB_ENABLED ? '<button type="button" class="' + (friendsModalTab === 'hearts' ? 'is-on' : '') + '" data-fl-tab="hearts">' + flT.tabHearts + '</button>' : '') +
@@ -7528,7 +7528,7 @@
       '<div class="ham-redenv-card is-claim" role="dialog" aria-modal="true">' +
         '<div class="ham-redenv-env-art">' + redEnvIconSvg(64) + '</div>' +
         '<h3 class="ham-redenv-title">' + L({ 'zh-TW': '好友送你一封紅包！', 'zh-CN': '好友送你一封红包！', en: 'A Friend Sent You a Red Envelope!', ja: '友達からお年玉が届いたよ！', ko: '친구가 행운의 봉투를 보냈어요!' }) + '</h3>' +
-        '<p class="ham-redenv-from">' + esc(env.fromName) + '</p>' +
+        (FRIENDS_TAB_ENABLED ? '<p class="ham-redenv-from">' + esc(env.fromName) + '</p>' : '') +
         '<p class="ham-redenv-note">' + esc(env.note || '') + '</p>' +
         '<div class="ham-redenv-prize">' + goldCoinSvg(24) + ' <b>+' + env.amount + '</b></div>' +
         '<button type="button" class="ham-redenv-send-btn" id="ham-redenv-claim-go">' + L({ 'zh-TW': '開心打開領取！', 'zh-CN': '开心打开领取！', en: 'Open & Collect!', ja: '開けて受け取る！', ko: '열어서 받기!' }) + '</button>' +
@@ -7544,7 +7544,7 @@
         if (root.Economy && Economy.grantBonus) Economy.grantBonus(got.amount);
         var cnTop = document.getElementById("ham-coin-n"); if (cnTop && root.Economy) cnTop.textContent = String(Economy.getState().coins);
         syncSocialBadgesDom();
-        showLobbyToast('+' + got.amount + ' ' + t('coins') + ' · ' + esc(got.fromName));
+        showLobbyToast('+' + got.amount + ' ' + t('coins') + (FRIENDS_TAB_ENABLED ? ' · ' + esc(got.fromName) : ''));
       }
       ov.remove();
       if (typeof onDone === 'function') onDone();
@@ -7566,7 +7566,7 @@
     var bal = giftableCoinBalance();
     var alreadyFriend = st.sentFriends.indexOf(String(friend.id)) >= 0;
     var dailyFull = st.sentFriends.length >= REDENV_MAX_FRIENDS_DAY;
-    var pickerHtml = frList.length > 1
+    var pickerHtml = FRIENDS_TAB_ENABLED && frList.length > 1
       ? '<div class="ham-redenv-picker">' +
           '<label for="ham-redenv-friend-sel">' + L({ 'zh-TW': '選擇收紅包的好友', 'zh-CN': '选择收红包的好友', en: 'Select Friend', ja: '送る友達を選ぶ', ko: '받을 친구 선택' }) + '</label>' +
           '<select id="ham-redenv-friend-sel">' + frList.map(function (f) {
@@ -7584,8 +7584,8 @@
         '<div class="ham-redenv-head">' + redEnvIconSvg(34) + '<h3>' + L({ 'zh-TW': '送朋友紅包', 'zh-CN': '送朋友红包', en: 'Send Red Envelope', ja: '友達にお年玉を送る', ko: '친구에게 행운 봉투 보내기' }) + '</h3></div>' +
         pickerHtml +
         '<div class="ham-redenv-target">' +
-          '<img class="ham-fr-ava" id="ham-redenv-ava" src="assets/avatar-hamster-' + (friend.ava || 2) + '.webp" alt="">' +
-          '<div><b id="ham-redenv-fname">' + esc(friend.name) + '</b><span>' + (giftPurchasedCoinsOnly()
+          (FRIENDS_TAB_ENABLED ? '<img class="ham-fr-ava" id="ham-redenv-ava" src="assets/avatar-hamster-' + (friend.ava || 2) + '.webp" alt="">' : '') +
+          '<div>' + (FRIENDS_TAB_ENABLED ? '<b id="ham-redenv-fname">' + esc(friend.name) + '</b>' : '') + '<span>' + (giftPurchasedCoinsOnly()
             ? L({ 'zh-TW': '可送儲值金幣', 'zh-CN': '可送充值金币', en: 'Giftable Purchased Coins', ja: '送付可能な購入コイン', ko: '선물 가능 구매 코인' })
             : L({ 'zh-TW': '我的金幣餘額', 'zh-CN': '我的金币余额', en: 'My Coins', ja: '所持コイン', ko: '보유 코인' })) + '：' + goldCoinSvg(15) + ' <em id="ham-redenv-bal">' + bal + '</em></span></div>' +
         '</div>' +
@@ -7632,12 +7632,13 @@
         return;
       }
       ov.remove();
+      var displayName = FRIENDS_TAB_ENABLED ? friend.name : L({ 'zh-TW': '好友', 'zh-CN': '好友', en: 'a friend', ja: '友達', ko: '친구' });
       showLobbyToast(L({
-        'zh-TW': '已送出 ' + res.amount + ' 金幣紅包給 ' + friend.name + '！',
-        'zh-CN': '已送出 ' + res.amount + ' 金币红包给 ' + friend.name + '！',
-        en: 'Sent ' + res.amount + ' coins red envelope to ' + friend.name + '!',
-        ja: friend.name + ' に ' + res.amount + ' コインのお年玉を送りました！',
-        ko: friend.name + '님에게 ' + res.amount + '코인 봉투를 보냈어요!'
+        'zh-TW': '已送出 ' + res.amount + ' 金幣紅包給 ' + displayName + '！',
+        'zh-CN': '已送出 ' + res.amount + ' 金币红包给 ' + displayName + '！',
+        en: 'Sent ' + res.amount + ' coins red envelope to ' + displayName + '!',
+        ja: displayName + ' に ' + res.amount + ' コインのお年玉を送りました！',
+        ko: displayName + '님에게 ' + res.amount + '코인 봉투를 보냈어요!'
       }));
       if (typeof onDone === 'function') onDone();
     };
@@ -8498,6 +8499,7 @@
   }
   function openGreetingCardModal(initialMode) {
     var mode = initialMode || 'external';
+    if (!FRIENDS_TAB_ENABLED) mode = 'external';
     var st = readGreetingCardState();
     var code = getReferralCode();
     var frState = readFriendsState();
@@ -8515,9 +8517,9 @@
 
     var html =
       '<div class="ham-gc-wrap">' +
-        '<div class="ham-gc-modes">' +
+        '<div class="ham-gc-modes"' + (FRIENDS_TAB_ENABLED ? '' : ' style="grid-template-columns: 1fr"') + '>' +
           '<button type="button" class="ham-gc-mode' + (mode === 'external' ? ' is-on' : '') + '" data-gc-mode="external">' + L({ 'zh-TW': '給站外親友', 'zh-CN': '给站外亲友', en: 'External Friends', ja: '親しい人へ', ko: '지인에게' }) + '</button>' +
-          '<button type="button" class="ham-gc-mode' + (mode === 'ingame' ? ' is-on' : '') + '" data-gc-mode="ingame">' + L({ 'zh-TW': '給遊戲內好友', 'zh-CN': '给游戏内好友', en: 'In-Game Friends', ja: 'ゲーム内フレンド', ko: '게임 친구에게' }) + '</button>' +
+          (FRIENDS_TAB_ENABLED ? '<button type="button" class="ham-gc-mode' + (mode === 'ingame' ? ' is-on' : '') + '" data-gc-mode="ingame">' + L({ 'zh-TW': '給遊戲內好友', 'zh-CN': '给游戏内好友', en: 'In-Game Friends', ja: 'ゲーム内フレンド', ko: '게임 친구에게' }) + '</button>' : '') +
         '</div>' +
         '<div class="ham-gc-rewards">' +
           '<div class="ham-gc-rw-pill' + (dailyDone ? ' is-done' : '') + '">' + '<span>' + L({ 'zh-TW': '今日 ' + Math.min(3, st.sentToday) + '/3 張 · +50 金幣', 'zh-CN': '今日 ' + Math.min(3, st.sentToday) + '/3 张 · +50 金币', en: 'Daily ' + Math.min(3, st.sentToday) + '/3 · +50 Coins', ja: '本日 ' + Math.min(3, st.sentToday) + '/3 · +50コイン', ko: '오늘 ' + Math.min(3, st.sentToday) + '/3 · +50코인' }) + '</span></div>' +
@@ -8527,10 +8529,12 @@
           ? '<button type="button" class="ham-gc-use-heart" id="ham-gc-use-heart">' + vIco('heartInf', 20) + '<span>' + L({ 'zh-TW': '立即啟用 30 分鐘無限愛心（剩 ' + storedCnt + ' 張）', 'zh-CN': '立即启用 30 分钟无限爱心（剩 ' + storedCnt + ' 张）', en: 'Activate 30m Unlimited Hearts (' + storedCnt + ' left)', ja: '30分無限ハートを今すぐ使う（残り' + storedCnt + '）', ko: '30분 무한 하트 지금 사용하기 (' + storedCnt + '장)' }) + '</span></button>'
           : '') +
         '<div class="ham-gc-preview-box"><canvas id="ham-gc-canvas" class="ham-gc-canvas"></canvas></div>' +
+        (FRIENDS_TAB_ENABLED ? (
         '<div class="ham-gc-ingame-row" id="ham-gc-ingame-row"' + (mode === 'ingame' ? '' : ' hidden') + '>' +
           '<label for="ham-gc-friend-sel">' + L({ 'zh-TW': '選擇好友：', 'zh-CN': '选择好友：', en: 'Choose Friend:', ja: 'フレンド選択：', ko: '친구 선택:' }) + '</label>' +
           '<select id="ham-gc-friend-sel">' + friendOpts + '</select>' +
-        '</div>' +
+        '</div>'
+        ) : '') +
         '<div class="ham-gc-presets">' + presetBtns + '</div>' +
         '<textarea id="ham-gc-msg" class="ham-gc-msg" rows="2" maxlength="80">' + esc(defaultMsg) + '</textarea>' +
         '<div class="ham-gc-acts">' +
