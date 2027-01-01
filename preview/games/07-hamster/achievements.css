@@ -1,0 +1,277 @@
+/* ===== Achievements panel (achievements branch, 2027-01-01) — 沿用每日獎勵奶油橘面板 ===== */
+.ham-home-modal .ham-daily-card.ham-ach-card {
+  position: relative;
+  width: min(94vw, 400px);
+  height: min(calc(100dvh - 24px), 760px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: visible !important;
+  padding: 62px 10px 12px !important; /* 標題緞帶是絕對定位、往下蓋住卡片頂端，內容要從緞帶下方開始 */
+  box-sizing: border-box;
+}
+.ham-ach-card .ham-daily-ribbon { flex: 0 0 auto; margin: 2px 34px 8px 8px; }
+.ham-ach-x { z-index: 3; }
+.ham-ach-total {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px 6px;
+  padding-right: 30px; /* 避開右上角關閉鈕，總進度數字不被蓋住 */
+}
+.ham-ach-total b { font-size: 12px; font-weight: 900; color: #7A3E0B; white-space: nowrap; }
+.ham-ach-bar {
+  position: relative;
+  flex: 1 1 auto;
+  display: block;
+  height: 12px;
+  border-radius: 8px;
+  background: #F3E2C2;
+  box-shadow: inset 0 1px 2px rgba(120, 70, 10, .25);
+  overflow: hidden;
+}
+.ham-ach-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #FFE27A 0%, #F6A623 100%);
+}
+.ham-ach-pages { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 2px 8px 6px 4px; }
+.ham-ach-page {
+  position: relative;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 2px solid #E2D5B5;
+  background: #FFFDF8;
+  color: #78350F;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.ham-ach-page.is-on {
+  background: linear-gradient(180deg, #A64F06 0%, #8A3F04 100%);
+  color: #fff;
+  border-color: #FFF6E4;
+  box-shadow: 0 2px 0 #B45309;
+}
+.ham-ach-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 5px;
+  margin: 0 4px 8px;
+}
+.ham-ach-tabs[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ham-ach-tabs[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ham-ach-tab {
+  position: relative;
+  min-height: 34px;
+  padding: 4px 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ham-ach-tab span {
+  display: block;
+  font-size: 11px;
+  line-height: 1.15;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.ham-ach-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 4px 4px; }
+.ham-ach-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+.ham-ach-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 7px;
+  border-radius: 16px;
+  border: 2px solid #E7D5B4;
+  background: linear-gradient(180deg, #FFFDF8 0%, #FEF6E4 100%);
+}
+.ham-ach-row.is-lit { border-color: #F59E0B; background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 100%); box-shadow: 0 2px 0 #D97706; }
+.ham-ach-row.is-claimable { box-shadow: 0 2px 0 #D97706, 0 0 0 2px #FBBF24; }
+.ham-ach-medal {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #E5E7EB 0%, #9CA3AF 70%);
+  border: 3px solid #6B7280;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 2px 0 rgba(120,70,10,.25);
+  box-sizing: border-box;
+}
+.ham-ach-medal i { font-style: normal; font-weight: 900; font-size: 17px; color: #263244; }
+.ham-ach-medal.is-lit.is-bronze { background: radial-gradient(circle at 35% 30%, #FFD9B0 0%, #E08A45 72%); border-color: #9A4A10; }
+.ham-ach-medal.is-lit.is-silver { background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #BFC9D6 72%); border-color: #64748B; }
+.ham-ach-medal.is-lit.is-silver i { color: #1E293B; }
+.ham-ach-medal.is-lit.is-gold { background: radial-gradient(circle at 35% 30%, #FFF6B8 0%, #F6B81A 72%); border-color: #B45309; }
+.ham-ach-medal.is-lit.is-gold i { color: #3F2105; }
+.ham-ach-mid { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ham-ach-name, .ham-ach-desc {
+  display: block;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  hyphens: none;
+  text-align: left;
+}
+.ham-ach-name { font-size: 14px; font-weight: 900; color: #5C2B0C; line-height: 1.2; }
+.ham-ach-desc { font-size: 11.5px; font-weight: 700; color: #92400E; line-height: 1.25; }
+.ham-ach-prog { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.ham-ach-prog .ham-ach-bar { height: 9px; }
+.ham-ach-prog em { font-style: normal; font-size: 11px; font-weight: 900; color: #7A3E0B; white-space: nowrap; }
+.ham-ach-dots { display: inline-flex; gap: 3px; }
+.ham-ach-dots i { width: 8px; height: 8px; border-radius: 50%; background: #E5D3B0; display: inline-block; }
+.ham-ach-dots i.is-on.t1 { background: #E08A45; }
+.ham-ach-dots i.is-on.t2 { background: #94A3B8; }
+.ham-ach-dots i.is-on.t3 { background: #F6B81A; }
+.ham-ach-side { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.ham-ach-rw { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; }
+.ham-ach-rw img { width: 20px; height: 20px; object-fit: contain; }
+.ham-ach-rw b { font-size: 10.5px; font-weight: 900; color: #7A3E0B; line-height: 1.15; text-align: center; word-break: keep-all; }
+.ham-ach-coin {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFF3A8, #F6B81A 70%);
+  border: 2px solid #B45309; box-sizing: border-box; display: inline-block;
+}
+.ham-ach-btn {
+  min-width: 64px;
+  max-width: 100%;
+  padding: 5px 6px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.15;
+  word-break: keep-all;
+  box-sizing: border-box;
+}
+button.ham-ach-btn.is-claim {
+  border: 2px solid #166534;
+  background: linear-gradient(180deg, #157A37 0%, #11652E 100%);
+  color: #fff;
+  box-shadow: 0 2px 0 #14532D;
+  cursor: pointer;
+}
+.ham-ach-btn.is-done { color: #14532D; background: #DCFCE7; border: 2px solid #86EFAC; }
+.ham-ach-btn.is-locked { color: #6B4A24; background: #F3E8D2; border: 2px solid #E2D0AE; }
+
+/* 入口（每日獎勵彈窗） */
+.ham-ach-entry {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  border: 2px solid #F59E0B;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 100%);
+  box-shadow: 0 3px 0 #D97706;
+  cursor: pointer;
+  text-align: left;
+}
+.ham-ach-entry .ham-ach-medal { width: 38px; height: 38px; }
+.ham-ach-entry-txt { display: flex; flex-direction: column; min-width: 0; }
+.ham-ach-entry-txt b { font-size: 15px; font-weight: 900; color: #5C2B0C; word-break: keep-all; }
+.ham-ach-entry-txt small { font-size: 11.5px; font-weight: 700; color: #92400E; word-break: keep-all; }
+.ham-ach-entry-go { font-size: 24px; font-weight: 900; color: #B45309; line-height: 1; }
+/* 解鎖／領取提示 */
+.ham-ach-toast {
+  pointer-events: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  transform: translateX(-50%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 420px);
+  padding: 8px 14px 8px 10px;
+  border-radius: 18px;
+  border: 3px solid #F6B81A;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFE8B0 100%);
+  box-shadow: 0 4px 0 #B45309, 0 8px 18px rgba(90, 40, 0, .25);
+  cursor: pointer;
+  animation: hamAchToastIn .35s ease-out;
+  transition: opacity .4s, transform .4s;
+}
+.ham-ach-toast.is-out { opacity: 0; transform: translateX(-50%) translateY(10px); }
+.ham-ach-toast .ham-ach-medal { width: 38px; height: 38px; flex: 0 0 auto; }
+.ham-ach-toast-txt { display: flex; flex-direction: column; min-width: 0; }
+.ham-ach-toast-txt b { font-size: 14px; font-weight: 900; color: #78350F; word-break: keep-all; }
+.ham-ach-toast-txt small { font-size: 13px; font-weight: 800; color: #5C2B0C; word-break: keep-all; }
+@keyframes hamAchToastIn { from { opacity: 0; transform: translateX(-50%) translateY(16px); } to { opacity: 1; transform: translateX(-50%); } }
+
+/* iPad 直向／橫向：面板加寬、成就兩欄 */
+@media (min-width: 700px) {
+  .ham-home-modal .ham-daily-card.ham-ach-card { width: min(92vw, 720px); height: min(calc(100dvh - 40px), 900px); padding: 62px 16px 14px !important; }
+  .ham-ach-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .ham-ach-row { grid-template-columns: 50px minmax(0, 1fr) 92px; }
+  .ham-ach-name { font-size: 15px; }
+  .ham-ach-desc { font-size: 12.5px; }
+  .ham-ach-tab span { font-size: 13px; }
+  .ham-ach-page { font-size: 15px; }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .ham-home-modal .ham-daily-card.ham-ach-card { width: min(88vw, 860px); }
+}
+body.ham-large-text .ham-ach-name { font-size: 16px; }
+body.ham-large-text .ham-ach-desc { font-size: 13.5px; }
+body.ham-large-text .ham-ach-tab span { font-size: 12px; }
+
+/* 標題緞帶：較深的紅，讓標題對比達 4.5:1（僅成就面板） */
+.ham-home-modal .ham-ach-card .ham-daily-ribbon {
+  background: linear-gradient(180deg, #B91C1C 0%, #991B1B 52%, #7F1D1D 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.32), inset 0 -3px 0 rgba(60,5,5,.28), 0 4px 0 #631515 !important;
+}
+.ham-home-modal .ham-ach-card #ham-ach-title {
+  color: #FFF3B0 !important;
+  text-shadow: none !important;
+  white-space: nowrap;
+  animation: none !important;
+}
+.ham-ach-coin { flex: 0 0 auto; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ham-home-modal .ham-daily-card.ham-ach-card {
+    width: min(92vw, 780px);
+    height: calc(100dvh - 34px);
+    max-height: calc(100dvh - 34px);
+    margin-top: 26px;
+    padding: 44px 12px 8px !important;
+  }
+  .ham-ach-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 成就入口位於每日獎勵內：開始按鈕兩側的透明區域不可擋住下方的首頁按鈕 */
+.ham-start-wrap, .ham-start-wrap .ham-start-row { pointer-events: none !important; }
+.ham-start-wrap .ham-start-row > *,
+.ham-start-wrap > :not(.ham-start-row) { pointer-events: auto; }
+
+/* iPhone 橫向：縮小標題緞帶，避免蓋住總進度 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ham-home-modal .ham-ach-card .ham-daily-ribbon {
+    top: -22px !important;
+    padding: 4px 22px 5px !important;
+    border-radius: 16px !important;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.32), 0 3px 0 #631515 !important;
+  }
+  .ham-home-modal .ham-ach-card #ham-ach-title {
+    font-size: 20px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  .ham-ach-total { margin-bottom: 4px; }
+  .ham-ach-page { padding: 3px 4px; }
+  .ham-ach-pages { margin-bottom: 4px; }
+  .ham-ach-tabs { margin-bottom: 5px; }
+  .ham-ach-tab { min-height: 28px; }
+}

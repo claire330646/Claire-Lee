@@ -10,4 +10,4 @@ GitHub 的 hamster-verify 會在推到 main 和對 main 的 PR 上跑 verify-rel
 Pages 部署要等 hamster-verify 通過。畫面比對留在本機，因為 CI 字型可能不同。
 本機可執行：git config core.hooksPath tools/hooks。只要提交動到 games/07-hamster，就會跑 verify-release。
 督導和倉鼠玩家應使用同一套腳本：tools/hamster-attempts.js，以及 verify-release 裡的督導前綴抽樣。
-嘗試次數只報告，不拿尚未定案的 3–4 / 5–6 當門檻。AD-1、AD-2、AD-3 依最終定案判 FAIL。
+3–4 / 5–6 是 Claire 2026-12-31 09:35 定案的難度目標（D23），hamster-attempts.js 列出與目標比較的數字。AD-1、AD-2、AD-3 依最終定案判 FAIL。
