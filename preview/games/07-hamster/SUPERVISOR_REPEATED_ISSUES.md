@@ -359,3 +359,12 @@
 
 ## 督導每次都要強調：不准憑空想（Yu-Ling 2026-12-29）
 開發 Agent 每次修改或新增功能前，都必須先查資料（業界做法、參考遊戲如《Colony Flow!》、大公司設計）或實際打開遊戲畫面／截圖親眼看過，再根據查證結果製作。審查時要求開發方附上「查了什麼／看了哪張截圖」的依據；沒有依據、純憑想像做出來的改動一律判 FAIL。
+
+## 2027-01-01 Overnight Regression Locks (Add-Only)
+1. **Loss-screen & 6 heart sources**: locked in `loss-heart-flow.js` + `tools/hamster-regression/test-loss-screen-hearts.js`.
+2. **Pass cross-month rollover, 90d Gold Pass, chest grant-before-claim, per-activity timers, rapid-tap (<300ms) & Starter Pack buy-before-play**: locked in `tools/hamster-regression/test-supervisor-rejects.js`.
+3. **Lv.12 mid-level save truth, slot link bounds, Lv.18 SVG link clear & WebKit revert**: locked in `tools/hamster-regression/board-integrity/release-check.js`, `test-midlevel-economy-and-links.js`, and `test-lv12-webkit-and-revert.js`.
+4. **Interactive Stage Chest & old-save migration**: locked in `tools/hamster-regression/test-stage-chest.js`.
+5. **Mechanic intros show strictly once (lobby writeMeta must union-merge mechSeen)**: locked in `tools/hamster-regression/test-mech-show-once.js`.
+6. **7-streak full-pool reroll & cute 2nd-dup copy**: locked in `tools/hamster-regression/test-streak7-reroll-fullpool.js`.
+7. **Playful tool-confirm dialog reuses approved front-facing `assets/dressed/hamster_base.webp` (never new drawing / side view)**: locked in `tools/hamster-regression/test-mystery-and-tool-confirm.js`.

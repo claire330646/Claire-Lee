@@ -101,6 +101,55 @@
     };
   }
 
+  function formatHeartDurationLabel(mins) {
+    var m = Math.max(0, Number(mins) || 0);
+    if (m >= 60) {
+      var hrs = Math.round(m / 6) / 10;
+      return L({ 'zh-TW': hrs + '小時', 'zh-CN': hrs + '小时', en: hrs + 'h', ja: hrs + '時間', ko: hrs + '시간' });
+    }
+    return L({ 'zh-TW': m + '分鐘', 'zh-CN': m + '分钟', en: m + 'm', ja: m + '分', ko: m + '분' });
+  }
+  function formatRewardLabel(r) {
+    if (!r) return '';
+    if (r.kind === 'heart') return formatHeartDurationLabel(r.amt);
+    return r.label || '';
+  }
+  function formatDateYMD(ts) {
+    var d = new Date(Number(ts) || Date.now());
+    var y = d.getFullYear();
+    var mo = String(d.getMonth() + 1).padStart(2, '0');
+    var da = String(d.getDate()).padStart(2, '0');
+    return y + '/' + mo + '/' + da;
+  }
+  function nextSeasonResetLabel() {
+    var d = new Date();
+    var ny = d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear();
+    var nm = d.getMonth() === 11 ? 1 : d.getMonth() + 2;
+    var dateStr = ny + '/' + String(nm).padStart(2, '0') + '/01 00:00';
+    return L({
+      'zh-TW': '下次賽季重置：' + dateStr,
+      'zh-CN': '下次赛季重置：' + dateStr,
+      en: 'Next Season Reset: ' + dateStr,
+      ja: '次回シーズンリセット：' + dateStr,
+      ko: '다음 시즌 초기화: ' + dateStr
+    });
+  }
+  function notifyGoldExpiredIfNeeded(st) {
+    if (!st || !st.goldJustExpired) return false;
+    st.goldJustExpired = false;
+    st.goldExpiredNoticeShown = true;
+    writeState(st);
+    var msg = L({
+      'zh-TW': '黃金通行證（90 天）已到期，可隨時重新解鎖！',
+      'zh-CN': '黄金通行证（90 天）已到期，可随时重新解锁！',
+      en: 'Your 90-day Golden Pass has expired. You can unlock it again anytime!',
+      ja: '黄金パス（90日間）の期限が切れました。いつでも再解放できます！',
+      ko: '황금 패스(90일)가 만료되었어요. 언제든 다시 잠금 해제할 수 있어요!'
+    });
+    if (root.HamsterLobby && root.HamsterLobby.toast) root.HamsterLobby.toast(msg);
+    return true;
+  }
+
   function readState() {
     var st = defaultState();
     try {
@@ -128,11 +177,20 @@
         if (raw.scale !== 2510) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (eM) {} }
         st.goldPermanent = !!raw.goldPermanent;
         st.goldExpiresAt = Number(raw.goldExpiresAt) || 0;
+        st.goldExpiredNoticeShown = !!raw.goldExpiredNoticeShown;
+        st.goldJustExpired = !!raw.goldJustExpired;
+        var expiredNow = !st.goldPermanent && st.goldExpiresAt > 0 && st.goldExpiresAt <= Date.now();
+        if (expiredNow && (raw.goldUnlocked || !st.goldExpiredNoticeShown)) {
+          st.goldJustExpired = true;
+        }
         st.goldUnlocked = st.goldPermanent || (!!raw.goldUnlocked && (!st.goldExpiresAt || st.goldExpiresAt > Date.now()));
         st.lastCheckIn = typeof raw.lastCheckIn === 'string' ? raw.lastCheckIn : '';
         st.claimedFree = (raw.claimedFree && typeof raw.claimedFree === 'object') ? Object.assign({}, raw.claimedFree) : {};
         st.claimedGold = (raw.claimedGold && typeof raw.claimedGold === 'object') ? Object.assign({}, raw.claimedGold) : {};
         st.pendingOffline = raw.pendingOffline || null;
+        if (expiredNow && raw.goldUnlocked) {
+          writeState(st);
+        }
       }
     } catch (e) {}
 
@@ -140,18 +198,19 @@
     var nowSeason = currentSeasonId();
     if (st.seasonId !== nowSeason) {
       var reached = reachedTier(st);
+      var hadGoldInPrevSeason = !!(st.goldPermanent || st.goldUnlocked || (st.goldExpiresAt && st.goldExpiresAt > Date.now()));
       var missed = [];
       for (var i = 0; i < reached; i++) {
         var row = TIERS[i];
         if (!st.claimedFree[row.tier]) missed.push(row.free);
-        if (st.goldUnlocked && !st.claimedGold[row.tier]) missed.push(row.gold);
+        if (hadGoldInPrevSeason && !st.claimedGold[row.tier]) missed.push(row.gold);
       }
       if (missed.length > 0) {
         st.pendingOffline = mergeOfflineRewards((st.pendingOffline || []).concat(missed));
       }
       st.seasonId = nowSeason;
       st.points = 0;
-      st.goldUnlocked = !!(st.goldPermanent || (st.goldExpiresAt && st.goldExpiresAt > Date.now()));
+      st.goldUnlocked = !!(st.goldPermanent || (st.goldExpiresAt && st.goldExpiresAt > Date.now()) || (st.goldUnlocked && !st.goldExpiresAt));
       st.lastCheckIn = '';
       st.claimedFree = {};
       st.claimedGold = {};
@@ -174,7 +233,7 @@
     });
     var out = [];
     if (coins > 0) out.push({ kind: 'coin', amt: coins, label: '+' + coins });
-    if (hearts > 0) out.push({ kind: 'heart', amt: hearts, label: hearts >= 60 ? (Math.round(hearts / 6) / 10) + 'h' : hearts + 'm' });
+    if (hearts > 0) out.push({ kind: 'heart', amt: hearts, label: formatHeartDurationLabel(hearts) });
     if (boosters > 0) out.push({ kind: 'chest', amt: boosters, label: '×' + boosters });
     return out;
   }
@@ -243,11 +302,9 @@
   function getBadgeCount() {
     var st = readState();
     var count = 0;
-    var reached = reachedTier(st);
-    for (var i = 0; i < reached; i++) {
-      var t = TIERS[i].tier;
-      if (!st.claimedFree[t]) count++;
-      if (st.goldUnlocked && !st.claimedGold[t]) count++;
+    for (var i = 0; i < TIERS.length; i++) {
+      if (getPassTileState(st, TIERS[i], false).claimable) count++;
+      if (getPassTileState(st, TIERS[i], true).claimable) count++;
     }
     return count;
   }
@@ -300,7 +357,7 @@
   function grantBoosterKey(key, qty) {
     try {
       var m = JSON.parse(localStorage.getItem(META_KEY) || '{}');
-      m.boostInv = m.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 };
+      if (!m.boostInv) { m.boostInv = { slot: 2, shuffle: 2, ret: 2, vac: 2 }; m.boostStarterV2 = true; }
       m.boostInv[key] = (Number(m.boostInv[key]) || 0) + (qty || 1);
       localStorage.setItem(META_KEY, JSON.stringify(m));
     } catch (e) {}
@@ -320,12 +377,8 @@
       var coinEl = document.getElementById('ham-coin-n');
       if (coinEl && root.Economy) coinEl.textContent = String(root.Economy.getState().coins);
       if (root.HamsterLobby && root.HamsterLobby.refreshPassUi) root.HamsterLobby.refreshPassUi();
-      var badge = document.getElementById('ham-pass-badge');
-      if (badge) {
-        var n = getBadgeCount();
-        badge.textContent = n > 0 ? String(n) : '';
-        badge.hidden = n <= 0;
-      }
+      var passBtn = document.getElementById('ham-pass-btn');
+      if (passBtn) passBtn.classList.toggle('is-soft-glow', getBadgeCount() > 0);
       var ava = document.getElementById('ham-profile');
       if (ava) ava.classList.toggle('is-gold-pass', hasGoldPass());
     } catch (e) {}
@@ -364,7 +417,7 @@
   /* ===== 1. Deluxe 3D Golden Card-Flip Gacha (x1 Free or x3 Gold) ===== */
   function openChestDraw(opts) {
     opts = opts || {};
-    var count = opts.count === 3 ? 3 : 1;
+    var count = Math.max(1, Math.min(3, Math.floor(Number(opts.count) || 1)));
     var existing = document.getElementById('hpass-draw-overlay');
     if (existing) existing.remove();
 
@@ -376,8 +429,8 @@
     var title = opts.title || (count === 3
       ? L({ 'zh-TW': '黃金寶盒三連抽', 'zh-CN': '黄金宝盒三连抽', en: 'Golden Chest ×3 Draw', ja: '黄金宝箱 3連ガチャ', ko: '황금 보물함 3연 뽑기' })
       : L({ 'zh-TW': '幸運寶盒翻牌抽獎', 'zh-CN': '幸运宝盒翻牌抽奖', en: 'Lucky Chest Card Flip', ja: 'ラッキー宝箱カードめくり', ko: '행운 보물함 카드 뽑기' }));
-    var subTxt = count === 3
-      ? L({ 'zh-TW': '點擊金色卡牌翻開 3 顆隨機道具！', 'zh-CN': '点击金色卡牌翻开 3 颗随机道具！', en: 'Tap the golden cards to reveal 3 boosters!', ja: '黄金カードをタップして3個ゲット！', ko: '황금 카드를 눌러 부스터 3개를 받으세요!' })
+    var subTxt = count >= 2
+      ? L({ 'zh-TW': '點擊金色卡牌翻開 ' + count + ' 顆隨機道具！', 'zh-CN': '点击金色卡牌翻开 ' + count + ' 颗随机道具！', en: 'Tap the golden cards to reveal ' + count + ' boosters!', ja: '黄金カードをタップして' + count + '個ゲット！', ko: '황금 카드를 눌러 부스터 ' + count + '개를 받으세요!' })
       : L({ 'zh-TW': '任選一張金色卡牌翻開道具！', 'zh-CN': '任选一张金色卡牌翻开道具！', en: 'Pick any golden card to reveal your booster!', ja: '好きなカードを1枚選んでめくろう！', ko: '원하는 황금 카드 1장을 골라보세요!' });
 
     var ov = document.createElement('div');
@@ -416,8 +469,10 @@
     var btn = document.getElementById('hpass-draw-btn');
 
     function finishReveal() {
+      if (allDone) return;
       allDone = true;
       wonBoosters.forEach(function (b) { grantBoosterKey(b.key, 1); });
+      if (typeof opts.onGranted === 'function') opts.onGranted(wonBoosters);
       btn.classList.remove('is-gold');
       btn.textContent = L({ 'zh-TW': '收下！', 'zh-CN': '收下！', en: 'Collect!', ja: '受け取る！', ko: '받기!' });
       var sub = document.getElementById('hpass-draw-sub');
@@ -426,7 +481,7 @@
 
     function flipSlot(slot, idx, delay) {
       if (slot.classList.contains('is-flipped') || slot.classList.contains('is-dim')) return;
-      if (count === 1 && flippedCount >= 1) return;
+      if (flippedCount >= count) return;
       flippedCount++;
       wonBoosters.push(prizes[idx]);
       setTimeout(function () {
@@ -443,10 +498,10 @@
             setTimeout(function () { if (slot.classList.contains('is-flipped') && backFace) backFace.style.display = 'none'; }, 240);
           }
           playChime(783.99 + idx * 90, 0.28);
-          if (count === 1) {
-            slots.forEach(function (s, i) { if (i !== idx) s.classList.add('is-dim'); });
-            finishReveal();
-          } else if (flippedCount >= 3 && !allDone) {
+          if (flippedCount >= count && !allDone) {
+            if (count < 3) {
+              slots.forEach(function (s) { if (!s.classList.contains('is-flipped')) s.classList.add('is-dim'); });
+            }
             finishReveal();
           }
         }, 180);
@@ -471,12 +526,14 @@
         flipSlot(slots[1], 1, 0);
       } else {
         var d = 0;
-        slots.forEach(function (s, idx) {
-          if (!s.classList.contains('is-flipped')) {
-            flipSlot(s, idx, d);
+        var need = Math.max(0, count - flippedCount);
+        for (var si = 0; si < slots.length && need > 0; si++) {
+          if (!slots[si].classList.contains('is-flipped') && !slots[si].classList.contains('is-dim')) {
+            flipSlot(slots[si], si, d);
             d += 220;
+            need--;
           }
-        });
+        }
       }
     };
   }
@@ -559,11 +616,11 @@
     ov.innerHTML =
       '<div class="hpass-gift-card" role="dialog" aria-modal="true">' +
         '<button type="button" class="hpass-x" id="hpass-off-x" aria-label="close">✕</button>' +
-        '<h3 class="hpass-draw-title">' + L({ 'zh-TW': '離線獎勵補發', 'zh-CN': '离线奖励补发', en: 'Offline Rewards Restored', ja: 'オフライン報酬の補填', ko: '오프라인 보상 지급' }) + '</h3>' +
+        '<h3 class="hpass-draw-title">' + L({ 'zh-TW': '上季未領獎勵補發', 'zh-CN': '上季未领奖励补发', en: 'Previous Season Rewards', ja: '前シーズン未受取報酬', ko: '지난 시즌 미수령 보상' }) + '</h3>' +
         '<p class="hpass-draw-sub">' + L({ 'zh-TW': '已為你完整保留未領取的達標獎勵', 'zh-CN': '已为你完整保留未领取的达标奖励', en: 'Your unclaimed milestone rewards are safely saved', ja: '未受取の達成報酬をしっかり保管しました', ko: '받지 못한 달성 보상을 안전하게 보관했어요' }) + '</p>' +
         '<div class="hpass-loot-grid">' +
           list.map(function (it) {
-            return '<div class="hpass-loot-item">' + rewardIconHtml(it) + '<span class="hpass-qty">' + it.label + '</span></div>';
+            return '<div class="hpass-loot-item">' + rewardIconHtml(it) + '<span class="hpass-qty">' + formatRewardLabel(it) + '</span></div>';
           }).join('') +
         '</div>' +
         '<button type="button" class="hpass-buy-btn" id="hpass-off-claim">' +
@@ -607,11 +664,11 @@
           ko: '클리어 시 포인트 획득: 일반 +1, 어려움 +3, 초고난도 +5. 단계별 목표치를 채우면 승급해요(후반일수록 목표치 증가).'
         },
         {
-          'zh-TW': '單買黃金可頌通行證為 US$4.99（效期 3 個月／90 天），可同時領取可愛倉鼠與黃金倉鼠雙軌獎勵、愛心上限升級為 8 顆並享離線補發保障。',
-          'zh-CN': '单买黄金可颂通行证为 US$4.99（效期 3 个月／90 天），可同时领取可爱仓鼠与黄金仓鼠双轨奖励、爱心上限升级为 8 颗并享离线补发保障。',
-          en: 'Standalone Golden Croissant Pass is US$4.99 (valid for 3 months / 90 days): unlocks both tracks, 8 max hearts & offline reward protection.',
-          ja: '黄金クロワッサンパス単体は US$4.99（有効期間3ヶ月／90日間）。両トラック報酬・最大ハート8・オフライン補填を解放。',
-          ko: '황금 크루아상 패스 단품은 US$4.99(유효기간 3개월/90일)이며 양쪽 트랙 보상, 최대 하트 8개, 오프라인 보장을 제공해요.'
+          'zh-TW': '單買黃金可頌通行證為 US$4.99（效期 3 個月／90 天），解鎖右側黃金倉鼠付費軌（左側免費軌原有看廣告領取規則不變）、愛心上限升級為 8 顆，並享跨月未領獎勵自動補發。',
+          'zh-CN': '单买黄金可颂通行证为 US$4.99（效期 3 个月／90 天），解锁右侧黄金仓鼠付费轨（左侧免费轨原有看广告领取规则不变）、爱心上限升级为 8 颗，并享跨月未领奖励自动补发。',
+          en: 'Standalone Golden Croissant Pass is US$4.99 (valid 3 months / 90 days): unlocks the right Gold track (left Free track ad rules unchanged), 8 max hearts & cross-month unclaimed reward restoration.',
+          ja: '黄金クロワッサンパス単体は US$4.99（有効期間3ヶ月／90日間）。右側のゴールド軌道を解放（左の無料軌道の広告条件は同じ）、最大ハート8、月跨ぎ未受取報酬の自動補填付き。',
+          ko: '황금 크루아상 패스 단품은 US$4.99(유효기간 3개월/90일)로 오른쪽 황금 트랙을 해금하며(왼쪽 무료 트랙 광고 조건은 동일), 최대 하트 8개 및 월 변경 시 미수령 보상 자동 지급을 제공해요.'
         },
         {
           'zh-TW': '購買 US$7.99「永久去廣告」可直接升級為「永久黃金可頌通行證」，終身免續期！',
@@ -626,7 +683,7 @@
     ranks: {
       title: { 'zh-TW': '起司月度排行說明', 'zh-CN': '起司月度排行说明', en: 'Monthly Cheese Ranks Guide', ja: '月間チーズランキング説明', ko: '월간 치즈 랭킹 안내' },
       bullets: [
-        { 'zh-TW': '過關即可累積起司積分，連勝越高單關加分越多。', 'zh-CN': '过关即可累积起司积分，连胜越高单关加分越多。', en: 'Clear levels to earn cheese points. Higher win streaks give bigger bonuses.', ja: 'クリアでポイント獲得。連勝するほどボーナスアップ。', ko: '클리어할 때마다 치즈 점수가 쌓이고 연승할수록 보너스가 커져요.' },
+        { 'zh-TW': '過關依星數累積起司積分：1 星 +30 分、2 星 +40 分、3 星 +50 分。', 'zh-CN': '过关依星数累积起司积分：1 星 +30 分、2 星 +40 分、3 星 +50 分。', en: 'Earn Cheese Points per level cleared by stars: 1★ +30, 2★ +40, 3★ +50.', ja: 'クリア時の星数に応じてポイント獲得：1★+30、2★+40、3★+50。', ko: '클리어 별 수에 따라 치즈 점수가 쌓여요: 1★ +30, 2★ +40, 3★ +50.' },
         { 'zh-TW': '每月 1 號重置賽季，月底前 3 名免費獲得商城大禮包，第 4～10 名也能領取免費獎勵！', 'zh-CN': '每月 1 号重置赛季，月底前 3 名免费获得商城大礼包，第 4～10 名也能领取免费奖励！', en: 'Resets on the 1st of each month. Top 3 win free shop gift packs, and ranks 4–10 also receive free rewards!', ja: '毎月1日リセット。月末トップ3に豪華ギフト、4〜10位にも無料報酬を進呈！', ko: '매월 1일 초기화! 월말 상위 3명에게 무료 상점 선물팩, 4~10위에게도 무료 보상을 드려요!' },
         { 'zh-TW': '點上方禮物小按鈕可直接查看前 3 名大獎與第 4～10 名獎勵內容。', 'zh-CN': '点上方礼物小按钮可直接查看前 3 名大奖与第 4～10 名奖励内容。', en: 'Tap the gift icon above to view Top 3 grand prizes and ranks 4–10 rewards.', ja: '上のギフトボタンでトップ3賞品と4〜10位報酬をすぐ確認できます。', ko: '위 선물 버튼을 누르면 상위 3위 및 4~10위 보상을 바로 확인할 수 있어요.' }
       ]
@@ -649,7 +706,7 @@
       title: { 'zh-TW': '馬卡龍連勝說明', 'zh-CN': '马卡龙连胜说明', en: 'Macaron Win Streak Guide', ja: 'マカロン連勝説明', ko: '마카롱 연승 안내' },
       bullets: [
         { 'zh-TW': '連勝 1 關起免費啟用「2× 加速」。', 'zh-CN': '连胜 1 关起免费启用「2× 加速」。', en: 'From a 1-win streak, enjoy free "2× Speed" boost.', ja: '1連勝から「2×スピード」が無料で有効になります。', ko: '1연승부터 「2× 가속」을 무료로 사용할 수 있어요.' },
-        { 'zh-TW': '每 7 連勝盤面出現禮物盒，收集送免費裝飾（抽到重複可看廣告重抽 1 次）。', 'zh-CN': '每 7 连胜盘面出现礼物盒，收集送免费装饰（抽到重复可看广告重抽 1 次）。', en: 'Every 7-win streak spawns a board Gift Box with a free decoration (watch an ad for 1 reroll on duplicates).', ja: '7連勝ごとに盤面にギフト箱が出現し無料デコ獲得（重複時は広告で1回引き直し可）。', ko: '매 7연승마다 보드에 선물 상자가 등장해 무료 장식을 드려요(중복 시 광고 보고 1회 다시 뽑기 가능).' },
+        { 'zh-TW': '每 7 連勝盤面出現禮物盒，收集送免費裝飾（抽到重複可看廣告從完整獎池再抽 1 次，仍可能抽到重複）。', 'zh-CN': '每 7 连胜盘面出现礼物盒，收集送免费装饰（抽到重复可看广告从完整奖池再抽 1 次，仍可能抽到重复）。', en: 'Every 7-win streak spawns a board Gift Box with a free decoration (watch an ad for 1 full-pool reroll; duplicates can still happen).', ja: '7連勝ごとに盤面にギフト箱が出現し無料デコ獲得（重複時は広告で全ラインナップから1回再抽選、再重複の可能性あり）。', ko: '매 7연승마다 보드에 선물 상자가 등장해 무료 장식을 드려요(중복 시 광고 보고 전체 풀에서 1회 재추첨, 재중복 가능).' },
         { 'zh-TW': '每 15 連勝觸發「神秘三選一」大獎抽獎。', 'zh-CN': '每 15 连胜触发「神秘三选一」大奖抽奖。', en: 'Every 15-win streak triggers the Mystery 3-Choice Grand Prize draw.', ja: '15連勝ごとに「ミステリー3択」大当たり抽選が発動！', ko: '매 15연승마다 「미스터리 3택 1」 대박 추첨이 열려요.' },
         { 'zh-TW': '若不小心失敗，可動用「保留連勝」功能保住連勝紀錄。', 'zh-CN': '若不小心失败，可动用「保留连胜」功能保住连胜纪录。', en: 'If a level fails, use "Keep Streak" to protect your win streak.', ja: '失敗しても「連勝キープ」機能で連勝記録を守れます。', ko: '실패하더라도 「연승 유지」 기능으로 연승 기록을 지킬 수 있어요.' }
       ]
@@ -752,6 +809,25 @@
   function isFreeAdTier(tierNo) {
     return tierNo > 0 && (tierNo % 3 === 0);
   }
+  /* Single source of truth for BOTH tile highlight (.is-claimable) and tile claim handler (P0 fix 2027-01-01) */
+  function getPassTileState(st, row, isGold) {
+    var tier = reachedTier(st);
+    var reached = tier >= row.tier;
+    var claimed = isGold ? !!(st.claimedGold && st.claimedGold[row.tier]) : !!(st.claimedFree && st.claimedFree[row.tier]);
+    var lockedGold = isGold && !st.goldUnlocked;
+    var isAdGate = !isGold && isFreeAdTier(row.tier) && !passNoAdsOwned();
+    var blockedBy = !isGold ? firstBlockingFreeAdTier(st, row.tier) : 0;
+    var claimable = !!(reached && !claimed && !lockedGold && !blockedBy);
+    return {
+      reached: reached,
+      claimed: claimed,
+      lockedGold: lockedGold,
+      isAdGate: isAdGate,
+      blockedBy: blockedBy,
+      claimable: claimable
+    };
+  }
+
   function firstBlockingFreeAdTier(st, tierNo) {
     for (var g = 3; g < tierNo; g += 3) {
       if (!st.claimedFree || !st.claimedFree[g]) return g;
@@ -760,10 +836,18 @@
   }
 
   function openPassModal() {
+    var prevScrollTop = 0;
     var existing = document.getElementById('hpass-overlay');
-    if (existing) existing.remove();
+    if (existing) {
+      var prevBody = existing.querySelector('#hpass-body');
+      if (prevBody) prevScrollTop = prevBody.scrollTop || 0;
+      existing.remove();
+    }
 
     var st = readState();
+    var renderedSeasonId = st.seasonId;
+    var renderedGoldActive = hasGoldPass();
+    notifyGoldExpiredIfNeeded(st);
     var tp = tierProgress(st);
     var tier = tp.tier;
     var into = tp.into;
@@ -774,14 +858,10 @@
 
     function renderTile(row, isGold) {
       var r = isGold ? row.gold : row.free;
-      var reached = tier >= row.tier;
-      var claimed = isGold ? !!st.claimedGold[row.tier] : !!st.claimedFree[row.tier];
-      var lockedGold = isGold && !st.goldUnlocked;
-      var isAdGate = !isGold && isFreeAdTier(row.tier) && !passNoAdsOwned();
-      var blockedBy = !isGold ? firstBlockingFreeAdTier(st, row.tier) : 0;
-      var claimable = reached && !claimed && !lockedGold && !blockedBy;
+      var ts = getPassTileState(st, row, isGold);
+      var reached = ts.reached, claimed = ts.claimed, lockedGold = ts.lockedGold, isAdGate = ts.isAdGate, blockedBy = ts.blockedBy, claimable = ts.claimable;
 
-      var cls = 'hpass-tile' + (isGold ? ' is-gold' : '') + (claimable ? ' is-claimable' : '') + (claimed ? ' is-claimed' : '') + (lockedGold ? ' is-locked-gold' : '') + (isAdGate ? ' is-ad-gate' : '') + (blockedBy ? ' is-ad-blocked' : '');
+      var cls = 'hpass-tile' + (isGold ? ' is-gold' : '') + (claimable ? ' is-claimable' : '') + (claimed ? ' is-claimed' : '') + (!reached ? ' is-unreached' : '') + (lockedGold ? ' is-locked-gold' : '') + (isAdGate ? ' is-ad-gate' : '') + (blockedBy ? ' is-ad-blocked' : '');
       var badgeHtml = '';
       if (claimed) badgeHtml = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
       else if (blockedBy) badgeHtml = '<span class="hpass-lock-badge is-seq-lock" title="' + L({ 'zh-TW': '請先看廣告領取第 ' + blockedBy + ' 格', 'zh-CN': '请先看广告领取第 ' + blockedBy + ' 格', en: 'Watch ad to claim Tier ' + blockedBy + ' first', ja: '先に' + blockedBy + '段階の広告受取が必要', ko: blockedBy + '단계 광고 보상 수령 후 해제' }) + '" aria-hidden="true">' + LOCK_SVG + '</span>';
@@ -793,11 +873,11 @@
         badgeHtml += '<button type="button" class="hpass-noads-logo" data-pass-noads="1" aria-label="去廣告"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="33" r="27" fill="#7D091D"/><circle cx="32" cy="31" r="26" fill="#FFFDF5" stroke="#E6193E" stroke-width="7"/><path d="M15 47 L49 15" stroke="#E6193E" stroke-width="6.5" stroke-linecap="round"/><text x="32" y="38.5" text-anchor="middle" font-size="21" font-weight="900" fill="#FFFDF2" stroke="#3D1206" stroke-width="4.5" paint-order="stroke fill">ADS</text></svg></button>';
       }
 
-      return '<div class="' + cls + '" data-track="' + (isGold ? 'gold' : 'free') + '" data-tier="' + row.tier + '"' + (isAdGate ? ' data-ad-gate="1"' : '') + (blockedBy ? ' data-blocked-by="' + blockedBy + '"' : '') + '>' +
+      return '<button type="button" class="' + cls + '" data-track="' + (isGold ? 'gold' : 'free') + '" data-tier="' + row.tier + '"' + (isAdGate ? ' data-ad-gate="1"' : '') + (blockedBy ? ' data-blocked-by="' + blockedBy + '"' : '') + '>' +
         badgeHtml +
         rewardIconHtml(r) +
-        '<span class="hpass-qty">' + r.label + '</span>' +
-      '</div>';
+        '<span class="hpass-qty">' + formatRewardLabel(r) + '</span>' +
+      '</button>';
     }
 
     var rowsHtml = TIERS.map(function (row) {
@@ -833,7 +913,7 @@
             (hasGoldPass()
               ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + (st.goldPermanent
                   ? L({ 'zh-TW': '永久黃金倉鼠已開啟', 'zh-CN': '永久黄金仓鼠已开启', en: 'Lifetime Gold Active', ja: '永久ゴールド解放済', ko: '영구 황금 활성' })
-                  : L({ 'zh-TW': '黃金倉鼠已開啟（剩 ' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + ' 天）', 'zh-CN': '黄金仓鼠已开启（剩 ' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + ' 天）', en: 'Gold Active (' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + 'd left)', ja: '黄金解放済（残り' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + '日）', ko: '황금 활성 (' + Math.max(1, Math.ceil(((st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS)) - Date.now()) / 86400000)) + '일 남음)' })) + '</span>'
+                  : (function () { var expTs = st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS); var dLeft = Math.max(1, Math.ceil((expTs - Date.now()) / 86400000)); var expDate = formatDateYMD(expTs); return L({ 'zh-TW': '黃金倉鼠已開啟 · 至 ' + expDate + '（剩 ' + dLeft + ' 天）', 'zh-CN': '黄金仓鼠已开启 · 至 ' + expDate + '（剩 ' + dLeft + ' 天）', en: 'Gold Active · until ' + expDate + ' (' + dLeft + 'd left)', ja: '黄金解放済 · ' + expDate + 'まで（残り' + dLeft + '日）', ko: '황금 활성 · ' + expDate + '까지 (' + dLeft + '일 남음)' }); })()) + '</span>'
               : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金倉鼠 US$4.99', 'zh-CN': '解锁黄金仓鼠 US$4.99', en: 'Unlock Gold Hamster US$4.99', ja: 'ゴールドハム解放 US$4.99', ko: '황금 햄스터 잠금 해제 US$4.99' }) + '</button>' +
                 '<div class="hpass-validity-note">' + L({
                   'zh-TW': 'US$4.99（效期 3 個月／90 天）· 買 US$7.99 永久去廣告直升永久',
@@ -842,6 +922,7 @@
                   ja: 'US$4.99（有効期間3ヶ月／90日間）· US$7.99 永久広告オフで永久版へ',
                   ko: 'US$4.99 (유효기간 3개월 / 90일) · US$7.99 영구 광고 제거로 영구 업그레이드'
                 }) + '</div>') +
+                '<div class="hpass-reset-note" id="hpass-reset-note">' + nextSeasonResetLabel() + '</div>' +
                 '<div class="ham-ads-scope">' + L(ADS_SCOPE_TEXT) + '</div>' +
           '</div>' +
         '</div>' +
@@ -854,6 +935,7 @@
       '</div>';
 
     document.body.appendChild(ov);
+    if (prevScrollTop > 0) { var curBody = document.getElementById('hpass-body'); if (curBody) curBody.scrollTop = prevScrollTop; }
 
     document.getElementById('hpass-close-x').onclick = function () { ov.remove(); syncHud(); };
     document.getElementById('hpass-help-btn').onclick = function () { openHelpModal('pass'); };
@@ -875,8 +957,8 @@
           syncHud();
           openPassModal();
         };
-        if (window.HamsterLobby && HamsterLobby.rewardedAd) {
-          HamsterLobby.rewardedAd({ placement: 'cute_checkin', onReward: grantCheckIn });
+        if (window.HamsterLobby && HamsterLobby.hearts && HamsterLobby.hearts.rewardedAd) {
+          HamsterLobby.hearts.rewardedAd({ placement: 'cute_checkin', onReward: grantCheckIn });
         } else if (window.Ads && Ads.showRewarded) {
           Ads.showRewarded({ placement: 'cute_checkin', onReward: grantCheckIn });
         }
@@ -910,55 +992,103 @@
     ov.querySelectorAll('.hpass-tile').forEach(function (tile) {
       tile.onclick = function () {
         var track = tile.getAttribute('data-track');
+        var isGold = track === 'gold';
         var tierNo = Number(tile.getAttribute('data-tier'));
         var cur = readState();
+        if (cur.seasonId !== renderedSeasonId) {
+          openPassModal();
+          syncHud();
+          if (cur.pendingOffline && cur.pendingOffline.length) {
+            openOfflineClaimModal(cur.pendingOffline, false);
+          } else if (root.HamsterLobby && root.HamsterLobby.toast) {
+            root.HamsterLobby.toast(L({ 'zh-TW': '新賽季已開始，畫面已更新！', 'zh-CN': '新赛季已开始，画面已更新！', en: 'New season started — view updated!', ja: '新シーズン開始！画面を更新しました', ko: '새 시즌이 시작되어 화면을 갱신했어요!' }));
+          }
+          return;
+        }
+        if (hasGoldPass() !== renderedGoldActive) {
+          openPassModal();
+          syncHud();
+          return;
+        }
         var row = TIERS[tierNo - 1];
         if (!row) return;
-        if (track === 'gold' && !cur.goldUnlocked) {
+        var ts = getPassTileState(cur, row, isGold);
+        if (ts.lockedGold) {
           openConfirmGoldPass(function () { openPassModal(); });
           return;
         }
-        if (reachedTier(cur) < tierNo) return;
-        var map = track === 'gold' ? cur.claimedGold : cur.claimedFree;
-        if (map[tierNo]) return;
-
-        if (track === 'free') {
-          var blocker = firstBlockingFreeAdTier(cur, tierNo);
-          if (blocker) {
-            tile.classList.remove('is-shake-lock');
-            void tile.offsetWidth;
-            tile.classList.add('is-shake-lock');
-            return;
+        if (ts.blockedBy) {
+          tile.classList.remove('is-shake-lock');
+          void tile.offsetWidth;
+          tile.classList.add('is-shake-lock');
+          if (root.HamsterLobby && root.HamsterLobby.toast) {
+            root.HamsterLobby.toast(L({
+              'zh-TW': '請先看廣告領取第 ' + ts.blockedBy + ' 格！',
+              'zh-CN': '请先看广告领取第 ' + ts.blockedBy + ' 格！',
+              en: 'Claim Tier ' + ts.blockedBy + ' first!',
+              ja: '先に第' + ts.blockedBy + '段階を受け取ってね！',
+              ko: ts.blockedBy + '단계 보상을 먼저 받으세요!'
+            }));
           }
+          return;
         }
+        if (!ts.claimable) return;
 
         function executeClaim() {
           var cNow = readState();
-          var mNow = track === 'gold' ? cNow.claimedGold : cNow.claimedFree;
-          if (mNow[tierNo]) return;
+          if (cNow.seasonId !== renderedSeasonId) {
+            openPassModal();
+            syncHud();
+            if (cNow.pendingOffline && cNow.pendingOffline.length) openOfflineClaimModal(cNow.pendingOffline, false);
+            return;
+          }
+          var tsNow = getPassTileState(cNow, row, isGold);
+          if (!tsNow.claimable) return;
+          var mNow = isGold ? cNow.claimedGold : cNow.claimedFree;
           var reward = track === 'gold' ? row.gold : row.free;
-          mNow[tierNo] = true;
-          writeState(cNow);
+          function markClaimedNow() {
+            var cMark = readState();
+            if (cMark.seasonId !== cNow.seasonId) return;
+            var mMark = isGold ? cMark.claimedGold : cMark.claimedFree;
+            mMark[tierNo] = true;
+            writeState(cMark);
+            syncHud();
+          }
 
         if (reward.kind === 'coin') {
           grantCoins(reward.amt);
+          mNow[tierNo] = true;
+          writeState(cNow);
+          syncHud();
           playChime(783.99, 0.22);
-          openPassModal();
+          tile.classList.remove('is-claimable');
+          tile.classList.add('is-claimed');
+          var pill = tile.querySelector('.hpass-claim-pill');
+          if (pill) pill.outerHTML = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
+          if (!isGold && isFreeAdTier(tierNo)) openPassModal();
         } else if (reward.kind === 'heart') {
           grantUnlimitedHearts(reward.amt);
+          mNow[tierNo] = true;
+          writeState(cNow);
+          syncHud();
           playChime(783.99, 0.22);
-          openPassModal();
+          tile.classList.remove('is-claimable');
+          tile.classList.add('is-claimed');
+          var pillH = tile.querySelector('.hpass-claim-pill');
+          if (pillH) pillH.outerHTML = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
+          if (!isGold && isFreeAdTier(tierNo)) openPassModal();
         } else if (reward.kind === 'chest') {
+          // v25.11.12-fix2: mark claimed ONLY inside onGranted() after boosters are granted (no loss on mid-flip reload)
           if (reward.grand) {
             showGiftDelivery({
               title: L({ 'zh-TW': '黃金通行證終極大禮包！', 'zh-CN': '黄金通行证终极大礼包！', en: 'Golden Pass Grand Finale!', ja: '黄金パス豪華大ギフト！', ko: '황금 패스 최종 대선물!' }),
               items: [{ kind: 'chest', amt: 3, label: '×3' }],
               onCollect: function () {
-                openChestDraw({ count: 3, onDone: function () { openPassModal(); } });
+                openChestDraw({ count: 3, onGranted: markClaimedNow, onDone: function () { openPassModal(); } });
               }
             });
           } else {
-            openChestDraw({ count: reward.amt, onDone: function () { openPassModal(); } });
+            openChestDraw({ count: reward.amt, onGranted: markClaimedNow, onDone: function () { openPassModal(); } });
           }
         }
         }
@@ -966,8 +1096,8 @@
         // Paid Gold track (黃金倉鼠) NEVER requires an ad — instant claim!
         // Free track every 3rd tier (3, 6, 9, 12, 15) ALWAYS requires watching a rewarded ad (even with No-Ads)!
         if (track === 'free' && isFreeAdTier(tierNo) && !passNoAdsOwned()) {
-          if (window.HamsterLobby && HamsterLobby.rewardedAd) {
-            HamsterLobby.rewardedAd({ placement: 'pass_free_ad_tier_' + tierNo, onReward: executeClaim });
+          if (window.HamsterLobby && HamsterLobby.hearts && HamsterLobby.hearts.rewardedAd) {
+            HamsterLobby.hearts.rewardedAd({ placement: 'pass_free_ad_tier_' + tierNo, onReward: executeClaim });
           } else if (window.Ads && Ads.showRewarded) {
             Ads.showRewarded({ placement: 'pass_free_ad_tier_' + tierNo, onReward: executeClaim });
           }
@@ -1055,6 +1185,7 @@
     getBadgeCount: getBadgeCount,
     onLevelWin: onLevelWin,
     openChestDraw: openChestDraw,
+    getTileState: function (tierNo, isGold) { var st = readState(); var row = TIERS[tierNo - 1]; return row ? getPassTileState(st, row, !!isGold) : null; },
     showGiftDelivery: showGiftDelivery,
     checkWelcomeBack: checkWelcomeBack,
     triggerWelcomeBackCeremony: triggerWelcomeBackCeremony,
@@ -1079,6 +1210,23 @@
     readState: readState,
     TIERS: TIERS
   };
+
+  function refreshPassOnResume() {
+    var st = readState();
+    syncHud();
+    notifyGoldExpiredIfNeeded(st);
+    var openOv = document.getElementById('hpass-overlay');
+    if (openOv) {
+      openPassModal();
+    }
+    if (st.pendingOffline && st.pendingOffline.length && !document.getElementById('hpass-offline-overlay')) {
+      openOfflineClaimModal(st.pendingOffline, false);
+    }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') refreshPassOnResume();
+  });
+  window.addEventListener('focus', refreshPassOnResume);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {

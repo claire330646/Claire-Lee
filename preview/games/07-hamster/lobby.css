@@ -1,4 +1,3 @@
-/* 倉鼠美食家啟動畫面與烘焙小屋首頁。 */
 html, body {
 touch-action: manipulation;
 -webkit-text-size-adjust: 100%;
@@ -751,7 +750,6 @@ filter: drop-shadow(0 2px 0 rgba(168, 92, 18, .28));
 .ham-side-btn img { width: 50px; height: 50px; }
 .ham-start { min-height: 68px; font-size: 26px; }
 }
-/* ===== v9：高飽和立體果凍按鈕 ===== */
 .ham-start, .ham-play-btn {
 position: relative;
 color: #fff;
@@ -790,7 +788,6 @@ color: #fff;
 text-shadow: 0 2px 0 #a34700;
 box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 0 0 2.5px #fff, 0 5px 0 #b04c00, 0 9px 16px rgba(0,0,0,.24);
 }
-/* ===== v10：商店 / 簽到 / 排行 / 小隊 / 首頁按鈕 ===== */
 .ham-home-modal .ham-pop { width: min(94vw, 400px); }
 .ham-shop { display: grid; gap: 12px; padding-top: 2px; }
 .ham-shop-coins {
@@ -902,7 +899,6 @@ box-shadow: inset 0 2px 0 rgba(255,255,255,.65), 0 0 0 2.5px #fff, 0 5px 0 #a81f
 cursor: pointer;
 }
 .ham-shop .ham-sim-note { text-align: center; margin: 0; }
-/* daily */
 .ham-cheese-day .ham-cheese-card {
 border-radius: 20px;
 background: radial-gradient(circle at 50% 24%, #fffdf4 0%, #ffe9bf 60%, #ffd58a 100%);
@@ -955,7 +951,6 @@ cursor: pointer;
 .ham-task-btn.is-ad { background: linear-gradient(180deg, #ffb85c, #ff9a2e 45%, #f06a00); text-shadow: 0 1.5px 0 #9a3e00; box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 0 0 2px #fff, 0 3px 0 #a84400; }
 .ham-task-btn.is-done { background: linear-gradient(180deg, #d8d0c4, #b8ad9e); box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 0 0 0 2px #fff, 0 3px 0 #8c8274; }
 .ham-daily-claim { min-height: 54px; font-size: 20px; border-radius: 20px; width: 100%; margin-top: 12px; border: 0; position: relative; }
-/* ranks */
 .ham-rank-list { display: grid; gap: 9px; padding-top: 2px; }
 .ham-rank-row {
 display: grid; grid-template-columns: 40px 42px 1fr auto auto; align-items: center; gap: 7px;
@@ -984,7 +979,6 @@ box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 0 0 2px #fff, 0 3px 0 rgba(120
 .ham-rank-name small { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: #3fa9ff; color: #fff; }
 .ham-rank-streak { font-size: 13px; font-weight: 900; padding: 3px 7px; border-radius: 999px; color: #fff; background: linear-gradient(180deg, #ff9a4a, #f05a12); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5), 0 2px 0 #b03a06; }
 .ham-rank-score { font-style: normal; font-size: 14px; font-weight: 900; padding: 4px 9px; border-radius: 999px; color: #6a3a08; background: linear-gradient(180deg, #fff, #ffe6b0); box-shadow: inset 0 1.5px 0 #fff, 0 2px 0 #d39a2a; white-space: nowrap; }
-/* squad */
 .ham-squad { display: grid; gap: 10px; padding-top: 2px; }
 .ham-squad-hero {
 display: grid; grid-template-columns: 58px 1fr auto; align-items: center; gap: 10px;
@@ -1017,7 +1011,6 @@ cursor: pointer;
 }
 .ham-squad-chat { background: linear-gradient(180deg, #8fc0ff, #5d8bff 45%, #2f57e8); text-shadow: none; box-shadow: inset 0 2px 0 rgba(255,255,255,.65), 0 0 0 2px #fff, 0 4px 0 #1c3599; padding: 4px 9px; }
 .ham-squad-join:active, .ham-squad-chat:active { transform: translateY(3px); }
-/* lobby buttons livelier */
 .ham-coin, .ham-shield, .ham-heart-pill, .ham-gear, .ham-avatar {
 box-shadow: inset 0 3px 0 rgba(255,255,255,.85), 0 0 0 2.5px #fff, 0 5px 0 #d39a2a, 0 8px 14px rgba(60, 30, 8, .25) !important;
 }
@@ -1037,7 +1030,6 @@ content: ""; position: absolute; left: 12%; right: 12%; top: 5px; height: 30%; b
 background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0)); pointer-events: none;
 }
 .ham-home-actions button:active { transform: translateY(3px) scale(.97); }
-/* ===== v10：底部導覽首頁只留放大房子圖示 ===== */
 .ham-tabs { grid-template-columns: repeat(4, 1fr); align-items: end; }
 .ham-tab.is-home img, .ham-tab.is-home svg {
 width: 58px !important; height: 58px !important; margin: -6px auto 0 !important;
@@ -1045,7 +1037,6 @@ filter: drop-shadow(0 4px 0 rgba(120, 60, 10, .35)) drop-shadow(0 0 8px rgba(255
 }
 .ham-tab.is-home { min-height: 62px; display: flex; align-items: center; justify-content: center; }
 .ham-tab.is-home.is-on { padding-top: 2px; }
-/* 補愛心：三個選項各自一列 */
 .ham-pop.is-hearts .ham-home-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .ham-pop.is-hearts .ham-home-actions button { width: 100%; min-height: 54px; font-size: 17px; }
 .ham-pop.is-hearts .ham-home-actions button.is-hcoin {
@@ -1066,8 +1057,6 @@ box-shadow: inset 0 2px 0 rgba(255,255,255,.65), 0 0 0 2.5px #fff, 0 5px 0 #a81f
 }
 .ham-pop.is-hearts .ham-home-actions button.is-hclose { min-height: 44px; font-size: 15px; }
 .ham-task-btn { max-width: 110px; }
-/* ===== v11: Candy Crush Saga Official UI Palette + Enlarged Side Icons + 3D Hearts + Win-Streak Track ===== */
-/* Enlarge Left & Right Side Activity Icons + Labels (~18% bigger & crisper) */
 .ham-side { gap: 10px !important; }
 .ham-side-btn { width: 66px !important; }
 .ham-side-btn img { width: 56px !important; height: 56px !important; }
@@ -1080,7 +1069,6 @@ margin-top: -10px !important;
 .ham-side-btn img { width: 64px !important; height: 64px !important; }
 .ham-side-btn span { font-size: 17px !important; }
 }
-/* Home Top HUD Heart Pill with 3D SVG Heart */
 .ham-heart-pill span {
 display: inline-flex;
 align-items: center;
@@ -1092,7 +1080,6 @@ height: 22px;
 flex: 0 0 auto;
 }
 .ham-heart-pill em { font-style: normal; font-weight: 900; }
-/* Primary Start Button: Candy Crush Jelly Emerald Green */
 .ham-start, .ham-play-btn, .ham-home-actions button.is-primary, .ham-price-btn {
 background: linear-gradient(180deg, #4CE038 0%, #2EC929 50%, #1FB824 100%) !important;
 text-shadow: 0 2px 0 #0E7D18 !important;
@@ -1103,13 +1090,11 @@ inset 0 -3px 0 rgba(10, 90, 20, .28),
 0 6px 0 #0E7D18,
 0 11px 18px rgba(0,0,0,.28) !important;
 }
-/* Secondary Buttons: Candy Sky Blue */
 .ham-home-actions button:not(.is-primary), .ham-pick, .ham-card-btn:not(.is-primary), .ham-icon-btn {
 background: linear-gradient(180deg, #3BC4FF 0%, #269BFF 52%, #1A7BFF 100%) !important;
 text-shadow: 0 2px 0 #0F4BB8 !important;
 box-shadow: inset 0 2.5px 0 rgba(255,255,255,.65), 0 0 0 2.5px #FAF0D3, 0 5px 0 #0F4BB8, 0 9px 16px rgba(0,0,0,.24) !important;
 }
-/* Shop: Harmonized Candy Crush Saga Tiers (ZERO harsh neon pink!) */
 .ham-shop-coins {
 color: #5A3318 !important;
 background: linear-gradient(180deg, #FAF0D3, #F6D848 62%, #EDB23F) !important;
@@ -1184,7 +1169,6 @@ background: linear-gradient(180deg, #FF5E5E, #E02028 52%, #D3151C) !important;
 text-shadow: 0 2px 0 #A71013 !important;
 box-shadow: inset 0 2px 0 rgba(255,255,255,.65), 0 0 0 2.5px #FAF0D3, 0 5px 0 #A71013, 0 8px 14px rgba(0,0,0,.22) !important;
 }
-/* Home Win-Streak Stepping-Hop Track (1 -> 2 -> 3 -> 4 -> 5) */
 .ham-start-wrap {
 display: flex;
 flex-direction: column;
@@ -1277,7 +1261,6 @@ pointer-events: none;
 45% { transform: translateY(-18px) scale(1.18) rotate(-8deg); }
 100% { transform: translateY(0) scale(1) rotate(0); }
 }
-/* v11 polish fixes from visual inspection */
 .ham-heart-pill {
 border: 0 !important;
 border-radius: 999px !important;
@@ -1319,8 +1302,6 @@ text-shadow: 0 2px 0 #A71013 !important;
 background: linear-gradient(180deg, #FF5E5E 0%, #E02028 52%, #D3151C 100%) !important;
 box-shadow: inset 0 2.5px 0 rgba(255,255,255,.62), 0 0 0 2.5px #FAF0D3, 0 5px 0 #A71013, 0 9px 16px rgba(110, 10, 14, .28) !important;
 }
-/* ===== v11 final: label-free bigger Logos, uniform 4 bottom nav icons, single-line HUD, iPad proportional scaling ===== */
-/* Top HUD: prevent middle streak pill from wrapping onto 2 lines on iPhone */
 .ham-status-row {
 gap: 5px !important;
 flex-wrap: nowrap !important;
@@ -1342,7 +1323,6 @@ width: 20px !important;
 height: 20px !important;
 flex: 0 0 auto !important;
 }
-/* Side Activity Logos: NO text, noticeably bigger & juicier, clean vertical spacing with zero timer overlap */
 .ham-side {
 top: 6px !important;
 gap: 10px !important;
@@ -1384,7 +1364,6 @@ white-space: nowrap !important;
 top: 0 !important;
 right: 2px !important;
 }
-/* Bottom Navigation Bar: ALL 4 Logos EXACT SAME SIZE, zero text labels, uniform active highlight */
 .ham-tabs {
 display: grid !important;
 grid-template-columns: repeat(4, 1fr) !important;
@@ -1417,7 +1396,6 @@ transform: translateY(-4px) !important;
 background: linear-gradient(180deg, #FAF0D3 0%, #F6D848 100%) !important;
 box-shadow: inset 0 2px 0 #fff, 0 0 0 3px #FAF0D3, 0 4px 0 #D98121, 0 8px 14px rgba(0,0,0,.26) !important;
 }
-/* ===== iPad Portrait & Landscape (min-width: 600px): Match iPhone visual proportions (~1.45x-1.55x scale) ===== */
 @media (min-width: 600px) {
 .ham-home-top {
 padding: 12px 18px 8px !important;
@@ -1490,7 +1468,6 @@ width: 68px !important;
 height: 68px !important;
 }
 }
-/* ===== HAPPY NEW YEAR 2027 HOME, LIVING HAMSTER, FIREWORKS, UNIFORM BADGES & CHUNKY JELLY PLAY ===== */
 .ham-ny-splash-ribbon {
 position: relative;
 z-index: 3;
@@ -1506,7 +1483,6 @@ font-weight: 900;
 letter-spacing: .6px;
 text-shadow: 0 2px 0 #7a0a1c;
 }
-/* Home Twilight Night Sky & Fireworks Canvas */
 .ham-ny-nightsky {
 position: absolute;
 inset: 0;
@@ -1590,7 +1566,6 @@ font-weight: 900;
 white-space: nowrap;
 text-shadow: 0 2px 0 #7a091b;
 }
-/* Living Interactive Home Hamster */
 .home-hamster-actor {
 position: absolute;
 left: 50%;
@@ -1653,7 +1628,6 @@ pointer-events: none;
 66% { transform: scale(1.06, 0.94) translateY(0) rotate(5deg); }
 100% { transform: scale(1, 1) translateY(0) rotate(0deg); }
 }
-/* Equipped Wearables inside .ham-actor-body (move, turn & bounce seamlessly!) */
 .ham-wear-layer { position: absolute; inset: 0; pointer-events: none; }
 .ham-wear-hat {
 position: absolute;
@@ -1702,7 +1676,6 @@ filter: drop-shadow(0 2px 4px rgba(0,0,0,.22));
 20% { opacity: 1; transform: translate(calc(var(--dx, 0px) * .3), -16px) scale(1.15); }
 100% { opacity: 0; transform: translate(var(--dx, 0px), -74px) scale(.9); }
 }
-/* Top Progress Bar Right Reward: Plump 3D Glossy Red Heart ∞ 15m + Chunky Crimson/Cocoa Track */
 .ham-event {
 background: linear-gradient(180deg, #fff6de 0%, #f5dfb0 100%) !important;
 border: 3px solid #fffdf5 !important;
@@ -1765,7 +1738,6 @@ color: #fff;
 text-shadow: -1.5px -1.5px 0 #8a0f22, 1.5px -1.5px 0 #8a0f22, -1.5px 1.5px 0 #8a0f22, 1.5px 1.5px 0 #8a0f22, 0 2px 3px rgba(0,0,0,.45);
 white-space: nowrap;
 }
-/* Uniform Glossy White-Rimmed Circular 3D Side Activity Badges (Zero text, Zero overlap!) */
 .ham-side {
 top: 8px !important;
 gap: 12px !important;
@@ -1815,7 +1787,6 @@ top: -3px !important;
 right: -3px !important;
 z-index: 4 !important;
 }
-/* Chunky 3D Jelly Level X Play Button */
 .ham-start {
 min-height: 70px !important;
 padding: 12px 28px !important;
@@ -1832,7 +1803,6 @@ text-shadow: -2px -2px 0 #0c6e12, 2px -2px 0 #0c6e12, -2px 2px 0 #0c6e12, 2px 2p
 transform: translateY(4px) !important;
 box-shadow: inset 0 3px 0 rgba(255,255,255,.45), 0 3px 0 #0D7A14, 0 5px 10px rgba(0,0,0,.28) !important;
 }
-/* Collection Modal */
 .ham-col-wrap { display: flex; flex-direction: column; gap: 10px; }
 .ham-col-prog-bar {
 position: relative;
@@ -1966,7 +1936,6 @@ white-space: nowrap;
 .ham-deco-banner { top: 188px; font-size: 24px; padding: 9px 28px; }
 .ham-start { min-height: 88px !important; font-size: 36px !important; border-width: 5px !important; }
 }
-/* ===== v12: Crisp 3D Gold Coin SVG, Lush Fairy Lights, Offline Locks, Quick-Snap & Referral ===== */
 .ham-gold-coin-svg {
 display: inline-block;
 vertical-align: -0.22em;
@@ -1988,7 +1957,6 @@ transition: transform .16s ease;
 .ham-side-btn.is-snap:active .ham-cam-logo {
 transform: scale(0.92);
 }
-/* Traditional Warm-Yellow Cottage Eave Fairy Lights shimmer */
 .ham-deco-lights .ham-fairy-bulb {
 animation: hamFairyTwinkle 2.8s ease-in-out infinite;
 }
@@ -2000,7 +1968,6 @@ animation: hamFairyTwinkle 2.8s ease-in-out infinite;
 0%, 100% { opacity: 0.78; }
 50% { opacity: 1; }
 }
-/* Offline Locked visual treatment */
 .is-offline-locked {
 filter: grayscale(0.88) brightness(0.9) !important;
 opacity: 0.68 !important;
@@ -2024,7 +1991,6 @@ color: #92400e;
 font-weight: 800;
 font-size: 14px;
 }
-/* Quick-Snap Postcard + Mutual Referral Modal */
 .ham-snap-wrap {
 display: flex;
 flex-direction: column;
@@ -2165,7 +2131,6 @@ font-size: 13.5px;
 cursor: pointer;
 text-align: center;
 }
-/* Prominent Quick-Snap 3D Camera CTA right beside Level X Play button */
 .ham-start-row {
 display: flex;
 align-items: center;
@@ -2197,7 +2162,6 @@ display: block;
 @media (min-width: 700px) {
 .ham-quicksnap-cta { width: 76px; height: 76px; }
 }
-/* Default New Year Starry Night Home Scene (cozy twilight-indigo sky + warm glowing cottage + vibrant hamster!) */
 .ham-scene.is-ny-night .ham-scene-img {
 filter: brightness(0.76) saturate(1.16) contrast(1.06);
 }
@@ -2218,7 +2182,6 @@ radial-gradient(2px 2px at 65% 26%, #fffbe0 70%, transparent 100%),
 radial-gradient(1.8px 1.8px at 90% 30%, #ffffff 70%, transparent 100%),
 linear-gradient(180deg, rgba(10, 18, 62, 0.84) 0%, rgba(22, 30, 88, 0.66) 36%, rgba(36, 40, 96, 0.28) 62%, rgba(16, 22, 42, 0.08) 100%);
 }
-/* Warm cozy golden window/lantern light radiating from the Bakery Cottage */
 .ham-ny-night-default .ham-cottage-glow {
 position: absolute;
 right: 8%;
@@ -2229,7 +2192,6 @@ border-radius: 50%;
 background: radial-gradient(circle, rgba(255, 206, 92, 0.42) 0%, rgba(255, 168, 52, 0.16) 52%, transparent 78%);
 mix-blend-mode: screen;
 }
-/* Keep the golden hero hamster bright, warm & vibrant against the starry night! */
 .ham-scene.is-ny-night .home-hamster-actor {
 z-index: 4;
 filter: drop-shadow(0 0 14px rgba(255, 224, 130, 0.42));
@@ -2237,7 +2199,6 @@ filter: drop-shadow(0 0 14px rgba(255, 224, 130, 0.42));
 .ham-scene.is-ny-night .ham-hero-img {
 filter: brightness(1.06) saturate(1.08);
 }
-/* Deluxe Aurora & Golden Crescent Moon upgrade when ny_nightsky collectible is equipped */
 .ham-scene.is-deluxe-aurora .ham-ny-nightsky {
 opacity: 1 !important;
 z-index: 2;
@@ -2292,7 +2253,6 @@ animation: hamMeteor 5.5s ease-in infinite;
 88% { opacity: 0.95; }
 100% { opacity: 0; transform: translate(110px, 48px) rotate(24deg); }
 }
-/* BIG 3D Sculpted Metallic GOLD 2027 floating majestically in the sky above the Bakery Cottage */
 .ham-deco-banner.is-gold-2027 {
 position: absolute;
 left: 50%;
@@ -2336,7 +2296,6 @@ animation: hamStarPulse 2.1s ease-in-out infinite;
 0%, 100% { opacity: 0.45; transform: scale(0.75); }
 50% { opacity: 1; transform: scale(1.25); }
 }
-/* ===== v15: Bigger, Livelier Pop-Out Side Activity Logos ===== */
 .ham-side {
 gap: 18px !important;
 overflow: visible !important;
@@ -2411,7 +2370,6 @@ animation: hamSideSparkle 2.3s ease-in-out infinite;
 animation: none !important;
 transform: scale(0.92) !important;
 }
-/* Lively 60fps micro-animations for Bottom Nav Logos, Quick-Snap Camera, Acorn & 15m Heart */
 .ham-tab svg,
 .ham-tab img {
 will-change: transform;
@@ -2458,7 +2416,6 @@ animation: hamHeartBeat 2.2s ease-in-out infinite;
 .ham-side.is-right { right: 18px !important; }
 .ham-side-btn::after { font-size: 16px; top: -10px; right: -8px; }
 }
-/* ===== v15: Unclipped Modal Ribbon & Close X + Narrow iPhone Zero-Clipping Fix ===== */
 .ham-home-modal {
 padding: calc(34px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)) !important;
 }
@@ -2569,7 +2526,6 @@ gap: 7px !important;
 .ham-coin, .ham-shield, .ham-heart-pill { padding: 3px 8px !important; font-size: 13px !important; gap: 4px !important; }
 .ham-gear { width: 42px !important; height: 42px !important; flex-shrink: 0 !important; }
 }
-/* ===== v15: Cute & Lively Macaron Win-Streak Modal (Royal Match / Candy Crush style) ===== */
 .ham-pop.is-macaron {
 background:
 radial-gradient(circle at 18% 12%, rgba(255, 224, 244, 0.85), transparent 45%),
@@ -2754,7 +2710,6 @@ color: #7d2c54;
 text-align: center;
 line-height: 1.35;
 }
-/* ===== v16：首頁頂欄，移除連勝小膠囊，設定齒輪靠右 ===== */
 .ham-home-top {
 display: flex !important;
 align-items: center;
@@ -2773,7 +2728,6 @@ flex-shrink: 0 !important;
 .ham-heart-pill span { gap: 3px !important; font-size: 13px !important; }
 .ham-heart-pill .ham-heart-3d-svg { width: 24px !important; height: 24px !important; }
 }
-/* ===== v16：馬卡龍連勝 S 形地圖 ===== */
 .ham-mmap-wrap { padding: 2px 0 4px; }
 .ham-mmap-title {
 text-align: center;
@@ -2874,7 +2828,6 @@ background: radial-gradient(circle at 50% 35%, #FFF4B8, #FFC93A 70%, #F09A12);
 box-shadow: 0 0 0 3px #fff, 0 0 0 5px #F2B705;
 }
 @keyframes ham-mmap-bounce { 0%,100% { transform: translate(-50%, -92%); } 50% { transform: translate(-50%, -104%); } }
-/* ===== v16：可頌漂流賽 ===== */
 .ham-race-goal { text-align: center; font-size: 20px; font-weight: 900; color: #1D5FBF; text-shadow: 0 2px 0 #fff; margin: 2px 0 8px; }
 .ham-race-river {
 position: relative;
@@ -2922,7 +2875,6 @@ border-radius: 50%; background: radial-gradient(circle, rgba(255, 226, 110, .95)
 .ham-race-podium .is-gold { background: linear-gradient(180deg, #FFF1A8, #FFD24A); }
 .ham-race-podium .is-silver { background: linear-gradient(180deg, #FFFFFF, #D9E2EE); }
 .ham-race-podium .is-bronze { background: linear-gradient(180deg, #FFD9B8, #E8A46A); }
-/* v16：去除廣告禮包 */
 .ham-noads { text-align: center; }
 .ham-noads-hero { font-size: 46px; line-height: 1; margin: 2px 0 6px; filter: drop-shadow(0 4px 0 rgba(120,40,60,.2)); }
 .ham-noads-title { font-size: 24px; font-weight: 900; color: #E8326E; text-shadow: 0 2px 0 #fff; margin-bottom: 10px; }
@@ -2936,14 +2888,12 @@ box-shadow: inset 0 2px 0 #fff, 0 3px 0 rgba(190, 120, 40, .28), 0 0 0 2px #FFE2
 }
 .ham-noads-perks li span { font-size: 22px; }
 .ham-pop.is-noads .ham-card-btn.is-primary { font-size: 22px; min-height: 60px; }
-/* v16：裝扮收藏 Logo 放大到與其他側邊 Logo 一致的視覺大小 */
 .ham-side-btn.is-collection .ham-col-logo-svg {
 width: 168% !important;
 height: 168% !important;
 margin: -34% 0 0 -34% !important;
 }
 .ham-col-card .ham-col-lock { display: none !important; }
-/* v16：限時優惠禮包 */
 .ham-deal-top { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 2px 0 10px; }
 .ham-deal-badge {
 display: inline-block; padding: 6px 14px; border-radius: 999px;
@@ -2969,7 +2919,6 @@ box-shadow: inset 0 3px 0 #fff, 0 0 0 3px #fff, 0 0 0 6px #F2B23A, 0 7px 0 #C982
 .ham-deal-price s { font-size: 20px; font-weight: 900; color: #9A7A5A; }
 .ham-deal-price b { font-size: 34px; font-weight: 900; color: #E8326E; text-shadow: 0 2px 0 #fff; }
 .ham-pop.is-deal .ham-card-btn.is-primary { min-height: 60px; font-size: 22px; }
-/* ===== v17: Rich oversized Sweet Shop & Daily Deal bundle artwork ===== */
 .ham-shop .ham-pack2 { grid-template-columns: 86px minmax(0, 1fr) auto !important; min-height: 96px; padding: 12px 10px !important; }
 .ham-shop .ham-piggy-hero { grid-template-columns: 90px minmax(0, 1fr) auto !important; min-height: 100px; }
 .ham-shop .ham-pack-ico.ham-art,
@@ -2991,12 +2940,9 @@ overflow: visible !important; display: block !important; position: relative;
 .ham-shop .ham-pack-ico.ham-art { width: 80px !important; height: 80px !important; }
 .ham-shop .ham-piggy-ico.ham-art { width: 82px !important; height: 82px !important; }
 }
-/* v17: keep the 4 booster tool cards inside the shop modal on narrow iPhones */
 .ham-shop .ham-tool-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 .ham-shop .ham-tool-card { min-width: 0 !important; }
 .ham-shop .ham-tool-buy, .ham-shop .ham-tool-ad { max-width: 100% !important; box-sizing: border-box !important; }
-/* ===================== v18 ===================== */
-/* Home: right column (3 logos after removing 烘焙通行證) spreads to match the left column of 4 */
 .ham-side.is-right {
 bottom: auto !important;
 justify-content: space-between !important;
@@ -3005,7 +2951,6 @@ height: calc(4 * (clamp(62px, 14.5vw, 94px) + 22px) + 3 * 18px) !important;
 @media (min-width: 700px) {
 .ham-side.is-right { height: calc(4 * (clamp(62px, 14.5vw, 94px) + 26px) + 3 * 24px) !important; }
 }
-/* ---- 去廣告大禮包 mega bundle ---- */
 .ham-home-modal .ham-pop.is-mega { overflow: visible !important; padding-top: 10px !important; }
 .ham-pop.is-mega .ham-pop-ribbon { display: none !important; }
 .ham-pop.is-mega .ham-pop-scroll { overflow: visible !important; padding-top: 0 !important; }
@@ -3094,7 +3039,6 @@ animation: ham-mega-cta 1.4s ease-in-out infinite;
 }
 @keyframes ham-mega-cta { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 .ham-mega-owned { font-size: 20px; font-weight: 900; color: #138a32; padding: 12px; border-radius: 18px; background: #e6ffe9; border: 2.5px solid #fff; }
-/* ---- tournaments: race + cup ---- */
 .ham-home-modal .ham-pop.is-race18 .ham-pop-scroll,
 .ham-home-modal .ham-pop.is-cup18 .ham-pop-scroll { padding-top: 8px !important; }
 .ham-tour { display: grid; gap: 8px; }
@@ -3172,7 +3116,6 @@ background: linear-gradient(180deg, #fff, #fff1d8); box-shadow: 0 0 0 1.5px #ecc
 .ham-tour-name { font-weight: 900; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ham-tour-name small { display: inline-block; margin-left: 3px; padding: 0 6px; border-radius: 999px; background: #3fa9ff; color: #fff; font-size: 11px; }
 .ham-tour-score { font-style: normal; font-weight: 900; font-size: 13px; white-space: nowrap; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.8); }
-/* ---- daily v18 ---- */
 .ham-home-modal .ham-daily-card.ham-daily-v18 {
 overflow: visible !important;
 display: flex !important; flex-direction: column !important;
@@ -3222,7 +3165,6 @@ box-shadow: inset 0 3px 0 rgba(255,255,255,.8), 0 0 0 3px #fff, 0 0 0 6px #f0a00
 .ham-cal-grand-txt small { font-size: 11.5px; font-weight: 800; color: #7a3e0a; }
 .ham-cal-day.is-grand .ham-cal-check { right: 6px; bottom: 6px; }
 .ham-daily-v18 .ham-task-top em { display: inline-flex; align-items: center; gap: 3px; }
-/* ---- day 7 gacha ---- */
 .ham-gacha { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(90,30,140,.82), rgba(20,6,40,.94)); overflow: hidden; }
 .ham-gacha-rays { position: absolute; left: 50%; top: 48%; width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; background: repeating-conic-gradient(from 0deg, rgba(255,226,90,.42) 0deg 8deg, rgba(255,226,90,0) 8deg 18deg); animation: ham-mega-spin 9s linear infinite; }
 .ham-gacha.is-open .ham-gacha-rays { animation-duration: 3s; }
@@ -3249,7 +3191,6 @@ box-shadow: inset 0 3px 0 rgba(255,255,255,.8), 0 0 0 3px #fff, 0 0 0 6px #f0a00
 .ham-gacha.is-open .ham-gacha-confetti { opacity: 1; }
 .ham-gacha-confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: ham-gacha-fall 2.2s linear infinite; }
 @keyframes ham-gacha-fall { to { transform: translateY(110vh) rotate(720deg); } }
-/* v18 fixes: right column spacing, podium boats, scroll room for close button */
 .ham-side.is-right {
 height: auto !important;
 justify-content: flex-start !important;
@@ -3271,7 +3212,6 @@ display: block;
 .ham-home-modal .ham-pop.is-squad18 .ham-pop-scroll { padding-bottom: 10px !important; }
 .ham-tour-list { max-height: 220px; }
 .ham-race-legend.is-cuplegend span { border-radius: 16px; line-height: 1.3; }
-/* ---- squad v18 ---- */
 .ham-sq { display: grid; gap: 9px; }
 .ham-sq-hero {
 position: relative; display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 8px;
@@ -3381,14 +3321,12 @@ background: linear-gradient(180deg, #fff, #ffefd2); box-shadow: 0 0 0 2px #e8b87
 .ham-sq-rewards .is-o { background: linear-gradient(180deg, #f2fbff, #cfeaff); box-shadow: 0 3px 0 #3b86d6; }
 .ham-sq-crest-mini .ham-sq-shield { width: 32px; height: 36px; display: block; }
 .ham-sq-teamlist { max-height: 210px; }
-/* v18: keep daily claim button reachable and reduce clipping */
 .ham-daily-v18 .ham-cal-coin svg { width: 38px !important; height: 38px !important; }
 .ham-daily-v18 .ham-cal-day { padding: 4px 3px 5px; }
 .ham-daily-v18 .ham-cal-grand-art svg { width: 96px; height: 70px; }
 .ham-daily-v18 .ham-task-card { padding: 6px 10px !important; }
 .ham-home-modal .ham-pop.is-squad18 .ham-home-actions,
 .ham-home-modal .ham-pop.is-race18 .ham-home-actions { margin-top: 6px; }
-/* v18: fit the daily 領取 button fully inside the card on iPhone */
 .ham-home-modal .ham-daily-card.ham-daily-v18 { padding-top: 36px !important; padding-bottom: 10px !important; }
 .ham-daily-v18 .ham-pop-scroll.ham-daily-scroll { padding-top: 8px !important; }
 .ham-daily-v18 .ham-cal-grid { gap: 7px; padding: 2px; }
@@ -3399,10 +3337,7 @@ background: linear-gradient(180deg, #fff, #ffefd2); box-shadow: 0 0 0 2px #e8b87
 .ham-daily-v18 .ham-daily-tasks { gap: 5px; margin-top: 6px; }
 .ham-daily-v18 .ham-task-card { padding: 5px 9px !important; }
 .ham-daily-v18 .ham-daily-claim { min-height: 46px !important; margin-top: 8px !important; font-size: 19px; }
-/* ===== v19: 6 隻真實花紋主廚倉鼠 + 底部拍貼相機 + Level 置中 ===== */
-/* 新立繪戴廚師帽，整體放大約 14%，身體維持原本的圓潤存在感，腳底仍踩在草地上 */
 .ham-actor-body { width: clamp(157px, 38.8vw, 260px); }
-/* Level X 完全水平置中 */
 .ham-start-wrap { align-items: center !important; }
 .ham-start-row {
 display: flex;
@@ -3417,7 +3352,6 @@ margin-right: auto !important;
 display: block;
 }
 .ham-quicksnap-cta { display: none !important; }
-/* 底部導覽：商店 / 排行 / 拍貼相機 / 小隊，四顆圖示完全同尺寸、無文字 */
 .ham-tab.is-camera .ham-cam-logo {
 width: 48px !important;
 height: 48px !important;
@@ -3428,7 +3362,6 @@ filter: drop-shadow(0 3px 0 rgba(120, 60, 10, .35));
 @media (min-width: 600px) {
 .ham-tab.is-camera .ham-cam-logo { width: 68px !important; height: 68px !important; }
 }
-/* 主廚檔案：3×2 真實花紋頭像選擇 */
 .ham-prof-head {
 display: flex;
 align-items: center;
@@ -3537,11 +3470,6 @@ text-overflow: ellipsis;
 .ham-breed-title { font-size: 21px; }
 .ham-breed-check { width: 32px; height: 32px; line-height: 32px; font-size: 20px; }
 }
-/* ==========================================================================
-v20: Ornate AAA Gilded Modal Frames + 4 Pixar Hero Banners + Visual Bundle
-Contents Grids + Jewel-Gloss Buttons + Metallic Rank Crests
-========================================================================== */
-/* 1. Ornate Beveled Metallic Gold + Deep Royal-Blue Double Frame for .ham-pop */
 .ham-home-modal .ham-pop {
 border: 4px solid #ffd559 !important;
 outline: 3px solid #1c3f8f !important;
@@ -3555,7 +3483,6 @@ inset 0 -4px 0 rgba(196, 128, 18, 0.35),
 0 12px 0 rgba(28, 52, 118, 0.45),
 0 22px 44px rgba(10, 18, 46, 0.55) !important;
 }
-/* Ornate curling 3D title ribbon with golden side tails & specular highlight */
 .ham-home-modal .ham-pop-ribbon {
 background: linear-gradient(180deg, #ff7ab8 0%, #ea3586 50%, #b51560 100%) !important;
 border: 3px solid #ffe484 !important;
@@ -3590,7 +3517,6 @@ clip-path: polygon(0 0, 100% 0, 64% 50%, 100% 100%, 0 100%);
 .ham-home-modal .ham-pop-ribbon h2 {
 text-shadow: 0 2px 0 rgba(110, 10, 54, 0.85), 0 0 10px rgba(255, 232, 160, 0.45) !important;
 }
-/* Modal-specific royal ribbon palettes */
 .ham-home-modal .ham-pop.is-race18 .ham-pop-ribbon {
 background: linear-gradient(180deg, #3fd0ff 0%, #1094e8 52%, #0a5ea8 100%) !important;
 box-shadow: inset 0 3px 0 rgba(255,255,255,.65), 0 5px 0 #073d70, 0 10px 18px rgba(8, 36, 78, .4) !important;
@@ -3611,7 +3537,6 @@ text-shadow: 0 1px 0 rgba(255, 252, 224, 0.85) !important;
 background: linear-gradient(180deg, #ff994a 0%, #e8531e 55%, #a82808 100%) !important;
 box-shadow: inset 0 3px 0 rgba(255,255,255,.65), 0 5px 0 #6e1604, 0 10px 18px rgba(70, 16, 4, .42) !important;
 }
-/* 2. Full-Bleed Pixar Hero Banners for Race, Cup, No-Ads, Squad */
 .ham-podium.is-race {
 background:
 linear-gradient(180deg, rgba(10, 48, 92, 0.14) 0%, rgba(10, 48, 92, 0.08) 45%, rgba(8, 34, 72, 0.42) 100%),
@@ -3645,7 +3570,6 @@ margin-top: 2px;
 font-weight: 900;
 text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
-/* Metallic Gold / Silver / Bronze 1st/2nd/3rd Podium & Row Crests */
 .ham-pod.is-r1 .ham-pod-block {
 background: linear-gradient(180deg, #fff3a0 0%, #ffc928 45%, #e08200 100%) !important;
 border: 2.5px solid #fffbe0 !important;
@@ -3693,7 +3617,6 @@ background: linear-gradient(180deg, #ffd4a8 0%, #d97736 55%, #8a3a10 100%);
 border-radius: 50%;
 box-shadow: inset 0 2px 0 rgba(255,255,255,.75), 0 2px 0 #5c2408;
 }
-/* No-Ads Royal Velvet Coin & Gem Hero Backdrop */
 .ham-mega-hero {
 background:
 linear-gradient(180deg, rgba(46, 12, 88, 0.22) 0%, rgba(46, 12, 88, 0.34) 100%),
@@ -3715,7 +3638,6 @@ font-weight: 900;
 color: #6a2800;
 letter-spacing: 0.02em;
 }
-/* Bakery Guild Hall Hero Backdrop for Squad */
 .ham-sq-hero {
 background:
 linear-gradient(90deg, rgba(72, 24, 6, 0.76) 0%, rgba(72, 24, 6, 0.46) 62%, rgba(72, 24, 6, 0.62) 100%),
@@ -3728,7 +3650,6 @@ box-shadow: inset 0 2px 0 rgba(255, 244, 196, 0.75), 0 6px 16px rgba(80, 26, 6, 
 background: rgba(34, 12, 4, 0.56) !important;
 border: 1px solid rgba(255, 224, 130, 0.55);
 }
-/* 3. Visual Bundle Contents Item Card Grid (No-Ads, Daily Deal, Shop Packs) */
 .ham-loot-grid {
 display: grid;
 grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
@@ -3794,7 +3715,6 @@ overflow: hidden;
 text-overflow: ellipsis;
 max-width: 100%;
 }
-/* Compact inline visual loot strip inside Shop Pack cards */
 .ham-loot-grid.is-compact {
 display: flex;
 flex-wrap: wrap;
@@ -3822,7 +3742,6 @@ box-shadow: none;
 background: transparent;
 color: #5a2a04;
 }
-/* 4. Jewel-Gloss 3D CTA Buttons across Modals */
 .ham-mega-cta,
 .ham-home-modal .ham-card-btn.is-primary,
 .ham-price-btn {
@@ -3847,7 +3766,6 @@ border-radius: 999px;
 background: linear-gradient(180deg, rgba(255,255,255,0.52), rgba(255,255,255,0.04));
 pointer-events: none;
 }
-/* ===== v21: Sweet Shop daily +5 coins, daily video lucky draw, polish ===== */
 .ham-free-gift.is-claimed,
 .ham-free-gift:disabled {
 background: linear-gradient(180deg, #d9d2c4, #b9ad99 55%, #a3957f) !important;
@@ -3921,7 +3839,6 @@ color: #fff; text-shadow: none; box-shadow: inset 0 2px 0 rgba(255,255,255,.5), 
 cursor: default; animation: none;
 }
 .ham-gacha.is-shop-draw .ham-gacha-prize-ico img, .ham-gacha.is-shop-draw .ham-gacha-prize-ico svg { width: 84px; height: 84px; object-fit: contain; }
-/* Daily Deal loot cards in a horizontal row */
 .ham-deal-rewards { display: block !important; width: 100% !important; }
 .ham-deal-rewards .ham-loot-grid {
 display: flex !important;
@@ -3933,13 +3850,11 @@ gap: 5px;
 }
 .ham-deal-rewards .ham-loot-card { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; }
 .ham-deal-rewards .ham-loot-lbl { font-size: 9.5px; }
-/* NO ADS badge inset inside the purple banner */
 .ham-pop.is-mega .ham-pop-scroll { padding-top: 6px !important; }
 .ham-mega { padding-top: 8px; }
 .ham-mega-hero { margin-top: 0 !important; min-height: 176px; }
 .ham-mega-badge { top: 10px !important; width: 112px !important; height: 112px !important; }
 .ham-mega-badge b { font-size: 32px !important; }
-/* Monthly cheese ranks */
 .ham-month-top { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
 .ham-month-pill, .ham-month-count {
 padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 900; white-space: nowrap;
@@ -4004,7 +3919,6 @@ background: linear-gradient(180deg, #fff8d8, #ffd978); border: 4px solid #fff; b
 .ham-month-myrank { color: #0b3d78; background: linear-gradient(180deg, #e6f6ff, #9fd8ff); }
 .ham-rank-medal { font-size: 18px; }
 .ham-rank-row .ham-rank-medal { font-size: clamp(13px, 4vw, 20px); }
-/* ===== v21 polish: deal & no-ads without bottom close, bigger rich loot ===== */
 .ham-pop.is-noads .ham-home-actions:empty, .ham-pop.is-deal .ham-home-actions { margin-top: 10px; }
 .ham-pop.is-noads .ham-home-actions:empty { display: none !important; margin: 0 !important; }
 .ham-pop.is-deal .ham-deal-ico.ham-art, .ham-pop.is-deal .ham-deal-ico.ham-art .ham-art-svg { height: 196px !important; }
@@ -4024,7 +3938,6 @@ flex: 1 1 0; min-width: 0; padding: 12px 3px 9px !important; border-radius: 18px
 .ham-pop.is-deal .ham-deal-price b { font-size: 38px !important; }
 .ham-pop.is-deal .ham-home-actions button.is-primary { min-height: 64px !important; font-size: 24px !important; width: 100%; }
 .ham-pop.is-noads .ham-mega-hero { min-height: 190px !important; }
-/* v21: redundant bottom close removed; center remaining single action */
 .ham-home-modal .ham-home-actions[hidden], .ham-home-actions:empty { display: none !important; }
 .ham-home-modal .ham-home-actions.is-single { justify-content: center !important; }
 .ham-home-modal .ham-home-actions.is-single > button { margin-left: auto; margin-right: auto; }
@@ -4033,7 +3946,6 @@ flex: 1 1 0; min-width: 0; padding: 12px 3px 9px !important; border-radius: 18px
 .ham-month-prize-tag { min-width: 58px; }
 .ham-month-prize { grid-template-columns: 64px minmax(0, 1fr) auto !important; }
 .ham-month-prize-art, .ham-month-prize-art svg { width: 64px !important; height: 64px !important; }
-/* ===== v23: Bakery Squad 20-clear personal eligibility ===== */
 .ham-sq-elig {
 text-align: center; font-weight: 900; font-size: 13px; line-height: 1.3;
 padding: 7px 10px; border-radius: 999px; border: 2px solid #fff;
@@ -4062,7 +3974,6 @@ min-width: 0;
 }
 .ham-sq-tour-claim b { font-size: 13px; font-weight: 900; color: #5a3208; min-width: 0; }
 .ham-sq-tour-claim .ham-sq-btn { flex: 0 0 auto; }
-/* ===== v24: Playful SIL OFL Cartoon Display Fonts, Dual Heart Pills, Splash Fix, Collection, Friends & Gift UI ===== */
 .ham-home, .ham-home-modal, .ham-c8, .ham-unbox {
 --ham-font-display: 'Lilita One', 'Fredoka', 'M PLUS Rounded 1c', 'Jua', system-ui, -apple-system, sans-serif;
 --ham-font-ui: 'Fredoka', 'M PLUS Rounded 1c', 'Jua', system-ui, -apple-system, sans-serif;
@@ -4070,7 +3981,6 @@ min-width: 0;
 .ham-start, .ham-pop-ribbon h2, .ham-daily-ribbon h2, .ham-c8-title { margin: 2px 0 6px; font-size: 30px; line-height: 1.1; font-weight: 900; color: #FFE76B; text-shadow: 0 2px 6px rgba(90, 36, 0, 0.42); animation: hamC8Bounce 1.6s ease-in-out infinite; }
 .ham-event.is-acorn30 .ham-event-mid { justify-content: center; }
 .ham-noads-svg, .ham-friends-svg { width: 134%; height: 134%; display: block; filter: drop-shadow(0 4px 6px rgba(45, 16, 4, 0.35)); }
-/* Compact single-row Home Top HUD (Avatar + Coins + Hearts + Unlimited Time + Settings) */
 .ham-home-top { gap: 5px !important; padding-left: 8px !important; padding-right: 8px !important; }
 .ham-status-row { display: flex; align-items: center; gap: 4px !important; flex: 1; min-width: 0; justify-content: center; flex-wrap: nowrap !important; }
 .ham-coin, .ham-heart-pill { padding: 3px 6px !important; font-size: 11.5px !important; white-space: nowrap; flex-shrink: 1; min-width: 0; }
@@ -4078,12 +3988,10 @@ min-width: 0;
 .ham-heart-pill em { font-style: normal; font-weight: 900; font-size: 11px; }
 .ham-heart-pill.ham-inf-pill { background: linear-gradient(180deg, rgba(255, 245, 250, 0.94), rgba(255, 224, 238, 0.94)); border-color: rgba(255, 130, 180, 0.75); color: #8A2C52; }
 .ham-heart-pill.ham-inf-pill.is-active { background: linear-gradient(180deg, #FFE878 0%, #FF82B8 55%, #E62E7A 100%) !important; border-color: #FFF7CC !important; color: #FFF !important; box-shadow: 0 3px 0 #9E1248, 0 0 12px rgba(255, 110, 180, 0.65); }
-/* Splash Screen: Keep Logo BIG in upper sky, shift hamster art lower so ZERO overlap */
 .ham-splash { justify-content: flex-start !important; padding-top: max(12px, env(safe-area-inset-top)) !important; }
 .ham-splash-bg, .ham-splash > img.ham-splash-bg, .ham-splash-art { object-position: center 84% !important; background-position: center 84% !important; }
 .ham-splash-logo, .ham-splash-title { margin-top: 2px !important; margin-bottom: auto !important; transform: translateY(-4px); z-index: 5; }
 .ham-splash-logo img { width: min(86vw, 345px) !important; max-height: 29dvh !important; object-fit: contain; }
-/* Collection 2x Pop-Out Icons + Rarity Badges */
 .ham-col-grid { overflow: visible; padding-top: 14px; row-gap: 24px !important; }
 .ham-col-card { overflow: visible !important; position: relative; padding-top: 44px !important; }
 .ham-col-ico.is-popout { position: absolute; top: -24px; left: 50%; transform: translateX(-50%) scale(1.65) rotate(-3deg); width: 64px; height: 64px; z-index: 3; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(40, 18, 4, 0.35)); }
@@ -4093,7 +4001,6 @@ min-width: 0;
 .ham-col-rar.is-legendary { background: linear-gradient(180deg, #FFD84D, #FF7B1C); color: #4A1800; }
 .ham-col-pity { font-size: 11px; font-weight: 800; color: #8A450A; text-align: center; margin-top: 6px; }
 .ham-col-congrats-replay { display: block; width: 100%; margin-top: 8px; padding: 8px 12px; border-radius: 14px; border: 2px solid #FFF6B0; background: linear-gradient(180deg, #FFE259, #FF9900); color: #541F00; font-weight: 900; font-size: 13px; cursor: pointer; box-shadow: 0 4px 0 #A65200; }
-/* 8/8 CONGRATULATIONS! Grand Celebration */
 .ham-c8 { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, rgba(112, 42, 168, 0.92), rgba(20, 8, 36, 0.96)); overflow: hidden; padding: 16px; }
 .ham-c8-rays { position: absolute; width: 180vmax; height: 180vmax; background: repeating-conic-gradient(from 0deg, rgba(255, 224, 92, 0.24) 0deg 12deg, transparent 12deg 24deg); animation: hamC8Spin 16s linear infinite; pointer-events: none; }
 @keyframes hamC8Spin { to { transform: rotate(360deg); } }
@@ -4207,7 +4114,6 @@ min-width: 0;
 .ham-alb-lb-btn { flex: 1; padding: 9px; border-radius: 12px; border: 0; font-weight: 900; text-decoration: none; color: #FFF; cursor: pointer; font-size: 13px; }
 .ham-alb-lb-btn.is-dl { background: #1D7FE2; }
 .ham-alb-lb-btn.is-del { background: #E11D48; }
-/* v24: Daily Check-in Day 7 Super 3D Golden Chest + BIG BOLD 神秘大抽獎 */
 .ham-cal-day.is-grand { display: flex !important; align-items: center; gap: 12px; text-align: left; padding: 12px 14px !important; background: linear-gradient(135deg, #FFFCE0 0%, #FFE066 48%, #FFB703 100%) !important; border: 3px solid #A85500 !important; box-shadow: 0 5px 0 #8A4300, 0 10px 20px rgba(245, 158, 11, .35) !important; }
 .ham-cal-grand-art { flex: 0 0 88px; width: 88px; height: 76px; display: flex; align-items: center; justify-content: center; }
 .ham-gold-chest3d { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 8px rgba(130, 55, 0, .38)); animation: hamChestFloat 2.2s ease-in-out infinite alternate; }
@@ -4223,7 +4129,6 @@ color: #FFFFFF;
 paint-order: stroke fill;
 text-shadow: 0 3px 0 #7A2B00, 0 6px 14px rgba(180, 70, 0, .42);
 }
-/* v24: Macaron Streak Royal-Match Glam-Up */
 .ham-pop.is-mac24 { background: linear-gradient(180deg, #FFF7FB 0%, #FFEAF5 100%) !important; }
 .ham-mac24 { display: flex; flex-direction: column; gap: 14px; }
 .ham-mac24-hero {
@@ -4282,7 +4187,6 @@ box-shadow: 0 4px 0 #92400E, inset 0 2px 0 rgba(255,255,255,.85);
 .ham-mac24-chest-txt { display: flex; flex-direction: column; gap: 3px; text-align: left; }
 .ham-mac24-chest-txt b { font-size: 15px; font-weight: 900; color: #6B2800; }
 .ham-mac24-chest-txt span { font-size: 12px; font-weight: 700; color: #7C3608; line-height: 1.35; }
-/* v24: No-Ads dual-tier buttons side-by-side */
 .ham-noads-active-days {
 margin: 4px 0 8px; padding: 6px 12px; border-radius: 999px; text-align: center;
 background: linear-gradient(180deg, #E8FFF1 0%, #C6F6D5 100%);
@@ -4312,7 +4216,6 @@ border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(160,10,50,.4);
 .ham-noads-tname { font-size: 13px; font-weight: 900; text-shadow: 0 1.5px 0 rgba(0,0,0,.28); }
 .ham-noads-tprice { font-family: 'Lilita One', 'Fredoka', system-ui, sans-serif; font-size: 24px; line-height: 1.05; text-shadow: 0 2px 0 rgba(0,0,0,.32); }
 .ham-noads-tier small { font-size: 11px; font-weight: 800; opacity: .92; }
-/* v24 fix: Constrain Acorn 30-round ∞ 20m heart button size cleanly inside the compact bar */
 .ham-event.is-acorn30 { display: flex; align-items: center; gap: 8px; padding: 6px 10px; min-height: 46px; }
 .ham-event.is-acorn30 > img, .ham-event.is-acorn30 > svg { flex: 0 0 32px; width: 32px; height: 32px; object-fit: contain; }
 .ham-event.is-acorn30 .ham-event-mid { flex: 1 1 auto; min-width: 0; }
@@ -4324,17 +4227,11 @@ border-radius: 12px;
 .ham-claim.is-heart20 svg { width: 32px; height: 32px; display: block; flex: 0 0 auto; }
 .ham-claim.is-heart20 .ham-claim-inf { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -62%); font-size: 13px; font-weight: 900; color: #fff; font-style: normal; pointer-events: none; text-shadow: 0 1px 2px rgba(120,0,20,.65); }
 .ham-claim.is-heart20 .ham-claim-min { position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%); font-size: 10px; line-height: 1; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #7A1800; pointer-events: none; }
-/* ============================================================================
-v25 LAUNCH POLISH — Royal-Match-Grade 3D Glossy UI, Zero-Overlap Splash,
-2027 Lunar New Year 3-Tab Studio, Non-Overlapping All-Equipped Home Decor,
-6-Tier Coin Packs, 4-Cat 3D Badge Wall, Playful 5-Star Rating, On-Demand 15m Heart
-============================================================================ */
 .ham-v25-ico {
 display: inline-block;
 vertical-align: -0.22em;
 flex: none;
 }
-/* 3. Splash Loading Screen Zero-Overlap (iPhone 390x844 & LINE 390x660) */
 .ham-splash {
 position: relative !important;
 display: flex !important;
@@ -4383,7 +4280,6 @@ margin: 0 !important;
 .ham-ny-splash-ribbon { padding: 3px 13px !important; font-size: 11.5px !important; }
 .ham-splash .ham-load { bottom: 10px !important; }
 }
-/* 5. Macaron Streak Plump 3D Stepper */
 .ham-mac-jewel.is-plump {
 width: 40px !important;
 height: 40px !important;
@@ -4410,7 +4306,6 @@ width: 62px !important;
 height: 62px !important;
 flex: none !important;
 }
-/* 6. Croissant Race Symmetrical Podium Grids (Zero Overflow) */
 .ham-pod-rewards.is-grid4 {
 display: grid !important;
 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -4452,7 +4347,6 @@ height: 22px !important;
 font-size: 11.5px !important;
 font-weight: 900 !important;
 }
-/* 7. Bakery Squad MVP Box */
 .ham-sq-mvp-box {
 margin-top: 8px;
 padding: 9px 11px;
@@ -4488,7 +4382,6 @@ border: 1.5px solid #FCD34D;
 width: 20px;
 height: 20px;
 }
-/* On-Demand Daily Free 15m Unlimited Hearts Card */
 .ham-dfh-card {
 display: flex;
 align-items: center;
@@ -4565,7 +4458,6 @@ color: #475569;
 box-shadow: 0 2px 0 #94A3B8;
 cursor: default;
 }
-/* 9. Playful 5-Star Rating Encouragement Popup */
 .ham-rate25-ov {
 position: fixed;
 inset: 0;
@@ -4672,7 +4564,6 @@ font-weight: 800;
 cursor: pointer;
 padding: 4px 10px;
 }
-/* 10. Settings Symmetrical 5-Lang Pill Grid & Neat Referral Card */
 .ham-set-row.is-lang-grid25 {
 flex-direction: column !important;
 align-items: stretch !important;
@@ -4737,7 +4628,6 @@ color: #9A3412;
 font-weight: 900;
 font-size: 11.5px;
 }
-/* 11. 3-Tab Collection / Wardrobe / Home Decor Modal */
 .ham-col3-tabs {
 display: grid;
 grid-template-columns: 1fr 1fr;
@@ -4928,7 +4818,6 @@ background: #FEF3C7;
 padding: 2px 7px;
 border-radius: 999px;
 }
-/* Live Wearable Overlay on Home Hamster */
 .ham-wear-hat.is-v25-wear {
 position: absolute !important;
 top: -14% !important;
@@ -4955,7 +4844,6 @@ width: 100%;
 height: 100%;
 filter: drop-shadow(0 3px 5px rgba(60, 20, 0, 0.28));
 }
-/* Dedicated NON-OVERLAPPING Spatial Slots for ALL 2027 Lunar New Year Cottage & Yard Decor */
 .ham-lny-slot {
 position: absolute;
 pointer-events: none;
@@ -4967,7 +4855,6 @@ width: 100%;
 height: 100%;
 display: block;
 }
-/* Doorway frame (center-back): Spring couplets */
 .ham-lny-slot.is-couplets {
 left: 50%;
 top: 41%;
@@ -4976,7 +4863,6 @@ width: 78px;
 height: 78px;
 z-index: 2;
 }
-/* Far outer LEFT & RIGHT cottage flanks: Palace Lanterns (completely clear of couplets!) */
 .ham-lny-slot.is-lantern-l {
 left: 14%;
 top: 39%;
@@ -4991,7 +4877,6 @@ width: 48px;
 height: 54px;
 z-index: 3;
 }
-/* Left yard (staggered depth & compact scale, inside safe zone clear of side buttons) */
 .ham-lny-slot.is-star-lamp {
 left: 15%;
 top: 49%;
@@ -5017,7 +4902,6 @@ top: 66%;
 width: 62px;
 height: 46px;
 }
-/* Right yard (staggered depth & compact scale, inside safe zone clear of side buttons & hamster) */
 .ham-lny-slot.is-kumquat {
 right: 26%;
 top: 47%;
@@ -5037,7 +4921,6 @@ top: 65%;
 width: 58px;
 height: 48px;
 }
-/* 8/8 Celebration single share button + cheering hamster */
 .ham-c8-cheer {
 width: 82px;
 height: 82px;
@@ -5062,7 +4945,6 @@ width: 100% !important;
 background: linear-gradient(180deg, #4ADE80 0%, #16A34A 100%) !important;
 box-shadow: 0 5px 0 #14532D !important;
 }
-/* 12. 6-Tier Coin Packs in Sweet Shop */
 .ham-coin-packs-sec {
 margin-top: 14px;
 padding-top: 10px;
@@ -5160,7 +5042,6 @@ font-size: 13.5px;
 font-weight: 900;
 box-shadow: 0 3px 0 #14532D;
 }
-/* 13. 4-Category 3D Enamel Mission Badge Wall inside Daily Check-in */
 .ham-badge-wall {
 margin-top: 14px;
 padding-top: 12px;
@@ -5243,13 +5124,11 @@ text-align: center;
 display: inline-flex;
 vertical-align: middle;
 }
-/* ===== v25.1 Visual Audit Polish: Exact Cottage Geometry Alignment + Squad MVP Span ===== */
 .ham-sq-rewards .ham-sq-mvp-box {
 grid-column: 1 / -1 !important;
 width: 100% !important;
 box-sizing: border-box !important;
 }
-/* Real cottage doorway on home-meadow.webp is at ~73% X, ~47% Y */
 .ham-lny-slot.is-couplets {
 left: 73% ;
 top: 46.5% ;
@@ -5257,7 +5136,6 @@ transform: translateX(-50%) !important;
 width: 60px !important;
 height: 60px !important;
 }
-/* Outer left & right flanks of the cottage, 100% clear of couplets AND clear of HUD side buttons */
 .ham-lny-slot.is-lantern-l {
 left: 55% ;
 right: auto !important;
@@ -5272,7 +5150,6 @@ top: 52% ;
 width: 38px !important;
 height: 42px !important;
 }
-/* Open meadow staggered yard slots, 100% clear of side buttons and center hamster */
 .ham-lny-slot.is-star-lamp {
 left: 25% ;
 top: 49% ;
@@ -5318,7 +5195,6 @@ top: 70.5% ;
 width: 56px !important;
 height: 46px !important;
 }
-/* COTTAGE-CENTER-TEST */
 .ham-scene-img, .ham-ny-deco-layer {
 transform: translateX(-20%) scale(1.68);
 transform-origin: 50% 45%;
@@ -5329,7 +5205,6 @@ transform: translateX(-24%) scale(1.95);
 transform-origin: 50% 48%;
 }
 }
-/* ===== v25.1 cards, cape ad, event popup, runway, slots ===== */
 .ham-ward-ico { width: 78px !important; height: 78px !important; }
 .ham-ward-ico svg { width: 76px !important; height: 76px !important; }
 .ham-col-ico.is-popout { width: 76px !important; height: 76px !important; }
@@ -5438,7 +5313,6 @@ margin: 4px auto 2px !important;
 .ham-col-ico.is-popout svg { width: 76px !important; height: 76px !important; }
 .ham-col-congrats-replay { margin: 4px 0 10px !important; }
 .ham-col-grid { margin-top: 8px !important; }
-/* Pull left-yard decor back onto the visible lawn after the cottage-centering scale/shift. */
 .ham-lny-slot.is-star-lamp { left: 40% ; }
 .ham-lny-slot.is-blossom { left: 42% ; }
 .ham-lny-slot.is-lion-buddy { left: 41% ; }
@@ -5451,7 +5325,6 @@ margin: 4px auto 2px !important;
 .ham-lny-slot.is-peach-bed { left: 46% ; }
 .ham-lny-slot.is-daruma { left: 49% ; }
 }
-/* ===== v25.2: Splash 2027 LNY Full-Bleed Art + HUD Rail Clickability Fix (t818u) + Realistic Garden Proportions & Cozy Micro-Animations + Greeting Card UI + Desktop Frame ===== */
 .ham-splash {
 background: #1a1030 url("assets/splash-lny-2027.webp?v=25.3") center center / cover no-repeat !important;
 justify-content: space-between !important;
@@ -5460,7 +5333,6 @@ padding: calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-in
 .ham-ny-splash-ribbon { display: none !important; }
 .ham-logo { margin-top: 4px !important; margin-bottom: auto !important; }
 .ham-load { margin-top: auto !important; margin-bottom: 10px !important; width: min(82vw, 310px) !important; z-index: 6 !important; }
-/* CRITICAL FIX (t818u): Left & right HUD rails ALWAYS sit cleanly above scene/garden/hamster layers and NEVER lose clicks! */
 .ham-home-top { z-index: 22 !important; }
 .ham-event { z-index: 22 !important; }
 .ham-stage {
@@ -5480,7 +5352,6 @@ z-index: 27 !important;
 .ham-start-wrap { z-index: 24 !important; }
 .ham-tabs { z-index: 25 !important; }
 .ham-home-modal { z-index: 60 !important; }
-/* Real 3D PNGs inside Cards & HUD */
 .ham-item-3d-png {
 width: 100%;
 height: 100%;
@@ -5516,7 +5387,6 @@ height: 84px !important;
 width: 82px !important;
 height: 82px !important;
 }
-/* Home Garden Interactive Decor: Realistic Natural Proportions + Cozy Slow Staggered GPU Micro-Animations */
 .ham-ny-deco-layer {
 pointer-events: none !important;
 z-index: 3 !important;
@@ -5531,7 +5401,6 @@ touch-action: manipulation;
 -webkit-tap-highlight-color: transparent;
 overflow: visible !important;
 }
-/* True natural relative sizes & clear non-overlapping yard layout (iPhone 390x844) */
 .ham-lny-slot.is-fountain {
 left: 69% ;
 top: 56.5% ;
@@ -5613,7 +5482,6 @@ z-index: 5;
 .ham-lny-slot.is-peach-bed { width: 90px !important; height: 76px !important; left: 27% ; top: 69% ; }
 .ham-lny-slot.is-ingot-cart { width: 94px !important; height: 84px !important; left: 72% ; top: 68% ; }
 }
-/* Cozy, Slow, Staggered GPU-only Micro-Animations (gentle ±2.5°-3°, 3.8s-6.5s) */
 @keyframes hamCozyDaruma { 0%,100% { transform: translateX(-50%) rotate(-2.5deg); } 50% { transform: translateX(-50%) rotate(2.5deg); } }
 @keyframes hamTapDaruma {
 0% { transform: translateX(-50%) rotate(0deg); }
@@ -5646,7 +5514,6 @@ z-index: 5;
 .ham-lny-slot.is-lantern-l,
 .ham-lny-slot.is-lantern-r,
 .ham-lny-slot.is-kumquat, .ham-lny-slot.is-blossom { transform-origin: 50% 90%; animation-duration: 6.2s; }
-/* Lamp soft warm breathing outer halo -> tap illuminates whole lightbox brightly! */
 .ham-lamp-halo {
 position: absolute;
 inset: -14px;
@@ -5664,7 +5531,6 @@ background: radial-gradient(circle, rgba(255, 250, 190, 0.98) 0%, rgba(255, 214,
 .ham-lny-slot.is-star-lamp.is-tapped img {
 filter: brightness(1.42) drop-shadow(0 0 18px rgba(255, 232, 110, 0.98)) !important;
 }
-/* Fountain subtle sparkling water droplets -> tap splash burst */
 .ham-fountain-spray {
 position: absolute;
 top: 6%;
@@ -5688,7 +5554,6 @@ animation: hamWaterDrop 2.4s ease-out infinite;
 .ham-fountain-spray i:nth-child(3) { --wx: -7px; animation-delay: 1.2s; }
 .ham-fountain-spray i:nth-child(4) { --wx: 8px; animation-delay: 1.8s; }
 .ham-lny-slot.is-fountain.is-tapped .ham-fountain-spray i { animation-duration: 0.75s !important; }
-/* Tap burst particles */
 .ham-decor-burst {
 position: absolute;
 left: 50%; top: 30%;
@@ -5715,7 +5580,6 @@ animation: hamBurstPop 0.85s ease-out forwards;
 0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1.25); }
 }
-/* Greeting Card Engine UI */
 .ham-gc-fr-bar {
 display: grid;
 grid-template-columns: 1fr 1fr;
@@ -5792,7 +5656,6 @@ max-width: 92%;
 }
 .ham-gc-tp-txt { border: 0; background: transparent; font-size: 12.5px; font-weight: 900; color: #7C2D12; cursor: pointer; white-space: nowrap; }
 .ham-gc-tp-x { border: 0; background: #FDE68A; color: #7C2D12; width: 22px; height: 22px; border-radius: 50%; font-weight: 900; cursor: pointer; }
-/* Desktop (1024px+): crisp centered portrait stage for Home & Splash (t838u) */
 @media (min-width: 1024px) {
 body {
 background: radial-gradient(circle at 50% 30%, #2c1e3a 0%, #160f24 100%) !important;
@@ -5806,7 +5669,6 @@ border-right: 2px solid rgba(255, 240, 200, 0.22);
 }
 }
 .ham-gc-ingame-row[hidden] { display: none !important; }
-/* v25.2d: Keep all 8 garden decor items cleanly on the visible lawn (clear of HUD rails & Level 1 button) */
 .ham-lny-slot.is-star-lamp { left: 45% ; top: 48% ; width: 62px !important; height: 66px !important; }
 .ham-lny-slot.is-lion-buddy { left: 46% ; top: 61% ; width: 70px !important; height: 70px !important; }
 .ham-lny-slot.is-peach-bed { left: 44% ; top: 71% ; width: 64px !important; height: 54px !important; }
@@ -5821,7 +5683,6 @@ border-right: 2px solid rgba(255, 240, 200, 0.22);
 .ham-lny-slot.is-fountain { left: 72% ; top: 57% ; width: 128px !important; height: 128px !important; }
 .ham-lny-slot.is-ingot-cart { left: 76% ; top: 70% ; width: 90px !important; height: 80px !important; }
 }
-/* ===== v25.2e Final Cascade Wins: Pop-Out Angled 3D Boosters + Clear Garden Lawn Above Level 1 ===== */
 .ham-boost { overflow: visible !important; gap: 14px !important; }
 .ham-boost-btn { overflow: visible !important; position: relative !important; }
 .ham-boost-btn > img {
@@ -5843,7 +5704,6 @@ filter: drop-shadow(0 4px 5px rgba(48, 22, 4, 0.35)) !important;
 .ham-boost-btn[data-boost="vac"] > img,
 .ham-boost-btn img[src*="vacuum.png"] { transform: translate(-4px, -6px) rotate(-16deg) !important; }
 .ham-boost-btn b { z-index: 5 !important; right: -5px !important; bottom: -4px !important; }
-/* Keep all garden decor clearly above Level 1 button & clear of right-rail #ham-decor */
 .ham-lny-slot.is-kumquat { left: 68% ; top: 47% ; width: 64px !important; height: 64px !important; }
 .ham-lny-slot.is-peach-bed { left: 42% ; top: 64.5% ; width: 60px !important; height: 50px !important; }
 .ham-lny-slot.is-daruma { left: 53% ; top: 64.5% ; width: 54px !important; height: 54px !important; }
@@ -5856,7 +5716,6 @@ filter: drop-shadow(0 4px 5px rgba(48, 22, 4, 0.35)) !important;
 .ham-lny-slot.is-ingot-cart { left: 74% ; top: 65% ; width: 88px !important; height: 78px !important; }
 .ham-lny-slot.is-fountain { left: 72% ; top: 55% ; width: 124px !important; height: 124px !important; }
 }
-/* === v25.2.1 FINAL FIT & GROUNDED YARD POLISH === */
 .ham-wear-hat.is-v25-wear {
 top: -25% !important;
 left: 50% !important;
@@ -5932,7 +5791,6 @@ z-index: 5 !important;
 .ham-lny-slot.is-lion-buddy { left: 19% ; top: 66% ; width: 98px !important; height: 98px !important; }
 .ham-lny-slot.is-ingot-cart { left: 79% ; top: 65.5% ; width: 92px !important; height: 82px !important; }
 }
-/* ===== v25.3 CANDY-3D VISUAL, HUD, FIREWORKS, COLONY FLOW DAILY LADDER & FREE-PLACEMENT LAWN ===== */
 html.is-bg-paused *, html.is-bg-paused *::before, html.is-bg-paused *::after {
 animation-play-state: paused !important;
 }
@@ -6138,7 +5996,6 @@ pointer-events: none; animation: hamGlowPulse 2.6s ease-in-out infinite;
 .ham-mac24-chest-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; }
 .ham-mac24-chest-ico::before { content: ''; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(251, 191, 36, 0) 72%); z-index: 0; }
 .ham-mac24-chest-ico > * { position: relative; z-index: 1; }
-/* ===== v25.3.2 polish: clean centered perk pills, plump 3D shop coin art, 3D deal chest, gift choice ===== */
 .ham-mega-perk {
 display: flex !important; align-items: center; justify-content: center;
 text-align: center !important; padding: 10px 14px !important; min-height: 44px;
@@ -6220,7 +6077,6 @@ background: linear-gradient(180deg, #FF8FC4, #EC4899); box-shadow: 0 3px 0 #9D17
 .ham-gift-save-x { position: absolute; top: -12px; right: -10px; width: 36px; height: 36px; border-radius: 50%; border: 3px solid #fff; background: #F43F5E; color: #fff; font-size: 20px; font-weight: 900; }
 .ham-gift-save-dl { display: inline-block; margin-top: 10px; padding: 10px 22px; border-radius: 16px; background: linear-gradient(180deg, #FFD75A, #F59E0B); color: #6a3200; font-weight: 900; text-decoration: none; box-shadow: 0 4px 0 #B35E00; }
 .ham-gift-save-card p { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; color: #7C2D12; }
-/* ===== v25.3.2 glowing 3D chests + macaron hamster hop ===== */
 .ham-chest-glow3d { position: relative; display: inline-flex; align-items: center; justify-content: center; }
 .ham-chest-glow3d::before {
 content: ''; position: absolute; left: 50%; top: 50%; width: 130%; height: 130%; transform: translate(-50%, -50%);
@@ -6267,7 +6123,6 @@ box-shadow: 2px 2px 0 #FFF6D0;
 60% { transform: translateY(0) scale(1.04, 0.96); }
 75% { transform: translateY(-3px) scale(1, 1); }
 }
-/* v25.3.2 macaron streak spacing: slim chest bar with popping 3D chest, breathing room above track */
 .ham-mac24-chest {
 padding: 10px 16px !important; min-height: 0 !important; overflow: visible !important;
 margin-top: 14px;
@@ -6278,7 +6133,6 @@ margin-top: 14px;
 .ham-mac24 .ham-mac-track { margin-top: 38px !important; padding-top: 46px !important; }
 .ham-pack-ico .ham-chest-glow3d { width: 72px; height: 72px; }
 .ham-pack-ico img.ham-pack-chest-3d { width: 70px; height: 70px; }
-/* v25.3.2 3D macaron tower hero + 3D single macarons with pastel tints */
 .ham-mac24-hero { overflow: visible !important; }
 .ham-mac24-hero .ham-mac24-rays { border-radius: 22px; clip-path: inset(0 round 22px); }
 .ham-mac-tower-3d {
@@ -6306,7 +6160,6 @@ background: linear-gradient(180deg, #FFFDF2, #FFE08A); border: 1.5px solid #D977
 color: #7C2D12; font-size: 11px; font-weight: 900; line-height: 15px; text-align: center;
 box-shadow: 0 1px 2px rgba(120, 53, 15, 0.3);
 }
-/* v25.3.2 lion hat sits snugly on the forehead between the ears */
 .ham-wear-hat.is-v25-wear.is-lny_lion_hat {
 top: -13% !important;
 width: 54% !important;
@@ -6320,7 +6173,6 @@ margin-top: 4px;
 min-width: 64px;
 white-space: nowrap;
 }
-/* v25.3.2 short iPhone / in-app browser: keep modal sheets scrollable, no bottom clipping */
 .ham-home-modal .ham-pop,
 .ham-home-modal .ham-pop.is-mega,
 .ham-home-modal .ham-pop.is-noads {
@@ -6358,7 +6210,6 @@ text-align: center !important;
 white-space: nowrap !important;
 }
 .ham-mega-pico { display: none !important; }
-/* v25.3.2 elder-friendly modal typography + invite polish */
 .ham-home-modal .ham-pop,
 .ham-home-modal .ham-home-body {
 font-size: 16px;
@@ -6399,7 +6250,6 @@ justify-content: center !important;
 .ham-noads-tprice { font-size: 26px !important; font-weight: 900 !important; }
 .ham-deal-price b { font-size: 36px !important; }
 .ham-pop-ribbon h2 { font-size: 22px !important; font-weight: 900 !important; }
-/* v25.3.2 slim acorn progress + 2027 sky clearance */
 .ham-event.is-acorn30 {
 margin: 2px auto 2px !important;
 padding: 3px 10px !important;
@@ -6429,7 +6279,6 @@ top: calc(env(safe-area-inset-top, 0px) + 126px) !important;
 width: min(50vw, 188px) !important;
 }
 }
-/* v25.3.2 frameless glowing acorn progress */
 .ham-event.is-acorn30 {
 background: transparent !important;
 border: 0 !important;
@@ -6515,7 +6364,6 @@ top: calc(env(safe-area-inset-top, 0px) + 132px) !important;
 width: min(52vw, 196px) !important;
 }
 }
-/* v25.3.2 elder large text */
 .ham-aplus {
 position: absolute;
 left: 10px;
@@ -6547,7 +6395,6 @@ overflow-y: auto !important;
 body.ham-large-text .ham-home-modal .ham-pop-scroll {
 overflow-y: auto !important;
 }
-/* v25.3.2 monthly leaderboard cleanup */
 .ham-month-top {
 margin-top: 12px !important;
 margin-bottom: 10px !important;
@@ -6558,7 +6405,6 @@ color: #7A4100 !important;
 font-weight: 900 !important;
 text-shadow: 0 1px 0 rgba(255, 248, 220, 0.9), 0 0 0 #7A4100 !important;
 }
-/* v25.3.2 fit no-ads prices on 390x660 without clipping */
 @media (max-height: 700px) {
 .ham-pop.is-noads .ham-mega-hero,
 .ham-pop.is-mega .ham-mega-hero {
@@ -6588,7 +6434,6 @@ margin-bottom: 4px !important;
 .ham-pop.is-noads .ham-noads-tiers { margin-top: 4px !important; }
 .ham-pop.is-noads .ham-noads-tier { min-height: 72px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
 }
-/* v25.3.2 cheese star tournament cleanup */
 .ham-tour.is-cup .ham-tour-head.is-cup-timer {
 margin-top: 8px !important;
 justify-content: center !important;
@@ -6610,7 +6455,6 @@ width: 15px !important;
 height: 15px !important;
 flex: 0 0 auto !important;
 }
-/* v25.3.2 3D trophies, cheese stars, clean podium rewards, white outlined numbers */
 .ham-cup-trophy {
 width: 64px !important;
 height: 64px !important;
@@ -6655,7 +6499,6 @@ text-shadow: -1.5px -1.5px 0 #1f1433, 1.5px -1.5px 0 #1f1433, -1.5px 1.5px 0 #1f
 .ham-pod-prize b { font-size: 14px !important; }
 .ham-loot-qty { font-size: 15px !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
 .ham-rank-row.is-gold .ham-rank-medal { color: #111111 !important; }
-/* v25.3.2 hat calibration: wardrobe preview hats were covering the eyes */
 .ham-ward-stage { overflow: visible !important; }
 .ham-ward-ov.is-head {
 top: -42px !important;
@@ -6673,13 +6516,11 @@ height: 72px !important;
 .ham-ward-ov.is-head.is-lny_lion_hat { top: -40px !important; width: 78px !important; height: 70px !important; }
 .ham-ward-ov.is-head.is-hw_berry_beret { top: -40px !important; }
 .ham-ward-ov.is-head.is-hw_cool_cap { top: -40px !important; }
-/* Home: lower hats that float above the crown */
 .ham-wear-hat.is-v25-wear.is-hw_daisy_crown { top: -12% !important; width: 58% !important; height: 46% !important; }
 .ham-wear-hat.is-v25-wear.is-hw_croissant_band { top: -14% !important; }
 .ham-wear-hat.is-v25-wear.is-hw_god_hat { top: -12% !important; }
 .ham-wear-hat.is-v25-wear.is-hw_ingot_crown { top: -10% !important; width: 52% !important; }
 .ham-wear-hat.is-v25-wear.is-hw_peach_ribbon { top: -18% !important; left: 58% !important; }
-/* v25.3.2 settings language buttons + unified chest + live avatar + ribbon stars + invite milestones */
 .ham-lang-pills25 {
 grid-template-columns: repeat(3, 1fr) !important;
 gap: 10px !important;
@@ -6825,7 +6666,6 @@ font-size: 17px !important;
 font-weight: 900 !important;
 line-height: 1.25 !important;
 }
-/* v25.3.2 squad tournament cleanup + live avatar boxes */
 .ham-sq-rewards > div > b {
 display: flex !important;
 align-items: center;
@@ -6876,7 +6716,6 @@ position: relative;
 width: 100% !important;
 height: 100% !important;
 }
-/* v25.3.2 squad rank corner badges + 3-column MVP cards */
 .ham-sq-rewards {
 gap: 16px 14px !important;
 padding: 18px 12px 8px !important;
@@ -7015,7 +6854,6 @@ font-size: 18px !important;
 }
 .ham-sq-mvp-boosts { flex-wrap: nowrap !important; }
 .ham-sq-mvp-boosts img, .ham-sq-mvp-boosts svg { width: 28px !important; height: 28px !important; }
-/* v25.3.2 referral two-line copy + album lightbox */
 .ham-ref-desc { font-size: 16px !important; font-weight: 900 !important; line-height: 1.35 !important; text-align: center; }
 .ham-ref-line { display: block; }
 .ham-nowrap-pair { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }
@@ -7062,7 +6900,6 @@ cursor: pointer;
 }
 .ham-alb-lb-acts { display: flex; gap: 10px; }
 .ham-alb-slot.is-filled { cursor: pointer; }
-/* v25.3.2 fashion-styled headwear: jaunty tilt, side-of-ear offset, wreath perspective */
 .ham-ward-ov.is-head.is-hw_berry_beret {
 left: 58% !important; top: -15px !important;
 transform: translateX(-50%) rotate(13deg) !important;
@@ -7153,7 +6990,6 @@ transform: translateX(-50%) rotate(-5deg) !important;
 left: 50% !important; top: -15% !important;
 transform: translateX(-50%) rotate(-5deg) !important;
 }
-/* v25.3.2 shutter + polaroid snap */
 .ham-snap-stage { position: relative; }
 .ham-snap-flash {
 position: fixed;
@@ -7204,7 +7040,6 @@ line-height: 1.15;
 }
 .ham-snap-again { background: linear-gradient(#ffb347, #f08a1a); box-shadow: 0 4px 0 #c46a0c; }
 .ham-snap-album { background: linear-gradient(#7ad36a, #3ea34a); box-shadow: 0 4px 0 #2b7a36; }
-/* v25.3.2 shop card readability + ads redesign + draw 3x2 */
 .ham-shop .ham-pack2,
 .ham-shop .ham-pack2 b,
 .ham-shop .ham-pack2 p,
@@ -7311,7 +7146,6 @@ right: 4px !important;
 font-size: 12px !important;
 padding: 1px 6px !important;
 }
-/* v25.3.2 ads header + horizontal rewards */
 .ham-ads-top { grid-template-columns: 78px minmax(0, 1fr) !important; }
 .ham-shop .is-ads-pack .ham-pack-info b {
 white-space: nowrap !important;
@@ -7335,7 +7169,6 @@ grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
 flex-wrap: nowrap !important;
 }
 .ham-snap-album { white-space: nowrap; font-size: 18px; }
-/* live avatar handheld sync */
 .ham-live-hand, .ham-live-fan {
 position: absolute;
 width: 42%;
@@ -7346,7 +7179,6 @@ z-index: 3;
 .ham-live-hand { right: -4%; bottom: 8%; }
 .ham-live-fan { left: -6%; bottom: 10%; }
 .ham-live-hand img, .ham-live-fan img { width: 100%; height: 100%; object-fit: contain; }
-/* v25.3.2 crisp solid bold dark numbers on white/cream reward pills (no hollow stroke) */
 .ham-loot-card .ham-loot-qty,
 .is-ads-pack .ham-loot-grid.is-compact .ham-loot-qty {
 color: #24140a !important;
@@ -7355,7 +7187,6 @@ font-weight: 900 !important;
 text-shadow: none !important;
 letter-spacing: -0.01em !important;
 }
-/* ===== v25.3.3 purchase preview confirmation ===== */
 .ham-buy-preview {
 position: fixed; inset: 0; z-index: 21000;
 display: flex; align-items: flex-end; justify-content: center;
@@ -7401,7 +7232,6 @@ white-space: nowrap;
 .ham-buy-btn-price img { width: 24px !important; height: 24px !important; }
 .ham-ward-ov.is-try-hand { position: absolute; right: -6%; bottom: 12%; width: 46%; height: 46%; z-index: 5; }
 .ham-ward-ov.is-try-hand img, .ham-ward-ov.is-try-hand svg { width: 100%; height: 100%; object-fit: contain; }
-/* ===== v25.3.3 live camera viewfinder ===== */
 body.is-viewfinder .ham-home-top,
 body.is-viewfinder .ham-side,
 body.is-viewfinder .ham-tabs,
@@ -7474,7 +7304,6 @@ padding: 12px 12px 14px; box-shadow: 0 16px 40px rgba(0,0,0,.4);
 .ham-photo-btn.is-share { background: linear-gradient(180deg, #5CE07E, #1DB954); box-shadow: 0 4px 0 #107834; }
 .ham-photo-btn.is-save { background: linear-gradient(180deg, #FFD166, #F59E0B); box-shadow: 0 4px 0 #B86A00; color: #4a2408; }
 .ham-photo-btn.is-again { background: linear-gradient(180deg, #7DD3FC, #2563EB); box-shadow: 0 4px 0 #1E3A8A; }
-/* ===== v25.3.3 frameless infinite heart + clean podium rewards ===== */
 .ham-inf-heart { position: relative; display: inline-grid; place-items: center; vertical-align: middle; background: none !important; border: 0 !important; box-shadow: none !important; flex: 0 0 auto; }
 .ham-inf-heart img { width: 100% !important; height: 100% !important; object-fit: contain; display: block; background: none !important; border: 0 !important; box-shadow: none !important; }
 .ham-inf-heart b { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); color: #fff; font-weight: 900; font-size: 0.62em; line-height: 1; text-shadow: 0 1px 2px rgba(120, 0, 24, .55); pointer-events: none; }
@@ -7538,7 +7367,6 @@ line-height: 1.05;
 .ham-pod.is-r2 .ham-pod-block { height: 38px !important; }
 .ham-pod.is-r3 .ham-pod-block { height: 32px !important; }
 .ham-pod-block em { font-size: 22px !important; width: 34px !important; height: 34px !important; }
-/* referral polish */
 .ham-fr-lead { font-size: 20px !important; font-weight: 900 !important; }
 .ham-inv-mile b { font-size: 22px !important; font-weight: 900 !important; color: #4a2208 !important; text-shadow: none !important; }
 .ham-inv-mile em { font-size: 24px !important; font-weight: 900 !important; color: #c2410c !important; text-shadow: none !important; }
@@ -7547,9 +7375,7 @@ line-height: 1.05;
 .ham-fr-pill { font-size: 16px !important; padding: 7px 10px !important; }
 .ham-inv-pack-strip img { width: 60px !important; height: 60px !important; }
 .ham-inv-mile.is-m3 .ham-inv-mile-ico { filter: drop-shadow(0 0 10px rgba(255, 206, 64, .9)); }
-/* win tile captions removed */
 .ham-win-tile-cap { display: none !important; }
-/* ===== v25.3.3 GLOBAL: modal frames never clip the red close button ===== */
 .ham-home-modal .ham-pop,
 .ham-home-modal .ham-pop.is-mega,
 .ham-home-modal .ham-pop.is-noads,
@@ -7573,7 +7399,6 @@ overflow: visible !important;
 z-index: 40 !important;
 clip-path: none !important;
 }
-/* ===== v25.3.3 Candy Crush promo styling: 限時優惠 ===== */
 .ham-deal-hero3d .ham-deal-glow { overflow: visible; }
 .ham-deal-hero3d::before {
 content: "";
@@ -7639,7 +7464,6 @@ text-shadow: none !important;
 filter: drop-shadow(0 3px 0 #9A4600) drop-shadow(0 5px 0 #7A3400) drop-shadow(0 7px 6px rgba(120, 60, 0, .35));
 paint-order: stroke fill;
 }
-/* ===== v25.3.3 home hamster: pet burst, waddle-hop, blink & expressions ===== */
 .ham-face-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
 .ham-face-layer i { position: absolute; display: block; }
 .ham-lid {
@@ -7740,7 +7564,6 @@ opacity: 0;
 @media (prefers-reduced-motion: reduce) {
 .ham-face-layer.is-blink .ham-lid, .ham-actor-body.is-walk { animation-duration: .6s !important; }
 }
-/* ===== v25.3.3 quantity numbers: bold chocolate brown, icon on top, number below ===== */
 .ham-loot-card,
 .ham-loot-grid.is-compact .ham-loot-card,
 .is-ads-pack .ham-loot-grid.is-compact .ham-loot-card,
@@ -7784,7 +7607,6 @@ white-space: nowrap !important;
 .ham-pop.is-noads .ham-loot-grid .ham-loot-qty {
 font-size: 20px !important;
 }
-/* ===== v25.3.3 radiant sunburst behind deal price ===== */
 .ham-deal-price {
 position: relative !important;
 isolation: isolate;
@@ -7831,11 +7653,9 @@ animation: ham-price-glow-pulse 2.4s ease-in-out infinite;
 0%, 100% { opacity: 0.78; }
 50% { opacity: 1; }
 }
-/* keep price sunburst behind reward cards so quantities stay crisp */
 .ham-deal-rewards { position: relative; z-index: 3; }
 .ham-deal-name { position: relative; z-index: 3; }
 .ham-deal-price { z-index: 1; }
-/* ===== v25.4.0: Perfect-Circle Red X, CTA Above Sunburst, White Podium Numbers, Help/Jump Pills & Pass Rail ===== */
 .ham-pop-x,
 .ham-daily-x,
 .ham-buy-x,
@@ -7860,7 +7680,6 @@ display: inline-grid !important;
 place-items: center !important;
 line-height: 1 !important;
 }
-/* Keep green CTA buttons cleanly ON TOP of golden sunburst rays */
 .ham-deal-btn,
 .ham-deal-cta,
 .ham-deal-card button,
@@ -7872,7 +7691,6 @@ z-index: 8 !important;
 .ham-deal-stage {
 overflow: hidden !important;
 }
-/* ALL illustrated-background event/tournament podium reward numbers: Pure White + Strong Dark Shadow */
 .ham-pod-prize b,
 .ham-tour.is-cup .ham-pod-prize b,
 .ham-podium.is-cup .ham-pod-prize b,
@@ -7882,7 +7700,6 @@ color: #FFFFFF !important;
 font-weight: 900 !important;
 text-shadow: 0 2px 4px rgba(0, 18, 42, 0.95), 0 0 2px rgba(0, 0, 0, 0.95) !important;
 }
-/* Daily Rewards: Big 3D icon on top + bold #5A2D0C quantity directly below */
 .ham-dl-prize.is-big-pop {
 flex-direction: column !important;
 align-items: center !important;
@@ -7895,7 +7712,6 @@ font-size: 20px !important;
 font-weight: 900 !important;
 margin-top: 2px !important;
 }
-/* Glossy Round ? Help Button & Monthly Ranks Reward Jump Button */
 .ham-help-pill,
 .ham-jump-prize-pill {
 position: absolute !important;
@@ -7941,7 +7757,6 @@ pointer-events: none !important;
 .ham-jump-prize-pill:active {
 transform: scale(0.92) translateY(2px) !important;
 }
-/* Monthly Ranks smooth highlight pulse & crisp 1-line footer */
 .ham-month-guide.is-jump-highlight {
 animation: ham-month-pulse 1.1s ease-in-out 2 !important;
 }
@@ -7955,7 +7770,6 @@ text-align: center !important;
 font-weight: 800 !important;
 white-space: nowrap !important;
 }
-/* v25.4.1: left rail uses the same airy spacing as the right rail (was cramped at 6px/10px) */
 .ham-side.is-left {
 gap: 12px !important;
 }
@@ -7967,7 +7781,6 @@ filter: drop-shadow(0 4px 0 rgba(120, 53, 15, 0.32)) drop-shadow(0 0 10px rgba(2
 gap: 18px !important;
 }
 }
-/* ===== v25.4.1: infinite-heart symbol optically centered (font-independent SVG) ===== */
 .ham-inf-heart > b,
 .ham-v25-hinf > b {
 position: absolute !important;
@@ -7991,7 +7804,6 @@ width: 100%;
 height: 100%;
 overflow: visible;
 }
-/* v25.4.1: keep the centered infinity mark sized to its heart, overriding legacy claim-button svg sizing */
 .ham-inf-heart > b > svg.ham-inf-mark,
 .ham-v25-hinf > b > svg.ham-inf-mark,
 .ham-claim .ham-inf-heart > b > svg.ham-inf-mark,
@@ -8002,14 +7814,12 @@ flex: none !important;
 max-width: none !important;
 max-height: none !important;
 }
-/* v25.4.1: the 20m reward heart image must stay square (legacy rule forced 44px tall on a 34px-wide heart, stretching it so the symbol sat high) */
 .ham-claim.is-heart20 .ham-inf-heart > img,
 .ham-event.is-acorn30 .ham-claim.is-heart20 .ham-inf-heart > img {
 width: 100% !important;
 height: 100% !important;
 object-fit: contain !important;
 }
-/* ===== v25.4.1: every lobby modal keeps its header + floating red X fully on-screen (iPad in-app short viewports) ===== */
 .ham-home-modal {
 padding: max(46px, calc(env(safe-area-inset-top, 0px) + 38px)) 18px max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px)) !important;
 box-sizing: border-box !important;
@@ -8037,7 +7847,6 @@ z-index: 30 !important;
 padding-top: max(46px, calc(env(safe-area-inset-top, 0px) + 38px)) !important;
 }
 .ham-buy-card { max-height: 100% !important; }
-/* v25.4.1b: left rail gap matches the airy right rail (30px phone / 40px tablet) */
 .ham-side.is-left { gap: 30px !important; }
 @media (min-width: 700px) { .ham-side.is-left { gap: 46px !important; } }
 @media (min-width: 600px) and (max-height: 930px) {
@@ -8048,12 +7857,10 @@ padding-top: max(46px, calc(env(safe-area-inset-top, 0px) + 38px)) !important;
 .ham-side.is-left { gap: 16px !important; }
 .ham-side.is-left .ham-side-btn { width: 50px !important; height: 50px !important; }
 }
-/* v25.4.1c: keep floating red X fully inside narrow phone viewports */
 @media (max-width: 430px) {
 .ham-home-modal .ham-pop-x,
 .ham-home-modal .ham-daily-x { right: -4px !important; }
 }
-/* ===== v25.5.0: Goldilocks symmetric sidebar spacing (both left & right rails) ===== */
 .ham-side.is-left,
 .ham-side.is-right {
 height: auto !important;
@@ -8090,7 +7897,6 @@ width: 54px !important;
 height: 54px !important;
 }
 }
-/* ===== v25.5.1: wardrobe / try-on headwear aligned to the Home hamster (percent of hamster box) ===== */
 .ham-ward-ov.is-head {
 top: -14% !important;
 left: 50% !important;
@@ -8108,7 +7914,6 @@ height: 46% !important;
 .ham-ward-ov.is-head.is-hw_jokduri { left: 66% !important; top: -18% !important; width: 42% !important; transform: translateX(-50%) rotate(18deg) !important; }
 .ham-ward-ov.is-head.is-hw_ingot_crown { left: 50% !important; top: -12% !important; width: 52% !important; transform: translateX(-50%) rotate(6deg) !important; }
 .ham-ward-ov.is-head.is-lny_lion_hat { left: 50% !important; top: -15% !important; transform: translateX(-50%) rotate(-5deg) !important; }
-/* Purchase preview: demo hamster wearing the headwear, same coordinates as Home */
 .ham-buy-art.is-tryon-hero { height: 210px !important; overflow: visible !important; }
 .ham-buy-hero {
 position: relative;
@@ -8120,7 +7925,6 @@ margin-top: 26px;
 .ham-buy-hero .ham-wear-layer { position: absolute; inset: 0; pointer-events: none; }
 .ham-buy-art.is-tryon-hero .ham-buy-hero img { width: 100% !important; height: 100% !important; }
 .ham-buy-art.is-tryon-hero .ham-wear-hat img, .ham-buy-art.is-tryon-hero .ham-wear-hat svg { width: 100% !important; height: 100% !important; }
-/* ===== v25.7.0: 2027 Valentine's Day Full-Scene Theme & Aligned Headwear ===== */
 .ham-splash.is-valentine {
 background: #ffd6e6 url("assets/splash-valentine-2027.webp?v=25.7.0") center center / cover no-repeat !important;
 }
@@ -8167,7 +7971,6 @@ animation: ham-val-fall 7s linear infinite;
 88% { opacity: 0.72; }
 100% { transform: translateY(105dvh) translateX(28px) rotate(135deg); opacity: 0; }
 }
-/* Sweetheart Ruby Crown aligned identically on Home hamster, Wardrobe preview & Buy/Try-On modal (snugly between ears, NEVER over eyes) */
 .ham-wear-hat.is-v25-wear.is-val_sweetheart_crown,
 .ham-ward-ov.is-head.is-val_sweetheart_crown {
 left: 50% !important;
@@ -8202,7 +8005,6 @@ pointer-events: none;
 }
 .ham-wear-hand.is-val-bow img,
 .ham-wear-hand.is-val-bouquet img { width: 100%; height: auto; display: block; }
-/* Feb 14 Valentine Gift Ceremony Modal + All Lobby Modals Viewport Safety */
 .ham-modal-card, .ham-buy-card, .ham-sheet {
 max-height: calc(100dvh - 28px) !important;
 }
@@ -8370,7 +8172,6 @@ animation: ham-val-fly 1.2s cubic-bezier(.16,.84,.44,1) forwards;
 0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
 100% { transform: translate(var(--vx), var(--vy)) scale(1.15); opacity: 0; }
 }
-/* ===== v25.7.0: Unified Home Yard Decor Visibility & Smooth Drag (t1353u-t1354u) ===== */
 .ham-ny-deco-layer {
 z-index: 4 !important;
 pointer-events: none;
@@ -8409,12 +8210,10 @@ height: 74px !important;
 width: 60px !important;
 height: 60px !important;
 }
-/* v25.7.0: Let pointer/touch events on empty lawn pass cleanly through .ham-stage to draggable .ham-yard-item decor (t1354u) */
 .ham-stage { pointer-events: none !important; }
 .ham-stage button, .ham-stage a, .ham-stage .ham-side, .ham-stage .ham-hero-actor, .ham-stage #home-hamster-actor {
 pointer-events: auto !important;
 }
-/* ===== v25.7.0 ROOT-CAUSE FIX (t1353u-t1354u): .ham-ny-deco-layer MUST NOT be scaled/shifted off-screen! ===== */
 .ham-ny-deco-layer {
 transform: none !important;
 overflow: visible !important;
@@ -8429,7 +8228,6 @@ transform: translateX(-24%) scale(1.95);
 transform-origin: 50% 48%;
 }
 }
-/* ===== v25.7.0: iOS Safari CJK Font Unification (t1361u — fixes mismatched 「黃」 glyph!) ===== */
 :lang(zh-Hant),
 :lang(zh-Hant) body,
 :lang(zh-Hant) button,
@@ -8450,14 +8248,12 @@ font-family: 'Fredoka', 'PingFang TC', 'Noto Sans TC', 'Hiragino Sans TC', 'Micr
 :lang(zh-Hans) button {
 font-family: 'Fredoka', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif !important;
 }
-/* ===== v25.7.0: Daily Rewards Ribbon Clearance (t1362u) ===== */
 .ham-daily-card.ham-daily-v253 {
 max-height: calc(100dvh - 28px) !important;
 }
 .ham-daily-card.ham-daily-v253 .ham-daily-scroll {
 padding-top: 14px !important;
 }
-/* ===== v25.7.0: Universal Ribbon Clearance & Baking Squad Pack 1-Line Fix (t1365u) ===== */
 .ham-home-modal .ham-pop:not(.is-mega) .ham-pop-scroll {
 padding-top: 14px !important;
 }
@@ -8481,7 +8277,6 @@ flex-shrink: 0;
 white-space: nowrap !important;
 font-weight: 900;
 }
-/* ===== v25.7.0: Friend Invite Compact Milestone Pills & Ribbon Clearance (t1366u) ===== */
 .ham-fr-wrap {
 padding-top: 6px !important;
 }
@@ -8510,7 +8305,6 @@ box-shadow: 0 2px 0 rgba(166, 82, 0, 0.35) !important;
 padding: 8px 9px !important;
 margin-bottom: 7px !important;
 }
-/* ===== v25.7.0: Cute Close-Up Avatar Headshot Framing (t1367u) ===== */
 .ham-live-ava {
 background: radial-gradient(circle at 50% 42%, #FFF9E6 0%, #FFE6B3 72%, #FFD28A 100%);
 overflow: hidden !important;
@@ -8558,7 +8352,6 @@ height: 40% !important;
 .ham-live-ava .ham-live-fan {
 display: none !important;
 }
-/* ===== v25.7.0: Profile Modal Inline Nickname & Live Headshot (t1368u) ===== */
 .ham-prof-ava {
 overflow: hidden !important;
 flex-shrink: 0 !important;
@@ -8597,7 +8390,6 @@ border: 2px solid #E5A952 !important;
 border-radius: 12px !important;
 box-sizing: border-box !important;
 }
-/* ===== v25.7.0: Bulletproof Red X Layering & Big-Text Mode Integrity (t1369u, t1370u, t1371u) ===== */
 .ham-home-modal {
 padding: 22px 12px 14px !important;
 overflow: visible !important;
@@ -8654,7 +8446,6 @@ letter-spacing: -0.5px;
 box-shadow: 0 2px 0 #1E3A8A;
 flex-shrink: 0;
 }
-/* ===== v25.7.0: Help ? Pill Layering & Global No-Split Fraction Counters (t1372u) ===== */
 .ham-help-pill {
 z-index: 9999 !important;
 top: -12px !important;
@@ -8678,7 +8469,6 @@ gap: 2px !important;
 display: block !important;
 line-height: 1.25 !important;
 }
-/* ===== v25.7.0: All Top Floating Circle Buttons (?, 🎁, A+, ✕) + Settings Headshot (t1375u) ===== */
 .ham-set-ava {
 width: 44px;
 height: 44px;
@@ -8698,7 +8488,6 @@ top: -12px !important;
 z-index: 9999 !important;
 top: -12px !important;
 }
-/* ===== v25.7.0: Unmistakable 3D Gift Jump Button on Cheese Monthly Leaderboard (t1376u) ===== */
 .ham-jump-prize-pill {
 position: absolute !important;
 top: -12px !important;
@@ -8723,7 +8512,6 @@ object-fit: contain !important;
 display: block !important;
 filter: drop-shadow(0 2px 3px rgba(90, 30, 0, 0.3));
 }
-/* ===== v25.7.0: Cheese Monthly Leaderboard Inline Wiggling 3D Gift (t1377u) ===== */
 @keyframes hamGiftWiggle {
 0%, 100% { transform: rotate(0deg) translateY(0) scale(1); }
 18% { transform: rotate(-9deg) translateY(-2px) scale(1.06); }
@@ -8791,7 +8579,6 @@ margin: 0 !important;
 align-self: flex-start !important;
 text-align: left !important;
 }
-/* ===== v25.7.0: Cheese Monthly Centered Vertical Stack (t1379u) ===== */
 .ham-month-top.is-centered-stack {
 display: flex !important;
 flex-direction: column !important;
@@ -8832,14 +8619,12 @@ box-shadow: 0 2px 0 rgba(168, 92, 10, 0.22);
 max-width: 100%;
 box-sizing: border-box;
 }
-/* ===== v25.7.0 (t1381u): yard decor must receive drags even when the wandering hamster overlaps it ===== */
 .ham-ny-deco-layer {
 z-index: 6 !important;
 }
 #ham-scene > .ham-deco-banner {
 z-index: 6 !important;
 }
-/* ===== v25.7.0 (t1383u): Valentine gift ceremony red X floats on the OUTER top-right corner like every other modal ===== */
 .ham-val-gift-ov {
 padding-top: max(28px, calc(env(safe-area-inset-top, 0px) + 20px));
 }
@@ -8860,7 +8645,6 @@ display: grid;
 place-items: center;
 padding: 0;
 }
-/* ===== v25.7.0 (t1394u): circular player avatars use the close-up face portrait, framed like bot avatars ===== */
 .ham-live-ava > img.ham-live-body.is-face {
 position: absolute !important;
 left: 0 !important;
@@ -8874,7 +8658,6 @@ object-fit: cover !important;
 object-position: center center !important;
 }
 .ham-pod-crown { display: none !important; }
-/* ===== v25.7.1: Front-yard X only on the long-pressed decoration (t1403u-t1405u) ===== */
 .ham-home.is-yard-edit .ham-yard-stow { display: none; }
 .ham-home.is-yard-edit .ham-yard-item { animation: none; }
 .ham-yard-item.is-editing > .ham-yard-stow {
@@ -8885,7 +8668,6 @@ animation: hamYardXPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 @keyframes hamYardXPop { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .ham-yard-item { -webkit-touch-callout: none !important; -webkit-user-select: none !important; user-select: none !important; }
 .ham-yard-edit-bar { display: none !important; }
-/* ===== v25.7.1: Mahjong Street Lamp enlarged ~1.75x to a proper tall garden lamp (t1403u) ===== */
 .ham-lny-slot.ham-yard-item.is-star-lamp {
 width: 116px !important;
 height: 122px !important;
@@ -8896,7 +8678,6 @@ width: 150px !important;
 height: 158px !important;
 }
 }
-/* ===== v25.8.0: Pikmin-style Player Level badge ===== */
 .ham-avatar { position: relative; overflow: visible !important; }
 .ham-plv-badge {
 display: inline-flex; align-items: center; justify-content: center;
@@ -8913,7 +8694,6 @@ z-index: 3; font-size: 11px; padding: 2px 6px; pointer-events: none;
 }
 .ham-plv-badge.is-profile { margin: 0 0 4px; font-size: 14px; padding: 3px 10px; }
 .ham-plv-badge.is-rank { margin-left: 6px; font-size: 11px; vertical-align: middle; }
-/* ===== v25.8.0: front-yard decorations NEVER show a remove X (idle, drag, long-press). Remove only via Decor modal. ===== */
 .ham-yard-stow,
 .ham-yard-item .ham-yard-stow,
 .ham-yard-item.is-editing > .ham-yard-stow,
@@ -8923,7 +8703,6 @@ visibility: hidden !important;
 pointer-events: none !important;
 opacity: 0 !important;
 }
-/* Mahjong lamp ~55–60% of home hamster height */
 .ham-lny-slot.ham-yard-item.is-star-lamp {
 width: 84px !important;
 height: 88px !important;
@@ -8934,12 +8713,10 @@ width: 112px !important;
 height: 118px !important;
 }
 }
-/* v25.8.0 latest: lamp height ~58% of home hamster (~176px) */
 .ham-lny-slot.ham-yard-item.is-star-lamp {
 width: 97px !important;
 height: 102px !important;
 }
-/* ===== v25.8.0: white infinity stays dead-center inside every 3D heart, including tournament podiums ===== */
 .ham-inf-heart > b,
 .ham-v25-hinf > b,
 .hpass-inf-heart > b,
@@ -8975,8 +8752,6 @@ max-height: 100% !important;
 transform: none !important;
 display: block !important;
 }
-/* ===== v25.8.0 proportional front-yard garden scale vs Home hamster =====
-Large landmarks ~75–105%, medium fixtures ~55–70%, small figurines ~38–50%. */
 .ham-lny-slot.ham-yard-item.is-blossom,
 .ham-lny-slot.ham-yard-item.is-fountain,
 .ham-lny-slot.ham-yard-item.is-val-fountain,
@@ -9004,7 +8779,6 @@ height: 76px !important;
 width: 270px !important;
 height: 140px !important;
 }
-/* v25.8.0 couplets are medium garden fixtures; string lights are a large overhead landmark */
 svg.is-couplets-svg > rect,
 svg.is-couplets-svg > text,
 svg.is-couplets-svg > defs {
@@ -9015,21 +8789,18 @@ svg.ham-deco-lights.ham-cottage-anchored-svg:not(.is-couplets-svg) > path,
 svg.ham-deco-lights.ham-cottage-anchored-svg:not(.is-couplets-svg) > g {
 transform-box: fill-box;
 }
-/* v25.8.0 daily rewards: keep row 5 fully visible */
 .ham-daily-scroll,
 .ham-daily-card .ham-daily-scroll,
 .ham-home-modal .ham-daily-scroll,
 body.ham-large-text .ham-home-modal .ham-daily-scroll {
 padding-bottom: 18px !important;
 }
-/* unlimited heart modal uses the same daily-rewards infinite heart, without the pink circle badge */
 .ham-heart-big:has(.ham-inf-heart) {
 background: none !important;
 box-shadow: none !important;
 filter: none !important;
 border-radius: 0 !important;
 }
-/* v25.8.0 daily ladder: compact ADS-slash no-ads logo beside claim buttons */
 .ham-dl-act { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .ham-dl-noads {
 width: 36px;
@@ -9043,7 +8814,6 @@ place-items: center;
 cursor: pointer;
 }
 .ham-dl-noads svg { width: 34px; height: 34px; display: block; }
-/* v25.8.0 thermal: no GPU blur on full-screen modal backdrops */
 .ham-home-modal,
 .ham-rate25-ov,
 .ham-val-gift-ov,
@@ -9174,7 +8944,6 @@ text-align: left;
 .ham-mega-duo-card.is-pass img {
 flex: 0 0 auto;
 }
-/* v25.8.0: home acorn icon matches the right infinite-heart icon */
 .ham-event.is-acorn30 > img,
 .ham-event.is-acorn30 > svg {
 width: 34px !important;
@@ -9187,7 +8956,6 @@ flex-basis: 34px !important;
 width: 34px !important;
 height: 34px !important;
 }
-/* ===== v25.9.0: No-Ads $9.99 Badge Polish (Zero Overlap + Bold Title) ===== */
 .ham-pop.is-noads .ham-noads-tier {
 padding: 20px 8px 11px !important;
 min-height: 82px !important;
@@ -9211,7 +8979,6 @@ letter-spacing: 0.02em !important;
 line-height: 1.2 !important;
 margin-top: 2px !important;
 }
-/* ===== v25.9.0: Original Bakery-Themed Player Level Crest (Bronze / Silver / Pure Gold) + Profile XP Bar ===== */
 .ham-plv-badge {
 display: inline-flex !important;
 align-items: center !important;
@@ -9270,7 +9037,6 @@ pointer-events: none !important;
 .ham-plv-xp-bar { flex: 1; height: 10px; border-radius: 999px; background: #E9D8BE; overflow: hidden; box-shadow: inset 0 1px 3px rgba(80,40,10,.22); }
 .ham-plv-xp-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #FFB830, #F97316); transition: width .35s ease; }
 .ham-plv-xp-txt { font-size: 11px; font-weight: 900; color: #7C4112; white-space: nowrap; }
-/* Blue (你) Pill BEFORE player's real profile name (ZERO duplicate 你 (你)) */
 .ham-you-pill {
 display: inline-flex !important;
 align-items: center !important;
@@ -9287,7 +9053,6 @@ line-height: 1.15 !important;
 box-shadow: 0 1.5px 0 #104E9E !important;
 vertical-align: middle !important;
 }
-/* Tiered Level-Up Ceremony (3D Gold-Foil Card Flip) */
 .ham-lvup-ov {
 position: fixed; inset: 0; z-index: 9996;
 display: flex; align-items: center; justify-content: center;
@@ -9321,7 +9086,6 @@ background: linear-gradient(180deg, #6CE366, #28B43C); color: #fff;
 font-size: 16px; font-weight: 900; cursor: pointer;
 box-shadow: 0 4px 0 #157423;
 }
-/* Standalone Piggy Bank Overlay (clickable from Win Modal & 2x Modal) */
 .ham-piggy-ov {
 position: fixed; inset: 0; z-index: 9998;
 display: flex; align-items: center; justify-content: center;
@@ -9370,7 +9134,6 @@ font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #B45309;
 padding: 10px 18px; border-radius: 999px; border: 2px solid #FBCFE8;
 background: #FFFDF8; color: #831843; font-size: 14px; font-weight: 900; cursor: pointer;
 }
-/* ===== v25.9.0: Baking Squad Join / Create Hub ===== */
 .ham-sq-hub-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
 .ham-sq-hub-tab {
 padding: 9px 10px; border-radius: 14px; border: 2px solid #F3D19C;
@@ -9425,7 +9188,6 @@ background: #FFF7E6; color: #7C4112; font-size: 12px; font-weight: 900; cursor: 
 .ham-sq-rank-num { width: 22px; text-align: center; font-weight: 900; color: #8A4F14; font-size: 13px; }
 .ham-sq-member-name { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
 .ham-sq-btn.is-gold { background: linear-gradient(180deg, #FFD85A, #F59E0B); color: #5A2600; border: 2px solid #FFF8DC; box-shadow: 0 3px 0 #B45309; }
-/* ===== v25.9.0: Silky iOS Safari Touch Drag + Full-Screen Yard Layer + House-Attached Fixed Tap Glow ===== */
 html.is-yard-dragging,
 html.is-yard-dragging body,
 #ham-home.is-yard-dragging {
@@ -9458,7 +9220,6 @@ pointer-events: auto !important;
 filter: brightness(1.38) drop-shadow(0 0 14px rgba(255, 230, 110, 0.96)) !important;
 transition: filter .22s ease !important;
 }
-/* Fountain tap water-spray arcs + ripples */
 .ham-lny-slot.is-fountain.is-tapped .ham-fountain-spray i,
 .ham-lny-slot.is-val-fountain.is-tapped .ham-fountain-spray i {
 opacity: 1 !important;
@@ -9473,7 +9234,6 @@ animation: hamFountainArc 0.85s cubic-bezier(.2, .8, .3, 1) forwards !important;
 .ham-fountain-spray i:nth-child(2) { --fx: -7px; }
 .ham-fountain-spray i:nth-child(3) { --fx: 7px; }
 .ham-fountain-spray i:nth-child(4) { --fx: 18px; }
-/* ===== v25.9.0: Compact Floating Layer-Order Pill ("移到最上層" / "移到最下層") ===== */
 .ham-yard-layer-pill {
 position: absolute;
 transform: translate(-50%, -100%);
@@ -9508,7 +9268,6 @@ background: #FFF6E0;
 color: #7C4112;
 border-color: #E5C28E;
 }
-/* v25.9.0-UI-AUDIT-FIXES */
 .ham-mega-duo, .ham-mega-duo.is-top, .ham-mega-duo.is-bottom {
 display: grid !important;
 grid-template-columns: 1fr 1fr !important;
@@ -9530,7 +9289,6 @@ gap: 8px !important;
 transform: none !important;
 rotate: 0deg !important;
 }
-/* v25.9.0-I18N-LINEBREAK */
 .ham-nowrap { white-space: nowrap !important; }
 .ham-mega-duo-card b, .ham-pop h2, .ham-pop p, .ham-card-btn, .ham-home-modal button, .ham-home-modal h2, .ham-home-modal p, .hpass-tier-name, .hpass-head h2, .hpass-sub {
 line-break: strict;
@@ -9540,7 +9298,6 @@ text-wrap: balance;
 html:lang(ko) .ham-mega-duo-card b, html:lang(ko) .ham-pop p, html:lang(ko) .ham-card-btn, html:lang(en) .ham-mega-duo-card b, html:lang(en) .ham-pop p, html:lang(en) .ham-card-btn {
 word-break: keep-all;
 }
-/* v25.9.0-NOADS-3FIXES */
 .ham-pop.is-noads .ham-mega-hero, .ham-mega-hero {
 min-height: 158px !important; height: 158px !important;
 display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
@@ -9562,7 +9319,6 @@ margin: 6px auto 0 !important; padding: 4px 18px 5px !important; font-size: 15.5
 position: absolute !important; top: -12px !important; right: 2px !important; left: auto !important; transform: none !important;
 font-size: 9.5px !important; font-weight: 900 !important; padding: 2px 7px !important; line-height: 1.25 !important; white-space: nowrap !important; z-index: 6 !important;
 }
-/* ===== v25.10.0: Chef Profile Top Header Redesign + 3D Tier Medal + Aligned XP Row ===== */
 .ham-prof-head.is-v2510 {
 display: flex !important;
 flex-direction: column !important;
@@ -9685,7 +9441,6 @@ white-space: nowrap !important;
 text-align: right !important;
 line-height: 1.1 !important;
 }
-/* ===== v25.10.0: No-Ads Mega Bundle 2x2 Unified Stacked Centered Perk Cards ===== */
 .ham-mega-duo.is-top,
 .ham-mega-duo.is-bottom {
 display: grid !important;
@@ -9727,7 +9482,6 @@ white-space: normal !important;
 max-width: 100% !important;
 padding: 0 2px !important;
 }
-/* ===== v25.10.0: Restrained LINE-Style Social Red Number Badges + 2s Top Floating Toast ===== */
 .ham-side-btn.is-friends-social,
 .ham-tab {
 overflow: visible !important;
@@ -9754,7 +9508,9 @@ z-index: 25;
 pointer-events: none;
 box-sizing: border-box;
 }
+.ham-social-badge,
 .ham-social-badge[hidden] { display: none !important; }
+.ham-tab.is-soft-glow { box-shadow: 0 0 0 3px rgba(251,191,36,.52), 0 0 18px rgba(245,158,11,.72); animation: hamChestSoftGlow 1.9s ease-in-out infinite; }
 .ham-social-toast {
 position: fixed;
 top: max(14px, env(safe-area-inset-top));
@@ -9778,7 +9534,6 @@ transition: opacity 0.24s ease, transform 0.24s ease;
 opacity: 0;
 transform: translate(-50%, -10px);
 }
-/* ===== v25.10.0: In-Game Photo Share to Baking Squad & Squad Photo Feed ===== */
 .ham-photo-acts {
 display: flex;
 flex-wrap: wrap;
@@ -9873,7 +9628,6 @@ line-height: 1.35;
 background: linear-gradient(180deg, #FFFDF5, #FFF2D6);
 border-color: #F0C97A;
 }
-/* v25.11.1: New Year gift outfit deep-link highlight */
 .ham-ward-card.is-ny-gift-focus {
 position: relative;
 z-index: 3;
@@ -9886,10 +9640,8 @@ border-radius: 16px;
 50% { box-shadow: 0 0 0 4px #FFE38A, 0 0 0 10px rgba(255, 210, 74, 0.7), 0 10px 22px rgba(180, 110, 10, 0.34); }
 }
 .ham-event-launch-hi[role="button"] { text-decoration: underline; text-underline-offset: 3px; }
-/* v25.11.2: 15-win Mystery Three-Pick crisp solid text (zero stroke/outline) */
 .ham-gacha-title { color: #FFE76B !important; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35) !important; }
 .ham-gacha-sub, .ham-gacha-card .ham-gacha-lbl { color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32) !important; }
-/* ===== v25.11.2: Friends List Standalone 「送朋友紅包」 System ===== */
 .ham-fr-env-acts { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .ham-fr-redenv-btn {
 display: inline-flex; align-items: center; gap: 5px;
@@ -9958,8 +9710,6 @@ box-shadow: 0 4px 0 #7F1D1D;
 .ham-redenv-from { margin: 4px 0; font-size: 15px; font-weight: 900; color: #4A2B16; }
 .ham-redenv-note { margin: 0 0 10px; font-size: 13px; color: #7C3A16; line-height: 1.45; }
 .ham-redenv-prize { display: inline-flex; align-items: center; gap: 6px; font-size: 24px; font-weight: 900; color: #B45309; margin-bottom: 14px; }
-/* ===== v25.11.3 Visual Polish: Leaderboards, Baking Squad, Avatar Lv Pill, Invite 4th Card, Shop Cards ===== */
-/* 5. All 3 Leaderboards: Solid bold black rank digits (zero text-shadow lines), clean 4-column spacing, zero nickname clipping */
 .ham-rank-medal,
 .ham-tour-rank,
 .ham-sq-rank-num,
@@ -9999,7 +9749,6 @@ white-space: nowrap !important;
 text-align: right !important;
 font-variant-numeric: tabular-nums;
 }
-/* 7. Baking Squad (奶油烘焙小隊): Candy Crush clean header + symmetrical 4-tab bar + 3-zone member rows */
 .ham-sq-hero {
 display: grid !important;
 grid-template-columns: 56px minmax(0, 1fr) auto !important;
@@ -10150,7 +9899,6 @@ color: #D9531E !important;
 font-variant-numeric: tabular-nums;
 padding-left: 6px !important;
 }
-/* 8. Invite Friends 4th Red Envelope Card + Friend Picker */
 .ham-inv-mile.is-redenv-card {
 background: linear-gradient(180deg, #FFF1F2 0%, #FFE4E6 100%) !important;
 border: 2px solid #FB7185 !important;
@@ -10191,7 +9939,6 @@ font-size: 13.5px;
 font-weight: 800;
 font-family: var(--ham-font-ui);
 }
-/* 9. Home Top-Left Avatar Lv Pill: Wider than avatar frame, centered, spacious for Lv.12..Lv.999 */
 .ham-avatar {
 overflow: visible !important;
 }
@@ -10211,7 +9958,6 @@ font-size: 11.5px !important;
 line-height: 1.2 !important;
 z-index: 4 !important;
 }
-/* 10. Dessert Shop Card Polish: 1h Unlimited Hearts centered, 2x2 enlarged Trial Pack, uncropped Starter Pack */
 .ham-shop .ham-pack2.is-pack-unlimited .ham-pack-info {
 display: flex !important;
 flex-direction: column !important;
@@ -10246,7 +9992,6 @@ width: 100% !important;
 height: 100% !important;
 object-fit: contain !important;
 }
-/* ===== v25.11.4: Invite 2x2 grid 4th card cover — large micro-3D red envelope + single-line label ===== */
 .ham-inv-mile.is-redenv-card {
 justify-content: center !important;
 padding: 6px 4px !important;
@@ -10268,7 +10013,6 @@ line-height: 1.15 !important;
 margin-top: 4px !important;
 padding: 0 2px !important;
 }
-/* v25.11.4 cover label: plain dark text, no orange pill; match sibling card frame */
 .ham-inv-mile.is-redenv-card {
 background: #FFF !important;
 border: 2px solid #FFD88A !important;
@@ -10290,7 +10034,6 @@ padding: 0 !important;
 display: block !important;
 text-align: center !important;
 }
-/* v25.11.4 invite 2x2: vertically center all 4 cards, identical icon box */
 .ham-inv-miles > .ham-inv-mile.is-m1,
 .ham-inv-miles > .ham-inv-mile.is-m2,
 .ham-inv-miles > .ham-inv-mile.is-m3,
@@ -10311,7 +10054,6 @@ width: 72px !important;
 height: 72px !important;
 object-fit: contain !important;
 }
-/* ===== v25.11.5: metallic stacked-Lv crest to the RIGHT of the home avatar ===== */
 .ham-home-top {
 grid-template-columns: 96px 1fr auto 44px !important;
 }
@@ -10380,7 +10122,6 @@ letter-spacing: -0.02em;
 .ham-plv-badge.is-hud.is-crest-stack .ham-lv-stack b {
 text-shadow: 0 1px 0 rgba(255,255,255,.55);
 }
-/* v25.11.12 ground the home hamster: contact shadow sits under the feet */
 .ham-actor-mover { transform-origin: 50% 96%; }
 .ham-actor-shadow {
 bottom: 1%; width: 62%; height: 9%;
@@ -10391,7 +10132,6 @@ background: radial-gradient(ellipse at center, rgba(28, 44, 12, .62) 0%, rgba(28
 35% { transform: rotate(4deg) translateY(0); }
 70% { transform: rotate(-2deg) translateY(0); }
 }
-/* v25.11.12 keep both No-Ads price buttons fully visible on phones */
 @media (max-width: 699px) {
 .ham-pop.is-noads .ham-mega-hero { min-height: 136px !important; height: 136px !important; padding-top: 4px !important; }
 .ham-pop.is-noads .ham-mega-badge { width: 80px !important; height: 80px !important; }
@@ -10400,7 +10140,6 @@ background: radial-gradient(ellipse at center, rgba(28, 44, 12, .62) 0%, rgba(28
 .ham-pop.is-noads .ham-noads-tprice { font-size: 23px !important; }
 .ham-pop.is-noads .ham-noads-tier small { display: block; font-size: 10px !important; line-height: 1.2 !important; white-space: normal !important; }
 }
-/* v25.11.12: No-Ads scope disclosure */
 .ham-ads-scope {
 display: block;
 margin: 6px 0;
@@ -10420,7 +10159,6 @@ overflow: visible;
 -webkit-line-clamp: unset;
 }
 body .ham-shop .ham-pack2 .ham-ads-scope, body .ham-ads-scope { color: #4c352a !important; -webkit-text-fill-color: #4c352a !important; text-shadow: none !important; filter: none !important; }
-/* ===== v25.11.12-fix1: Friends Tab (matches Baking Squad design system, virtualized 300-friend list, strict grid alignment) ===== */
 .ham-fl-tabs { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 10px; }
 .ham-fl-tabs button { min-height: 44px; white-space: nowrap; }
 .ham-fl-head {
@@ -10518,7 +10256,6 @@ gap: 4px; text-align: center; white-space: nowrap; overflow: hidden; text-overfl
 .ham-fl-act-btn.is-pair { width: 66px !important; flex: 0 0 66px !important; font-size: 11.5px !important; padding: 0 4px !important; }
 .ham-fl-act-btn.is-single { width: 106px !important; flex: 0 0 106px !important; font-size: 12px !important; }
 }
-/* v25.11.12-fix1: Friends tab visual polish & zero-overlap row grid */
 .ham-fl-tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; margin: 4px 0 10px !important; }
 .ham-fl-tabs button {
 min-height: 44px !important; height: 44px !important; border-radius: 14px !important;
@@ -10541,7 +10278,6 @@ text-shadow: 0 1px 0 rgba(120, 48, 0, 0.5) !important;
 .ham-fl-act-btn.is-pair { width: 61px !important; flex: 0 0 61px !important; font-size: 11.5px !important; padding: 0 4px !important; }
 .ham-fl-act-btn.is-single { width: 104px !important; flex: 0 0 104px !important; font-size: 12px !important; padding: 0 6px !important; }
 }
-/* v25.11.12-fix1: right-align Friends actions cleanly with full name room */
 .ham-fl-viewport .ham-fl-row {
 display: grid !important;
 grid-template-columns: 38px minmax(0, 1fr) auto !important;
@@ -10560,29 +10296,25 @@ gap: 6px !important;
 }
 .ham-fl-viewport .ham-fl-act-btn.is-pair { width: 58px !important; flex: 0 0 58px !important; padding: 0 4px !important; font-size: 12px !important; }
 .ham-fl-viewport .ham-fl-act-btn.is-single { width: 96px !important; flex: 0 0 96px !important; padding: 0 6px !important; font-size: 12px !important; }
-
-/* v25.11.12-fix1: friends list rows avoid shadows/filters while scrolling */
 .ham-fl-viewport .ham-fl-row,
 .ham-fl-viewport .ham-fl-ava,
 .ham-fl-viewport .ham-fl-act-btn,
 .ham-fl-viewport .ham-sq-btn {
-  box-shadow: none !important;
-  filter: none !important;
-  text-shadow: none !important;
+box-shadow: none !important;
+filter: none !important;
+text-shadow: none !important;
 }
 .ham-fl-viewport .ham-fl-row {
-  contain: content;
-  border-color: #fff;
-  outline: 1.5px solid #ecc48a;
-  outline-offset: -1.5px;
+contain: content;
+border-color: #fff;
+outline: 1.5px solid #ecc48a;
+outline-offset: -1.5px;
 }
-
-/* v25.11.12-fix1: friends modal only - live side columns hidden while their bitmap stand-in shows */
 #ham-home.is-fl-side-snap .ham-side { visibility: hidden !important; }
 #ham-home.is-fl-side-snap .ham-side * { animation-play-state: paused !important; }
 .ham-side-snap { max-width: none !important; }
-
-/* Short iPad in-app browser: keep the baseline hamster position on standard iPad, lift only when the Level button would overlap. */
 @media (min-width: 700px) and (max-height: 950px) {
 .home-hamster-actor { bottom: calc(24.5% + 32px); }
 }
+@keyframes hamHeartFreeHalo{0%,100%{box-shadow:0 0 0 0 rgba(255,112,150,.55),0 0 12px rgba(255,165,195,.55)}50%{box-shadow:0 0 0 6px rgba(255,112,150,0),0 0 18px rgba(255,195,120,.85)}}
+#ham-heart-btn.is-free-glow{animation:hamHeartFreeHalo 2.6s ease-in-out infinite;}

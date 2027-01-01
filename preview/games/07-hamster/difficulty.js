@@ -899,6 +899,7 @@
     if(id<=2) return 'easy';
     if(id<=4) return 'normal';
     const d=id%10;
+    if(id===10) return 'hard'; // Claire 2026-12-31 23:09: no super-hard before Lv.20
     if(d===0) return 'super';
     if(d===1||d===5) return 'easy';
     if(id>=31&&(d===3||d===8)) return 'hard';

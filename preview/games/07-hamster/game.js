@@ -31,18 +31,8 @@
   (function installSafariAntiZoom() {
     if (window.__hamsterAntiZoomInstalled) return;
     window.__hamsterAntiZoomInstalled = true;
-    var lastTouchEnd = 0;
-    document.addEventListener('touchend', function (e) {
-      var target = e.target;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)) return;
-      var now = Date.now();
-      if (now - lastTouchEnd <= 300) {
-        // Prevent iOS Safari double-tap zoom; .ham-box already dispatches on pointerdown, and regular buttons still work via touch-action: manipulation
-        var isRegularBtn = target && target.closest && target.closest('button:not(.ham-box), a[href]');
-        if (!isRegularBtn && e.cancelable) e.preventDefault();
-      }
-      lastTouchEnd = now;
-    }, { passive: false });
+    // v25.11.12-fix2: Rely on CSS touch-action: manipulation instead of cancelling touchend <= 300ms,
+    // which previously swallowed rapid taps on clickable divs and .ham-box (keep pinch-zoom guards below).
     document.addEventListener('dblclick', function (e) {
       var target = e.target;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/i.test(target.tagName)) return;
@@ -67,10 +57,10 @@
       localStorage.setItem(META_KEY, JSON.stringify(Object.assign({}, prevMeta, {
         tutorialDone: !!save.tutorialDone,
         tutorialStep: save.tutorialStep || 1,
-        boostInv: save.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 },
+        boostInv: save.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 },
         boostStarterV2: !!save.boostStarterV2,
         unlockSeen: save.unlockSeen || {},
-        mechSeen: save.mechSeen || {},
+        mechSeen: Object.assign({}, prevMeta.mechSeen || {}, save.mechSeen || {}),
         streakBoostAt: save.streakBoostAt || 0,
         boostTut: save.boostTut || {}
       })));
@@ -89,13 +79,17 @@
     var meta = readMeta();
     save.tutorialDone = !!meta.tutorialDone;
     save.tutorialStep = meta.tutorialStep || 1;
-    var cur = meta.boostInv || save.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 };
-    if (!meta.boostStarterV2) {
+    var isFreshSave = !meta.boostStarterV2 && !meta.boostInv && !save.boostInv;
+    var cur = meta.boostInv || save.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 };
+    if (isFreshSave) {
+      cur = { slot: 2, shuffle: 2, ret: 2, vac: 2 };
+      save.boostStarterV2 = true;
+    } else if (!meta.boostStarterV2) {
       cur = {
-        slot: Math.max(1, cur.slot || 0),
-        shuffle: Math.max(1, cur.shuffle || 0),
-        ret: Math.max(1, cur.ret || 0),
-        vac: Math.max(1, cur.vac || 0)
+        slot: Math.max(2, cur.slot || 0),
+        shuffle: Math.max(2, cur.shuffle || 0),
+        ret: Math.max(2, cur.ret || 0),
+        vac: Math.max(2, cur.vac || 0)
       };
       save.boostStarterV2 = true;
     } else {
@@ -104,7 +98,7 @@
     save.boostInv = normalizeBoostInv(cur);
     save.boostTut = meta.boostTut && typeof meta.boostTut === 'object' ? meta.boostTut : {};
     save.unlockSeen = meta.unlockSeen || {};
-    save.mechSeen = meta.mechSeen || {};
+    save.mechSeen = Object.assign({}, save.mechSeen || {}, meta.mechSeen || {});
     save.streakBoostAt = meta.streakBoostAt || 0;
   }
   var save = Progress.load('hamster');
@@ -312,6 +306,7 @@
     if (api) api.deduct();
     if (window.Economy && Economy.breakStreak) Economy.breakStreak();
     if (window.HamsterLobby && window.HamsterLobby.noteLoseRound) window.HamsterLobby.noteLoseRound();
+    try { if (window.HamsterAchievements) window.HamsterAchievements.lose(); } catch (eAchL) {} /* achievements-hook */
     if (api && api.noteStreakBroken) api.noteStreakBroken();
   }
   function playRewarded(opts) {
@@ -337,7 +332,7 @@
     if (!api) return '';
     return ' · ' + api.adLeftLabel();
   }
-  function openGameHeartModal(out, after) {
+  function openGameHeartModal(out, after, onDismiss) {
     var api = heartsApi();
     if (!api) { if (after) after(); return; }
     var meta = api.load();
@@ -371,22 +366,30 @@
             if (after && api.canPlay()) after();
           } }
         ]);
+        if (window.HamsterLossHeartFlow) {
+          window.HamsterLossHeartFlow.wireDismissExit(document.getElementById('ham-modal'), function () { openGameHeartModal(out, after, onDismiss); });
+        }
       } }
     ];
-    var hhtml = '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited && window.HamsterV25 && window.HamsterV25.infHeartHtml ? window.HamsterV25.infHeartHtml(88) : (heart3dSvg('gh', unlimited) + '<b>' + meta.hearts + '</b>')) + '</span>' +
+    var freeCardsHtml = (window.HamsterLossHeartFlow) ? window.HamsterLossHeartFlow.renderFreeCardsHtml(api) : (api.renderDailyFree15Html ? api.renderDailyFree15Html() : '');
+    var hhtml = freeCardsHtml + '<div class="ham-heart-modal"><div class="ham-heart-hero"><span class="ham-heart-big" aria-hidden="true">' + (unlimited && window.HamsterV25 && window.HamsterV25.infHeartHtml ? window.HamsterV25.infHeartHtml(88) : (heart3dSvg('gh', unlimited) + '<b>' + meta.hearts + '</b>')) + '</span>' +
       '<span class="ham-heart-status">' + status + (unlimited || meta.hearts >= 5 ? '' : '') + '</span></div>' +
       '<p class="ham-heart-rule">' + heartText('heartRule') + '</p></div>';
-    modal(out ? heartText('heartsOut') : heartText('heartsTitle'), hhtml, actions);
+    modal((out && !api.canPlay()) ? heartText('heartsOut') : heartText('heartsTitle'), hhtml, actions);
     var hp = document.querySelector('#ham-modal .ham-pop');
     if (hp) {
       hp.classList.add('is-hearts');
       var hb = hp.querySelectorAll('.ham-card-actions .ham-card-btn');
       ['is-hcoin', 'is-had', 'is-hunl', 'is-hclose'].forEach(function (c, i) { if (hb[i]) hb[i].classList.add(c); });
+      if (window.HamsterLossHeartFlow) {
+        window.HamsterLossHeartFlow.bindFreeCards(hp, api, closeModal, after, function () { openGameHeartModal(out, after, onDismiss); });
+        window.HamsterLossHeartFlow.wireDismissExit(document.getElementById('ham-modal'), onDismiss || (out ? goHome : null));
+      }
     }
   }
-  function guardHeartStart(fn) {
+  function guardHeartStart(fn, onDismiss) {
     if (heartsCanPlay()) { fn(); return; }
-    openGameHeartModal(true, fn);
+    openGameHeartModal(true, fn, onDismiss);
   }
 
   var pendingGift = null;
@@ -1160,14 +1163,20 @@
       else if (k === 6) el.classList.add('deco-shine');
     }
   }
+  // Only food uses the unsoftened palette; hamsters and mechanisms keep softenHex().
+  function foodTone(hex) { return hex; }
+  function relLum(hex) {
+    var n = parseInt(String(hex).slice(1), 16);
+    function ch(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
+  }
   function paintTone(el, cell, palette) {
     if (!cell || !palette || !palette[cell]) return;
-    var hex = softenHex(palette[cell]);
+    var hex = foodTone(palette[cell]);
     el.style.background = toneFill(hex);
     el.style.setProperty('--ham-base', shade(hex, -58));
-    var n = parseInt(hex.slice(1), 16);
-    var lum = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.6 + (n & 255) * 0.1;
-    el.classList.toggle('is-light', lum > 170);
+    var lum = relLum(hex) + 0.05;
+    el.classList.toggle('is-light', lum >= 0.2954808695);
   }
   function keySvg(col, uid) {
     var c = col || '#FFD43B';
@@ -1474,25 +1483,18 @@
       if (!playMounted || !state || won || lost || clicks <= 0) return;
       var lvNow = level();
       if (!lvNow || !lvNow.id) return;
-      if (Logic.countCells(state.grid) <= 0) return;
+      var savedState = Logic.cloneState(truth || state);
+      if (Logic.countCells(savedState.grid) <= 0) return;
+      // A boxId sequence must continue after restored boxes.
+      savedState.giftCollected = !!(state.giftCollected || savedState.giftCollected);
+      savedState.reserved = null;
       localStorage.setItem(MIDLEVEL_KEY, JSON.stringify({
         levelId: lvNow.id,
         clicks: clicks,
         usedBoost: !!usedBoost,
-        initialBoardCells: initialBoardCells || Logic.countCells(state.grid),
+        initialBoardCells: initialBoardCells || Logic.countCells(savedState.grid),
         savedAt: Date.now(),
-        state: {
-          grid: state.grid,
-          columns: state.columns,
-          slots: state.slots,
-          crates: state.crates,
-          keys: state.keys,
-          sealed: state.sealed,
-          giftCell: state.giftCell,
-          giftCollected: !!state.giftCollected,
-          cleared: state.cleared || 0,
-          dualNest: !!state.dualNest
-        }
+        state: savedState
       }));
     } catch (e) {}
   }
@@ -1517,16 +1519,38 @@
       clicks = Math.max(0, Number(snap.clicks) || 0);
       usedBoost = !!snap.usedBoost;
       if (snap.initialBoardCells > 0) initialBoardCells = snap.initialBoardCells;
+      state.slotCap = snap.state.slotCap || state.slots.length;
+      var maxBoxId = 0;
+      state.slots.forEach(function (slot) { if (slot && slot.boxId > maxBoxId) maxBoxId = slot.boxId; });
+      state._boxSeq = Math.max(Number(snap.state._boxSeq) || 1, maxBoxId + 1);
+      state._slotLinkSeq = Number(snap.state._slotLinkSeq) || 0;
+      state.key = state.keys && state.keys.length ? state.keys[0] : null;
+      Logic.syncLocks(state);
       return true;
     } catch (e) { return false; }
   }
+  var midSnapshotOwned = false;
   if (!root.__hamMidLevelBound) {
     root.__hamMidLevelBound = true;
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) saveMidLevelProgress();
-    });
-    window.addEventListener('pagehide', function () {
+    function saveBeforeLeaving() {
+      if (!playMounted) return;
+      // Never leave an older snapshot behind if the current run cannot be saved.
+      clearMidLevelProgress();
       saveMidLevelProgress();
+      midSnapshotOwned = true;
+    }
+    function discardSnapshotAfterReturn() {
+      if (!midSnapshotOwned) return;
+      clearMidLevelProgress();
+      midSnapshotOwned = false;
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) saveBeforeLeaving();
+      else discardSnapshotAfterReturn();
+    });
+    window.addEventListener('pagehide', saveBeforeLeaving);
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted && !document.hidden) discardSnapshotAfterReturn();
     });
   }
 
@@ -1542,6 +1566,7 @@
     initialBoardCells = Math.max(1, Logic.countCells(state.grid));
     clicks = 0;
     usedBoost = false;
+    try { if (window.HamsterAchievements) window.HamsterAchievements.resetRun(); } catch (eAchR) {} /* achievements-hook */
     won = false;
     lost = false;
     busyAnim = false;
@@ -1551,7 +1576,7 @@
     pendingBoost = null;
     vacPicking = false;
     vacPaid = false;
-    try { paintVacBanner(); closeBoostConfirm(); } catch (eVac) {}
+    try { paintVacBanner(); closeBoostConfirm(); closeGuidedToolTip(); } catch (eVac) {}
     stopCarry();
     save.current = levelById(index + 1).id;
     Progress.save('hamster', save);
@@ -1630,7 +1655,7 @@
       else if (grpCounts[gk] === 2) hasLink2 = true;
     });
     if (hasMystery) found.push('mystery');
-    if (st.keys && st.keys.length > 0) found.push('key');
+    if (st.key || (st.keys && st.keys.length > 0)) found.push('key');
     if (hasLink2) found.push('link');
     if (hasLink3) found.push('link3');
     if (st.crates && st.crates.length > 0) found.push('crate');
@@ -1668,7 +1693,8 @@
     present.forEach(function (k) {
       var debut = firstMap[k];
       if (debut == null) debut = curId; // mechanic not in LEVELS (e.g. endless-only): treat current as debut
-      if (curId > debut) {
+      var maxProg = Math.max(curId || 1, Number(save.unlocked) || 1, Number(save.current) || 1);
+      if (curId > debut || (maxProg > debut && curId !== debut)) {
         // Returning player already past the debut level: never spam, just remember it silently.
         if (!save.mechSeen[k]) { save.mechSeen[k] = true; changed = true; }
         return;
@@ -1768,6 +1794,7 @@
     });
   }
   function render() {
+    try { if (window.HamsterAchievements && state && !won) window.HamsterAchievements.sample(truth || state); } catch (eAchS) {} /* achievements-hook */
     var lv = level();
     renderLevelCapsule(lv);
     paintSpeed();
@@ -1830,6 +1857,7 @@
     paintCrateOverlays();
   }
   function renderSlots() {
+    try { if (window.HamsterAchievements && state && !won) window.HamsterAchievements.sample(truth || state); } catch (eAchS3) {} /* achievements-hook */
     var lv = level();
     geo = null;
     var slots = document.getElementById('ham-slots');
@@ -1848,7 +1876,7 @@
         el.innerHTML = '';
       }
       slots.appendChild(el);
-    });
+    });    paintLinks();
   }
   // 只重畫下面五欄箱子（點箱子、解鎖時用），不必把整個盤面 784 格重畫一次。
   function paintColumns() {
@@ -1889,7 +1917,7 @@
           var lockHtml = locked ? ('<span class="ham-padlock' + (sealN > 0 ? ' is-seal' : '') + '"" aria-hidden="true">' + padlockSvg(lockCol, sealN) + '</span>') : '';
           var cntColHex = (box.countColor && lv.palette && lv.palette[box.countColor]) ? lv.palette[box.countColor] : '';
           var cntBadge = box.count > 0 ? ('<span class="ham-lock" aria-hidden="true"></span><b class="ham-count"' + (cntColHex ? ' style="background:' + cntColHex + ';color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45)"' : '') + '>' + box.count + '</b>') : '';
-          el.innerHTML = lockHtml + (mystery ? '<b>?</b>' : (cntBadge + chip(box)));
+          el.innerHTML = lockHtml + (mystery ? '<span class="ham-myst-q" aria-hidden="true"><svg viewBox="0 0 40 40" width="28" height="28"><path d="M13.5 14.5C13.5 10.6 16.5 8 20.5 8C24.6 8 27.5 10.5 27.5 14C27.5 17.2 25.1 18.8 22.7 20.3C21.1 21.3 20.4 22.1 20.4 24.2" fill="none" stroke="#5B3A9E" stroke-width="7.5" stroke-linecap="round"/><path d="M13.5 14.5C13.5 10.6 16.5 8 20.5 8C24.6 8 27.5 10.5 27.5 14C27.5 17.2 25.1 18.8 22.7 20.3C21.1 21.3 20.4 22.1 20.4 24.2" fill="none" stroke="#FFFDF5" stroke-width="4.8" stroke-linecap="round"/><circle cx="20.4" cy="31.2" r="4.2" fill="#5B3A9E"/><circle cx="20.4" cy="31.2" r="2.8" fill="#FFFDF5"/></svg></span>' : (cntBadge + chip(box)));
           if (n === 0) {
             el.disabled = won || lost;
             el.setAttribute('aria-label', locked ? t('lockedCol') : box.count > 0 ? t('countedBox') : box.link != null ? t('pairBox') : t('box'));
@@ -2227,24 +2255,15 @@
     }
   }
   window.addEventListener('resize', function () { if (ftue) placeTutorialHand(); });
-  var unlockAt = { slot: 3, shuffle: 6, ret: 9, vac: 16 };
+  // Claire 2027-01-01 01:52 & 02:12-02:13: all 4 tools unlocked from Lv.1; guided tutorial Lv.1-4 (ret -> shuffle -> slot -> vac)
+  var unlockAt = { slot: 1, shuffle: 1, ret: 1, vac: 1 };
+  var GUIDED_TOOL_LEVELS = { 1: 'ret', 2: 'shuffle', 3: 'slot', 4: 'vac' };
+  var activeGuidedTool = null;
   var boostFile = { slot: 'slot', shuffle: 'shuffle', ret: 'pickup', vac: 'vacuum' };
-  function boostOpen(id) {
-    var lv = level();
-    var curId = (lv && lv.id) || 1;
-    return curId >= (unlockAt[id] || 1);
-  }
-  function boostUnlockLabel(reqLv) {
-    return L({
-      'zh-TW': '第 ' + reqLv + ' 關解鎖',
-      'zh-CN': '第 ' + reqLv + ' 关解锁',
-      en: 'Unlocks Lv.' + reqLv,
-      ja: '第' + reqLv + '関解放',
-      ko: 'Lv.' + reqLv + ' 해금'
-    });
-  }
+  function boostOpen(id) { return true; }
+  function boostUnlockLabel() { return ''; }
   function boostInv() {
-    save.boostInv = save.boostInv || { slot: 1, shuffle: 1, ret: 1, vac: 1 };
+    save.boostInv = save.boostInv || { slot: 2, shuffle: 2, ret: 2, vac: 2 };
     return save.boostInv;
   }
   function grantBoost(id, n) {
@@ -2323,6 +2342,7 @@
           return;
         }
         if (item.id === 'vac' && vacPicking) { item.run(); return; }
+        if (activeGuidedTool === item.id) { runGuidedToolNow(item.id); return; }
         if (ftue && ftueTarget && ftueTarget === btn) { item.run(); return; }
         confirmBoostUse(item);
       });
@@ -2336,20 +2356,21 @@
   function confirmBoostUse(item) {
     if (won || lost) return;
     closeBoostConfirm();
-    var okTxt = L({ 'zh-TW': '確定使用', 'zh-CN': '确定使用', en: 'Use Now', ja: '使う', ko: '사용하기' });
-    var cancelTxt = L({ 'zh-TW': '取消', 'zh-CN': '取消', en: 'Cancel', ja: 'キャンセル', ko: '취소' });
+    var okTxt = L({ 'zh-TW': '好呀！', 'zh-CN': '好呀！', en: 'Yes!', ja: '使うよ！', ko: '좋아요!' });
+    var cancelTxt = L({ 'zh-TW': '先不要', 'zh-CN': '先不要', en: 'Not Now', ja: 'やめる', ko: '다음에' });
+    var askLine = L({ 'zh-TW': '要派出「' + item.label + '」幫忙嗎？', 'zh-CN': '要派出「' + item.label + '」帮忙吗？', en: 'Call in ' + item.label + '?', ja: '「' + item.label + '」を使う？', ko: '「' + item.label + '」 쓸까요?' });
     var wrap = document.createElement('div');
     wrap.id = 'ham-boost-confirm';
-    wrap.className = 'ham-boost-confirm';
+    wrap.className = 'ham-boost-confirm is-playful';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-label', item.label);
     wrap.innerHTML =
-      '<div class="ham-boost-confirm-card">' +
-        '<div class="ham-boost-confirm-head">' +
-          '<img class="ham-boost-confirm-ico" src="assets/boosters/' + boostFile[item.id] + '.png" alt="">' +
-          '<div class="ham-boost-confirm-txt"><strong>' + item.label + '</strong><span>' + item.desc + '</span></div>' +
+      '<div class="ham-boost-confirm-card is-playful">' +
+        '<div class="ham-bc-peek" aria-hidden="true"><img class="ham-bc-hamster" src="assets/dressed/hamster_base.webp?v=25.3.3" alt="" draggable="false"><span class="ham-bc-tool-badge"><img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>×1</b></span></div>' +
+        '<div class="ham-boost-confirm-head is-playful">' +
+          '<div class="ham-boost-confirm-txt"><strong>' + askLine + '</strong><span>' + item.desc + '</span></div>' +
         '</div>' +
-        '<div class="ham-boost-confirm-acts">' +
+        '<div class="ham-boost-confirm-acts is-playful">' +
           '<button type="button" class="ham-boost-confirm-btn is-cancel" id="ham-boost-confirm-cancel">' + cancelTxt + '</button>' +
           '<button type="button" class="ham-boost-confirm-btn is-ok" id="ham-boost-confirm-ok">' + okTxt + '</button>' +
         '</div>' +
@@ -2359,50 +2380,114 @@
     document.getElementById('ham-boost-confirm-cancel').onclick = function () { closeBoostConfirm(); };
     document.getElementById('ham-boost-confirm-ok').onclick = function () { closeBoostConfirm(); item.run(); };
   }
+  function closeGuidedToolTip() {
+    activeGuidedTool = null;
+    var el = document.getElementById('ham-guided-tool');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    document.querySelectorAll('#ham-boost .ham-boost-btn.is-guided').forEach(function (b) { b.classList.remove('is-guided'); });
+  }
+  function markGuidedToolSeen(bid) {
+    save.boostTut = save.boostTut || {};
+    save.boostTut[bid] = true;
+    save.boostUnlockedSeen = save.boostUnlockedSeen || {};
+    save.boostUnlockedSeen[bid] = true;
+    Progress.save('hamster', save);
+    writeMeta();
+  }
+  function runGuidedToolNow(bid) {
+    if (!bid || won || lost) return;
+    markGuidedToolSeen(bid);
+    closeGuidedToolTip();
+    if (bid === 'ret') {
+      // Ensure a visible box is sitting in a slot so 撿回 visibly returns it to the queue and consumes 1 ret
+      if (truth && truth.slots && !truth.slots.some(function (s) { return s && s.n > 0; })) {
+        for (var ci = 0; ci < state.columns.length; ci++) {
+          if (state.columns[ci] && state.columns[ci].length > 0) {
+            var b0 = state.columns[ci].shift();
+            var b1 = truth.columns[ci].shift();
+            var emptyIdx = state.slots.findIndex(function (s) { return !s; });
+            if (emptyIdx < 0) emptyIdx = 0;
+            if (!b0.n) b0.n = b0.cap || b0.size || 3;
+            if (!b1.n) b1.n = b1.cap || b1.size || 3;
+            state.slots[emptyIdx] = b0;
+            truth.slots[emptyIdx] = b1;
+            render();
+            break;
+          }
+        }
+      }
+      useReturn();
+      return;
+    }
+    if (bid === 'shuffle') { useShuffle(); return; }
+    if (bid === 'slot') { useSlot(); return; }
+    if (bid === 'vac') {
+      // Consume 1 vac from inventory and clear the color of the first available top box so Lv.4 remains clearable
+      if (boostCount('vac') > 0 && state && state.columns) {
+        var targetColor = null;
+        for (var vc = 0; vc < state.columns.length; vc++) {
+          var col = state.columns[vc];
+          if (col && col.length > 0 && col[0] && (col[0].c != null || col[0].color != null)) {
+            targetColor = col[0].c != null ? col[0].c : col[0].color;
+            break;
+          }
+        }
+        if (targetColor != null) {
+          spendBoost('vac', price().hamsterVacuum, 'hamster-vacuum', function () {
+            Logic.vacuum(state, targetColor);
+            if (Logic.countCells(state.grid) > 0) { Logic.ensureSolvable(state, Math.random, 350); Logic.revealTops(state.columns); }
+            usedBoost = true;
+            afterBoost();
+            if (!won && !lost) toast(t('vacuumed'));
+          });
+          return;
+        }
+      }
+      useVacuum();
+    }
+  }
   function maybeUnlockTeach() {
+    closeGuidedToolTip();
     var cur = level();
     var curId = cur && cur.id;
     if (!curId) return;
-    save.boostUnlockedSeen = save.boostUnlockedSeen || {};
-    var order = ['slot', 'shuffle', 'ret', 'vac'];
-    var meta = {
-      slot: { label: t('slotAdd'), desc: t('slotDesc') },
-      shuffle: { label: t('shuffle'), desc: t('shuffleDesc') },
-      ret: { label: t('takeBack'), desc: t('returnDesc') },
-      vac: { label: t('vacuum'), desc: t('vacuumDesc') }
+    var bid = GUIDED_TOOL_LEVELS[curId];
+    if (!bid) return;
+    save.boostTut = save.boostTut || {};
+    if (save.boostTut[bid]) return;
+    if (boostCount(bid) <= 0) return;
+
+    var copy = {
+      ret: L({ 'zh-TW': '點「撿回」，把盒子放回隊伍！', 'zh-CN': '点「捡回」，把盒子放回队伍！', en: 'Tap Undo to send a box back!', ja: '「もどす」で箱を戻そう！', ko: "'되돌리기'로 상자를 돌려놔요!" }),
+      shuffle: L({ 'zh-TW': '點「洗牌」，把顏色重新打散！', 'zh-CN': '点「洗牌」，把颜色重新打散！', en: 'Tap Shuffle to mix up colors!', ja: '「シャッフル」で色を混ぜよう！', ko: "'셔플'로 색을 섞어봐요!" }),
+      slot: L({ 'zh-TW': '點「擴充槽」，多加一格更安心！', 'zh-CN': '点「扩充槽」，多加一格更安心！', en: 'Tap Extra Slot for one more space!', ja: '「スロット追加」で枠を増やそう！', ko: "'슬롯 추가'로 칸을 늘려요!" }),
+      vac: L({ 'zh-TW': '點「吸塵器」，一次吸光同色！', 'zh-CN': '点「吸尘器」，一次吸光同色！', en: 'Tap Vacuum to clear one color!', ja: '「そうじき」で同じ色を一掃！', ko: "'청소기'로 같은 색을 싹 비워요!" })
+    }[bid];
+    var tryBtnTxt = L({ 'zh-TW': '試用看看', 'zh-CN': '试用看看', en: 'Try It', ja: '使ってみる', ko: '써보기' });
+
+    activeGuidedTool = bid;
+    var btnEl = document.querySelector('#ham-boost .ham-boost-btn[data-boost="' + bid + '"]');
+    if (btnEl) btnEl.classList.add('is-guided');
+
+    var tip = document.createElement('div');
+    tip.id = 'ham-guided-tool';
+    tip.className = 'ham-guided-tool';
+    tip.setAttribute('role', 'dialog');
+    tip.setAttribute('data-guided-boost', bid);
+    tip.innerHTML =
+      '<button type="button" class="ham-guided-x" id="ham-tut-skip-x" aria-label="' + t('close') + '">×</button>' +
+      '<img class="ham-guided-ico" src="assets/boosters/' + boostFile[bid] + '.png" alt="">' +
+      '<div class="ham-guided-body"><p>' + copy + '</p><button type="button" class="ham-guided-go" id="ham-tut-use-btn">' + tryBtnTxt + '</button></div>';
+    var playHost = document.getElementById('ham-play') || document.body;
+    playHost.appendChild(tip);
+
+    document.getElementById('ham-tut-skip-x').onclick = function () {
+      markGuidedToolSeen(bid);
+      closeGuidedToolTip();
     };
-    var newly = null;
-    for (var i = 0; i < order.length; i++) {
-      var bid = order[i];
-      if (curId === unlockAt[bid] && !save.boostUnlockedSeen[bid]) {
-        newly = bid;
-        save.boostUnlockedSeen[bid] = true;
-      } else if (curId > unlockAt[bid] && !save.boostUnlockedSeen[bid]) {
-        save.boostUnlockedSeen[bid] = true;
-      }
-    }
-    if (!newly) return;
-    Progress.save('hamster', save);
-    writeMeta();
-    var unlockTitle = L({ 'zh-TW': '新道具解鎖！', 'zh-CN': '新道具解锁！', en: 'New Booster Unlocked!', ja: '新アイテム解放！', ko: '새 아이템 해금!' });
-    modal('', '<div class="ham-guide is-airy is-boost-unlock">' +
-      '<div class="ham-boost-unlock-tag">' + unlockTitle + '</div>' +
-      '<img class="ham-boost-unlock-ico" src="assets/boosters/' + boostFile[newly] + '.png" alt="">' +
-      '<h3>' + meta[newly].label + '</h3>' +
-      '<p>' + meta[newly].desc + '</p>' +
-    '</div>', [
-      { label: 'GO', primary: true, onClick: closeModal }
-    ]);
-    var host = document.getElementById('ham-modal');
-    if (host) {
-      host.classList.add('is-mech', 'is-boost-unlock');
-      var rib = host.querySelector('.ham-pop-ribbon');
-      if (rib) rib.hidden = true;
-      var xb = host.querySelector('.ham-pop-x');
-      if (xb) xb.hidden = true;
-      var goBtn = host.querySelector('.ham-card-btn');
-      if (goBtn) goBtn.classList.add('is-go');
-    }
+    document.getElementById('ham-tut-use-btn').onclick = function () {
+      runGuidedToolNow(bid);
+    };
   }
   // 搬運中點道具：先記下，搬完立刻使用，並馬上給提示，不會沒反應。
   var pendingBoost = null;
@@ -2418,6 +2503,7 @@
       Logic.addSlot(truth);
       syncSlotCarry();
       usedBoost = true;
+      try { if (window.HamsterAchievements) window.HamsterAchievements.boost('slot'); } catch (eAchB1) {} /* achievements-hook */
       renderSlots();
       paintLinks();
       paintBoost();
@@ -2447,6 +2533,7 @@
       }
       Logic.revealTops(state.columns);
       usedBoost = true;
+      try { if (window.HamsterAchievements) window.HamsterAchievements.boost('shuffle'); } catch (eAchB2) {} /* achievements-hook */
       afterBoost();
       toast(t('shuffled'));
     });
@@ -2471,6 +2558,7 @@
       if (found >= 0) Logic.returnSlot(state, found, returnTargetCol());
       else grantBoost('ret', 1);
       usedBoost = true;
+      try { if (found >= 0 && window.HamsterAchievements) window.HamsterAchievements.boost('ret'); } catch (eAchB3) {} /* achievements-hook */
       afterBoost();
       toast(t('returned'));
     });
@@ -2581,6 +2669,7 @@
     Logic.vacuum(state, color);
     if (Logic.countCells(state.grid) > 0) { Logic.ensureSolvable(state, Math.random, 350); Logic.revealTops(state.columns); }
     usedBoost = true;
+    try { if (window.HamsterAchievements) window.HamsterAchievements.boost('vac'); } catch (eAchB4) {} /* achievements-hook */
     noteFtueBoost('vac');
     afterBoost();
     if (!won && !lost) toast(t('vacuumed'));
@@ -2867,7 +2956,17 @@
     return geo;
   }
   function dropGeo() { geo = null; }
+  var linkResizeFrame = 0;
+  function redrawLinksAfterResize() {
+    if (linkResizeFrame) return;
+    linkResizeFrame = requestAnimationFrame(function () {
+      linkResizeFrame = 0;
+      if (playMounted && state && document.getElementById('ham-slots')) paintLinks();
+    });
+  }
   window.addEventListener('resize', dropGeo);
+  window.addEventListener('resize', redrawLinksAfterResize);
+  window.addEventListener('orientationchange', redrawLinksAfterResize);
   window.addEventListener('orientationchange', dropGeo);
   window.addEventListener('scroll', dropGeo, true);
   function cellPoint(r, c) {
@@ -2982,6 +3081,15 @@
     el.style.transform = 'translate3d(' + pt.x.toFixed(1) + 'px, ' + pt.y.toFixed(1) + 'px, 0)';
     el.style.webkitTransform = el.style.transform;
   }
+  // Visual only: mark a slot while hamsters from its own box are still carrying.
+  function markEatingSlots() {
+    var slots = document.getElementById('ham-slots');
+    if (!slots || !state) return;
+    for (var i = 0; i < state.slots.length; i++) {
+      var el = slots.children[i], slot = state.slots[i];
+      if (el && el.classList && el.classList.contains('ham-slot')) el.classList.toggle('is-eating', !!(slot && carryActive && flights.some(function (f) { return f && f.boxId === slot.boxId; })));
+    }
+  }
   function paintCarrySlot(index) {
     var slots = document.getElementById('ham-slots');
     var el = slots && slots.children[index];
@@ -3066,6 +3174,10 @@
     var el = document.createElement('span');
     el.className = 'ham-runner is-run';
     el.innerHTML = petSvg(hex);
+    var going = document.createElement('i');
+    going.className = 'ham-mini is-go';
+    going.style.background = foodTone((level().palette && level().palette[slot.c]) || '#e8a15a');
+    el.appendChild(going);
     var g = geom();
     var cellPx = g.dx;
     var size = Math.max(26, Math.min(34, cellPx * 2.1));
@@ -3099,6 +3211,7 @@
     }
     paintCarryCell(cell[0], cell[1]);
     paintCarrySlot(index);
+    markEatingSlots();
   }
 
   function releaseFinishedGameSlots() {
@@ -3138,6 +3251,7 @@
         if (popEl) popEl.classList.add('is-pop');
       });
     }
+    if (released.length) paintLinks();
     return released;
   }
 
@@ -3204,7 +3318,7 @@
       flight.el.classList.add('is-back');
       var mini = document.createElement('i');
       mini.className = 'ham-mini';
-      mini.style.background = flight.hex;
+      mini.style.background = foodTone((level().palette && level().palette[flight.color]) || flight.hex);
       flight.el.appendChild(mini);
     }
     var from = cellPoint(r, c);
@@ -3229,6 +3343,7 @@
         releaseFinishedGameSlots();
       }
       paintCarrySlot(idx);
+      markEatingSlots();
       var slotsEl = document.getElementById('ham-slots');
       var el = slotsEl && slotsEl.children[idx];
       if (el) el.classList.add(state.slots[idx] ? 'is-catch' : 'is-pop');
@@ -3423,8 +3538,10 @@
   function finishCarry() {
     var finaleShown = victoryFinale;
     flushFlights();
+    markEatingSlots();
     rushing = false;
     hideVictoryFinaleCheer();
+    try { if (window.HamsterAchievements && state) window.HamsterAchievements.sample(truth || state); } catch (eAchS2) {} /* achievements-hook */
     if (Logic.countCells(state.grid) === 0) {
       for (var si0 = 0; si0 < state.slots.length; si0++) state.slots[si0] = null;
       pendingBoost = null;
@@ -3717,6 +3834,7 @@
       truth = Logic.cloneState(state);
     }
     planMoves();
+    try { if (window.HamsterAchievements && truth) window.HamsterAchievements.sample(truth); } catch (eAchS4) {} /* achievements-hook */
     clicks += 1;
     if (window.HamsterLobby && window.HamsterLobby.markPlayed) window.HamsterLobby.markPlayed();
     if (ftue && ftue.kind === 'lv1' && tutorialTaps < 2) {
@@ -3768,11 +3886,6 @@
     var superHeartMins = (first && paceTier === 'super') ? 15 : 0; // v25.11.12-fix1: super-hard first clear grants 15m unlimited hearts (Claire 2026-12-31 09:39)
     try { if (superHeartMins > 0 && heartsApi() && heartsApi().grantUnlimited) heartsApi().grantUnlimited(superHeartMins); } catch (eSuperH) {}
     try { if (totalCoins > 0 && Economy.grantBonus) Economy.grantBonus(totalCoins); } catch (eBonus) {}
-    var stageChest = null;
-    try {
-      if (Economy.claimHamsterStageChest) stageChest = Economy.claimHamsterStageChest(id);
-      if (stageChest && stageChest.booster) grantBoost(stageChest.booster, 1);
-    } catch (eChest) { stageChest = null; }
     var heartMins = 0;
     try {
       if (heartsApi() && heartsApi().noteWinStreak) heartMins = heartsApi().noteWinStreak(grant.streak || ((window.Economy && Economy.getState().winStreak) || 0)) || 0;
@@ -3875,11 +3988,6 @@
       ? '<div class="ham-pure-crown">' + L({ 'zh-TW': '純實力通關', 'zh-CN': '纯实力通关', en: 'Pure Skill Clear', ja: 'ノーアイテム制覇', ko: '노아이템 클리어' }) + '</div>'
       : '');
     var doubleClaimed = false;
-    var chestHtml = stageChest
-      ? '<div class="ham-stage-chest" id="ham-stage-chest"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"><span><b>' +
-          L({ 'zh-TW': '第 ' + stageChest.chapter + ' 階段寶箱', 'zh-CN': '第 ' + stageChest.chapter + ' 阶段宝箱', en: 'Stage ' + stageChest.chapter + ' Chest', ja: 'ステージ' + stageChest.chapter + ' 宝箱', ko: stageChest.chapter + '단계 보물상자' }) +
-          '</b><small>' + L({ 'zh-TW': '+' + stageChest.coins + ' 金幣＋擴充槽 ×1', 'zh-CN': '+' + stageChest.coins + ' 金币＋扩充槽 ×1', en: '+' + stageChest.coins + ' coins + Extra Slot ×1', ja: '+' + stageChest.coins + 'コイン＋追加スロット×1', ko: '+' + stageChest.coins + ' 코인 + 추가 슬롯 ×1' }) + '</small></span></div>'
-      : '';
     var winBtns = [
       { label: 'Level ' + (id + 1), primary: true, className: 'is-next-level', onClick: function () {
         goNextLevel();
@@ -3955,16 +4063,12 @@
     );
     winBtns.push({ html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } });
     var toGift = (streakNow > 0 && streakNow % 7 === 0) ? 0 : (7 - (streakNow % 7));
-    var toChest = (id % 10 === 0) ? 0 : (10 - (id % 10));
     var winGoalsHtml = '<div class="ham-win-goals" id="ham-win-goals">' +
       '<span>' + (toGift === 0
         ? L({ 'zh-TW': '🎁 已獲得 7 連勝禮物', 'zh-CN': '🎁 已获得 7 连胜礼物', en: '🎁 7-Streak Gift Unlocked', ja: '🎁 7連勝ギフト獲得', ko: '🎁 7연승 선물 획득' })
         : L({ 'zh-TW': '🎁 距 7 連勝禮物還差 ' + toGift + ' 勝', 'zh-CN': '🎁 距 7 连胜礼物还差 ' + toGift + ' 胜', en: '🎁 ' + toGift + ' wins to 7-Streak Gift', ja: '🎁 7連勝ギフトまであと ' + toGift + ' 勝', ko: '🎁 7연승 선물까지 ' + toGift + '승 남음' })) + '</span>' +
-      '<span>' + (toChest === 0
-        ? L({ 'zh-TW': '🧰 已領取階段寶箱', 'zh-CN': '🧰 已领取阶段宝箱', en: '🧰 Stage Chest Claimed', ja: '🧰 ステージ宝箱獲得', ko: '🧰 단계 보물상자 수령' })
-        : L({ 'zh-TW': '🧰 距階段寶箱還差 ' + toChest + ' 關', 'zh-CN': '🧰 距阶段宝箱还差 ' + toChest + ' 关', en: '🧰 ' + toChest + ' levels to Stage Chest', ja: '🧰 ステージ宝箱まであと ' + toChest + ' 関', ko: '🧰 단계 보물상자까지 ' + toChest + '레벨' })) + '</span>' +
     '</div>';
-    modal('Level ' + id + ' · ' + clearWord, crownHtml + cheesePop + pills + winGoalsHtml + chestHtml + giftHtml, winBtns);
+    modal('Level ' + id + ' · ' + clearWord, crownHtml + cheesePop + pills + winGoalsHtml + giftHtml, winBtns);
     try {
       var host = document.getElementById('ham-modal');
       if (host) {
@@ -4143,7 +4247,7 @@
         var canReroll = isDuplicate && giftRerollsLeft > 0;
         var itemName = window.HamsterSeasonal.label(it.name);
         var newBadge = L({ 'zh-TW': 'NEW!', 'zh-CN': 'NEW!', en: 'NEW!', ja: 'NEW!', ko: 'NEW!' });
-        var dupBadge = L({ 'zh-TW': '這個你已經有了', 'zh-CN': '这个你已经有了', en: 'You already own this', ja: 'これはもう持っているよ', ko: '이미 가지고 있어요' });
+        var dupBadge = canReroll ? L({ 'zh-TW': '這個你已經有了', 'zh-CN': '这个你已经有了', en: 'You already own this', ja: 'これはもう持っているよ', ko: '이미 가지고 있어요' }) : L({ 'zh-TW': '已經有囉～下次好運！', 'zh-CN': '已经有啦～下次好运！', en: 'Already owned~ Next time!', ja: 'もう持ってるよ～次は幸運を！', ko: '이미 있어요~ 다음엔 행운을!' });
         var dupAsk = L({ 'zh-TW': '這個你已經有了', 'zh-CN': '这个你已经有了', en: 'You already own this', ja: 'これはもう持っているよ', ko: '이미 가지고 있어요' });
         var rerollTxt = L({ 'zh-TW': '▶ 看 1 支廣告，再抽 1 次', 'zh-CN': '▶ 看 1 支广告，再抽 1 次', en: '▶ Watch 1 Ad, Draw 1 More', ja: '▶ 広告を1本見て、もう1回引く', ko: '▶ 광고 1개 보고 1번 더 뽑기' });
         var closeAria = L({ 'zh-TW': '關閉並前往下一關', 'zh-CN': '关闭并前往下一关', en: 'Close and Next Level', ja: '閉じて次のレベルへ', ko: '닫고 다음 레벨로' });
@@ -4203,7 +4307,7 @@
             placement: 'gift_reroll',
             onReward: function () {
               giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
-              pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
+              pendingGift = window.HamsterSeasonal.rollGift(null);
               giftCommitted = false;
               giftRevealed = false;
               paintUnopened();
@@ -4245,7 +4349,7 @@
           '<div class="ham-wg-info">' +
             '<span class="ham-wg-tag ' + (isNew ? 'is-new' : 'is-dup') + '">' + (isNew ? newBadge : dupBadge) + '</span>' +
             '<b>' + itemName + '</b>' +
-            (canReroll ? '<small style="display:block;color:#7C3A16;font-weight:700;margin-top:2px">' + dupAsk + '</small>' : '') +
+            (isDuplicate ? '<small style="display:block;color:#7C3A16;font-weight:700;margin-top:2px">' + (canReroll ? dupAsk : L({ 'zh-TW': '已經有囉～下次好運！', 'zh-CN': '已经有啦～下次好运！', en: 'Already owned~ Next time!', ja: 'もう持ってるよ～次は幸運を！', ko: '이미 있어요~ 다음엔 행운을!' })) + '</small>' : '') +
           '</div>' +
         '</div>' +
         (canReroll ? '<button type="button" class="ham-wg-reroll is-ad-cta" id="ham-wg-reroll">' + rerollTxt + '</button>' : '');
@@ -4256,7 +4360,7 @@
           placement: 'gift_reroll',
           onReward: function () {
                         giftRerollsLeft = Math.max(0, giftRerollsLeft - 1);
-            pendingGift = window.HamsterSeasonal.rollGift(pendingGift.item.id);
+            pendingGift = window.HamsterSeasonal.rollGift(null);
             giftRevealed = false;
             openDecoGachaModal();
           },
@@ -4269,6 +4373,10 @@
     if (pendingGift && window.HamsterSeasonal) {
       setTimeout(function () { if (pendingGift && !giftRevealed) openDecoGachaModal(); }, 420);
     }
+    // achievements-hook: 只記錄成就進度，不發任何金幣（成就獎勵在成就頁按「領取」才發）
+    try {
+      if (window.HamsterAchievements) window.HamsterAchievements.win({ id: id, first: first, pace: paceTier, usedBoost: !!usedBoost, streak: (window.Economy && Economy.getState().winStreak) || 0, state: truth || state });
+    } catch (eAchW) {}
   }
   function starSvg(i) {
     var g = 'sg' + i;
@@ -4872,6 +4980,7 @@
       var api = heartsApi();
       if (api && api.deduct) api.deduct();
       if (window.HamsterLobby && window.HamsterLobby.noteLoseRound) window.HamsterLobby.noteLoseRound();
+      try { if (window.HamsterAchievements) window.HamsterAchievements.lose(); } catch (eAchL2) {} /* achievements-hook */
     }
 
     var titleTxt = L({ 'zh-TW': '挑戰失敗', 'zh-CN': '挑战失败', en: 'Level Failed', ja: 'ステージ失敗', ko: '도전 실패' });
@@ -4886,49 +4995,38 @@
       for (var si = 0; si < state.slots.length; si++) if (state.slots[si] && (state.slots[si].need || 0) > 0) remBoxes++;
     }
     var nearWin = (pctCleared >= 85 || remBoxes <= 3);
-    var failProgHtml = '<div class="ham-fail-prog" id="ham-fail-prog">' + L({
-      'zh-TW': '本局進度 ' + pctCleared + '% · 剩餘 ' + remBoxes + ' 個盒子',
-      'zh-CN': '本局进度 ' + pctCleared + '% · 剩余 ' + remBoxes + ' 个盒子',
-      en: 'Progress ' + pctCleared + '% · ' + remBoxes + ' boxes left',
-      ja: '進捗 ' + pctCleared + '% ・ 残り ' + remBoxes + ' 箱',
-      ko: '진행도 ' + pctCleared + '% · 남은 상자 ' + remBoxes + '개'
-    }) + '</div>';
-    var subTxt = hasStreak
-      ? L({
-          'zh-TW': '目前 ' + curStreak + ' 連勝！看廣告就能保住連勝重新挑戰！',
-          'zh-CN': '目前 ' + curStreak + ' 连胜！看广告就能保住连胜重新挑战！',
-          en: curStreak + ' Win Streak! Watch an ad to keep your streak & retry!',
-          ja: '現在 ' + curStreak + ' 連勝中！広告を見て連勝キープで再挑戦！',
-          ko: '현재 ' + curStreak + '연승 중! 광고 보고 연승 유지하며 재도전!'
-        })
-      : (nearWin
-          ? L({
-              'zh-TW': '差一點點就過關了！只剩 ' + remBoxes + ' 個盒子，再試一次吧！',
-              'zh-CN': '差一点点就通关了！只剩 ' + remBoxes + ' 个盒子，再试一次吧！',
-              en: 'So close! Only ' + remBoxes + ' boxes left — try again!',
-              ja: 'あと少しだったね！残り ' + remBoxes + ' 箱、もう一回！',
-              ko: '거의 다 왔어요! 상자 ' + remBoxes + '개만 남았어요!'
-            })
-          : (pctCleared >= 50
-              ? L({
-                  'zh-TW': '已完成 ' + pctCleared + '%，調整出動順序就能過關！',
-                  'zh-CN': '已完成 ' + pctCleared + '%，调整出动顺序就能通关！',
-                  en: pctCleared + '% cleared — adjust your box order to win!',
-                  ja: pctCleared + '% クリア！出す順番を変えて再挑戦！',
-                  ko: pctCleared + '% 완료! 순서를 조금 바꿔 다시 도전해 보세요!'
-                })
-              : L({
-                  'zh-TW': '已完成 ' + pctCleared + '%，換個開局順序試試看！',
-                  'zh-CN': '已完成 ' + pctCleared + '%，换个开局顺序试试看！',
-                  en: pctCleared + '% cleared — try a different opening order!',
-                  ja: pctCleared + '% クリア！最初の順番を変えてみよう！',
-                  ko: pctCleared + '% 완료! 다른 시작 순서로 도전해 보세요!'
-                })));
+    var toGiftFail = (curStreak > 0 && curStreak % 7 === 0) ? 7 : (7 - (curStreak % 7));
+    var failStreakGoalHtml = hasStreak
+      ? '<p class="ham-fail-streak-goal" id="ham-fail-streak-goal">' + L({
+          'zh-TW': '🎁 距 7 連勝禮物還差 ' + toGiftFail + ' 勝',
+          'zh-CN': '🎁 距 7 连胜礼物还差 ' + toGiftFail + ' 胜',
+          en: '🎁 ' + toGiftFail + ' wins to 7-Streak Gift',
+          ja: '🎁 7連勝ギフトまであと ' + toGiftFail + ' 勝',
+          ko: '🎁 7연승 선물까지 ' + toGiftFail + '승 남음'
+        }) + '</p>'
+      : '';
     var homeTxt = L({ 'zh-TW': '回首頁', 'zh-CN': '回首页', en: 'Home', ja: 'ホーム', ko: '홈' });
     var retryTxt = L({ 'zh-TW': '再試一次', 'zh-CN': '再试一次', en: 'Try Again', ja: 'もう一回', ko: '다시 도전' });
     var coinStreakTxt = L({ 'zh-TW': '100 金幣保連勝', 'zh-CN': '100 金币保连胜', en: 'Keep Streak · 100', ja: '100コインで連勝保護', ko: '100코인으로 연승 유지' });
     var keepStreakTxt = L({ 'zh-TW': '看廣告保連勝', 'zh-CN': '看广告保连胜', en: 'Keep Streak', ja: '広告で連勝キープ', ko: '광고로 연승 유지' });
 
+    var apiF = heartsApi();
+    var metaF = apiF && apiF.load ? apiF.load() : null;
+    var unlimitedF = !!(apiF && apiF.hasUnlimited && metaF && apiF.hasUnlimited(metaF));
+    var outAfterFail = !unlimitedF && metaF && (metaF.hearts <= (runHeartSettled ? 0 : 1));
+    var showFree30 = !!(outAfterFail && apiF && apiF.dailyFree30Used && !apiF.dailyFree30Used());
+    var free30AskTxt = L({
+      'zh-TW': '今日贈送的 30 分鐘無限愛心，要啟用嗎？',
+      'zh-CN': '今日赠送的 30 分钟无限爱心，要启用吗？',
+      en: 'Activate today\'s free 30m Unlimited Hearts?',
+      ja: '本日の無料30分無限ハートを有効にしますか？',
+      ko: '오늘의 무료 30분 무한 하트를 사용할까요?'
+    });
+    var free30BtnTxt = L({ 'zh-TW': '啟用', 'zh-CN': '启用', en: 'Activate', ja: '有効にする', ko: '사용' });
+    var free30Html = showFree30
+      ? '<div class="ham-fail-free30" id="ham-fail-free30">' + gSvg('heartInf', 26) + '<span class="ham-fail-free30-txt">' + free30AskTxt + '</span><button type="button" class="ham-fail-free30-btn" id="ham-fail-free30-btn">' + free30BtnTxt + '</button></div>'
+      : '';
+    try { var _evp = document.getElementById('event-launch-popup'); if (_evp) _evp.remove(); var _gcp = document.getElementById('ham-gc-toast-prompt'); if (_gcp) _gcp.remove(); } catch (eEv) {}
     host.hidden = false;
     host.className = 'ham-modal is-failed';
     host.innerHTML =
@@ -4946,17 +5044,34 @@
           '<i class="ham-tear t3" aria-hidden="true"></i>' +
           '<i class="ham-tear t4" aria-hidden="true"></i>' +
         '</div>' +
-        failProgHtml + '<p class="ham-fail-sub">' + subTxt + '</p>' +
+        failStreakGoalHtml +
         (hasStreak
           ? '<button type="button" class="ham-fail-btn is-keep-streak" id="ham-fail-keep-streak">' + gSvg('ad', 20) + ' ' + gSvg('flame', 18) + ' <span>' + keepStreakTxt + '</span></button>' +
             '<button type="button" class="ham-fail-btn is-coin-streak" id="ham-fail-coin-streak">' + gSvg('coin', 22) + ' <span>' + coinStreakTxt + '</span></button>'
           : '') +
+        free30Html +
         '<div class="ham-fail-acts">' +
           '<button type="button" class="ham-fail-btn is-home is-icon-only" id="ham-fail-home" aria-label="' + homeTxt + '">' + gSvg('home', 32) + '</button>' +
           '<button type="button" class="ham-fail-btn is-retry" id="ham-fail-retry">' + gSvg('restart', 18) + ' <span>' + retryTxt + '</span></button>' +
         '</div>' +
       '</div>';
 
+    var free30Btn = document.getElementById('ham-fail-free30-btn');
+    if (free30Btn && apiF && apiF.activateDailyFree30) {
+      free30Btn.onclick = function () {
+        if (apiF.activateDailyFree30()) {
+          settleOnce();
+          busyAnim = false;
+          won = false;
+          lost = false;
+          rushing = false;
+          pendingBoost = null;
+          stopCarry();
+          closeModal();
+          load(levelIndex);
+        }
+      };
+    }
     var keepBtn = document.getElementById('ham-fail-keep-streak');
     if (keepBtn) {
       keepBtn.onclick = function () {
@@ -4974,7 +5089,7 @@
             pendingBoost = null;
             stopCarry();
             closeModal();
-            guardHeartStart(function () { load(levelIndex); });
+            guardHeartStart(function () { load(levelIndex); }, goHome);
           },
           onDismiss: function () { toast(t('continueMiss')); },
           onUnavailable: function () {
@@ -4987,7 +5102,7 @@
             settled = true;
             deductHeartKeepStreak();
             busyAnim = false; won = false; lost = false; rushing = false; pendingBoost = null;
-            stopCarry(); closeModal(); guardHeartStart(function () { load(levelIndex); });
+            stopCarry(); closeModal(); guardHeartStart(function () { load(levelIndex); }, goHome);
             toast(L({ 'zh-TW': '廣告暫時缺貨，小倉鼠免費幫你保住這局連勝！', 'zh-CN': '广告暂时缺货，小仓鼠免费帮你保住这局连胜！', en: 'No ad available right now, so the hamster saved your streak for free!', ja: '広告が一時的にないため、ハムスターが無料で連勝をキープしました！', ko: '광고를 불러올 수 없어 햄스터가 무료로 연승을 지켜 드렸어요!' }));
           }
         });
@@ -5010,7 +5125,7 @@
         pendingBoost = null;
         stopCarry();
         closeModal();
-        guardHeartStart(function () { load(levelIndex); });
+        guardHeartStart(function () { load(levelIndex); }, goHome);
       };
     }
     document.getElementById('ham-fail-home').onclick = function () {
@@ -5026,7 +5141,7 @@
       pendingBoost = null;
       stopCarry();
       closeModal();
-      guardHeartStart(function () { load(levelIndex); });
+      guardHeartStart(function () { load(levelIndex); }, goHome);
     };
   }
 
@@ -5066,7 +5181,7 @@
       music: function () { if (window.HamsterBGM && window.HamsterBGM.setMusicOn) window.HamsterBGM.setMusicOn(!musicOn()); else { try { localStorage.setItem('puzzle10:hamster-music', musicOn() ? '0' : '1'); } catch (eM) {} } openPause(); },
       largetext: function () { setLargeTextPref(!largeTextOn()); openPause(); },
       vibrate: function () { if (window.Feel) Feel.toggle('vibrate'); if (vibrateOn()) buzz(); openPause(); },
-      restart: function () { settleHeartLoss(); guardHeartStart(function () { load(levelIndex); }); },
+      restart: function () { settleHeartLoss(); guardHeartStart(function () { clearMidLevelProgress(); load(levelIndex); }, goHome); },
       help: openHelp,
       noads: openNoAds,
       home: function () { closeModal(); goHome(); }
