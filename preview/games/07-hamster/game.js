@@ -506,6 +506,7 @@
   }
 
   function goHome() {
+    closeGuidedToolTip();
     clearMidLevelProgress();
     try { clearInterval(window.__hamOosCarouselIv); } catch (e0) {}
     try { var mh = document.getElementById('ham-modal'); if (mh) { mh.hidden = true; mh.innerHTML = ''; } } catch (e1) {}
@@ -1555,6 +1556,7 @@
   }
 
   function load(index) {
+    if (window.HamsterResetViewport) window.HamsterResetViewport();
     syncSpeedForLevel();
     runHeartSettled = false;
     levelIndex = index;
@@ -3858,6 +3860,7 @@
     return rw[pace] || rw.normal;
   }
   function showWin() {
+    closeGuidedToolTip();
     if (!window._hamWinSfxPlayed) playWinVictorySfx(); window._hamWinSfxPlayed = false;
     var star = stars();
     var id = level().id;

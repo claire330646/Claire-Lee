@@ -128,10 +128,12 @@
       style.id = 'ham-ad-style';
       style.textContent = [
         '.ham-ad{position:fixed;inset:0;z-index:30000;background:#3d2914;display:flex;flex-direction:column;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Apple SD Gothic Neo",sans-serif}',
-        '.ham-ad-top{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-weight:900}',
+        '.ham-ad-top{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 6px calc(12px + env(safe-area-inset-left,0px));font-weight:900;position:relative;z-index:10;flex:0 0 auto;background:#3d2914;box-sizing:border-box}',
         '.ham-ad-top b{background:#ffe08a;color:#6a3a08;border-radius:999px;padding:3px 8px;font-size:12px}',
-        '.ham-ad-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}',
+        '.ham-ad-track{flex:1;min-width:40px;height:10px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}',
         '.ham-ad-track i{display:block;height:100%;width:100%;transform-origin:left center;transform:scaleX(0);transition:transform 0.1s linear;background:linear-gradient(90deg,#ffe08a,#ff8a28)}',
+        '#ham-ad-left{display:inline-block;flex:0 0 auto;min-width:3em;text-align:right;white-space:nowrap;color:#fff;-webkit-text-fill-color:#fff;font-size:16px;font-variant-numeric:tabular-nums}',
+        '#ham-ad-left::after{content:attr(data-unit);font-size:13px;margin-left:1px}',
         '.ham-ad-stage{position:relative;flex:1;margin:8px 12px;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#ffe7c2,#f6c98a)}',
         '.ham-ad-cap{position:absolute;left:10px;right:10px;bottom:12px;margin:0;text-align:center;font-weight:900;color:#5a3208;text-shadow:0 1px 0 #fff}',
         '.ham-ad-run{position:absolute;left:18%;bottom:78px;width:108px;height:108px;object-fit:cover;object-position:center 28%;border-radius:50%;box-shadow:0 6px 0 rgba(120,60,20,.18);animation:ham-ad-bounce 1.4s ease-in-out infinite}',
@@ -428,7 +430,7 @@
       var cells = '';
       for (var i = 0; i < 36; i++) cells += '<i style="background:' + colors[i % colors.length] + ';animation-delay:' + ((i % 6) * 0.05) + 's"></i>';
       host.innerHTML =
-        '<div class="ham-ad-top"><b>' + copy.bar + '</b><div class="ham-ad-track"><i id="ham-ad-bar"></i></div><span id="ham-ad-left">15</span></div>' +
+        '<div class="ham-ad-top"><b>' + copy.bar + '</b><div class="ham-ad-track"><i id="ham-ad-bar"></i></div><span id="ham-ad-left" data-unit="'+ (({ en: 's', ko: '초' })[adLang()] || '秒') + '">15</span></div>' +
         '<div class="ham-ad-stage">' +
           '<div class="ham-ad-scene is-on" data-act="1"><img class="ham-ad-run" src="assets/avatar-hamster.webp" alt=""><img class="ham-ad-fall" style="left:22%;animation-delay:0s" src="assets/icons/cheese.png" alt=""><img class="ham-ad-fall" style="left:48%;animation-delay:.35s" src="assets/icons/acorn.png" alt=""><img class="ham-ad-fall" style="left:70%;animation-delay:.7s" src="assets/icons/cheese.png" alt=""><p class="ham-ad-cap">' + copy.a1 + '</p></div>' +
           '<div class="ham-ad-scene" data-act="2"><div class="ham-ad-combo">COMBO!</div><div class="ham-ad-grid">' + cells + '</div><p class="ham-ad-cap">' + copy.a2 + '</p></div>' +
