@@ -152,9 +152,270 @@
         '@keyframes ham-ad-combo{50%{transform:translateX(-50%) scale(1.08)}}',
         '@keyframes ham-ad-wiggle{50%{transform:rotate(2deg) scale(1.05,.95)}}',
         '@keyframes ham-ad-heart{50%{transform:translateY(-16px)}}',
+        ".ham-ad-stage.is-playing{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}",
+        ".ham-ad-stage.is-playing .ham-ad-run{left:0;bottom:70px;animation:none;will-change:transform;touch-action:none;z-index:2;cursor:grab;-webkit-user-drag:none}",
+        ".ham-ad-scene[data-act=\"1\"] .ham-ad-fall{left:0;top:0;width:36px;height:36px;object-fit:contain;animation:none;pointer-events:none;will-change:transform;z-index:3}",
+        ".ham-ad-scene[data-act=\"1\"] .ham-ad-fall[hidden]{display:none}",
+        ".ham-ad-score{position:absolute;top:14px;left:50%;transform:translateX(-50%);min-width:108px;padding:7px 16px;border-radius:999px;background:rgba(255,246,216,.94);color:#5a3208;font-size:18px;font-weight:900;text-align:center;white-space:nowrap;box-shadow:0 3px 0 rgba(120,60,20,.12);pointer-events:none;z-index:4}",
+        ".ham-ad-catch{position:absolute;left:0;top:0;white-space:nowrap;font-size:20px;font-weight:900;color:#6a3a08;text-shadow:0 2px 0 #fff,0 0 6px #fff6d8;pointer-events:none;z-index:4;animation:ham-ad-catch .65s ease-out forwards}",
+        ".ham-ad-scene[data-act=\"1\"] .ham-ad-cap{left:68px;right:68px;bottom:10px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1.25;pointer-events:none}",
+        ".ham-ad .ham-ad-move{position:absolute;bottom:10px;width:52px;min-width:44px;height:48px;min-height:44px;padding:0;border:0;border-radius:16px;background:#fff6d8;color:#5a3208;font-size:20px;font-weight:900;line-height:1;box-shadow:0 3px 0 rgba(120,60,20,.16);touch-action:none;z-index:5}",
+        ".ham-ad .ham-ad-move-left{left:10px}.ham-ad .ham-ad-move-right{right:10px}",
+        "@keyframes ham-ad-catch{0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}35%{opacity:1;transform:translate(-50%,-80%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}",
+        "@media(min-width:700px) and (min-height:700px){.ham-ad-stage.is-playing .ham-ad-run{width:144px;height:144px}.ham-ad-scene[data-act=\"1\"] .ham-ad-fall{width:48px;height:48px}.ham-ad-scene[data-act=\"1\"] .ham-ad-cap{font-size:20px}}",
+        "@media(max-height:520px){.ham-ad-stage.is-playing .ham-ad-run{width:76px;height:76px;bottom:58px}.ham-ad-score{top:8px;padding:3px 12px;font-size:15px}.ham-ad-scene[data-act=\"1\"] .ham-ad-cap{bottom:5px;left:84px;right:84px;min-height:44px}.ham-ad .ham-ad-move{bottom:5px;height:44px;width:64px}}",
+        "@media(prefers-reduced-motion:reduce){.ham-ad-catch{animation:none;transform:translate(-50%,-50%)}}",
         '@media (prefers-reduced-motion:reduce){.ham-ad-run,.ham-ad-fall,.ham-ad-grid i,.ham-ad-combo,.ham-ad-win,.ham-ad-heart{animation:none}}'
       ].join('');
       document.head.appendChild(style);
+    }
+
+    function startHamAdCatch(host, started) {
+      var texts = {
+        'zh-TW': { score: '接到', hint: '左右拖曳倉鼠接點心！', pop: '好吃！', left: '倉鼠往左', right: '倉鼠往右' },
+        'zh-CN': { score: '接到', hint: '左右拖动仓鼠接甜点！', pop: '好吃！', left: '仓鼠往左', right: '仓鼠往右' },
+        en: { score: 'Caught', hint: 'Drag the hamster to catch treats!', pop: 'Yum!', left: 'Move hamster left', right: 'Move hamster right' },
+        ja: { score: 'ゲット', hint: 'ハムスターを左右にドラッグ！', pop: 'おいしい！', left: 'ハムスターを左へ', right: 'ハムスターを右へ' },
+        ko: { score: '냠냠', hint: '햄스터를 좌우로 끌어 보세요!', pop: '맛있다!', left: '햄스터 왼쪽 이동', right: '햄스터 오른쪽 이동' }
+      };
+      var tx = texts[adLang()] || texts['zh-TW'];
+      var stage = host.querySelector('.ham-ad-stage');
+      var scene = host.querySelector('.ham-ad-scene[data-act="1"]');
+      var ham = scene.querySelector('.ham-ad-run');
+      var score = document.createElement('div');
+      score.className = 'ham-ad-score';
+      score.textContent = tx.score + ' ';
+      var value = document.createElement('b');
+      value.className = 'ham-ad-score-value';
+      value.textContent = '0';
+      value.setAttribute('data-score', '0');
+      score.appendChild(value);
+      scene.appendChild(score);
+      scene.querySelector('.ham-ad-cap').textContent = tx.hint;
+
+      stage.classList.add('is-playing');
+      ham.draggable = false;
+      var active = true, frame = 0, count = 0, spawned = 0;
+      var center = 0, width = 0, height = 0, hw = 0, hh = 0, top = 0, tw = 36;
+      var pointer = null, grab = 0;
+      var treats = [], pops = [], pool = [], bindings = [];
+      function clock() { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); }
+      var last = clock(), nextSpawn = last;
+
+      function listen(el, type, fn, opts) {
+        el.addEventListener(type, fn, opts || false);
+        bindings.push([el, type, fn, opts || false]);
+      }
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function place(x) {
+        center = clamp(x, hw / 2 + 4, Math.max(hw / 2 + 4, width - hw / 2 - 4));
+        ham.style.transform = 'translate3d(' + (center - hw / 2).toFixed(2) + 'px,0,0)';
+      }
+      function measure(initial) {
+        var ratio = !initial && width ? center / width : .5;
+        width = stage.clientWidth;
+        height = stage.clientHeight;
+        hw = ham.offsetWidth || 108;
+        hh = ham.offsetHeight || hw;
+        top = ham.offsetTop;
+        place(ratio * width);
+      }
+      function renderTreat(t) {
+        t.y = -t.size + t.progress * (t.endY + t.size);
+        t.el.style.transform = 'translate3d(' + t.x.toFixed(2) + 'px,' + t.y.toFixed(2) + 'px,0)';
+      }
+      function resize() {
+        if (!active) return;
+        var oldW = width;
+        measure(false);
+        treats.forEach(function (t) {
+          t.x = oldW ? (t.x + t.size / 2) / oldW * width - t.size / 2 : 0;
+          t.endY = top + hh;
+        });
+      }
+      function spawn(progress) {
+        var el = pool.pop();
+        if (!el) {
+          el = document.createElement('img');
+          el.className = 'ham-ad-fall';
+          el.alt = '';
+          el.draggable = false;
+        }
+        el.src = spawned % 2 === 0 ? 'assets/icons/cheese.png' : 'assets/icons/acorn.png';
+        spawned++;
+        el.hidden = false;
+        if (!el.parentNode) scene.appendChild(el);
+        tw = el.offsetWidth || 36;
+        var t = {
+          el: el, size: tw,
+          x: tw / 2 + Math.random() * Math.max(0, width - tw * 2),
+          progress: progress || 0, y: 0,
+          endY: top + hh,
+          duration: 1350 + Math.random() * 200
+        };
+        treats.push(t);
+        renderTreat(t);
+      }
+      function recycle(i) {
+        var t = treats.splice(i, 1)[0];
+        t.el.hidden = true;
+        pool.push(t.el);
+      }
+      function pop(now) {
+        pops.splice(0).forEach(function (oldPop) {
+          if (oldPop.el.parentNode) oldPop.el.parentNode.removeChild(oldPop.el);
+        });
+        var p = document.createElement('span');
+        p.className = 'ham-ad-catch';
+        p.setAttribute('aria-hidden', 'true');
+        p.textContent = tx.pop + ' +1';
+        p.style.left = clamp(center, 55, Math.max(55, width - 55)) + 'px';
+        p.style.top = Math.max(60, top - 8) + 'px';
+        scene.appendChild(p);
+        pops.push({ el: p, until: now + 650 });
+      }
+      function tick() {
+        frame = 0;
+        if (!active) return;
+        if (!host.parentNode || Date.now() - started >= 5000) { stop(); return; }
+        var now = clock();
+        var dt = Math.max(0, now - last);
+        // Orientation changes can resize the stage after the window resize event.
+        if (stage.clientWidth !== width || stage.clientHeight !== height) resize();
+        last = now;
+        if (now >= nextSpawn) {
+          spawn(0);
+          nextSpawn = now + 400;
+        }
+        for (var i = treats.length - 1; i >= 0; i--) {
+          var t = treats[i];
+          var prev = t.y;
+          t.progress += dt / t.duration;
+          renderTreat(t);
+          var dx = Math.abs(t.x + t.size / 2 - center);
+          if (dx <= hw * .45 && t.y + t.size >= top + hh * .08 && prev <= top + hh * .8) {
+            count++;
+            value.textContent = String(count);
+            value.setAttribute('data-score', String(count));
+            pop(now);
+            recycle(i);
+          } else if (t.y >= top + hh || t.y > height) {
+            recycle(i);
+          }
+        }
+        for (var j = pops.length - 1; j >= 0; j--) {
+          if (now >= pops[j].until) {
+            var removed = pops.splice(j, 1)[0];
+            if (removed.el.parentNode) removed.el.parentNode.removeChild(removed.el);
+          }
+        }
+        frame = root.requestAnimationFrame(tick);
+      }
+
+      function step(dir) {
+        place(center + dir * Math.max(60, Math.min(180, width * .18)));
+      }
+      function moveButton(dir, label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ham-ad-move ham-ad-move-' + (dir < 0 ? 'left' : 'right');
+        b.setAttribute('aria-label', label);
+        b.textContent = dir < 0 ? '◀' : '▶';
+        scene.appendChild(b);
+        // Pointer input responds immediately; keyboard activation sends a click with detail 0.
+        listen(b, 'pointerdown', function (e) {
+          if (!active || (e.pointerType === 'mouse' && e.button !== 0)) return;
+          e.preventDefault();
+          step(dir);
+        });
+        listen(b, 'click', function (e) {
+          if (active && e.detail === 0) step(dir);
+        });
+      }
+      moveButton(-1, tx.left);
+      moveButton(1, tx.right);
+
+      function down(e) {
+        if (!active || pointer !== null) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest('.ham-ad-move')) return;
+        e.preventDefault();
+        pointer = e.pointerId;
+        var x = e.clientX - stage.getBoundingClientRect().left;
+        grab = e.target === ham ? center - x : 0;
+        if (e.target !== ham) place(x);
+        try { stage.setPointerCapture(pointer); } catch (err) { /* pointer may already be released */ }
+      }
+      function move(e) {
+        if (!active || pointer === null || e.pointerId !== pointer) return;
+        e.preventDefault();
+        place(e.clientX - stage.getBoundingClientRect().left + grab);
+      }
+      function release() {
+        if (pointer === null) return;
+        var id = pointer;
+        pointer = null;
+        try { if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id); } catch (err) { /* already released */ }
+      }
+      function up(e) { if (e.pointerId === pointer) release(); }
+      function key(e) {
+        if (!active) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          step(e.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }
+      function preventScroll(e) { if (e.cancelable) e.preventDefault(); }
+
+      listen(stage, 'pointerdown', down, { passive: false });
+      listen(stage, 'pointermove', move, { passive: false });
+      listen(stage, 'pointerup', up);
+      listen(stage, 'pointercancel', up);
+      listen(stage, 'lostpointercapture', up);
+      listen(stage, 'touchmove', preventScroll, { passive: false });
+      listen(stage, 'contextmenu', preventScroll);
+      listen(document, 'keydown', key);
+      listen(root, 'resize', resize);
+
+      // The opaque overlay blocks hit-testing. Also stop input from bubbling into the game.
+      var isolated = ['pointerdown','pointermove','pointerup','pointercancel','touchstart','touchmove','touchend','touchcancel','mousedown','mousemove','mouseup','click','dblclick','contextmenu','wheel'];
+      function isolate(e) { e.stopPropagation(); }
+      isolated.forEach(function (type) { host.addEventListener(type, isolate); });
+
+      function stop() {
+        if (!active) return;
+        active = false;
+        if (frame) root.cancelAnimationFrame(frame);
+        frame = 0;
+        release();
+        bindings.splice(0).forEach(function (b) { b[0].removeEventListener(b[1], b[2], b[3]); });
+        treats.concat(pool.map(function (el) { return { el: el }; })).concat(pops).forEach(function (item) {
+          if (item.el.parentNode) item.el.parentNode.removeChild(item.el);
+        });
+        treats = []; pool = []; pops = [];
+        stage.classList.remove('is-playing');
+      }
+
+      scene.querySelectorAll('.ham-ad-fall').forEach(function (el) {
+        el.hidden = true;
+        el.removeAttribute('style');
+        el.draggable = false;
+        pool.push(el);
+      });
+      measure(true);
+      // Give the player an early chance to catch a treat within the five-second scene.
+      spawn(.25);
+      spawn(.43);
+      spawn(.61);
+      nextSpawn = last + 400;
+      frame = root.requestAnimationFrame(tick);
+      return {
+        stop: stop,
+        destroy: function () {
+          stop();
+          isolated.forEach(function (type) { host.removeEventListener(type, isolate); });
+        }
+      };
     }
 
     function hamsterOverlay(kind, onFinish, onClose) {
@@ -181,13 +442,19 @@
       var leftEl = host.querySelector('#ham-ad-left');
       var claim = host.querySelector('#ham-ad-claim');
       var skip = host.querySelector('#ham-ad-skip');
+      var catchGame = startHamAdCatch(host, started);
       function showAct(n) {
+        if (n !== 1) catchGame.stop();
         host.querySelectorAll('.ham-ad-scene').forEach(function (scene) {
           scene.classList.toggle('is-on', scene.getAttribute('data-act') === String(n));
         });
       }
       function cleanup() {
         done = true;
+        clearInterval(timer);
+        catchGame.destroy();
+        skip.removeEventListener('click', onSkip);
+        claim.removeEventListener('click', onClaim);
         if (host.parentNode) host.parentNode.removeChild(host);
       }
       var timer = setInterval(function () {
@@ -212,20 +479,22 @@
           }
         }
       }, 100);
-      skip.addEventListener('click', function () {
+      function onSkip() {
         if (done || kind === 'reward') return;
         clearInterval(timer);
         cleanup();
         onFinish();
-      });
-      claim.addEventListener('click', function () {
+      }
+      function onClaim() {
         if (done) return;
-        if (kind === 'reward' && claim.disabled) return;
+        if (kind === 'reward' && (claim.disabled || Date.now() - started < 15000)) return;
         clearInterval(timer);
         cleanup();
         if (kind === 'reward') onFinish();
         else onClose();
-      });
+      }
+      skip.addEventListener('click', onSkip);
+      claim.addEventListener('click', onClaim);
     }
 
     function overlay(kind, seconds, onFinish, onClose) {
