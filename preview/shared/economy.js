@@ -874,6 +874,28 @@
         return granted;
       },
       /** 倉鼠美食家階段寶箱：每完成一輪 10 關發一次。 */
+      peekHamsterStageChest: function (levelId) {
+        var rw = config.hamsterRewards, cfg = rw && rw.stageChest;
+        var size = (cfg && cfg.size) || (config.chapterChest && config.chapterChest.chapterSize) || 10;
+        if (!cfg || !(levelId > 0) || levelId % size !== 0) return null;
+        var state = read();
+        var bag = (state.chapterChests && state.chapterChests.hamsterStage) || {};
+        var chapter = levelId / size;
+        return { chapter: chapter, levelId: levelId, coins: cfg.coins, booster: cfg.booster, claimed: !!bag[String(chapter)] };
+      },
+      listReadyHamsterStageChests: function (highestCleared) {
+        var rw = config.hamsterRewards, cfg = rw && rw.stageChest;
+        var size = (cfg && cfg.size) || (config.chapterChest && config.chapterChest.chapterSize) || 10;
+        var maxCh = Math.floor(Math.max(0, Number(highestCleared) || 0) / size);
+        if (!cfg || maxCh < 1) return [];
+        var state = read();
+        var bag = (state.chapterChests && state.chapterChests.hamsterStage) || {};
+        var out = [];
+        for (var ch = 1; ch <= maxCh; ch++) {
+          if (!bag[String(ch)]) out.push({ chapter: ch, levelId: ch * size, coins: cfg.coins, booster: cfg.booster });
+        }
+        return out;
+      },
       claimHamsterStageChest: function (levelId) {
         var rw = config.hamsterRewards, cfg = rw && rw.stageChest;
         var size = (cfg && cfg.size) || (config.chapterChest && config.chapterChest.chapterSize) || 10;
