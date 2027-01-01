@@ -387,27 +387,27 @@
     try {
       var raw = JSON.parse(localStorage.getItem('puzzle10:hamster-lobby') || '{}');
       var id = Math.max(1, Math.min(6, Number(raw.avatarId) || 1));
-      return 'assets/hero-hamster-' + id + '.webp?v=25.4.0';
+      return 'assets/hero-hamster-' + id + '.webp?v=25.11.12-cb9b3a6';
     } catch (e) {
-      return 'assets/hero-hamster-1.webp?v=25.4.0';
+      return 'assets/hero-hamster-1.webp?v=25.11.12-cb9b3a6';
     }
   }
 
   function rewardIconHtml(r) {
     if (r.kind === 'coin') {
-      return '<div class="hpass-ico-wrap"><img src="assets/items/ui_coin_gold.webp?v=25.4.0" alt="" draggable="false"></div>';
+      return '<div class="hpass-ico-wrap"><img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div>';
     }
     if (r.kind === 'heart') {
-      var inf = (typeof window !== 'undefined' && window.HamsterV25 && window.HamsterV25.infHeartHtml) ? window.HamsterV25.infHeartHtml(52) : '<span class="ham-inf-heart" style="width:52px;height:52px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""></span>';
+      var inf = (typeof window !== 'undefined' && window.HamsterV25 && window.HamsterV25.infHeartHtml) ? window.HamsterV25.infHeartHtml(52) : '<span class="ham-inf-heart" style="width:52px;height:52px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt=""></span>';
       return '<div class="hpass-ico-wrap">' + inf + '</div>';
     }
     if (r.kind === 'chest') {
-      return '<div class="hpass-ico-wrap is-chest"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>';
+      return '<div class="hpass-ico-wrap is-chest"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div>';
     }
     if (r.img) {
       return '<div class="hpass-ico-wrap"><img src="' + r.img + '" alt="" draggable="false"></div>';
     }
-    return '<div class="hpass-ico-wrap"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false"></div>';
+    return '<div class="hpass-ico-wrap"><img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div>';
   }
 
   var CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5L10 17.5L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -445,7 +445,7 @@
               '<span class="hpass-flip-burst" aria-hidden="true"></span>' +
               '<div class="hpass-flip-inner">' +
                 '<div class="hpass-card-face hpass-card-back">' +
-                  '<img src="' + (count === 3 ? 'assets/icons/chest_gold_brown_3d.webp?v=25.4.0' : 'assets/items/ui_coin_gold.webp?v=25.4.0') + '" alt="" draggable="false">' +
+                  '<img src="' + (count === 3 ? 'assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6' : 'assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6') + '" alt="" draggable="false">' +
                 '</div>' +
                 '<div class="hpass-card-face hpass-card-front">' +
                   '<img src="' + b.img + '" alt="" draggable="false">' +
@@ -563,7 +563,7 @@
           '<div class="hpass-gift-stage">' +
             '<span class="hpass-gift-rays" aria-hidden="true"></span>' +
             '<img class="hpass-gift-ham" src="' + heroHamsterSrc() + '" alt="" draggable="false">' +
-            '<img class="hpass-gift-box" id="hpass-gift-box" src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false">' +
+            '<img class="hpass-gift-box" id="hpass-gift-box" src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">' +
           '</div>' +
         '</div>' +
         '<button type="button" class="hpass-buy-btn" id="hpass-gift-btn">' +
@@ -763,12 +763,12 @@
         '<button type="button" class="hpass-x" id="hpass-cf-x" aria-label="close">✕</button>' +
         '<div class="hpass-confirm-inner">' +
           '<h3 class="hpass-confirm-title">' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Croissant Pass', ja: '黄金クロワッサンパス', ko: '황금 크루아상 패스' }) + '</h3>' +
-          '<div class="hpass-confirm-hero"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></div>' +
+          '<div class="hpass-confirm-hero"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div>' +
           '<div class="hpass-price-stage"><span class="hpass-price-num">US$4.99</span><span class="hpass-price-term">' + L({ 'zh-TW': '效期 3 個月／90 天', 'zh-CN': '效期 3 个月／90 天', en: 'Valid 3 Months / 90 Days', ja: '有効期間 3ヶ月／90日間', ko: '유효기간 3개월 / 90일' }) + '</span></div>' +
           '<div class="hpass-perks">' +
-            '<div class="hpass-perk"><img src="assets/items/ui_heart_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '愛心上限升級為 8 顆', 'zh-CN': '爱心上限升级为 8 颗', en: 'Max Hearts upgraded to 8', ja: '最大ハート上限 8 にアップ', ko: '최대 하트 8개로 업그레이드' }) + '</span></div>' +
-            '<div class="hpass-perk"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '專屬黃金主廚頭像框', 'zh-CN': '专属黄金主厨头像框', en: 'Exclusive Golden Chef Frame', ja: '限定ゴールドシェフ枠', ko: '전용 황금 셰프 프레임' }) + '</span></div>' +
-            '<div class="hpass-perk"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt=""><span>' + L({ 'zh-TW': '立即補領全部已達階梯黃金獎品', 'zh-CN': '立即补领全部已达阶梯黄金奖品', en: 'Instant retroactive Gold track rewards', ja: '達成済みの黄金報酬をすぐ受取', ko: '달성한 모든 황금 보상 즉시 수령' }) + '</span></div>' +
+            '<div class="hpass-perk"><img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt=""><span>' + L({ 'zh-TW': '愛心上限升級為 8 顆', 'zh-CN': '爱心上限升级为 8 颗', en: 'Max Hearts upgraded to 8', ja: '最大ハート上限 8 にアップ', ko: '최대 하트 8개로 업그레이드' }) + '</span></div>' +
+            '<div class="hpass-perk"><img src="assets/items/ui_crown_3d.webp?v=25.11.12-cb9b3a6" alt=""><span>' + L({ 'zh-TW': '專屬黃金主廚頭像框', 'zh-CN': '专属黄金主厨头像框', en: 'Exclusive Golden Chef Frame', ja: '限定ゴールドシェフ枠', ko: '전용 황금 셰프 프레임' }) + '</span></div>' +
+            '<div class="hpass-perk"><img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt=""><span>' + L({ 'zh-TW': '立即補領全部已達階梯黃金獎品', 'zh-CN': '立即补领全部已达阶梯黄金奖品', en: 'Instant retroactive Gold track rewards', ja: '達成済みの黄金報酬をすぐ受取', ko: '달성한 모든 황금 보상 즉시 수령' }) + '</span></div>' +
           '</div>' +
           '<button type="button" class="hpass-buy-btn" id="hpass-cf-buy">' +
             L({ 'zh-TW': 'US$4.99 解鎖 3 個月（模擬）', 'zh-CN': 'US$4.99 解锁 3 个月（模拟）', en: 'US$4.99 Unlock 3 Months (Sim)', ja: 'US$4.99 3ヶ月解放（模擬）', ko: 'US$4.99 3개월 잠금 해제 (모의)' }) +
@@ -946,7 +946,7 @@
         '<div class="hpass-head">' +
           '<span class="hpass-head-rays" aria-hidden="true"></span>' +
           '<div class="hpass-title-row">' +
-            '<img class="hpass-head-chest" src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false">' +
+            '<img class="hpass-head-chest" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">' +
             '<div class="hpass-ribbon"><h2>' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Pass', ja: '黄金パス', ko: '황금 패스' }) + '</h2></div>' +
           '</div>' +
           '<div class="hpass-prog-wrap">' +
@@ -958,7 +958,7 @@
           '</div>' +
           '<div class="hpass-actions is-centered">' +
             (hasGoldPass()
-              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.4.0" alt="">' + (st.goldPermanent
+              ? '<span class="hpass-gold-badge"><img src="assets/items/ui_crown_3d.webp?v=25.11.12-cb9b3a6" alt="">' + (st.goldPermanent
                   ? L({ 'zh-TW': '永久黃金倉鼠已開啟', 'zh-CN': '永久黄金仓鼠已开启', en: 'Lifetime Gold Active', ja: '永久ゴールド解放済', ko: '영구 황금 활성' })
                   : (function () { var expTs = st.goldExpiresAt || (Date.now() + GOLD_PASS_90D_MS); var dLeft = Math.max(1, Math.ceil((expTs - Date.now()) / 86400000)); var expDate = formatDateYMD(expTs); return L({ 'zh-TW': '黃金倉鼠已開啟 · 至 ' + expDate + '（剩 ' + dLeft + ' 天）', 'zh-CN': '黄金仓鼠已开启 · 至 ' + expDate + '（剩 ' + dLeft + ' 天）', en: 'Gold Active · until ' + expDate + ' (' + dLeft + 'd left)', ja: '黄金解放済 · ' + expDate + 'まで（残り' + dLeft + '日）', ko: '황금 활성 · ' + expDate + '까지 (' + dLeft + '일 남음)' }); })()) + '</span>'
               : '<button type="button" class="hpass-unlock-btn" id="hpass-unlock-btn">' + L({ 'zh-TW': '解鎖黃金倉鼠 US$4.99', 'zh-CN': '解锁黄金仓鼠 US$4.99', en: 'Unlock Gold Hamster US$4.99', ja: 'ゴールドハム解放 US$4.99', ko: '황금 햄스터 잠금 해제 US$4.99' }) + '</button>' +
@@ -1216,7 +1216,7 @@
       ko: '오랜만이에요! 돌아오셨군요!'
     });
     var items = [
-      { kind: 'boost', boost: 'slot', img: 'assets/boosters/slot.png?v=25.6.0', amt: 1, label: '空格 ×1' },
+      { kind: 'boost', boost: 'slot', img: 'assets/boosters/slot.png?v=25.11.12-cb9b3a6', amt: 1, label: '空格 ×1' },
       { kind: 'heart', amt: 60, label: '1h' }
     ];
     showGiftDelivery({

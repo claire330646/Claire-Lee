@@ -131,7 +131,7 @@
     if (!(id > LEVELS.length) || cachedEndless(id) || endlessPending[id] || typeof Worker === 'undefined') return;
     try {
       if (!endlessWorker) {
-        endlessWorker = new Worker('endless-worker.js?v=25.11.12');
+        endlessWorker = new Worker('endless-worker.js?v=25.11.12-cb9b3a6');
         endlessWorker.onmessage = function (ev) { delete endlessPending[ev.data.id]; keepEndless(ev.data.id, ev.data.lv); };
         endlessWorker.onerror = function () { endlessPending = {}; if (endlessWorker) endlessWorker.terminate(); endlessWorker = null; };
       }
@@ -397,7 +397,7 @@
   var giftCommitted = false;
 
   function peekHatSvg() {
-    var info = (window.HamsterV25 && window.HamsterV25.getSeasonPeekHat) ? window.HamsterV25.getSeasonPeekHat() : { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.3.2' };
+    var info = (window.HamsterV25 && window.HamsterV25.getSeasonPeekHat) ? window.HamsterV25.getSeasonPeekHat() : { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.11.12-cb9b3a6' };
     return '<img class="ham-peek-hat ' + info.cls + '" src="' + info.src + '" alt="" draggable="false">';
   }
 
@@ -451,7 +451,7 @@
   try {
     _giftImgPreload = new Image();
     _giftImgPreload.decoding = 'async';
-    _giftImgPreload.src = 'assets/items/ui_gift_3d.webp?v=25.6.0';
+    _giftImgPreload.src = 'assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6';
   } catch (eGP) {}
 
   function popGiftGet() {
@@ -473,7 +473,7 @@
           '<path d="M32 20 C24 10, 14 14, 18 20 C20 22, 26 21, 32 20 Z" fill="#FFD954" stroke="#B87410" stroke-width="2"/>' +
           '<path d="M32 20 C40 10, 50 14, 46 20 C44 22, 38 21, 32 20 Z" fill="#FFD954" stroke="#B87410" stroke-width="2"/>' +
         '</svg>' +
-        '<img src="assets/items/ui_gift_3d.webp?v=25.6.0" alt="" draggable="false" decoding="sync">' +
+        '<img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false" decoding="sync">' +
       '</span>';
     var size = 64;
     var cx = window.innerWidth - 52;
@@ -635,7 +635,7 @@
       '<div class="ham-bonus-stage">' +
         '<div class="ham-bonus-hud">' +
           '<span class="ham-bonus-title">' + titleTxt + '</span>' +
-          '<span class="ham-bonus-score"><img src="assets/items/ui_coin_gold.webp?v=25.3.2" width="24" height="24" alt=""><b id="ham-bonus-cnt">0</b> / 100</span>' +
+          '<span class="ham-bonus-score"><img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" width="24" height="24" alt=""><b id="ham-bonus-cnt">0</b> / 100</span>' +
           '<span class="ham-bonus-time" id="ham-bonus-time">18s</span>' +
         '</div>' +
         '<canvas class="ham-bonus-cv" id="ham-bonus-cv"></canvas>' +
@@ -655,9 +655,9 @@
     resize();
 
     var coinImg = new Image();
-    coinImg.src = 'assets/items/ui_coin_gold.webp?v=25.3.2';
+    coinImg.src = 'assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6';
     var hamImg = new Image();
-    hamImg.src = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3.2';
+    hamImg.src = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.11.12-cb9b3a6';
 
     var playerX = 0.5;
     var caught = 0;
@@ -687,7 +687,7 @@
         '<div class="ham-bonus-result">' +
           '<img class="ham-bonus-res-ham" src="' + hamImg.src + '" alt="">' +
           '<h2>' + titleTxt + '</h2>' +
-          '<div class="ham-bonus-res-amt"><img src="assets/items/ui_coin_gold.webp?v=25.3.2" width="46" height="46" alt=""><b>+' + caught + '</b></div>' +
+          '<div class="ham-bonus-res-amt"><img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" width="46" height="46" alt=""><b>+' + caught + '</b></div>' +
           '<div class="ham-bonus-res-acts">' +
             '<button type="button" class="ham-bonus-btn is-claim" id="ham-bonus-claim">' + claimLabel + ' +' + caught + '</button>' +
             '<button type="button" class="ham-bonus-btn is-adx2" id="ham-bonus-adx2">' + adLabel + ' (+' + (caught * 2) + ')</button>' +
@@ -857,29 +857,29 @@
     var s = sz || 20;
     var w = 'width="' + s + '" height="' + s + '" class="ham-gsvg is-' + kind + '" aria-hidden="true"';
     if (kind === 'heart') {
-      return '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
       if (window.HamsterV25 && window.HamsterV25.infHeartHtml) return window.HamsterV25.infHeartHtml(s);
-      return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
+      return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
     }
     if (kind === 'coin') {
-      return '<img src="assets/items/ui_coin_gold.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'gift') {
-      return '<img src="assets/items/ui_gift_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'flame') {
-      return '<img src="assets/items/ui_flame_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_flame_3d.webp?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'crown') {
-      return '<img src="assets/items/ui_crown_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_crown_3d.webp?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'star' || kind === 'sparkle') {
-      return '<img src="assets/icons/cheese_star_3d.webp?v=25.3.2" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'home') {
-      return '<img src="assets/icons/house.png?v=25.6.0" ' + w + ' alt="" draggable="false">';
+      return '<img src="assets/icons/house.png?v=25.11.12-cb9b3a6" ' + w + ' alt="" draggable="false">';
     }
     if (kind === 'ad') {
       return '<svg ' + w + ' viewBox="0 0 32 32"><defs><linearGradient id="gAd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient></defs><rect x="3" y="6" width="26" height="20" rx="6" fill="url(#gAd)" stroke="#1E3A8A" stroke-width="2.2"/><path d="M13 11.2 L22 16 L13 20.8 Z" fill="#FFFDF5" stroke="#1E3A8A" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="10" cy="9.5" rx="4" ry="1.3" fill="#FFF" opacity=".5"/></svg>';
@@ -924,7 +924,7 @@
   }
   function hamSpeechHeadSvg() {
     return '<span class="ham-speech-head" aria-hidden="true">' +
-      '<img src="assets/dressed/hamster_base.webp?v=25.3.3" alt="">' +
+      '<img src="assets/dressed/hamster_base.webp?v=25.11.12-cb9b3a6" alt="">' +
     '</span>';
   }
 
@@ -2068,7 +2068,7 @@
     host.classList.toggle('is-watch', watch);
     host.classList.toggle('is-info-tip', isBoosterInfo);
     if (isBoosterInfo) {
-      var dressSrc = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.3.2';
+      var dressSrc = (root.HamsterV25 && HamsterV25.dressedSrc) ? HamsterV25.dressedSrc('') : 'assets/dressed/hamster_base.webp?v=25.11.12-cb9b3a6';
       host.innerHTML =
         '<div class="ham-coach-card is-info-banner is-ham-speech is-v253-tut" role="dialog" aria-label="Tutorial">' +
           '<button type="button" class="ham-tip-dismiss" id="ham-tip-dismiss" aria-label="' + t('close') + '">×</button>' +
@@ -2368,7 +2368,7 @@
     wrap.setAttribute('aria-label', item.label);
     wrap.innerHTML =
       '<div class="ham-boost-confirm-card is-playful">' +
-        '<div class="ham-bc-peek" aria-hidden="true"><img class="ham-bc-hamster" src="assets/dressed/hamster_base.webp?v=25.3.3" alt="" draggable="false"><span class="ham-bc-tool-badge"><img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>×1</b></span></div>' +
+        '<div class="ham-bc-peek" aria-hidden="true"><img class="ham-bc-hamster" src="assets/dressed/hamster_base.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"><span class="ham-bc-tool-badge"><img src="assets/boosters/' + boostFile[item.id] + '.png" alt=""><b>×1</b></span></div>' +
         '<div class="ham-boost-confirm-head is-playful">' +
           '<div class="ham-boost-confirm-txt"><strong>' + askLine + '</strong><span>' + item.desc + '</span></div>' +
         '</div>' +
@@ -3586,7 +3586,7 @@
   }
 
   // v25.9.0: Preload lightweight Stage-1 victory hamster WebP (37KB) so it renders in 0ms on win
-  var WIN_HAMSTER_SRC = 'assets/hamster-win-cheeks.webp?v=25.9.0';
+  var WIN_HAMSTER_SRC = 'assets/hamster-win-cheeks.webp?v=25.11.12-cb9b3a6';
   var _preloadedWinHamster = null;
   function preloadWinHamster() {
     if (_preloadedWinHamster) return;
@@ -3926,7 +3926,7 @@
     var cheesePop = '<div class="ham-cheese-pop" aria-hidden="true">' +
       '<span class="ham-cheese-pop-glow"></span>' +
       '<span class="ham-cheese-pop-spark s1"></span><span class="ham-cheese-pop-spark s2"></span><span class="ham-cheese-pop-spark s3"></span><span class="ham-cheese-pop-spark s4"></span>' +
-      '<img class="ham-cheese-pop-star" src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="">' +
+      '<img class="ham-cheese-pop-star" src="assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6" alt="">' +
       '<b class="ham-cheese-pop-badge">' + cheeseBadge + '</b>' +
     '</div>';
     var pills = '<div class="ham-win-rewards">' +
@@ -3936,7 +3936,7 @@
         '<div class="ham-win-tile-cap">' + tierShort + '</div>' +
       '</div>' +
       '<div class="ham-win-tile is-star">' +
-        '<div class="ham-win-tile-ico ham-win-star-ico" aria-hidden="true"><img src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false"></div>' +
+        '<div class="ham-win-tile-ico ham-win-star-ico" aria-hidden="true"><img src="assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div>' +
         '<div class="ham-win-tile-val">+1</div>' +
         '<div class="ham-win-tile-cap">' + starCap + '</div>' +
       '</div>' +
@@ -4035,13 +4035,13 @@
                 '<i class="ham-2x-sp s1">✦</i><i class="ham-2x-sp s2">★</i><i class="ham-2x-sp s3">✦</i><i class="ham-2x-sp s4">★</i><i class="ham-2x-sp s5">✦</i><i class="ham-2x-sp s6">★</i>' +
               '</div>' +
               '<div class="ham-2x-claimed">' +
-                '<div class="ham-2x-item is-coin"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledTotal + '</div></div>' +
-                '<div class="ham-2x-item is-cheese"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-cheese" src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledCheese + '</div></div>' +
+                '<div class="ham-2x-item is-coin"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-coin" src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledTotal + '</div></div>' +
+                '<div class="ham-2x-item is-cheese"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><img class="ham-2x-cheese" src="assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div><div class="ham-2x-amt">+' + doubledCheese + '</div></div>' +
                 '<div class="ham-2x-item is-piggy is-clickable' + (piggyAfter >= 500 ? ' is-full-piggy' : '') + '" id="ham-2x-piggy-btn" role="button" tabindex="0"><div class="ham-2x-coin-wrap"><span class="ham-2x-glow" aria-hidden="true"></span><span class="ham-2x-piggy" aria-hidden="true">' + piggySvg() + '</span>' + (piggyAfter >= 500 ? '<span class="ham-piggy-hammer-badge is-2x" id="ham-2x-piggy-hammer" aria-hidden="true">' + piggyHammerSvg() + '</span><span class="ham-piggy-tap-cue">' + L({ 'zh-TW': '點我敲開', 'zh-CN': '点我敲开', en: 'Tap!', ja: 'タップ!', ko: '터치!' }) + '</span>' : '') + '</div><div class="ham-2x-amt ham-2x-piggy-amt">' + piggyAfter + ' / 500</div></div>' +
               '</div>' +
             '</div>';
             modal(title2x, body2x, [
-              { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } },
+              { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.11.12-cb9b3a6" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } },
               { label: 'Level ' + (id + 1), html: '<span class="ham-next-lbl">Level ' + (id + 1) + '</span><svg class="ham-next-arrow-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12m-5-6l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', primary: true, className: 'is-next-level is-pill-arrow', onClick: function () { goNextLevel(); } }
             ]);
             try {
@@ -4064,7 +4064,7 @@
         });
       } }
     );
-    winBtns.push({ html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } });
+    winBtns.push({ html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.11.12-cb9b3a6" alt="" draggable="false" style="width:32px;height:32px;object-fit:contain;display:block;margin:0 auto">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { commitPendingGift(); goHome(); } });
     var toGift = (streakNow > 0 && streakNow % 7 === 0) ? 0 : (7 - (streakNow % 7));
     var winGoalsHtml = '<div class="ham-win-goals" id="ham-win-goals">' +
       '<span>' + (toGift === 0
@@ -4658,7 +4658,7 @@
   var _winSfxRaw = null;
   var _winSfxBuf = null;
   var _winSfxDecoding = false;
-  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.7';
+  var WIN_SFX_URL = 'assets/audio/win-sfx.mp3?v=25.11.12-cb9b3a6';
   function prefetchWinSfx() {
     if (_winSfxRaw || typeof fetch !== 'function') return;
     try {
@@ -4870,7 +4870,7 @@
             '</button>';
           }).join('') +
         '</div>' +
-        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px"><button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button><button type="button" class="ham-card-btn is-home-icon ham-gacha-home" aria-label="Home" style="width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px" onclick="var m=document.getElementById(\'ham-modal\');if(m)m.hidden=true;window.HamsterPlay&&window.HamsterPlay.goHome&&window.HamsterPlay.goHome()"><img src="assets/icons/house.png?v=25.6.0" alt="" style="width:32px;height:32px;object-fit:contain;display:block"></button></div>' +
+        '<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px"><button type="button" class="ham-gacha-ok" id="ham-gacha-ok" hidden>太棒了！收下獎勵</button><button type="button" class="ham-card-btn is-home-icon ham-gacha-home" aria-label="Home" style="width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:16px" onclick="var m=document.getElementById(\'ham-modal\');if(m)m.hidden=true;window.HamsterPlay&&window.HamsterPlay.goHome&&window.HamsterPlay.goHome()"><img src="assets/icons/house.png?v=25.11.12-cb9b3a6" alt="" style="width:32px;height:32px;object-fit:contain;display:block"></button></div>' +
       '</div>';
     document.body.appendChild(ov);
     var picked = false;
@@ -5174,7 +5174,7 @@
         '<button type="button" class="ham-pause-link" data-pause="noads">' + gSvg('noads', 18) + '<span>' + (noAdsOn() ? t('noAdsOn') : t('noAdsOff')) + '</span></button>' +
       '</div></div>';
     modal(t('pause'), body, [
-      { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.6.0" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { closeModal(); goHome(); } },
+      { html: '<img class="ham-home-3d-ico" src="assets/icons/house.png?v=25.11.12-cb9b3a6" alt="" draggable="false">', ariaLabel: t('home'), iconOnly: true, className: 'is-home-icon', onClick: function () { closeModal(); goHome(); } },
       { label: '' + t('resume'), primary: true, onClick: closeModal }
     ]);
     var host = document.getElementById('ham-modal');

@@ -5850,3 +5850,6 @@ body.ham-page {
   max-height: 100vh;
   max-height: 100dvh;
 }
+
+/* 2027-01-01 美術總監核准：只改盤面上的空格與已消除格子。 */
+#ham-board > .ham-cell.is-ghost, #ham-board > .ham-cell.is-gone { background: #C9C6C2 !important; }

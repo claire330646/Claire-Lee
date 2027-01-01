@@ -159,7 +159,7 @@ function run(gameDir) {
   return report;
 }
 
-module.exports = { run, NORMAL_MIN, CVD_WARN };
+module.exports = { run, NORMAL_MIN, CVD_WARN, helpers: { displayedColorReader, usedColors, ENDLESS, dist, lab, contrast } };
 if (require.main === module) {
   const dir = path.resolve(process.argv[2] || __dirname);
   const r = run(dir);
