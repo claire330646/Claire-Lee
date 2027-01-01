@@ -377,8 +377,7 @@
       var coinEl = document.getElementById('ham-coin-n');
       if (coinEl && root.Economy) coinEl.textContent = String(root.Economy.getState().coins);
       if (root.HamsterLobby && root.HamsterLobby.refreshPassUi) root.HamsterLobby.refreshPassUi();
-      var passBtn = document.getElementById('ham-pass-btn');
-      if (passBtn) passBtn.classList.toggle('is-soft-glow', getBadgeCount() > 0);
+      if (root.HamsterLobby && root.HamsterLobby.syncHomeChest) root.HamsterLobby.syncHomeChest();
       var ava = document.getElementById('ham-profile');
       if (ava) ava.classList.toggle('is-gold-pass', hasGoldPass());
     } catch (e) {}
@@ -515,6 +514,8 @@
       };
     });
 
+    if (opts.fromHomeChest) addHomePassLink(ov, function () { return flippedCount === 0 || allDone; });
+
     btn.onclick = function () {
       if (allDone) {
         ov.remove();
@@ -597,6 +598,7 @@
     document.getElementById('hpass-gift-btn').onclick = openNow;
     var boxEl = document.getElementById('hpass-gift-box');
     if (boxEl) boxEl.onclick = openNow;
+    if (opts.fromHomeChest) addHomePassLink(ov);
   }
 
   /* ===== 3. Dedicated Offline Reward Compensation Modal (離線獎勵補發) ===== */
@@ -835,7 +837,52 @@
     return 0;
   }
 
-  function openPassModal() {
+  function addHomePassLink(ov, canLeave) {
+    if (!ov) return;
+    var card = ov.querySelector('.hpass-gift-card, .hpass-draw-card, .ham-stage-prog-card');
+    if (!card || card.querySelector('.ham-chest-pass')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'ham-chest-pass';
+    b.className = 'ham-chest-pass';
+    b.textContent = L({ 'zh-TW': '黃金通行證', 'zh-CN': '黄金通行证', en: 'Golden Pass', ja: '黄金パス', ko: '황금 패스' });
+    b.onclick = function () {
+      if (typeof canLeave === 'function' && !canLeave()) return;
+      ov.remove();
+      if (root.HamsterLobby && root.HamsterLobby.showHome) root.HamsterLobby.showHome();
+      openPassModal();
+    };
+    card.appendChild(b);
+  }
+
+  function getHomeRewardCount() {
+    var st = readState();
+    return getBadgeCount() + (st.pendingOffline && st.pendingOffline.length ? 1 : 0);
+  }
+
+  function claimNextHome() {
+    var st = readState();
+    if (st.pendingOffline && st.pendingOffline.length) {
+      openOfflineClaimModal(st.pendingOffline, false);
+      addHomePassLink(document.getElementById('hpass-offline-overlay'));
+      return true;
+    }
+    for (var i = 0; i < TIERS.length; i++) {
+      for (var g = 0; g < 2; g++) {
+        var ts = getPassTileState(st, TIERS[i], g === 1);
+        if (ts.claimable && !ts.isAdGate) {
+          openPassModal({ tier: TIERS[i].tier, gold: g === 1 });
+          return true;
+        }
+      }
+    }
+    // Rewarded-ad rewards remain voluntary: the player chooses them in the original Pass.
+    if (getBadgeCount() > 0) { openPassModal(); return true; }
+    return false;
+  }
+
+  function openPassModal(homeMode) {
+    var home = homeMode && typeof homeMode === 'object' && homeMode.tier ? homeMode : null;
     var prevScrollTop = 0;
     var existing = document.getElementById('hpass-overlay');
     if (existing) {
@@ -934,6 +981,7 @@
         '<div class="hpass-body" id="hpass-body">' + rowsHtml + '</div>' +
       '</div>';
 
+    if (home) ov.style.display = 'none';
     document.body.appendChild(ov);
     if (prevScrollTop > 0) { var curBody = document.getElementById('hpass-body'); if (curBody) curBody.scrollTop = prevScrollTop; }
 
@@ -989,6 +1037,10 @@
         else if (window.HamsterLobby && HamsterLobby.openFeature) HamsterLobby.openFeature('noads');
       };
     });
+    function returnToSource() {
+      if (home) { var current = document.getElementById('hpass-overlay'); if (current) current.remove(); return; }
+      openPassModal();
+    }
     ov.querySelectorAll('.hpass-tile').forEach(function (tile) {
       tile.onclick = function () {
         var track = tile.getAttribute('data-track');
@@ -996,7 +1048,7 @@
         var tierNo = Number(tile.getAttribute('data-tier'));
         var cur = readState();
         if (cur.seasonId !== renderedSeasonId) {
-          openPassModal();
+          returnToSource();
           syncHud();
           if (cur.pendingOffline && cur.pendingOffline.length) {
             openOfflineClaimModal(cur.pendingOffline, false);
@@ -1006,7 +1058,7 @@
           return;
         }
         if (hasGoldPass() !== renderedGoldActive) {
-          openPassModal();
+          returnToSource();
           syncHud();
           return;
         }
@@ -1037,7 +1089,7 @@
         function executeClaim() {
           var cNow = readState();
           if (cNow.seasonId !== renderedSeasonId) {
-            openPassModal();
+            returnToSource();
             syncHud();
             if (cNow.pendingOffline && cNow.pendingOffline.length) openOfflineClaimModal(cNow.pendingOffline, false);
             return;
@@ -1065,7 +1117,15 @@
           tile.classList.add('is-claimed');
           var pill = tile.querySelector('.hpass-claim-pill');
           if (pill) pill.outerHTML = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
-          if (!isGold && isFreeAdTier(tierNo)) openPassModal();
+          if (!isGold && isFreeAdTier(tierNo) && !home) openPassModal();
+          if (home) {
+            showGiftDelivery({
+              fromHomeChest: true,
+              title: L({ 'zh-TW': '通行證小禮物！', 'zh-CN': '通行证小礼物！', en: 'Pass Gift!', ja: 'パスの贈り物！', ko: '패스 선물!' }),
+              items: [{ kind: reward.kind, amt: reward.amt, label: formatRewardLabel(reward) }],
+              onCollect: function () { syncHud(); }
+            });
+          }
         } else if (reward.kind === 'heart') {
           grantUnlimitedHearts(reward.amt);
           mNow[tierNo] = true;
@@ -1076,19 +1136,28 @@
           tile.classList.add('is-claimed');
           var pillH = tile.querySelector('.hpass-claim-pill');
           if (pillH) pillH.outerHTML = '<span class="hpass-check-badge" aria-hidden="true">' + CHECK_SVG + '</span>';
-          if (!isGold && isFreeAdTier(tierNo)) openPassModal();
+          if (!isGold && isFreeAdTier(tierNo) && !home) openPassModal();
+          if (home) {
+            showGiftDelivery({
+              fromHomeChest: true,
+              title: L({ 'zh-TW': '通行證小禮物！', 'zh-CN': '通行证小礼物！', en: 'Pass Gift!', ja: 'パスの贈り物！', ko: '패스 선물!' }),
+              items: [{ kind: reward.kind, amt: reward.amt, label: formatRewardLabel(reward) }],
+              onCollect: function () { syncHud(); }
+            });
+          }
         } else if (reward.kind === 'chest') {
           // v25.11.12-fix2: mark claimed ONLY inside onGranted() after boosters are granted (no loss on mid-flip reload)
           if (reward.grand) {
             showGiftDelivery({
+              fromHomeChest: !!home,
               title: L({ 'zh-TW': '黃金通行證終極大禮包！', 'zh-CN': '黄金通行证终极大礼包！', en: 'Golden Pass Grand Finale!', ja: '黄金パス豪華大ギフト！', ko: '황금 패스 최종 대선물!' }),
               items: [{ kind: 'chest', amt: 3, label: '×3' }],
               onCollect: function () {
-                openChestDraw({ count: 3, onGranted: markClaimedNow, onDone: function () { openPassModal(); } });
+                openChestDraw({ fromHomeChest: !!home, count: 3, onGranted: markClaimedNow, onDone: returnToSource });
               }
             });
           } else {
-            openChestDraw({ count: reward.amt, onGranted: markClaimedNow, onDone: function () { openPassModal(); } });
+            openChestDraw({ fromHomeChest: !!home, count: reward.amt, onGranted: markClaimedNow, onDone: returnToSource });
           }
         }
         }
@@ -1106,6 +1175,11 @@
         executeClaim();
       };
     });
+    if (home) {
+      ov.remove();
+      var selected = ov.querySelector('.hpass-tile[data-track="' + (home.gold ? 'gold' : 'free') + '"][data-tier="' + home.tier + '"]');
+      if (selected) selected.onclick();
+    }
   }
 
   function onLevelWin(pace) {
@@ -1178,7 +1252,10 @@
   };
 
   root.HamsterPass = {
-    open: openPassModal,
+    open: function () { openPassModal(); },
+    getHomeRewardCount: getHomeRewardCount,
+    claimNextHome: claimNextHome,
+    addHomePassLink: addHomePassLink,
     hasGoldPass: hasGoldPass,
     grantGoldPass3Months: grantGoldPass3Months,
     grantGoldPassPermanent: grantGoldPassPermanent,
