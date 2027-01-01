@@ -233,7 +233,7 @@
     return cur === 'en' || cur === 'zh-CN' || cur === 'ja' || cur === 'ko' ? cur : 'zh-TW';
   }
   function logoSrc() {
-    return 'assets/splash-logo-cheeky-flow.png?v=25.11.7';
+    return 'assets/splash-logo-cheeky-flow.png?v=25.11.12-cb9b3a6';
   }
   var EXTRA = {
     'zh-TW': { piggyTitle: '倉鼠存錢筒', piggyDesc: '已存 {n} / 500 金幣', piggyNeed: '存錢筒存到 250 金幣就能敲開', piggyDone: '敲開存錢筒，拿到 {n} 金幣！', rankPts: '分', bestValue: '超值', hot: 'HOT', randomBoost: '隨機道具', joinTeam: '加入', chatTeam: '聊天', members: '{n} 位成員', you: '你', soundLabel: '音效', vibrateLabel: '震動', langLabel2: '語言', noAdsLabel: '去廣告' },
@@ -290,7 +290,13 @@
     } catch (e) { return base; }
   }
   function write(data) {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    try {
+      // A stale lobby object must not erase the level already shown.
+      var savedLevel = 0;
+      try { savedLevel = Number((JSON.parse(localStorage.getItem(KEY) || 'null') || {}).lastShownBakingLevel || 0); } catch (eSaved) {}
+      if (savedLevel > Number(data.lastShownBakingLevel || 0)) data.lastShownBakingLevel = savedLevel;
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {}
   }
 
   /* ===== v19: 6 隻真實花紋主廚倉鼠（黃金鼠 / 布丁鼠 / 三線紫倉 / 銀狐 / 老公公 / 乳牛花斑） ===== */
@@ -331,11 +337,11 @@
   }
   function dressedForBreed(outfitId) {
     var v = V25();
-    var src = (v && v.dressedSrc) ? v.dressedSrc(outfitId) : 'assets/dressed/hamster_base.webp?v=25.3.3';
+    var src = (v && v.dressedSrc) ? v.dressedSrc(outfitId) : 'assets/dressed/hamster_base.webp?v=25.11.12-cb9b3a6';
     var breed = normAvatarId(lobby && lobby.avatarId);
     if (breed <= 1 || src.indexOf('assets/dressed/') !== 0) return src;
     var file = src.split('/').pop().split('?')[0];
-    return 'assets/dressed/breed-' + breed + '/' + file + '?v=25.3.3';
+    return 'assets/dressed/breed-' + breed + '/' + file + '?v=25.11.12-cb9b3a6';
   }
   function myHeroSrc() {
     var v = V25();
@@ -343,7 +349,7 @@
     var breed = normAvatarId(lobby && lobby.avatarId);
     if (breed <= 1 || src.indexOf('assets/dressed/') !== 0) return src;
     var file = src.split('/').pop().split('?')[0];
-    return 'assets/dressed/breed-' + breed + '/' + file + '?v=25.3.2';
+    return 'assets/dressed/breed-' + breed + '/' + file + '?v=25.11.12-cb9b3a6';
   }
   /* 對手 / 隊友：依名字固定分配 1..6 號花紋，排行榜與小隊看起來繽紛又穩定 */
   function botAvatarSrc(name, salt) {
@@ -466,7 +472,7 @@
   function tierMedal3dHtml(tier, cls) {
     var tKey = (tier === 'gold' || tier === 'silver') ? tier : 'bronze';
     var lbl = playerLevelTierLabel(tKey);
-    return '<img class="ham-tier-medal-3d is-tier-' + tKey + (cls ? ' ' + cls : '') + '" src="assets/icons/tier_' + tKey + '_3d.webp?v=25.10.0" alt="' + esc(lbl) + '" title="' + esc(lbl) + '" draggable="false">';
+    return '<img class="ham-tier-medal-3d is-tier-' + tKey + (cls ? ' ' + cls : '') + '" src="assets/icons/tier_' + tKey + '_3d.webp?v=25.11.12-cb9b3a6" alt="' + esc(lbl) + '" title="' + esc(lbl) + '" draggable="false">';
   }
 
   /* ===== v25.10.0: Restrained LINE-Style Social Notification Badges + 2s Floating Mini Toast ===== */
@@ -1006,7 +1012,7 @@
     function ensureAudio() {
       if (!audio) {
         try {
-          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.7');
+          audio = new Audio('assets/audio/bgm-waltz.mp3?v=25.11.12-cb9b3a6');
           audio.loop = true;
           audio.preload = 'auto';
           audio.volume = TARGET_VOL;
@@ -1188,8 +1194,8 @@
   };
 
   function icon(name) {
-    if (name === 'coin') return '<img class="ham-gold-coin-svg" src="assets/items/ui_coin_gold.webp?v=25.3.2" width="24" height="24" alt="" draggable="false" aria-hidden="true">';
-    if (name === 'gift') return '<img class="ham-v25-ico" src="assets/items/ui_gift_3d.webp?v=25.3.2" width="24" height="24" alt="" draggable="false" aria-hidden="true">';
+    if (name === 'coin') return '<img class="ham-gold-coin-svg" src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" width="24" height="24" alt="" draggable="false" aria-hidden="true">';
+    if (name === 'gift') return '<img class="ham-v25-ico" src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" width="24" height="24" alt="" draggable="false" aria-hidden="true">';
     if (name === 'noads') {
       return '<svg viewBox="0 0 64 64" class="ham-noads-svg" aria-hidden="true">' +
         '<defs>' +
@@ -1450,7 +1456,7 @@
       var active = dl.step === r.idx;
       var locked = dl.step < r.idx;
       var art = r.kind === 'boost'
-        ? '<span class="ham-dl-chest-glow is-3d"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false"></span>'
+        ? '<span class="ham-dl-chest-glow is-3d"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></span>'
         : r.kind === 'heart'
         ? infHeartHtml(50)
         : goldCoinSvg(50);
@@ -1658,7 +1664,7 @@
         '<div class="ham-gacha-title">第 7 天神秘大抽獎</div>' +
         '<div class="ham-gacha-coins">' + goldCoinSvg(30) + '<b>+25 金幣</b></div>' +
         '<button type="button" class="ham-gacha-chest" id="ham-gacha-chest" aria-label="打開寶箱">' +
-          '<span class="ham-chest-glow3d is-big"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></span>' +
+          '<span class="ham-chest-glow3d is-big"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></span>' +
         '</button>' +
         '<div class="ham-gacha-hint" id="ham-gacha-hint">點一下寶箱開獎！</div>' +
         '<div class="ham-gacha-prize" id="ham-gacha-prize" hidden>' + prizeHtml + '</div>' +
@@ -1847,7 +1853,7 @@
   function infHeartHtml(px) {
     if (window.HamsterV25 && window.HamsterV25.infHeartHtml) return window.HamsterV25.infHeartHtml(px);
     var s = px || 28;
-    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
+    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
   }
   function heartPillHtml(meta) {
     meta = meta || loadHearts();
@@ -2180,7 +2186,7 @@
               var count = ready.length + ((root.HamsterPass && root.HamsterPass.getHomeRewardCount) ? root.HamsterPass.getHomeRewardCount() : 0);
               var cls = count ? 'ham-side-btn is-stage-chest-ready' : 'ham-side-btn is-stage-chest-idle';
               var lbl = homeChestLabel(count);
-              return '<button type="button" class="' + cls + '" id="ham-stage-chest-home" data-ready-count="' + count + '" aria-label="' + lbl + '"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></button>';
+              return '<button type="button" class="' + cls + '" id="ham-stage-chest-home" data-ready-count="' + count + '" aria-label="' + lbl + '"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></button>';
             })() +
             sideBtn('macaron', t('macaron'), icon('macaron')) +
             sideBtn('race', t('race'), icon('race')) +
@@ -2272,7 +2278,7 @@
         var rem = 10 - done;
         var ov = document.getElementById('ham-stage-prog-ov'); if (ov) ov.remove();
         ov = document.createElement('div'); ov.id = 'ham-stage-prog-ov'; ov.className = 'ham-stage-prog-ov';
-        ov.innerHTML = '<div class="ham-stage-prog-card" role="dialog" aria-modal="true"><button type="button" class="ham-stage-prog-x" id="ham-stage-prog-x" aria-label="Close">✕</button><img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""><h3>' +
+        ov.innerHTML = '<div class="ham-stage-prog-card" role="dialog" aria-modal="true"><button type="button" class="ham-stage-prog-x" id="ham-stage-prog-x" aria-label="Close">✕</button><img src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt=""><h3>' +
           L({ 'zh-TW': '第 ' + nextCh + ' 階段寶箱進度', 'zh-CN': '第 ' + nextCh + ' 阶段宝箱进度', en: 'Stage ' + nextCh + ' Chest Progress', ja: 'ステージ' + nextCh + ' 宝箱の進捗', ko: nextCh + '단계 보물상자 진행도' }) +
           '</h3><div class="ham-stage-prog-bar"><i style="width:' + (done * 10) + '%"></i><b>' + done + ' / 10</b></div><p>' +
           L({ 'zh-TW': '再過 ' + rem + ' 關就能打開寶箱：+50 金幣＋擴充槽 ×1！', 'zh-CN': '再过 ' + rem + ' 关就能打开宝箱：+50 金币＋扩充槽 ×1！', en: rem + ' more levels to open: +50 Coins + Extra Slot ×1!', ja: 'あと ' + rem + ' 関で開けられるよ：+50コイン＋追加枠×1！', ko: rem + '레벨 더 깨면 개봉: +50 코인 + 추가 슬롯 ×1!' }) +
@@ -2334,13 +2340,10 @@
     });
     try { parkGoldBanner(); } catch (e) { console.error(e); }
     try { initHomeLiveEffects(); } catch (e) { console.error(e); }
+    showInviteFriendToast(false);
     setTimeout(maybeShowEventLaunch, 480);
-    if (lobby.pendingLevelUp && lobby.pendingLevelUp.to) {
-      var _lvEv = lobby.pendingLevelUp;
-      lobby.pendingLevelUp = null;
-      write(lobby);
-      setTimeout(function () { openLevelUpCeremony(_lvEv); }, 520);
-    }
+    // Upgrading from an older save: never reopen the celebration just by entering home.
+    discardLegacyLevelUp();
 
     setTimeout(maybePromptGreetingCard, 1800);
 
@@ -2741,7 +2744,7 @@
   }
   function artChest(x, y, s) {
     return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' +
-      '<image href="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" x="-40" y="-46" width="80" height="74" preserveAspectRatio="xMidYMid meet"/>' +
+      '<image href="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" x="-40" y="-46" width="80" height="74" preserveAspectRatio="xMidYMid meet"/>' +
       '</g>';
   }
   function shopArtSvg(kind) {
@@ -2936,8 +2939,8 @@
         '</div>';
       })() +
       pack('speed2x', 'is-amber', '×10', shopArtSvg('speed2x'), L({ 'zh-TW': '2 倍加速 ×10', 'zh-CN': '2 倍加速 ×10', en: '10× 2× Speed', ja: '2倍速 ×10', ko: '2배속 ×10' }), (function(){ var n = 0; try { n = Math.max(0, parseInt(localStorage.getItem('puzzle10:hamster-speed2x-charges') || '0', 10) || 0); } catch (e) {} return L({ 'zh-TW': '可重複購買 · 目前擁有 ' + n + ' 次', 'zh-CN': '可重复购买 · 当前拥有 ' + n + ' 次', en: 'Repeatable · Owned: ' + n, ja: '何度でも購入可 · 所持 ' + n + ' 回', ko: '반복 구매 가능 · 보유 ' + n + '회' }); })(), '$0.99', false) +
-      pack('small', 'is-amber', '', '<img class="ham-pack-coin-3d" src="assets/items/shop_coin_2.webp?v=25.3.2" alt="">', t('packSmall'), t('packSmallDesc'), priceOf(t('packSmallDesc')) || '$4.99', false) +
-      pack('big', 'is-violet', '' + t('bestValue'), '<span class="ham-chest-glow3d"><img class="ham-chest-3d-img ham-pack-chest-3d" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""></span>', t('packBig'), t('packBigDesc'), priceOf(t('packBigDesc')) || '$9.99', false) +
+      pack('small', 'is-amber', '', '<img class="ham-pack-coin-3d" src="assets/items/shop_coin_2.webp?v=25.11.12-cb9b3a6" alt="">', t('packSmall'), t('packSmallDesc'), priceOf(t('packSmallDesc')) || '$4.99', false) +
+      pack('big', 'is-violet', '' + t('bestValue'), '<span class="ham-chest-glow3d"><img class="ham-chest-3d-img ham-pack-chest-3d" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt=""></span>', t('packBig'), t('packBigDesc'), priceOf(t('packBigDesc')) || '$9.99', false) +
       '<div class="ham-tool-grid">' +
         tool('slot', 'slot', t('slotName'), pSlot) +
         tool('shuffle', 'shuffle', t('shuffleName'), pShuffle) +
@@ -3178,7 +3181,7 @@
       '<div class="ham-gacha-stage">' +
         '<div class="ham-gacha-title">' + title + '</div>' +
         '<button type="button" class="ham-gacha-chest" id="ham-gacha-chest" aria-label="' + hint + '">' +
-          '<span class="ham-chest-glow3d is-big"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></span>' +
+          '<span class="ham-chest-glow3d is-big"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></span>' +
         '</button>' +
         '<div class="ham-gacha-hint" id="ham-gacha-hint">' + hint + '</div>' +
         '<div class="ham-gacha-prize" id="ham-gacha-prize" hidden><span class="ham-gacha-prize-ico">' + info.icon + '</span><b>' + info.label + '</b></div>' +
@@ -3365,6 +3368,7 @@
     return lobby.monthlyRankLastResult;
   }
   function showMonthlyNotice(n) {
+    if (deferUntilInviteToast('monthly', function () { showMonthlyNotice(n); })) return;
     var old = document.getElementById('ham-month-claim');
     if (old) old.remove();
     var el = document.createElement('div');
@@ -3486,7 +3490,7 @@
     var giftLbl = L({ 'zh-TW': '看禮物', 'zh-CN': '看礼物', en: 'Prizes', ja: '賞品を見る', ko: '보상 보기' });
     var html = '<div class="ham-month-top is-centered-stack">' +
         '<button type="button" class="ham-month-gift-btn is-big-center" id="ham-month-gift-btn" aria-label="' + giftLbl + '">' +
-          '<img class="ham-month-gift-img" src="assets/items/ui_gift_3d.webp?v=25.4.0" alt="" draggable="false">' +
+          '<img class="ham-month-gift-img" src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">' +
           '<span class="ham-month-gift-lbl">' + giftLbl + '</span>' +
         '</button>' +
         '<span class="ham-month-merged-pill" id="ham-month-count">' + monthMergedPillText() + '</span>' +
@@ -3669,8 +3673,8 @@
   function squadEmblemBadgeHtml(emblemId, size) {
     var em = SQUAD_EMBLEMS.filter(function (x) { return x.id === emblemId; })[0] || SQUAD_EMBLEMS[0];
     var s = size || 38;
-    var ico = emblemId === 'cheese' ? '<img src="assets/icons/cheese_star_3d.webp?v=25.3.2" alt="" draggable="false">'
-      : emblemId === 'croissant' ? '<img src="assets/icons/croissant_gold_3d.webp?v=25.3.2" alt="" draggable="false">'
+    var ico = emblemId === 'cheese' ? '<img src="assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">'
+      : emblemId === 'croissant' ? '<img src="assets/icons/croissant_gold_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">'
       : emblemId === 'berry' ? heart3dSvg('sqem' + size, true)
       : squadShieldSvg();
     return '<span class="ham-sq-emblem" style="width:' + s + 'px;height:' + s + 'px;background:' + em.bg + '">' + ico + '</span>';
@@ -4151,7 +4155,7 @@
   }
   function cheeseTrophySvg(rank) {
     var file = rank === 1 ? 'trophy_gold_3d' : rank === 2 ? 'trophy_silver_3d' : 'trophy_bronze_3d';
-    return '<img class="ham-cup-trophy is-r' + rank + '" src="assets/icons/' + file + '.webp?v=25.3.2" alt="" draggable="false">';
+    return '<img class="ham-cup-trophy is-r' + rank + '" src="assets/icons/' + file + '.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">';
   }
   function cheeseTrophySvgLegacy(rank) {
     var col = rank === 1 ? ['#FFF9C4', '#FFCA28', '#C67100', '#5E2B00'] : rank === 2 ? ['#FFFFFF', '#DCE6F2', '#8A9BB0', '#2E3B4E'] : ['#FFE0B8', '#F29A52', '#A8521A', '#4A1E04'];
@@ -4307,7 +4311,7 @@
         : '<span class="ham-pod-prize">' + infHeartHtml(30) + '<b>' + (rk === 1 ? '30m' : rk === 2 ? '20m' : '10m') + '</b></span><span class="ham-pod-prize">' + goldCoinSvg(16) + '<b>' + (rk === 1 ? 100 : rk === 2 ? 60 : 30) + '</b></span><span class="ham-pod-prize is-b">' + squadBoostImg(rk === 1 ? 'vac' : 'slot') + '<b>×1</b></span>';
       return '<div class="ham-pod is-r' + rk + (r.me ? ' is-me' : '') + '">' +
         '<div class="ham-pod-ava">' + (r.me ? renderLivePlayerAvatarHtml() : '<img src="' + rowAvatarSrc(r.me, r.name, rk) + '" alt="" style="background:' + r.tint + '">') + '</div>' +
-        (isRace ? '<span class="ham-race-croissant"><img src="assets/icons/croissant_gold_3d.webp?v=25.3.3" alt=""><b>' + rk + '</b></span>' : cheeseTrophySvg(rk)) +
+        (isRace ? '<span class="ham-race-croissant"><img src="assets/icons/croissant_gold_3d.webp?v=25.11.12-cb9b3a6" alt=""><b>' + rk + '</b></span>' : cheeseTrophySvg(rk)) +
         '<div class="ham-pod-block"><em>' + rk + '</em></div>' +
         '<div class="ham-pod-rewards' + (isRace && rk === 1 ? ' is-grid4' : ' is-grid3') + '">' + prize + '</div>' +
       '</div>';
@@ -4368,7 +4372,7 @@
     if (pop) pop.classList.add(isRace ? 'is-race18' : 'is-cup18');
     var rib = pop && pop.querySelector('.ham-pop-ribbon');
     if (rib && !rib.querySelector('.ham-ribbon-star')) {
-      var starSrc = isRace ? 'assets/icons/croissant_gold_3d.webp?v=25.3.2' : 'assets/icons/cheese_star_3d.webp?v=25.3.2';
+      var starSrc = isRace ? 'assets/icons/croissant_gold_3d.webp?v=25.11.12-cb9b3a6' : 'assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6';
       var starCls = isRace ? ' is-croissant' : '';
       rib.insertAdjacentHTML('beforeend', '<img class="ham-ribbon-star is-l' + starCls + '" src="' + starSrc + '" alt="" draggable="false"><img class="ham-ribbon-star is-r' + starCls + '" src="' + starSrc + '" alt="" draggable="false">');
     }
@@ -4441,7 +4445,7 @@
             '</div>' +
             '<div class="ham-mega-duo is-bottom">' +
               '<div class="ham-mega-duo-card is-heart">' + infHeartHtml(42) + '<b>+30m</b></div>' +
-              '<div class="ham-mega-duo-card is-pass"><img src="assets/icons/croissant_gold_3d.webp?v=25.3.2" alt="" draggable="false"><b>' + L({ 'zh-TW': '永久黃金可頌通行證<br><span class="ham-nowrap">雙軌全開・終身免續期</span>', 'zh-CN': '永久黄金可颂通行证<br><span class="ham-nowrap">双轨全开・终身免续期</span>', en: 'Lifetime Golden Pass<br><span class="ham-nowrap">Both Tracks Forever</span>', ja: '永久黄金クロワッサンパス<br><span class="ham-nowrap">両トラック永久解放</span>', ko: '영구 황금 크루아상 패스<br><span class="ham-nowrap">양쪽 트랙 영구 개방</span>' }) + '</b></div>' +
+              '<div class="ham-mega-duo-card is-pass"><img src="assets/icons/croissant_gold_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"><b>' + L({ 'zh-TW': '永久黃金可頌通行證<br><span class="ham-nowrap">雙軌全開・終身免續期</span>', 'zh-CN': '永久黄金可颂通行证<br><span class="ham-nowrap">双轨全开・终身免续期</span>', en: 'Lifetime Golden Pass<br><span class="ham-nowrap">Both Tracks Forever</span>', ja: '永久黄金クロワッサンパス<br><span class="ham-nowrap">両トラック永久解放</span>', ko: '영구 황금 크루아상 패스<br><span class="ham-nowrap">양쪽 트랙 영구 개방</span>' }) + '</b></div>' +
             '</div>' +
           '</div>' +
           adsScopeHtml() +
@@ -4532,7 +4536,7 @@
           '<div class="ham-deal-card">' +
             '<div class="ham-deal-ico ham-art ham-deal-hero3d" aria-hidden="true"><span class="ham-deal-glow"></span>' +
               '<img class="ham-deal-boost b1" src="assets/boosters/slot.png" alt=""><img class="ham-deal-boost b2" src="assets/boosters/shuffle.png" alt=""><img class="ham-deal-boost b3" src="assets/boosters/pickup.png" alt=""><img class="ham-deal-boost b4" src="assets/boosters/vacuum.png" alt="">' +
-              '<img class="ham-deal-chest" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></div>' +
+              '<img class="ham-deal-chest" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></div>' +
             '<div class="ham-deal-name">' + deal.name + '</div>' +
             '<div class="ham-deal-rewards">' + rewards + '</div>' +
             '<div class="ham-deal-price"><s>' + deal.orig + '</s><b>' + deal.price + '</b></div>' +
@@ -4624,8 +4628,8 @@
         var done = streak >= n;
         var here = n === Math.max(1, pos);
         stepsHtml += '<div class="ham-mac-jewel is-plump' + (done ? ' is-done' : '') + (here ? ' is-here' : '') + (n === 7 ? ' is-goal' : '') + '">' +
-          (here ? '<span class="ham-mac-hop" aria-hidden="true"><img src="assets/dressed/hamster_base.webp?v=25.3.2" alt="" draggable="false"><i></i></span>' : '') +
-          '<img class="ham-mac-single-3d is-tint-' + n + (done ? '' : ' is-todo') + '" src="assets/items/macaron_single_3d.webp?v=25.3.2" alt="" draggable="false"><b class="ham-mac-num">' + n + '</b>' +
+          (here ? '<span class="ham-mac-hop" aria-hidden="true"><img src="assets/dressed/hamster_base.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"><i></i></span>' : '') +
+          '<img class="ham-mac-single-3d is-tint-' + n + (done ? '' : ' is-todo') + '" src="assets/items/macaron_single_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"><b class="ham-mac-num">' + n + '</b>' +
         '</div>';
       }
       stepsHtml += '</div></div>';
@@ -4634,12 +4638,12 @@
           '<div class="ham-mac24-hero">' +
             '<div class="ham-mac24-rays" aria-hidden="true"></div>' +
             '<i class="ham-mac24-conf c1"></i><i class="ham-mac24-conf c2"></i><i class="ham-mac24-conf c3"></i><i class="ham-mac24-conf c4"></i>' +
-            '<img class="ham-mac-tower-3d" src="assets/items/macaron_tower_3d.webp?v=25.3.2" alt="" draggable="false">' +
+            '<img class="ham-mac-tower-3d" src="assets/items/macaron_tower_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">' +
             '<div class="ham-mac24-badge">' + L({ 'zh-TW': '目前 ' + pos + ' / 7 連勝', 'zh-CN': '目前 ' + pos + ' / 7 连胜', en: 'Streak ' + pos + ' / 7', ja: '現在 ' + pos + ' / 7 連勝', ko: '현재 ' + pos + ' / 7 연승' }) + '</div>' +
           '</div>' +
           stepsHtml +
           '<div class="ham-mac24-chest">' +
-            '<span class="ham-mac24-chest-ico is-3d" aria-hidden="true"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></span>' +
+            '<span class="ham-mac24-chest-ico is-3d" aria-hidden="true"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="" draggable="false"></span>' +
             '<div class="ham-mac24-chest-txt">' +
               '<b>' + L({ 'zh-TW': '十五連勝豪華三選一大寶箱', 'zh-CN': '十五连胜豪华三选一大宝箱', en: '15-Win Luxury 3-Pick Grand Chest', ja: '15連勝豪華3択ビッグ宝箱', ko: '15연승 럭셔리 3택 대보물상자' }) + '</b>' +
             '</div>' +
@@ -4736,8 +4740,35 @@
     return { stars: lobby.stars, cup: lobby.cup, piggy: lobby.piggyCoins };
   }
 
+  function discardLegacyLevelUp() {
+    if (!lobby || !lobby.pendingLevelUp) return;
+    var legacy = read();
+    var ev = legacy.pendingLevelUp;
+    var changed = false;
+    if (ev && ev.to) {
+      if (Number(ev.to) > Number(legacy.lastShownBakingLevel || 0)) {
+        legacy.lastShownBakingLevel = Number(ev.to);
+        // Preserve an unclaimed milestone gift from the previous version.
+        if (ev.from < 100 && ev.to >= 100) addBoost('vac', 1);
+        else if (ev.from < 50 && ev.to >= 50) addBoost('slot', 1);
+      }
+      changed = true;
+    }
+    legacy.pendingLevelUp = null;
+    lobby.pendingLevelUp = null;
+    if (legacy.lastShownBakingLevel) lobby.lastShownBakingLevel = legacy.lastShownBakingLevel;
+    if (changed) write(legacy);
+  }
+
   function openLevelUpCeremony(ev) {
-    if (!ev || !ev.to) return;
+    if (!ev || !ev.to || !(Number(ev.to) > Number(ev.from))) return;
+    var saved = read();
+    if (Number(ev.to) <= Number(saved.lastShownBakingLevel || 0)) return;
+    saved.lastShownBakingLevel = Number(ev.to);
+    saved.pendingLevelUp = null;
+    write(saved);
+    lobby.lastShownBakingLevel = saved.lastShownBakingLevel;
+    lobby.pendingLevelUp = null;
     var old = document.getElementById('ham-lvup-ov');
     if (old) old.remove();
     var tier = playerLevelTier(ev.to);
@@ -4746,11 +4777,11 @@
     var giftHtml = '';
     if (isGoldGift) {
       addBoost('vac', 1);
-      giftHtml = '<div class="ham-lvup-gift is-gold"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt=""><b>' +
+      giftHtml = '<div class="ham-lvup-gift is-gold"><img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt=""><b>' +
         L({ 'zh-TW': '純金里程碑禮盒：磁鐵 ×1！', 'zh-CN': '纯金里程碑礼盒：磁铁 ×1！', en: 'Pure Gold Milestone: Magnet ×1!', ja: '純金達成ギフト：マグネット ×1！', ko: '순금 달성 선물: 자석 ×1!' }) + '</b></div>';
     } else if (isSilverGift) {
       addBoost('slot', 1);
-      giftHtml = '<div class="ham-lvup-gift is-silver"><img src="assets/items/ui_gift_3d.webp?v=25.4.0" alt=""><b>' +
+      giftHtml = '<div class="ham-lvup-gift is-silver"><img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt=""><b>' +
         L({ 'zh-TW': '銀牌里程碑禮盒：空格 ×1！', 'zh-CN': '银牌里程碑礼盒：空格 ×1！', en: 'Silver Milestone: Extra Slot ×1!', ja: 'シルバー達成ギフト：スロット ×1！', ko: '실버 달성 선물: 슬롯 ×1!' }) + '</b></div>';
     }
     var ov = document.createElement('div');
@@ -4824,8 +4855,10 @@
     lobby.playerXp += xpAdd;
     var nextLv = playerLevelInfo().level;
     if (nextLv > prevLv) {
-      lobby.pendingLevelUp = { from: prevLv, to: nextLv };
+      if (lobby.pendingLevelUp) discardLegacyLevelUp();
+      lobby.pendingLevelUp = null;
     }
+    var levelUpEvent = nextLv > prevLv ? { from: prevLv, to: nextLv } : null;
     lobby.piggyCoins = Math.min(500, (lobby.piggyCoins || 0) + 15);
     if (isOffline()) bumpOfflineClears();
     else resetOfflineClears();
@@ -4842,6 +4875,10 @@
     settleMonthlyRank();
     lobby.monthlyRankScore = Math.max(0, Math.floor(Number(lobby.monthlyRankScore) || 0)) + 20 + Math.max(1, stars || 1) * 10;
     write(lobby);
+    if (levelUpEvent) {
+      // Show after the current win screen finishes rendering, on the same win.
+      setTimeout(function () { openLevelUpCeremony(levelUpEvent); }, 0);
+    }
   }
 
 
@@ -4853,7 +4890,63 @@
     } catch (e) {}
   }
 
+  var inviteFirstActive = false;
+  var inviteFriendToShow = null;
+  var inviteDeferredPopups = [];
+
+  function initInviteFirst() {
+    try {
+      var inv = (new URLSearchParams(location.search || '').get('invite') || '').trim().toUpperCase();
+      if (!inv || !/^HAM-[A-Z0-9]{3,8}$/.test(inv) || inv === getReferralCode()) return;
+      var applied = JSON.parse(localStorage.getItem('puzzle10:hamster-applied-friend-invites') || '[]');
+      if (!Array.isArray(applied) || applied.indexOf(inv) >= 0) return;
+      if (readFriendHeartsState().roster.some(function (f) { return f.id === inv; })) return;
+      inviteFirstActive = true;
+    } catch (e) {}
+  }
+  function deferUntilInviteToast(key, fn) {
+    if (!inviteFirstActive) return false;
+    if (!inviteDeferredPopups.some(function (x) { return x.key === key; })) inviteDeferredPopups.push({ key: key, fn: fn });
+    return true;
+  }
+  function finishInviteFirst() {
+    inviteFirstActive = false;
+    inviteFriendToShow = null;
+    var queue = inviteDeferredPopups;
+    inviteDeferredPopups = [];
+    queue.forEach(function (x) { x.fn(); });
+  }
+  function showInviteFriendToast(force) {
+    if (!inviteFirstActive || !inviteFriendToShow || inviteFriendToShow.shown) return;
+    if (!force && (!document.getElementById('ham-home') || document.getElementById('ham-splash'))) return;
+    var f = inviteFriendToShow;
+    f.shown = true;
+    var name = f.name || f.id;
+    showLobbyToast(L({
+      'zh-TW': '已加入好友：',
+      'zh-CN': '已添加好友：',
+      en: 'Friend added: ',
+      ja: 'フレンドを追加しました：',
+      ko: '친구가 추가되었어요: '
+    }) + name);
+    var el = document.getElementById('ham-lobby-toast');
+    if (el) {
+      el.classList.add('is-invite-friend');
+      el.setAttribute('role', 'status');
+      el.style.zIndex = '40000';
+      el.style.width = 'max-content';
+      el.style.maxWidth = 'calc(100vw - 32px)';
+      el.style.whiteSpace = 'normal';
+      el.style.textAlign = 'center';
+    }
+    setTimeout(function () {
+      if (el && el.parentNode) el.remove();
+      finishInviteFirst();
+    }, 2200);
+  }
+
   function boot(screen) {
+    initInviteFirst();
     syncHtmlLang();
     document.body.classList.add('ham-page');
     if (screen === 'home') renderHome('home');
@@ -5295,7 +5388,7 @@
     if (isDecorPlaced('lny_banner2027') || isDecorPlaced('ny_banner')) {
       /* v25.3.2: pure 3D golden 2027 + floating ingots artwork, no banner / ribbon / extra text */
       html += '<div class="ham-deco-banner is-sky-gold-2027 ham-house-fixed-tap" data-house-tap="lamp" aria-label="2027">' +
-        '<img class="ham-sky-2027-art" src="assets/items/lny_banner2027.webp?v=25.3.2" alt="" aria-hidden="true" draggable="false">' +
+        '<img class="ham-sky-2027-art" src="assets/items/lny_banner2027.webp?v=25.11.12-cb9b3a6" alt="" aria-hidden="true" draggable="false">' +
       '</div>';
     }
     function lawnSlot(id, cls, tapKind, label, extraHtml) {
@@ -5380,6 +5473,10 @@
 
   function showLobbyToast(msg) {
     var old = document.getElementById('ham-lobby-toast');
+    if (inviteFirstActive && old && old.classList.contains('is-invite-friend')) {
+      inviteDeferredPopups.push({ key: 'toast-' + inviteDeferredPopups.length, fn: function () { showLobbyToast(msg); } });
+      return;
+    }
     if (old) old.remove();
     var el = document.createElement('div');
     el.id = 'ham-lobby-toast';
@@ -5794,6 +5891,7 @@
     return true;
   }
   function maybeShowEventLaunch() {
+    if (deferUntilInviteToast('event', function () { maybeShowEventLaunch(); })) return;
     try { if (localStorage.getItem(EVENT_INTRO_KEY) === '1') { _pendingEventLaunch = false; return; } } catch (e) {}
     if (document.getElementById('event-launch-popup')) return;
     if (!isOnCleanHomeScreen()) {
@@ -5810,7 +5908,7 @@
         '<h2 class="ham-event-launch-title"><span class="ham-hny-bouncy">Happy New Year!</span></h2>' +
         '<p class="ham-event-launch-sub">' + (V25().cute2027Html ? V25().cute2027Html() : '2027') + ' ' + L({ 'zh-TW': '新春限定活動開跑！', 'zh-CN': '新春限定活动开跑！', en: 'Lunar New Year Event!', ja: '春節イベント開催中！', ko: '설날 한정 이벤트!' }) + '</p>' +
         '<div class="ham-event-launch-hero">' +
-          '<img src="assets/dressed/lny_cape.webp?v=25.3.2" alt="Hamster in white-fur Tang cape">' +
+          '<img src="assets/dressed/lny_cape.webp?v=25.11.12-cb9b3a6" alt="Hamster in white-fur Tang cape">' +
           '<span class="ham-el-float is-coin">' + V25().itemSvg('lny_red_envelope') + '</span>' +
         '</div>' +
         '<div class="ham-event-launch-hi">' +
@@ -6163,7 +6261,7 @@
   }
   function goldCoinSvg(px) {
     var s = px || 18;
-    return '<img class="ham-gold-coin-svg" src="assets/items/ui_coin_gold.webp?v=25.3.2" width="' + s + '" height="' + s + '" alt="" draggable="false" aria-hidden="true">';
+    return '<img class="ham-gold-coin-svg" src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" width="' + s + '" height="' + s + '" alt="" draggable="false" aria-hidden="true">';
   }
 
   function cameraLogoSvg() {
@@ -6751,7 +6849,7 @@
 
     var logoImg = new Image();
     var ready = (async function () {
-      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.7');
+      var logoReady = snapLoadImage('assets/splash-logo-cheeky-flow.png?v=25.11.12-cb9b3a6');
       var liveOk = false;
       try { liveOk = await paintLiveHomeScene(ctx, W, H, 10, 146); } catch (eLive) { liveOk = false; }
       var logo = await logoReady;
@@ -7331,10 +7429,10 @@
   }
   function renderInviteMilestonesHtml() {
     return '<div class="ham-inv-miles">' +
-      '<div class="ham-inv-mile is-m1"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/ui_coin_gold.webp?v=25.3.2" alt=""></span><b>Lv.5</b><em>+30</em></div>' +
-      '<div class="ham-inv-mile is-m2"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/shop_coin_1.webp?v=25.3.2" alt=""></span><b>Lv.10</b><em>+50</em></div>' +
-      '<div class="ham-inv-mile is-m3"><span class="ham-inv-mile-ico ham-chest-glow3d is-mini"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt=""></span><b>Lv.50</b><em>+100</em></div>' +
-      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.7" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
+      '<div class="ham-inv-mile is-m1"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" alt=""></span><b>Lv.5</b><em>+30</em></div>' +
+      '<div class="ham-inv-mile is-m2"><span class="ham-inv-mile-ico"><img class="ham-inv-3d" src="assets/items/shop_coin_1.webp?v=25.11.12-cb9b3a6" alt=""></span><b>Lv.10</b><em>+50</em></div>' +
+      '<div class="ham-inv-mile is-m3"><span class="ham-inv-mile-ico ham-chest-glow3d is-mini"><img class="ham-chest-3d-img" src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt=""></span><b>Lv.50</b><em>+100</em></div>' +
+      '<button type="button" class="ham-inv-mile is-redenv-card" data-inv-redenv="1"><span class="ham-inv-mile-ico is-redenv-ico"><img class="ham-inv-3d" src="assets/icon-red-envelope.webp?v=25.11.12-cb9b3a6" alt=""></span><b class="ham-redenv-cover-label">' + L({ 'zh-TW': '送紅包給朋友', 'zh-CN': '送红包给朋友', en: 'Send Red Packet', ja: 'お年玉を送る', ko: '세뱃돈 보내기' }) + '</b></button>' +
       '<div class="ham-inv-mile is-m4">' + inviteFourBoostersStripHtml() + '<b>' + L({ 'zh-TW': '首次全達今日任務', 'zh-CN': '首次全达今日任务', en: '1st Full Daily Tasks', ja: '初回デイリー全達成', ko: '첫 일일미션 올클리어' }) + '</b><em>' + L({ 'zh-TW': '雙方各送 4 道具大禮包！', 'zh-CN': '双方各送 4 道具大礼包！', en: 'Both Get 4-Booster Pack!', ja: '双方に4道具パック！', ko: '양쪽 4아이템팩 증정!' }) + '</em></div>' +
     '</div>';
   }
@@ -8171,11 +8269,11 @@
   }
   function giftArtFor(it) {
     if (!it) return '';
-    if (it.kind === 'coin') { var i = (V25().COIN_PACKS || []).map(function (c) { return c.id; }).indexOf(it.id); var n = Math.max(0, i) + 1; return '<img src="' + ((n === 3 || n === 4 || n === 6) ? 'assets/icons/chest_gold_brown_3d.webp?v=25.3.2' : ('assets/items/shop_coin_' + n + '.webp?v=25.3.2')) + '" alt="">'; }
-    if (it.kind === 'deal') return '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="">';
-    if (it.kind === 'noads30' || it.kind === 'noadsPerm' || it.kind === 'noadsPack') return '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="">';
+    if (it.kind === 'coin') { var i = (V25().COIN_PACKS || []).map(function (c) { return c.id; }).indexOf(it.id); var n = Math.max(0, i) + 1; return '<img src="' + ((n === 3 || n === 4 || n === 6) ? 'assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6' : ('assets/items/shop_coin_' + n + '.webp?v=25.11.12-cb9b3a6')) + '" alt="">'; }
+    if (it.kind === 'deal') return '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="">';
+    if (it.kind === 'noads30' || it.kind === 'noadsPerm' || it.kind === 'noadsPack') return '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6" alt="">';
     if (it.kind === 'outfit' || it.kind === 'head' || it.kind === 'decor' || it.kind === 'handheld') return V25().itemSvg(it.id);
-    return '<img src="assets/items/ui_gift_3d.webp?v=25.3.2" alt="">';
+    return '<img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" alt="">';
   }
   /* v25.3.2 Gift Card composer: sender + optional note travel with the code (registry + URL payload) */
   var GIFT_CARDS_KEY = 'puzzle10:hamster-gift-cards-v2532';
@@ -8244,12 +8342,12 @@
     ]);
   }
   function giftArtSrcFor(it) {
-    if (!it) return 'assets/items/ui_gift_3d.webp?v=25.3.2';
-    if (it.kind === 'coin') { var i = (V25().COIN_PACKS || []).map(function (c) { return c.id; }).indexOf(it.id); var n = Math.max(0, i) + 1; return (n === 3 || n === 4 || n === 6) ? 'assets/icons/chest_gold_brown_3d.webp?v=25.3.2' : ('assets/items/shop_coin_' + n + '.webp?v=25.3.2'); }
-    if (it.kind === 'deal') return 'assets/icons/chest_gold_brown_3d.webp?v=25.3.2';
-    if (it.kind === 'noads30' || it.kind === 'noadsPerm' || it.kind === 'noadsPack') return 'assets/icons/chest_gold_brown_3d.webp?v=25.3.2';
-    if (it.kind === 'outfit' || it.kind === 'head' || it.kind === 'decor') { try { return V25().itemImgSrc(it.id); } catch (e) { return 'assets/items/ui_gift_3d.webp?v=25.3.2'; } }
-    return 'assets/items/ui_gift_3d.webp?v=25.3.2';
+    if (!it) return 'assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6';
+    if (it.kind === 'coin') { var i = (V25().COIN_PACKS || []).map(function (c) { return c.id; }).indexOf(it.id); var n = Math.max(0, i) + 1; return (n === 3 || n === 4 || n === 6) ? 'assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6' : ('assets/items/shop_coin_' + n + '.webp?v=25.11.12-cb9b3a6'); }
+    if (it.kind === 'deal') return 'assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6';
+    if (it.kind === 'noads30' || it.kind === 'noadsPerm' || it.kind === 'noadsPack') return 'assets/icons/chest_gold_brown_3d.webp?v=25.11.12-cb9b3a6';
+    if (it.kind === 'outfit' || it.kind === 'head' || it.kind === 'decor') { try { return V25().itemImgSrc(it.id); } catch (e) { return 'assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6'; } }
+    return 'assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6';
   }
   function loadCardImg(src) {
     return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; });
@@ -8645,6 +8743,7 @@
   /* ===== v25.7.0: 2027-02-14 Valentine's Day Special Gift Ceremony ===== */
   var VAL_GIFT_KEY = 'puzzle10:hamster-val-gift-2027-claimed';
   function maybeShowValentineGiftCeremony() {
+    if (deferUntilInviteToast('valentine', function () { maybeShowValentineGiftCeremony(); })) return;
     try {
       if (!V25().isValentineDay || !V25().isValentineDay()) return;
       var forcePreview = false;
@@ -8662,7 +8761,7 @@
           '<h3 class="ham-val-gift-title">' + L({ 'zh-TW': '情人節驚喜愛心禮盒', 'zh-CN': '情人节惊喜爱心礼盒', en: "Valentine's Surprise Gift", ja: 'バレンタイン特別ギフト', ko: '발렌타인 깜짝 선물' }) + '</h3>' +
           '<button type="button" class="ham-val-gift-stage" id="ham-val-gift-tap" aria-label="Open Valentine Gift">' +
             '<span class="ham-val-gift-glow" aria-hidden="true"></span>' +
-            '<img class="ham-val-gift-img" src="assets/hamster-valentine-gift.webp?v=25.7.0" alt="" draggable="false">' +
+            '<img class="ham-val-gift-img" src="assets/hamster-valentine-gift.webp?v=25.11.12-cb9b3a6" alt="" draggable="false">' +
             '<span class="ham-val-gift-hint">' + L({ 'zh-TW': '點一下打開愛心禮盒！', 'zh-CN': '点一下打开爱心礼盒！', en: 'Tap to open your Heart Gift!', ja: 'タップして開けよう！', ko: '탭해서 하트 선물 열기!' }) + '</span>' +
           '</button>' +
           '<div class="ham-val-gift-result" id="ham-val-gift-res" hidden></div>' +
@@ -8692,8 +8791,8 @@
           res.innerHTML =
             '<div class="ham-val-spray-banner">Happy Valentine\'s Day!</div>' +
             '<div class="ham-val-reward-row">' +
-              '<div class="ham-val-rew-pill"><img src="assets/items/ui_heart_3d.webp?v=25.3.2" alt=""><b>+' + heartsWon + '</b></div>' +
-              '<div class="ham-val-rew-pill"><img src="assets/items/ui_coin_gold.webp?v=25.5.1" alt=""><b>+' + coinsWon + '</b></div>' +
+              '<div class="ham-val-rew-pill"><img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt=""><b>+' + heartsWon + '</b></div>' +
+              '<div class="ham-val-rew-pill"><img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" alt=""><b>+' + coinsWon + '</b></div>' +
             '</div>' +
             '<button type="button" class="ham-val-claim-btn" id="ham-val-gift-ok">' + t('claim') + '</button>';
           var okBtn = document.getElementById('ham-val-gift-ok');
@@ -8707,8 +8806,8 @@
           p.style.setProperty('--vx', ((Math.random() - 0.5) * 180) + 'px');
           p.style.setProperty('--vy', (-80 - Math.random() * 140) + 'px');
           p.innerHTML = k % 2 === 0
-            ? '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" alt="">'
-            : '<img src="assets/items/ui_coin_gold.webp?v=25.5.1" alt="">';
+            ? '<img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt="">'
+            : '<img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" alt="">';
           ov.appendChild(p);
           setTimeout((function (n) { return function () { if (n.parentNode) n.remove(); }; })(p), 1300);
         }
@@ -8718,6 +8817,15 @@
 
   var pendingFriendInvite = '';
   function handleIncomingUrlParams() {
+    try { return processIncomingUrlParams(); }
+    finally {
+      if (inviteFirstActive) {
+        if (!inviteFriendToShow) finishInviteFirst();
+        else showInviteFriendToast(!document.getElementById('ham-splash'));
+      }
+    }
+  }
+  function processIncomingUrlParams() {
     try {
       var sp = new URLSearchParams(location.search || '');
       var inv = (sp.get('invite') || '').trim().toUpperCase();
@@ -8729,6 +8837,10 @@
         if (!Array.isArray(applied)) applied = [];
         if (applied.indexOf(inv) < 0) {
           var added = addFriendById(inv);
+          if (added.ok && inviteFirstActive) {
+            var newFriend = readFriendHeartsState().roster.filter(function (f) { return f.id === inv; })[0];
+            inviteFriendToShow = { id: inv, name: newFriend && newFriend.name || inv, shown: false };
+          }
           if (added.ok || added.reason === 'dup') {
             applied.push(inv);
             try { localStorage.setItem(appliedKey, JSON.stringify(applied)); } catch (e) {}
@@ -9007,9 +9119,9 @@
       im.src = src;
     }
     // Live snapshot of the player's actual Home cottage & currently equipped yard decor!
-    loadImg('assets/home-meadow.webp?v=25.3.2', 'bgImg');
+    loadImg('assets/home-meadow.webp?v=25.11.12-cb9b3a6', 'bgImg');
     loadImg(myHeroSrc(), 'heroImg');
-    loadImg('assets/dressed/of_kr_male_hanbok.webp?v=25.3.2', 'friendImg');
+    loadImg('assets/dressed/of_kr_male_hanbok.webp?v=25.11.12-cb9b3a6', 'friendImg');
     if (headId && V25().itemImgSrc) loadImg(V25().itemImgSrc(headId), 'hatImg');
     // v25.3: heroImg is already the integrated 3D dressed hamster sprite!
     var customPos = readDecorPos();
@@ -9103,6 +9215,7 @@
     };
   }
   function maybePromptGreetingCard() {
+    if (deferUntilInviteToast('greeting', function () { maybePromptGreetingCard(); })) return;
     if (!isHolidayCardActive()) return;
     if (!isOnCleanHomeScreen()) return;
     var st = readGreetingCardState();
@@ -9190,7 +9303,7 @@
       (function (idx) {
         setTimeout(function () {
           var c = document.createElement('img');
-          c.src = 'assets/items/ui_coin_gold.webp?v=25.3.2';
+          c.src = 'assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6';
           c.className = 'ham-fly-coin';
           c.style.left = sx + 'px';
           c.style.top = sy + 'px';
@@ -9540,6 +9653,7 @@
   }
 
   function showGroundFireworkGiftPopup(slotKey, titleOverride) {
+    if (deferUntilInviteToast('firework', function () { showGroundFireworkGiftPopup(slotKey, titleOverride); })) return;
     if (document.getElementById('ham-fw-gift-ov')) return;
     var ov = document.createElement('div');
     ov.id = 'ham-fw-gift-ov';
@@ -9552,7 +9666,7 @@
           '<div class="ham-chest-radiant-glow" aria-hidden="true"></div>' +
           '<img class="ham-fw-gift-ham" src="' + myHeroSrc() + '" alt="">' +
           '<div class="ham-fw-gift-tubes">' +
-            '<img src="assets/items/lny_ground_firework.webp?v=25.3.2" alt="">' +
+            '<img src="assets/items/lny_ground_firework.webp?v=25.11.12-cb9b3a6" alt="">' +
             '<span class="ham-fw-gift-x6">×6</span>' +
           '</div>' +
         '</div>' +
@@ -9730,7 +9844,7 @@
       loading = true;
       window.__hamSideSnapLoaded = true;
       var sc = document.createElement('script');
-      sc.src = 'friends-sidesnap.js?v=25.11.12-fix1';
+      sc.src = 'friends-sidesnap.js?v=25.11.12-cb9b3a6';
       sc.async = true;
       document.head.appendChild(sc);
     }

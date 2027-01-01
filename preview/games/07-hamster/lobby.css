@@ -27,7 +27,7 @@ justify-content: center;
 gap: 24px;
 padding: 20px;
 box-sizing: border-box;
-background: #f6d7b0 url("assets/splash-lny-2027.webp?v=25.3") center / cover no-repeat;
+background: #f6d7b0 url("assets/splash-lny-2027.webp?v=25.11.12-cb9b3a6") center / cover no-repeat;
 }
 .ham-logo {
 position: relative;
@@ -5326,7 +5326,7 @@ margin: 4px auto 2px !important;
 .ham-lny-slot.is-daruma { left: 49% ; }
 }
 .ham-splash {
-background: #1a1030 url("assets/splash-lny-2027.webp?v=25.3") center center / cover no-repeat !important;
+background: #1a1030 url("assets/splash-lny-2027.webp?v=25.11.12-cb9b3a6") center center / cover no-repeat !important;
 justify-content: space-between !important;
 padding: calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom)) !important;
 }
@@ -7926,7 +7926,7 @@ margin-top: 26px;
 .ham-buy-art.is-tryon-hero .ham-buy-hero img { width: 100% !important; height: 100% !important; }
 .ham-buy-art.is-tryon-hero .ham-wear-hat img, .ham-buy-art.is-tryon-hero .ham-wear-hat svg { width: 100% !important; height: 100% !important; }
 .ham-splash.is-valentine {
-background: #ffd6e6 url("assets/splash-valentine-2027.webp?v=25.7.0") center center / cover no-repeat !important;
+background: #ffd6e6 url("assets/splash-valentine-2027.webp?v=25.11.12-cb9b3a6") center center / cover no-repeat !important;
 }
 .ham-ny-splash-ribbon.is-valentine {
 background: linear-gradient(135deg, #ff4d8d, #e11d48 52%, #fb7185) !important;

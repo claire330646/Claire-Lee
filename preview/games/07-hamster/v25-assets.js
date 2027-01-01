@@ -12,35 +12,35 @@
   /* Canonical infinite-heart icon: identical to 每日獎勵 ladder (ham-inf-heart). */
   function infHeartHtml(px) {
     var s = px || 28;
-    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.3.3" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
+    return '<span class="ham-inf-heart" style="width:' + s + 'px;height:' + s + 'px" aria-hidden="true"><img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" alt=""><b><svg class="ham-inf-mark" viewBox="0 0 48 26" aria-hidden="true" focusable="false"><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#7F0924" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round" opacity=".38" transform="translate(0 1.3)"/><path d="M13 5 C7.5 5 4 8.6 4 13 C4 17.4 7.5 21 13 21 C18.2 21 21.4 16.4 24 13 C26.6 9.6 29.8 5 35 5 C40.5 5 44 8.6 44 13 C44 17.4 40.5 21 35 21 C29.8 21 26.6 16.4 24 13 C21.4 9.6 18.2 5 13 5 Z" fill="none" stroke="#FFFDF8" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span>';
   }
 
   function ico(kind, sz) {
     var s = sz || 20;
     var a = 'width="' + s + '" height="' + s + '" class="ham-v25-ico is-' + kind + '" aria-hidden="true"';
     if (kind === 'heart') {
-      return '<img src="assets/items/ui_heart_3d.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_heart_3d.webp?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'heartInf') {
       return infHeartHtml(s);
     }
     if (kind === 'coin') {
-      return '<img src="assets/items/ui_coin_gold.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_coin_gold.webp?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'crown') {
-      return '<img src="assets/items/ui_crown_3d.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_crown_3d.webp?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'gift') {
-      return '<img src="assets/items/ui_gift_3d.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_gift_3d.webp?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'flame') {
-      return '<img src="assets/items/ui_flame_3d.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/items/ui_flame_3d.webp?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'star') {
-      return '<img src="assets/icons/cheese_star_3d.webp?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/icons/cheese_star_3d.webp?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'home') {
-      return '<img src="assets/icons/house.png?v=25.3.2" ' + a + ' alt="" draggable="false">';
+      return '<img src="assets/icons/house.png?v=25.11.12-cb9b3a6" ' + a + ' alt="" draggable="false">';
     }
     if (kind === 'medal1' || kind === 'medal2' || kind === 'medal3') {
       var mc = kind === 'medal1' ? ['#FFF394', '#F59E0B', '#92400E', '1'] : kind === 'medal2' ? ['#F8FAFC', '#94A3B8', '#334155', '2'] : ['#FED7AA', '#D97706', '#7C2D12', '3'];
@@ -299,7 +299,7 @@
 
   function coinPackSvg(tierIdx) {
     var tierN = Math.max(1, Math.min(6, Math.round(Number(tierIdx) || 1)));
-    var src = (tierN === 3 || tierN === 4 || tierN === 6) ? ('assets/items/shop_coins_' + tierN + '_3d.webp?v=25.3.3') : ('assets/items/shop_coin_' + tierN + '.webp?v=25.3.3');
+    var src = (tierN === 3 || tierN === 4 || tierN === 6) ? ('assets/items/shop_coins_' + tierN + '_3d.webp?v=25.11.12-cb9b3a6') : ('assets/items/shop_coin_' + tierN + '.webp?v=25.11.12-cb9b3a6');
     return '<span class="ham-cp-glow" aria-hidden="true"><img class="ham-cp-3d' + ((tierN === 3 || tierN === 4 || tierN === 6) ? ' is-unified-chest' : '') + '" src="' + src + '" alt="" loading="lazy" decoding="async" draggable="false"></span>';
     if (tierIdx === 0) return '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="24" cy="34" r="13" fill="#FBBF24" stroke="#92400E" stroke-width="2.2"/><circle cx="40" cy="30" r="13" fill="#FDE047" stroke="#92400E" stroke-width="2.2"/><circle cx="40" cy="30" r="8" fill="none" stroke="#FFFBEB" stroke-width="1.6"/></svg>';
     if (tierIdx === 1) return '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M18 22 C12 30, 14 48, 32 48 C50 48, 52 30, 46 22 L40 12 H24 Z" fill="#F59E0B" stroke="#92400E" stroke-width="2.4"/><rect x="22" y="18" width="20" height="5" rx="2.5" fill="#DC2626"/><circle cx="32" cy="35" r="8" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/></svg>';
@@ -744,7 +744,7 @@
   };
   function dressedSrc(outfitId) {
     var fn = DRESSED_SPRITE_MAP[outfitId || ''] || 'hamster_base';
-    return 'assets/dressed/' + fn + '.webp?v=25.3.2';
+    return 'assets/dressed/' + fn + '.webp?v=25.11.12-cb9b3a6';
   }
   function hasDressedSprite(outfitId) {
     return !!(outfitId && DRESSED_SPRITE_MAP[outfitId]);
@@ -791,7 +791,7 @@
   function itemImgSrc(id) {
     if (DRESSED_SPRITE_MAP[id]) return dressedSrc(id);
     var fn = ITEM_WEBP_MAP[id] || id;
-    return 'assets/items/' + fn + '.webp?v=' + (fn.indexOf('val_') === 0 ? '25.7.0' : '25.3.2');
+    return 'assets/items/' + fn + '.webp?v=' + (fn.indexOf('val_') === 0 ? '25.11.12-cb9b3a6' : '25.11.12-cb9b3a6');
   }
   itemSvg = function (id) {
     return '<img class="ham-item-3d-png" src="' + itemImgSrc(id) + '" alt="" loading="lazy" decoding="async" draggable="false">';
@@ -866,9 +866,9 @@
 
   function getSeasonPeekHat(nowDate) {
     if (valentineLive() && getActiveSeason(nowDate) === 'valentine') {
-      return { cls: 'is-val-crown', src: 'assets/items/val_sweetheart_crown.webp?v=25.7.0' };
+      return { cls: 'is-val-crown', src: 'assets/items/val_sweetheart_crown.webp?v=25.11.12-cb9b3a6' };
     }
-    return { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.3.2' };
+    return { cls: 'is-gold-ingot', src: 'assets/items/hw_ingot_crown.webp?v=25.11.12-cb9b3a6' };
   }
 
   function hideValentineItems(list) {
