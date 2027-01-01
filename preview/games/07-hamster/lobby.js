@@ -2140,16 +2140,12 @@
         '</div>' +
         '<div class="ham-stage">' +
           '<div class="ham-side is-left">' +
-            '<button type="button" class="ham-side-btn is-pass' + ((root.HamsterPass && root.HamsterPass.getBadgeCount && root.HamsterPass.getBadgeCount() > 0) ? ' is-soft-glow' : '') + '" id="ham-pass-btn" aria-label="' + L({ 'zh-TW': '黃金可頌通行證', 'zh-CN': '黄金可颂通行证', en: 'Golden Pass', ja: '黄金パス', ko: '황금 패스' }) + '">' +
-              '<img src="assets/icons/chest_gold_brown_3d.webp?v=25.4.0" alt="" draggable="false">' +
-            '</button>' +
             (function () {
               var ready = (root.Economy && Economy.listReadyHamsterStageChests) ? Economy.listReadyHamsterStageChests(Math.max(0, (levelNo || 1) - 1)) : [];
-              var cls = ready.length ? 'ham-side-btn is-stage-chest-ready' : 'ham-side-btn is-stage-chest-idle';
-              var lbl = ready.length
-                ? L({ 'zh-TW': '打開階段寶箱', 'zh-CN': '打开阶段宝箱', en: 'Open Stage Chest', ja: 'ステージ宝箱を開ける', ko: '단계 보물상자 열기' })
-                : L({ 'zh-TW': '階段寶箱進度', 'zh-CN': '阶段宝箱进度', en: 'Stage Chest Progress', ja: 'ステージ宝箱の進捗', ko: '단계 보물상자 진행도' });
-              return '<button type="button" class="' + cls + '" id="ham-stage-chest-home" data-ready-count="' + ready.length + '" aria-label="' + lbl + '"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></button>';
+              var count = ready.length + ((root.HamsterPass && root.HamsterPass.getHomeRewardCount) ? root.HamsterPass.getHomeRewardCount() : 0);
+              var cls = count ? 'ham-side-btn is-stage-chest-ready' : 'ham-side-btn is-stage-chest-idle';
+              var lbl = homeChestLabel(count);
+              return '<button type="button" class="' + cls + '" id="ham-stage-chest-home" data-ready-count="' + count + '" aria-label="' + lbl + '"><img src="assets/icons/chest_gold_brown_3d.webp?v=25.3.2" alt="" draggable="false"></button>';
             })() +
             sideBtn('macaron', t('macaron'), icon('macaron')) +
             sideBtn('race', t('race'), icon('race')) +
@@ -2201,13 +2197,40 @@
     }
   }
 
+  function syncHomeChestState() {
+    var pr = root.Progress ? Progress.load('hamster') : null;
+    var cleared = Math.max(0, ((pr && pr.current) || 1) - 1);
+    var stage = (root.Economy && Economy.listReadyHamsterStageChests) ? Economy.listReadyHamsterStageChests(cleared) : [];
+    var pass = (root.HamsterPass && root.HamsterPass.getHomeRewardCount) ? root.HamsterPass.getHomeRewardCount() : 0;
+    return stage.length + pass;
+  }
+  function homeChestLabel(count) {
+    return count
+      ? L({ 'zh-TW': '打開寶箱', 'zh-CN': '打开宝箱', en: 'Open Chest', ja: '宝箱を開ける', ko: '보물상자 열기' })
+      : L({ 'zh-TW': '寶箱進度', 'zh-CN': '宝箱进度', en: 'Chest Progress', ja: '宝箱の進捗', ko: '보물상자 진행도' });
+  }
+  function syncHomeChest() {
+    var b = document.getElementById('ham-stage-chest-home');
+    if (!b) return;
+    var count = syncHomeChestState();
+    b.classList.toggle('is-stage-chest-ready', count > 0);
+    b.classList.toggle('is-stage-chest-idle', count === 0);
+    b.setAttribute('data-ready-count', String(count));
+    b.setAttribute('aria-label', homeChestLabel(count));
+  }
+
   function bindHome() {
     document.getElementById('ham-profile').onclick = openProfile;
     var scHomeBtn = document.getElementById('ham-stage-chest-home');
     if (scHomeBtn) scHomeBtn.onclick = function () {
+      if (document.getElementById('hpass-gift-overlay') || document.getElementById('hpass-draw-overlay') || document.getElementById('hpass-offline-overlay') || document.getElementById('ham-stage-prog-ov')) return;
       var pr = saveProgress();
       var clearedMax = Math.max(0, (pr.current || 1) - 1);
       var ready = (root.Economy && Economy.listReadyHamsterStageChests) ? Economy.listReadyHamsterStageChests(clearedMax) : [];
+      if (!ready.length && root.HamsterPass && root.HamsterPass.claimNextHome && root.HamsterPass.claimNextHome()) {
+        syncHomeChest();
+        return;
+      }
       if (!ready.length) {
         var done = clearedMax % 10;
         var nextCh = Math.floor(clearedMax / 10) + 1;
@@ -2220,6 +2243,7 @@
           L({ 'zh-TW': '再過 ' + rem + ' 關就能打開寶箱：+50 金幣＋擴充槽 ×1！', 'zh-CN': '再过 ' + rem + ' 关就能打开宝箱：+50 金币＋扩充槽 ×1！', en: rem + ' more levels to open: +50 Coins + Extra Slot ×1!', ja: 'あと ' + rem + ' 関で開けられるよ：+50コイン＋追加枠×1！', ko: rem + '레벨 더 깨면 개봉: +50 코인 + 추가 슬롯 ×1!' }) +
           '</p></div>';
         document.body.appendChild(ov);
+        if (root.HamsterPass && root.HamsterPass.addHomePassLink) root.HamsterPass.addHomePassLink(ov);
         document.getElementById('ham-stage-prog-x').onclick = function () { ov.remove(); };
         ov.onclick = function (ev) { if (ev.target === ov) ov.remove(); };
         return;
@@ -2232,6 +2256,7 @@
       if (root.HamsterPass && root.HamsterPass.showGiftDelivery) {
         root.HamsterPass.showGiftDelivery({
           title: L({ 'zh-TW': '第 ' + got.chapter + ' 階段寶箱！', 'zh-CN': '第 ' + got.chapter + ' 阶段宝箱！', en: 'Stage ' + got.chapter + ' Chest!', ja: 'ステージ' + got.chapter + ' 宝箱！', ko: got.chapter + '단계 보물상자!' }),
+          fromHomeChest: true,
           items: [{ kind: 'coin', amt: got.coins, label: '+' + got.coins }, { kind: 'boost', amt: 1, label: L({ 'zh-TW': '擴充槽 ×1', 'zh-CN': '扩充槽 ×1', en: 'Slot ×1', ja: '追加枠 ×1', ko: '추가 슬롯 ×1' }) }],
           onCollect: function () { renderHome(); }
         });
@@ -2260,8 +2285,6 @@
       showLobbyToast(L({ 'zh-TW': '集滿 30 局！獲得 20 分鐘無限愛心！', 'zh-CN': '集满 30 局！获得 20 分钟无限爱心！', en: '30/30 Rounds! +20m Unlimited Hearts!', ja: '30ラウンド達成！20分無限ハート獲得！', ko: '30판 달성! 20분 무한 하트 획득!' }));
       renderHome('home');
     };
-    var passBtn = document.getElementById('ham-pass-btn');
-    if (passBtn) passBtn.onclick = function () { if (root.HamsterPass && root.HamsterPass.open) root.HamsterPass.open(); };
     document.getElementById('ham-decor').onclick = function () { openCollectionModal(); };
     document.querySelectorAll('[data-open]').forEach(function (btn) {
       if (btn.id === 'ham-decor') return;
@@ -9514,6 +9537,7 @@
     openLevelUpCeremony: openLevelUpCeremony,
     playerLevelInfo: playerLevelInfo,
     openFeature: openFeature,
+    syncHomeChest: syncHomeChest,
     refreshPassUi: function () {
       paintHeartPill();
       var ava = document.getElementById('ham-profile');
