@@ -2086,7 +2086,42 @@
     }, 400);
   }
 
+  (function () {
+    var timer = null;
+    root.HamsterResetViewport = function () {
+      var els = [document.scrollingElement, document.documentElement, document.body, document.getElementById('app'), document.getElementById('ham-home'), document.querySelector('.ham-app')];
+      els.forEach(function (el) {
+        if (!el) return;
+        if (el.scrollTop) el.scrollTop = 0;
+        if (el.scrollLeft) el.scrollLeft = 0;
+      });
+      if (window.scrollY || window.scrollX || (window.visualViewport && window.visualViewport.scale === 1 && window.visualViewport.offsetTop)) window.scrollTo(0, 0);
+    };
+    function later() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { timer = null; root.HamsterResetViewport(); }, 0);
+    }
+    function editing() {
+      var a = document.activeElement;
+      return !!a && (a.matches('input, textarea, select') || a.isContentEditable);
+    }
+    document.addEventListener('scroll', function (e) {
+      var t = e.target;
+      if (t !== document && t !== document.documentElement && t !== document.body && !(t && t.id === 'app')) return;
+      if (!editing()) later();
+    }, true);
+    document.addEventListener('focusout', function () { later(); setTimeout(root.HamsterResetViewport, 300); });
+    window.addEventListener('pageshow', later);
+    window.addEventListener('resize', function () { if (!editing()) later(); });
+    if (window.visualViewport) {
+      var vv = function () { if (!editing() && window.visualViewport.scale === 1) later(); };
+      window.visualViewport.addEventListener('resize', vv);
+      window.visualViewport.addEventListener('scroll', vv);
+    }
+  })();
+
   function renderHome(tab) {
+    root.HamsterResetViewport();
     tab = tab || 'home';
     try { if (root.HamsterAchievements && root.HamsterAchievements.homeShown) setTimeout(function () { root.HamsterAchievements.homeShown(); }, 0); } catch (eAchH) {} /* achievements-hook */
     lobby = read();
@@ -2325,6 +2360,7 @@
 
   function openProfile() {
     var cur = normAvatarId(lobby.avatarId);
+    var playerId = getReferralCode();
     var lvInfo = playerLevelInfo();
     var html = '<div class="ham-prof-head is-v2510">' +
       '<div class="ham-prof-hero-card">' +
@@ -2343,6 +2379,12 @@
         '</div>' +
       '</div>' +
     '</div>' +
+      '<div class="ham-prof-invite" id="ham-prof-invite">' +
+        '<div class="ham-prof-id-row"><span>' + L({ 'zh-TW': '我的玩家 ID', 'zh-CN': '我的玩家 ID', en: 'My Player ID', ja: 'マイプレイヤーID', ko: '내 플레이어 ID' }) + '</span><b id="ham-prof-player-id">' + playerId.replace(/[&<>"']/g, '') + '</b>' +
+        '<button type="button" id="ham-prof-copy-id">' + L({ 'zh-TW': '複製 ID', 'zh-CN': '复制 ID', en: 'Copy ID', ja: 'IDをコピー', ko: 'ID 복사' }) + '</button></div>' +
+        '<button type="button" id="ham-prof-copy-invite">' + L({ 'zh-TW': '複製玩家邀請連結', 'zh-CN': '复制玩家邀请链接', en: 'Copy invite link', ja: '招待リンクをコピー', ko: '초대 링크 복사' }) + '</button>' +
+        '<div id="ham-prof-copy-fallback" hidden><span></span><input type="text" id="ham-prof-copy-manual" readonly></div>' +
+      '</div>' +
       '<div class="ham-breed-title">' + L({ 'zh-TW': '選擇你的主廚倉鼠', 'zh-CN': '选择你的主厨仓鼠', en: 'Pick your chef hamster', ja: 'シェフハムスターを選ぼう', ko: '셰프 햄스터를 골라요' }) + '</div>' +
       '<div class="ham-breed-grid" role="radiogroup">';
     for (var i = 1; i <= 6; i++) {
@@ -2365,6 +2407,35 @@
     var pop = document.querySelector('#ham-home-modal .ham-pop');
     if (pop) pop.classList.add('is-profile19');
     bindGiftRedeemBar();
+    async function copyProfileValue(value, success) {
+      var fallback = document.getElementById('ham-prof-copy-fallback');
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(value);
+        if (fallback) fallback.hidden = true;
+        showLobbyToast(success);
+        var toast = document.getElementById('ham-lobby-toast');
+        if (toast) toast.classList.add('is-profile-copy');
+      } catch (e) {
+        if (!fallback || !fallback.isConnected) return;
+        var manual = fallback.querySelector('input');
+        var message = L({ 'zh-TW': '無法自動複製，請長按或手動複製：', 'zh-CN': '无法自动复制，请长按或手动复制：', en: 'Could not copy automatically. Select and copy manually:', ja: '自動でコピーできませんでした。手動でコピーしてください：', ko: '자동으로 복사할 수 없어요. 직접 복사해 주세요:' });
+        fallback.querySelector('span').textContent = message;
+        manual.value = value;
+        manual.setAttribute('aria-label', message);
+        fallback.hidden = false;
+        manual.focus();
+        manual.select();
+      }
+    }
+    document.getElementById('ham-prof-copy-id').onclick = function () {
+      copyProfileValue(playerId, L({ 'zh-TW': '🐹 已複製玩家 ID！', 'zh-CN': '🐹 已复制玩家 ID！', en: '🐹 Player ID copied!', ja: '🐹 プレイヤーIDをコピーしました！', ko: '🐹 플레이어 ID를 복사했어요!' }));
+    };
+    document.getElementById('ham-prof-copy-invite').onclick = function () {
+      var link = new URL(location.pathname.replace(/index\.html$/, ''), location.origin);
+      link.searchParams.set('invite', playerId);
+      copyProfileValue(link.href, L({ 'zh-TW': '🐹 已複製邀請連結！', 'zh-CN': '🐹 已复制邀请链接！', en: '🐹 Invite link copied!', ja: '🐹 招待リンクをコピーしました！', ko: '🐹 초대 링크를 복사했어요!' }));
+    };
     document.querySelectorAll('[data-breed]').forEach(function (btn) {
       btn.onclick = function () {
         var input = document.getElementById('ham-nick');
@@ -7562,6 +7633,7 @@
     };
     var addBtn = wrap.querySelector('#ham-fl-add-btn');
     var addInp = wrap.querySelector('#ham-fl-add-id');
+    if (addInp && pendingFriendInvite && !addInp.value) addInp.value = pendingFriendInvite;
     if (addBtn && addInp) addBtn.onclick = function () {
       var r = addFriendById(addInp.value);
       if (r.ok) { addInp.value = ''; renderFriendsHeartsTab(modalRoot, code, url); }
@@ -8644,12 +8716,26 @@
     } catch (e) {}
   }
 
+  var pendingFriendInvite = '';
   function handleIncomingUrlParams() {
     try {
       var sp = new URLSearchParams(location.search || '');
       var inv = (sp.get('invite') || '').trim().toUpperCase();
       var gft = (sp.get('gift') || '').trim().toUpperCase();
       if (inv && /^HAM-[A-Z0-9]{3,8}$/.test(inv) && inv !== getReferralCode()) {
+        var appliedKey = 'puzzle10:hamster-applied-friend-invites';
+        var applied = [];
+        try { applied = JSON.parse(localStorage.getItem(appliedKey) || '[]'); } catch (e) {}
+        if (!Array.isArray(applied)) applied = [];
+        if (applied.indexOf(inv) < 0) {
+          var added = addFriendById(inv);
+          if (added.ok || added.reason === 'dup') {
+            applied.push(inv);
+            try { localStorage.setItem(appliedKey, JSON.stringify(applied)); } catch (e) {}
+          } else {
+            pendingFriendInvite = inv;
+          }
+        }
         var fr = readFriendsState();
         if (fr.invitedBy !== inv) { fr.invitedBy = inv; writeFriendsState(fr); openWelcomeInviteModal(inv); return; }
       }

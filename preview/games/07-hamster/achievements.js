@@ -475,8 +475,7 @@
   var lastRun = { minFree: Infinity, sampled: false };
   function resetRun() { if (run.sampled) lastRun = { minFree: run.minFree, sampled: true }; run = { minFree: Infinity, sampled: false }; }
   function checkUnlocksAndToast() {
-    var fresh = noteUnlocks(metrics());
-    if (fresh.length) showUnlockToast(fresh);
+    noteUnlocks(metrics()); // Claire: no unlock toasts; achievements remain recorded and claimable.
     paintEntryBadge();
   }
   function win(info) {
@@ -706,12 +705,6 @@
     setTimeout(function () { if (el.parentNode) el.classList.add('is-out'); }, 2600);
     setTimeout(function () { if (el.parentNode) el.remove(); }, 3100);
     return el;
-  }
-  function showUnlockToast(list) {
-    var first = list[0];
-    var more = list.length > 1 ? ' +' + (list.length - 1) : '';
-    var el = toastEl('is-unlock', '<span class="ham-ach-medal is-gold is-lit" aria-hidden="true"><i>★</i></span><span class="ham-ach-toast-txt"><b>' + esc(T(UI.unlocked)) + more + '</b><small>' + esc(T(first.name)) + '</small></span>');
-    el.onclick = function () { el.remove(); if (document.getElementById('ham-home')) open(); };
   }
   function showClaimToast(r) {
     toastEl('is-claim', '<span class="ham-ach-toast-txt"><b>' + esc(T(UI.got)) + '</b><small>' + esc(rewardText(r)) + '</small></span>');
